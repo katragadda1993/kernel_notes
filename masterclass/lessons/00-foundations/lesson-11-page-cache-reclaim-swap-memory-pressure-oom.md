@@ -465,7 +465,7 @@ systemd-run --user --scope \
   ./memory_pressure_lab 48
 ~~~
 
-This is intended to demonstrate a high-boundary throttle with a hard limit above the bounded test footprint, not to force OOM. Verify the effective limits and inspect memory.events before/after. If user scopes or controller delegation are unavailable, skip this step. Do not lower memory.max until a workload is guaranteed to fit.
+This is intended to demonstrate a high-boundary throttle with a hard limit above the bounded test footprint, not to force OOM. The program's built-in cgroup snapshot reads the visible mount root and may not be the transient scope itself. In a second terminal, inspect the scope directly with: cg=$(systemctl --user show lesson11-lab.scope -p ControlGroup --value); cat "/sys/fs/cgroup${cg}/memory.events"; cat "/sys/fs/cgroup${cg}/memory.pressure". If user scopes or controller delegation are unavailable, skip this step. Do not lower memory.max until a workload is guaranteed to fit.
 
 ## 12. Debugging scenarios
 
