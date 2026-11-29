@@ -520,3 +520,36 @@ Answer checkpoint: Validate the range, pin user pages for the required DMA lifet
 **226. [Staff | Architecture/trade-off] Design a safe mmap() interface for an audio DMA ring that must survive file-descriptor close and device hot-unplug.**  
 Answer checkpoint: Choose the correct coherent-buffer or I/O mapping helper and VMA attributes; maintain a reference for each VMA through vm_ops open/close; prevent new mappings during removal; stop DMA and synchronize callbacks; keep backing state valid until the last VMA closes; and never rely on devm alone for mappings that outlive remove(). Include cache-coherency, IOMMU and permission constraints.
 
+
+
+## 20. Lesson 11 — Page cache, reclaim, swap, memory pressure and OOM (Questions 227–236)
+
+**227. [Beginner | Fundamentals] Distinguish file page cache, anonymous memory and swap cache.**  
+Answer checkpoint: File page cache stores filesystem contents in an inode's address_space mapping. Anonymous memory backs private heap/stack/mmap regions without a file source and normally needs swap backing before eviction. Swap cache is an in-memory coordination/cache layer for folios associated with swap entries; it is not the swap device itself.
+
+**228. [Beginner | Fundamentals] What is a folio, and why is a folio not synonymous with a Transparent Huge Page?**  
+Answer checkpoint: A folio is the MM object representing one or more physically contiguous base pages and their shared state. Large folios can be used in page cache as well as other mappings; THP is a separate policy/mechanism for transparent huge mappings. Check folio order, mapping and VMA context rather than inferring THP from folio size.
+
+**229. [Intermediate | Fundamentals] Compare kswapd background reclaim with direct reclaim.**  
+Answer checkpoint: kswapd is a per-node kernel thread woken around watermarks to replenish free memory proactively. Direct reclaim runs synchronously in an eligible allocation context through try_to_free_pages()/do_try_to_free_pages(); the allocating task can pay scan, unmap, writeback, swap and wait latency. GFP flags and constraints determine which paths are allowed.
+
+**230. [Intermediate | Fundamentals] What is the operational difference between cgroup v2 memory.high and memory.max?**  
+Answer checkpoint: memory.high is a throttle/reclaim boundary; crossing it triggers heavy reclaim and task throttling but does not itself invoke OOM. memory.max is the hard limit; if reclaim cannot make enough room, a memcg OOM can occur even while the host has available RAM.
+
+**231. [Intermediate | Source/API] Trace a buffered file read cache miss through filemap_read() and the page-cache insertion path.**  
+Answer checkpoint: VFS read_iter reaches filemap_read(), which obtains pages/folios through filemap_get_pages(). On a miss, readahead or filesystem read logic allocates/fills a folio and inserts it through filemap_add_folio() into the mapping's i_pages XArray. Insertion is not proof that disk I/O completed successfully; folio locking, completion and error cleanup still matter.
+
+**232. [Advanced | Source/API] Walk direct reclaim from try_to_free_pages() to the folio eviction decision.**  
+Answer checkpoint: try_to_free_pages() builds scan_control and calls do_try_to_free_pages(), which scans zones; shrink_node() iterates relevant memcgs/lruvecs and invokes shrink_lruvec() or MGLRU reclaim; inactive folios reach shrink_folio_list(), which handles references, mapping, unmap, dirty/writeback, swap and eventual release. Exact branches depend on GFP, memcg, NUMA and order.
+
+**233. [Advanced | Source/API] How do workingset refault detection and MGLRU improve on a simple active/inactive LRU?**  
+Answer checkpoint: Traditional workingset shadow entries retain eviction context so a quick refault can be recognized and activated. MGLRU groups folios into generations to estimate recency/aging and uses access information/tiering to select colder generations. It is a distinct reclaim implementation, not just a larger active list. Verify CONFIG_LRU_GEN and runtime state before assuming it is enabled.
+
+**234. [Advanced | Debugging] An ALSA stream XRUNs during file-cache churn, but DMA descriptors and the hardware pointer continue to advance. How do you isolate the cause?**  
+Answer checkpoint: Trace period IRQ, snd_pcm_period_elapsed(), host thread wakeup and actual run time; inspect direct reclaim, memory PSI, memcg memory.events/stat, writeback and swap counters. Separate host refill delay from DMA/FIFO failure and firmware/DSP scheduling. Measure remaining ring slack; do not blame the DMA engine solely from the XRUN.
+
+**235. [Advanced | Debugging] A process is OOM-killed while the host reports several GiB of MemAvailable. What evidence distinguishes a memcg OOM from global OOM?**  
+Answer checkpoint: Inspect the OOM log constraint/task_memcg, cgroup memory.max and memory.swap.max, memory.events (oom/max/oom_kill), memory.current and memory.pressure. A cgroup hard limit can fail independently of global free memory. Also distinguish an OOM kill from an allocation that simply returns -ENOMEM without invoking the OOM killer.
+
+**236. [Staff | Architecture/trade-off] Design memory policy for a low-latency audio/DSP service in a shared cgroup. Compare larger preallocated rings, on-demand GFP_KERNEL allocation, GFP_NOWAIT fallback, memory.high and memory.max.**  
+Answer checkpoint: Quantify working set, period deadline and buffer slack. Preallocation bounds critical-path latency but increases reserved footprint. GFP_KERNEL may enter direct reclaim and violate deadlines; GFP_NOWAIT avoids direct reclaim but must have a safe failure/reserve path. memory.high provides pressure/throttling visibility and memory.max is a hard containment boundary that can cause group OOM. Include swap/writeback, DMA pinning, recovery and observability in the design.
