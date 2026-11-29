@@ -519,3 +519,59 @@ No new trend is claimed from this one-hour interval. The established observation
 ### Next checkpoint
 
 Compare against mainline merge 3dbdc13bd4b313b3d94c0f719378a4641a39db46 and linux-next next-20261127. Recheck the kernel.org index, Linus mainline history, MM pulls and lore.kernel.org. Continue with Lesson 11 — Page Cache, Reclaim, Swap, Memory Pressure and OOM.
+
+
+## Checkpoint 2026-11-29 11:19 IST — Lesson 11: page cache, reclaim, swap and OOM
+
+### Release and integration status
+
+Checked the official [kernel.org release index](https://www.kernel.org/) at 11:19 IST:
+
+- Published mainline: **7.4-rc4**, dated 2026-11-22.
+- Published stable: **7.3.6**, dated 2026-11-23.
+- Published longterm: **6.18.65**, **6.12.119**, **6.6.163**, **6.1.193**, **5.15.226** and **5.10.275**, dated 2026-11-23.
+- Latest listed linux-next snapshot: **next-20261127**. No newer snapshot or exact next Git object hash was independently established.
+- Do not infer 7.4-rc5 publication from a pull request or merge tag.
+
+### Mainline delta since the 2026-11-29 10:12 IST checkpoint
+
+The GitHub torvalds/linux recent-commit listing shows one new mainline merge after that checkpoint:
+
+1. **Merged mainline — SCSI fixes:** [4f069ab1ec24](https://github.com/torvalds/linux/commit/4f069ab1ec243e6b60dc438772905855c60774e8), timestamp 2026-11-29 04:50:44 UTC (10:20:44 IST). James Bottomley's pull includes an RPMB lifecycle correction, UFS, target, mpt3sas, lpfc and other fixes. The RPMB change moves unregister from the underlying device release callback to remove/unbind, serializes route requests and teardown with a mutex, clears the route callback before device deletion and returns -ENODEV for requests after unregister. Driver impact: devres cleanup does not automatically protect a child object exposed through another subsystem from external callbacks/references. Test route-vs-remove races and in-flight request lifetime.
+
+No later mainline merge was visible in the recent-commit listing at this check. The already-recorded block merge [3dbdc13bd4b3](https://github.com/torvalds/linux/commit/3dbdc13bd4b313b3d94c0f719378a4641a39db46) remains pre-checkpoint (07:44:47 IST), so it is not counted as a new delta.
+
+### Reconciled mainline merge omitted by the prior checkpoint
+
+The prior 10:12 IST note did not mention core-MM merge [1f1b6ca3145a](https://github.com/torvalds/linux/commit/1f1b6ca3145a1179d88b0033a871e4e187da0d4e). It was already merged on 2026-11-27 at 18:11 UTC according to the [kernel pull tracker](https://lore.kernel.org/linux-mm/179580310260.1619291.6788259909947175750.pr-tracker-bot@kernel.org/), so it is a checkpoint correction, not a new merge since 10:12 IST.
+
+The merge includes folio-lock deadlock fixes for split/migration, TLB/rmap ordering fixes for dirty file PMDs and CoW, deferred writable TLB flush before folio unlock in reclaim, MADV_FREE data-loss/stale-swap fixes, device-memory migration lifetime fixes, failed-copy_process() mm lifetime cleanup and shmem preservation after failed swap writes. For this lesson the key invariant is that reclaim must not free/reuse a folio while a stale writable translation or failed backing-store write can still expose its contents.
+
+### MM mailing-list and subsystem review signals
+
+1. **RFC/review — MGLRU lock hold time:** [Ridong Chen's RFC](https://lore.kernel.org/linux-mm/20261127060315.1119672-1-ridong.chen@linux.dev/) reports roughly 40% of cycles waiting for lru_lock in one 24-thread, single-memcg refault workload. The two proposed changes move LRU-size updates to once per zone and prefetch folio metadata outside the lock. The author reports up to +21.6% reads per CPU at 24 CPUs, while the one-CPU result is +0.3%. [MGLRU maintainer Kairui Song's response](https://lore.kernel.org/linux-mm/awnYv_mxag0b6Dny@KASONG-MC4/) raises complexity and other in-flight MGLRU work. This is an RFC, not merged functionality; the result is workload-specific.
+2. **Proposed/review — mmap readahead folio-order race:** [patch and diff](https://lore.kernel.org/linux-mm/20261127072340.73758-1-zhaogongyi@bytedance.com/), [Jan Kara review](https://lore.kernel.org/linux-mm/pmv77fehocb557wy6vtcu2fank4uf54k42n22owpyuxxzxfgkj@46pvovh3r7jg/). page_cache_ra_order() read the minimum folio order before the shared invalidate lock; concurrent set_blocksize() could update the block size/order and allow an undersized folio, reaching a NULL dereference on the buffer-head path. The patch serializes order calculation with the invalidate lock. Jan Kara reviewed it positively; no mainline merge was confirmed in this checkpoint.
+3. **Merged mainline — core MM 7.4-rc5 fixes:** see merge 1f1b6ca3145a above. This is particularly relevant to folio lock lifetime, TLB/rmap ordering, swap-write error handling and device-memory migration.
+4. **Merged mainline — RPMB teardown lifetime:** see merge 4f069ab1ec24 above. This is relevant to external subsystem callbacks and the limits of devres-managed parent resource lifetime.
+
+### Trend observations
+
+- **Reclaim correctness is increasingly inseparable from TLB and folio lifetime:** the core-MM merge addresses stale writable translations, rmap ordering, split/migration lock deadlocks and failed swap-write preservation. This is a correctness trend supported by multiple fixes in one reviewed pull, not a new API claim.
+- **MGLRU contention is an active optimization target under highly concurrent memcg reclaim:** the RFC gives a quantified stress workload and a measured scaling result, but maintainer review highlights complexity. Do not generalize the benchmark or describe the patch as merged.
+- **Large-folio page-cache integration crosses MM and block-layer locking:** minimum folio order, block-size changes, mmap readahead and invalidate_lock must remain consistent. The reviewed patch is still proposed here.
+- **Driver child-object lifetime must be independent of probe-time devres assumptions:** the RPMB fix serializes callbacks and unregister, while prior DMAengine fixes distinguish DMA mapping lifetime, descriptor lifetime and runtime-PM references.
+
+AI-assisted kernel engineering: no new accepted/merged AI-specific kernel workflow was verified in this interval. Patch subjects that mention AI-generated fixes are not evidence of a trend or correctness by themselves.
+
+### Validation and limitations
+
+- Release and linux-next status came from the official kernel.org index.
+- Mainline commit metadata/diffs came from the GitHub torvalds/linux mirror; direct git.kernel.org Git-object access remains unavailable.
+- The SCSI merge 4f069ab1ec24 is the only new mainline merge identified after the 10:12 IST checkpoint.
+- The core-MM merge 1f1b6ca3145a was already merged before the previous checkpoint and is explicitly recorded as a correction.
+- MGLRU and mmap readahead changes remain RFC/proposed-review items at this checkpoint.
+- No newer linux-next snapshot/object hash, full v7.4-rc4 build, arm64 test or hardware validation was established.
+
+### Next checkpoint
+
+Compare against mainline merge 4f069ab1ec243e6b60dc438772905855c60774e8 and linux-next next-20261127. Recheck kernel.org, Linus mainline history, MM/allocator/SLUB pulls and lore.kernel.org. Continue with Lesson 12 — Page Allocator Internals, Buddy Allocation, Per-CPU Page Lists, SLUB and Compaction.
