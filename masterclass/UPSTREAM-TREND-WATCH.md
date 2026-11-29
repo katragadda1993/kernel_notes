@@ -476,3 +476,46 @@ Compare against mainline merge 946d9ed1aa021d572467a1cdcdc2991f89b788a1 and linu
 ### Next checkpoint
 
 Compare against mainline commit 3dbdc13bd4b313b3d94c0f719378a4641a39db46 and linux-next next-20261127. Recheck kernel.org, Linus mainline history, scheduler/subsystem pulls and lore.kernel.org. Continue with Lesson 10 — Virtual Memory, Address Spaces, Page Tables and Page Faults.
+
+
+## Checkpoint 2026-11-29 10:12 IST — Virtual memory lesson and upstream recheck
+
+### Release and integration status
+
+- The official [kernel.org release index](https://www.kernel.org/) was re-opened at 10:12 IST. It still lists published mainline **7.4-rc4** (2026-11-22), stable **7.3.6** (2026-11-23), and LTS **6.18.65**, **6.12.119**, **6.6.163**, **6.1.193**, **5.15.226** and **5.10.275** (2026-11-23). The index still lists **next-20261127** as the latest linux-next snapshot.
+- The GitHub torvalds/linux recent-commit listing still returns [3dbdc13bd4b3](https://github.com/torvalds/linux/commit/3dbdc13bd4b313b3d94c0f719378a4641a39db46) as the newest visible mainline merge. Its timestamp is 2026-11-29 02:14:47 UTC (07:44:47 IST), before the previous 09:12 IST checkpoint.
+- **No newer mainline merge was visible after the 09:12 IST checkpoint.** This is a no-material-delta check, not a claim that upstream work stopped.
+- No newer official linux-next snapshot or exact linux-next Git object hash was independently established.
+- The index continues to identify 7.3.6 as stable; no 7.3.7 or 7.4 release is inferred from review candidates or pull tags.
+
+### Upstream briefing — delta since 2026-11-29 09:12 IST
+
+**No material new merge or release delta was identified in this interval.** The newest visible mainline commit remains the already-recorded block merge [3dbdc13bd4b3](https://github.com/torvalds/linux/commit/3dbdc13bd4b313b3d94c0f719378a4641a39db46), which fixes non-power-of-two discard splitting, zero-length secure-discard validation, user protection-information buffer bouncing and ublk selftest header selection. It predates the previous checkpoint and is not counted as a new change here.
+
+A targeted search for new 2026-11-28/29 linux-mm page-fault/Maple Tree review threads did not surface a verifiable new item in this pass. This search is not an exhaustive mailing-list archive audit.
+
+### Lesson 10 source archaeology and stable implementation notes
+
+- The lesson uses the v7.4-rc4 implementation baseline and traces x86 do_user_addr_fault() and arm64 do_page_fault() into handle_mm_fault().
+- The current v7.4-rc4 mm_struct contains mm_mt (Maple Tree), pgd, mmap_lock, page_table_lock, mm_users and mm_count. vm_area_struct describes [vm_start, vm_end) and carries VMA permissions/backing metadata.
+- The VMA lock fast path is not the page table: lock_vma_under_rcu() stabilizes VMA metadata for fault lookup; __handle_mm_fault() then walks/allocates page-table levels and resolves huge-page/PTE faults.
+- The 2022 Maple Tree fork-duplication change [c9dbe82cb99d](https://github.com/torvalds/linux/commit/c9dbe82cb99db5b6029c6bc43fcf7881d3f50268) documents native Maple Tree iteration and bulk node preallocation in dup_mmap(). It is historical design evidence, not a new upstream change.
+- No proposal, linux-next-only change or unreleased functionality is promoted to merged/released status in this checkpoint.
+
+### Trend observations
+
+No new trend is claimed from this one-hour interval. The established observations remain:
+- VMA metadata lookup, page-table translation and IOMMU translation are three separate structures/domains.
+- Fault handling is a concurrency/lifetime protocol involving VMA stabilization, page-table updates, folio references and TLB invalidation.
+- COW, DMA pinning and user-mapped device buffers make ownership and teardown ordering explicit driver concerns.
+
+### Validation and limits
+
+- Release/snapshot status came from the official kernel.org index.
+- Mainline recent-commit metadata and the 3dbdc13bd4b3 merge diff were inspected through the GitHub torvalds/linux mirror. Direct git.kernel.org Git-object access remains unavailable.
+- No new linux-next object hash, new MM pull request or new MM review thread was independently verified in this interval.
+- The Lesson 10 lab is a userspace mmap/mincore/getrusage/fork-COW/mprotect experiment. It does not inspect kernel PTEs, test major file-backed I/O faults, exercise swap/THP or validate arm64/hardware behavior.
+
+### Next checkpoint
+
+Compare against mainline merge 3dbdc13bd4b313b3d94c0f719378a4641a39db46 and linux-next next-20261127. Recheck the kernel.org index, Linus mainline history, MM pulls and lore.kernel.org. Continue with Lesson 11 — Page Cache, Reclaim, Swap, Memory Pressure and OOM.
