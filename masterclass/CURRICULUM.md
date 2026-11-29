@@ -273,3 +273,8 @@ Lab: inspect a merged Rust or core-kernel change and compare its C and Rust boun
 
 ## Trend-driven learning rule
 The curriculum is a stable foundation, not a frozen syllabus. Each run must inspect current mainline and linux-next activity, identify relevant merged changes, and add focused lessons when the change materially affects kernel architecture, APIs, drivers, performance, security or engineering practice. Do not turn every commit into a lesson; prioritize impact and explain why.
+
+
+**Completed lesson:** [Lesson 11 — Page Cache, Reclaim, Swap, Memory Pressure and OOM](lessons/00-foundations/lesson-11-page-cache-reclaim-swap-memory-pressure-oom.md) covers address_space/XArray, folios, dirty/writeback, readahead, kswapd/direct reclaim, workingset/MGLRU, swap, memcg, PSI and OOM. Its bounded userspace observer passed six runs; no real pressure, swap or OOM was induced.
+
+**Completed lesson:** [Lesson 12 — Page Allocator Internals, Buddy Allocation, Per-CPU Page Lists, SLUB and Compaction](lessons/00-foundations/lesson-12-page-allocator-internals-buddy-pcp-slub-compaction.md) covers nodes/zones, allocation orders, migration types, buddy split/coalesce, PCP batching, current SLUB sheaves/barn, reclaim/compaction and DMA allocation constraints. Its deterministic model passed six runs and the read-only observer parsed /proc/buddyinfo and /proc/slabinfo; actual kernel high-order allocation, compaction and hardware DMA were not exercised.
