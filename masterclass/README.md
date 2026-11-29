@@ -29,9 +29,10 @@ Lessons 01–12 are content-complete. The syscall and ELF labs ran on x86-64; th
 14. [Lesson 10: Virtual memory, address spaces, page tables and page faults](lessons/00-foundations/lesson-10-virtual-memory-address-spaces-page-tables-page-faults.md) — mm_struct, VMAs, Maple Tree, PGD-to-PTE translation, TLBs, x86/arm64 fault paths, demand-zero allocation, COW, mprotect and CPU-MMU versus IOMMU translation. [Lab files](lessons/00-foundations/lesson-10-virtual-memory-address-spaces-page-tables-page-faults/README.md).
 15. [Lesson 11: Page cache, reclaim, swap, memory pressure and OOM](lessons/00-foundations/lesson-11-page-cache-reclaim-swap-memory-pressure-oom.md) — address_space/XArray, folios, dirty/writeback, kswapd/direct reclaim, workingset/MGLRU, swap, memcg, PSI and OOM. [Lab files](lessons/00-foundations/lesson-11-page-cache-reclaim-swap-memory-pressure-oom/README.md).
 16. [Lesson 12: Page allocator, buddy, PCP, SLUB and compaction](lessons/00-foundations/lesson-12-page-allocator-internals-buddy-pcp-slub-compaction.md) — nodes/zones, orders, migration types, buddy split/coalesce, PCP batching, current SLUB sheaves/barn, compaction, fragmentation and DMA allocation choices. [Lab files](lessons/00-foundations/lesson-12-page-allocator-internals/README.md).
-17. [Upstream merge and trend watch](UPSTREAM-TREND-WATCH.md) — mainline, linux-next, merge windows, subsystem trends and weekly engineering analysis.
-18. [Driver engineering track](DRIVER-ENGINEERING-TRACK.md) — end-to-end hardware-driver lifecycle and capstone projects.
-19. [Kernel source archaeology](SOURCE-ARCHAEOLOGY.md) — learn why designs exist through commits, reviews and mailing-list history.
+17. [Lesson 13: NUMA, memory policy, memory hotplug, CMA and device DMA constraints](lessons/00-foundations/lesson-13-numa-memory-policy-hotplug-cma-dma-constraints.md) — NUMA topology and policies, memory online/offline lifecycle, ZONE_MOVABLE, CMA, DMA masks, IOMMU/SG and device memory constraints. [Lab files](lessons/00-foundations/lesson-13-numa-memory-policy-hotplug-cma-dma-constraints/README.md).
+18. [Upstream merge and trend watch](UPSTREAM-TREND-WATCH.md) — mainline, linux-next, merge windows, subsystem trends and weekly engineering analysis.
+19. [Driver engineering track](DRIVER-ENGINEERING-TRACK.md) — end-to-end hardware-driver lifecycle and capstone projects.
+20. [Kernel source archaeology](SOURCE-ARCHAEOLOGY.md) — learn why designs exist through commits, reviews and mailing-list history.
 
 ## Curriculum map
 | Stage | Focus |
@@ -39,7 +40,7 @@ Lessons 01–12 are content-complete. The syscall and ELF labs ran on x86-64; th
 | 0 | Systems and C foundations |
 | 1 | Kernel architecture, source tree, build and boot |
 | 2 | Kernel C, modules, logging and debugging |
-| 3 | Memory, processes, scheduling and synchronization |
+| 3 | Memory, processes, scheduling, synchronization, NUMA policy, hotplug and CMA |
 | 4 | Kernel interfaces and driver fundamentals |
 | 5 | Platform drivers, Device Tree, MMIO and interrupts |
 | 6 | DMA, PCIe, USB, I2C, SPI and I3C |
