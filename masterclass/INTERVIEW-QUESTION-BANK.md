@@ -453,3 +453,36 @@ Answer checkpoint: Correlate IRQ entry/exit, status clearing, ClockStopNow compl
 
 **206. [Advanced | Architecture/trade-off] Design synchronization for an audio DMA engine with a process-context PCM setup path, threaded IRQ, hard-IRQ primary handler, workqueue recovery and PREEMPT_RT support.**  
 Answer checkpoint: Use a sleepable mutex for stream/configuration state in task/threaded contexts; keep the hard-IRQ primary minimal and avoid sleepable locks; use a narrow raw lock or atomic handoff only for state genuinely shared with a true hard IRQ; use a short spinlock for task/thread shared fast-path state as appropriate; use a wait queue/completion for predicates/one-shot completion; define lock order, descriptor DMA barriers, PM references and teardown that stops hardware and drains every producer before freeing state.
+
+
+## Lesson 09 — Task state, process creation and scheduler fundamentals
+
+**207. [Beginner | Fundamentals] Is a Linux task_struct allocated per process or per schedulable thread?**  
+Answer checkpoint: One task_struct represents one schedulable task/thread. A multithreaded process has multiple task_struct objects in one thread group. The TGID identifies the group; each task has its own TID.
+
+**208. [Beginner | Fundamentals] Why does TASK_RUNNING not prove that a task is currently executing on a CPU?**  
+Answer checkpoint: TASK_RUNNING means runnable or running. A task may be queued and waiting on a per-CPU runqueue. Runqueue membership and current-CPU execution are separate scheduler bookkeeping states.
+
+**209. [Intermediate | Fundamentals] Why is EXIT_ZOMBIE separate from task_struct->__state?**  
+Answer checkpoint: __state describes execution/wait state; exit_state tracks exit/reaping lifecycle. A zombie has exited and notified its parent but remains represented until wait/reap or an autoreap path releases it.
+
+**210. [Intermediate | Fundamentals] Compare fork(), pthread_create() and clone3() in terms of task creation and resource sharing.**  
+Answer checkpoint: All create a task through clone-family kernel machinery, but flags/resource semantics differ. fork creates a new thread group and COW address space; pthread normally shares VM, signal handlers and thread group; clone3 exposes extensible explicit flags and arguments.
+
+**211. [Intermediate | Source/API] Walk the v7.4-rc4 path from kernel_clone() to a runnable child.**  
+Answer checkpoint: kernel_clone() calls copy_process(); copy_process() constructs the task/resources and calls sched_fork(); sched_fork() marks TASK_NEW; after successful construction/publication kernel_clone() calls wake_up_new_task(), which sets TASK_RUNNING, selects a CPU and activates the task on its runqueue.
+
+**212. [Advanced | Source/API] Why does wake_up_new_task() select a CPU after most of copy_process() rather than trusting an early fork-time choice?**  
+Answer checkpoint: The task's allowed CPU mask can change during creation and a selected CPU can go offline. Placement must use current affinity/hotplug constraints. The source comment in v7.4-rc4 states these reasons.
+
+**213. [Advanced | Source/API] What synchronization and ordering does try_to_wake_up() need to coordinate?**  
+Answer checkpoint: It must match the target task's sleep state, serialize with task/runqueue transitions, account for whether the task is already queued or executing, and handle local/remote CPU wakeup. The waiter and waker need a correct predicate-publication and state-setting memory-order protocol.
+
+**214. [Advanced | Debugging] A task remains in D state and SIGKILL does not make it disappear. What do you inspect before calling it a deadlock?**  
+Answer checkpoint: Capture /proc/PID/wchan and kernel stack, identify the blocking I/O/resource path, inspect device/firmware completion and timeout behavior, and correlate block/IRQ/driver traces. D state alone is not proof of deadlock.
+
+**215. [Advanced | Debugging] An ALSA application gets XRUNs only under CPU load while DMA descriptors continue to advance. How do you isolate the failure?**  
+Answer checkpoint: Trace period IRQ, snd_pcm_period_elapsed(), sched_wakeup and sched_switch for the audio TID; measure IRQ-to-wakeup and wake-to-run separately; inspect CPU affinity, cgroups, RT priority, IRQ placement and remaining buffer slack. Do not blame DMA if the device is consuming valid descriptors and the host refill thread is delayed.
+
+**216. [Staff | Architecture/trade-off] Design scheduling for a periodic audio host thread that refills a DMA ring. Compare fair scheduling, SCHED_FIFO/RR and SCHED_DEADLINE.**  
+Answer checkpoint: Start with measured execution time, period, buffer slack and worst-case latency. Fair scheduling offers proportional sharing but no hard deadline. FIFO/RR can reduce contention but may starve kernel/IRQ workers if priorities are wrong. Deadline reservations model runtime/deadline/period but require admission and accurate budgets. Also account for IRQ affinity, CPU capacity, power-state exit, firmware/codec timing and recovery behavior.
