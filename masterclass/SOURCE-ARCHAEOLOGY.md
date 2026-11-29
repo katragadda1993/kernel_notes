@@ -366,3 +366,24 @@ The lock hierarchy matters because page faults can run concurrently with VMA rea
 - **Merged mainline:** 1f1b6ca3145a and 4f069ab1ec24.
 - **RFC/proposed:** MGLRU lock-hold-time series and mmap readahead folio-order serialization.
 - **Engineering interpretation:** page reclaim and driver lifetime share the same fundamentals—ownership, references, lock order, I/O completion and safe teardown.
+
+
+## Current case study: SLUB sheaves and the per-NUMA-node barn
+
+**Pinned baseline:** Linux v7.4-rc4.
+
+The current [mm/slub.c design comments](https://github.com/torvalds/linux/blob/v7.4-rc4/mm/slub.c#L1-L180) describe per-CPU main/spare/RCU-free sheaves and a per-NUMA-node barn. A sheaf is an array of object pointers. The barn batches full/empty sheaves between CPUs on a node. Partial slabs remain on per-node lists.
+
+The structures are visible in [node_barn, slab_sheaf and slub_percpu_sheaves](https://github.com/torvalds/linux/blob/v7.4-rc4/mm/slub.c#L449-L495). The allocation fast path is [slab_alloc_node()](https://github.com/torvalds/linux/blob/v7.4-rc4/mm/slub.c#L5006-L5035): it tries alloc_from_pcs() before ___slab_alloc(). The slow path checks partial slabs and can obtain a new slab, which ultimately depends on the page allocator.
+
+### Documented history and motivation
+
+- The current file identifies the SLUB implementation as originating in 2007 and records later work by SUSE in 2025.
+- The v7.4 slab merge [7a78f7ba9f24962c8033e0152bf34a7903ff61ba](https://github.com/torvalds/linux/commit/7a78f7ba9f24962c8033e0152bf34a7903ff61ba) includes the barn-prefill optimization.
+- Its subcommit [1b87ea06a34b213e45e3e0c4effd5043f15046ed](https://github.com/torvalds/linux/commit/1b87ea06a34b213e45e3e0c4effd5043f15046ed) explains that the barn's full-sheaf list could become saturated because prefill took objects only from partial slabs. The fix refills from the barn first and stores leftovers in a partial sheaf. The commit reports +24.2% in a specific will-it-scale mmap1 run with 192 processes and the maple_node cache. This is not a general speedup claim.
+
+Review exercise: identify which operations stay in the per-CPU fast path and which need the barn lock or node list_lock; explain sheaf versus slab lifetime; describe CPU hotplug, RCU frees, remote-node frees and slab shrinking; propose counters that separate local hits, barn transfers, partial-slab refill and new-slab allocation.
+
+## Page allocator and slab maintainer routing
+
+The [November 2026 MAINTAINERS discussion](https://lore.kernel.org/linux-mm/20261101-maint-page_alloc-update-v1-0-27e8c246b13d@kernel.org/) documents dedicated page_alloc and slab allocator integration trees under the broader MM integration flow. This is a maintainer-process change, not runtime allocator behavior. Use get_maintainer.pl and current MAINTAINERS when preparing patches.
