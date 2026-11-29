@@ -48,7 +48,7 @@ systemd-run --user --scope \
   ./memory_pressure_lab 48
 ~~~
 
-Verify the effective limits first. The high boundary can trigger reclaim/throttling; the max is deliberately above the bounded test footprint. This is not an OOM test. Skip it if delegation or controller support is unavailable.
+Verify the effective limits first. The high boundary can trigger reclaim/throttling; the max is deliberately above the bounded test footprint. This is not an OOM test. The program's built-in snapshot reads the visible cgroup mount root; inspect the transient scope itself from a second terminal with: cg=$(systemctl --user show lesson11-lab.scope -p ControlGroup --value); cat "/sys/fs/cgroup${cg}/memory.events". Skip it if delegation or controller support is unavailable.
 
 ## Example validation environment
 
