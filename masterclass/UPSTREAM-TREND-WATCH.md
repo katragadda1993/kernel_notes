@@ -575,3 +575,46 @@ AI-assisted kernel engineering: no new accepted/merged AI-specific kernel workfl
 ### Next checkpoint
 
 Compare against mainline merge 4f069ab1ec243e6b60dc438772905855c60774e8 and linux-next next-20261127. Recheck kernel.org, Linus mainline history, MM/allocator/SLUB pulls and lore.kernel.org. Continue with Lesson 12 — Page Allocator Internals, Buddy Allocation, Per-CPU Page Lists, SLUB and Compaction.
+
+
+## Checkpoint 2026-11-29 12:16 IST — Lesson 12 allocator internals and upstream recheck
+
+Official [kernel.org release index](https://www.kernel.org/) at 12:16 IST: mainline 7.4-rc4; stable 7.3.6; LTS 6.18.65, 6.12.119, 6.6.163, 6.1.193, 5.15.226 and 5.10.275; latest listed linux-next next-20261127. No newer linux-next object hash was independently established.
+
+### Mainline delta since 11:19 IST
+
+The GitHub torvalds/linux listing was rechecked. Its newest visible merge remains [4f069ab1ec24](https://github.com/torvalds/linux/commit/4f069ab1ec243e6b60dc438772905855c60774e8), the SCSI fixes pull timestamped 2026-11-29 04:50:44 UTC (10:20:44 IST), already present in the 11:19 checkpoint.
+
+**No newer mainline merge or release delta was visible after 11:19 IST.** This is a no-material-delta interval, not a claim that upstream work stopped.
+
+### Reconciled MM merge omitted by the previous checkpoint
+
+The previous checkpoint did not call out [b312ada03437](https://github.com/torvalds/linux/commit/b312ada03437d5874a8dbac6b4a1d479c2af3da9), merged 2026-11-25 at 17:24:43 UTC. This corrects checkpoint history; it is not a new merge since 11:19 IST.
+
+The MM pull includes swapcache writeout for dirty folios without anonymous mappings; swap cluster-table publication under allocator locks; protection against stale reclaimers relocating populated clusters; list_lru fixes for memcg ID reuse/root-cgroup migration; MGLRU generation reparenting; memcg object-stock accounting fixes; and an OOM scan fix that keeps an exiting victim visible until its memory is released.
+
+### Allocator source archaeology
+
+1. **Merged mainline, earlier v7.4 integration — SLUB sheaves/barn:** [7a78f7ba9f24](https://github.com/torvalds/linux/commit/7a78f7ba9f24962c8033e0152bf34a7903ff61ba) pulled slab-for-7.4. It includes [1b87ea06a34b](https://github.com/torvalds/linux/commit/1b87ea06a34b213e45e3e0c4effd5043f15046ed), allowing a prefilled sheaf to refill from the per-node barn and retain leftovers in a partial sheaf. The commit reports +24.2% in a specific will-it-scale mmap1 test (192 processes, one-minute runs, maple_node cache); this is workload-specific, not a universal speedup.
+2. **Merged MM fixes:** b312ada03437 shows allocator correctness spanning swap-cluster locking, memcg identity/lifetime, accounting and OOM victim visibility.
+3. **Maintainer routing:** the [page/slab allocator MAINTAINERS discussion](https://lore.kernel.org/linux-mm/20261101-maint-page_alloc-update-v1-0-27e8c246b13d@kernel.org/) records dedicated page_alloc and slab allocator integration trees under the broader MM integration flow. Check current MAINTAINERS before sending patches.
+4. **Latest visible mainline merge remains SCSI lifecycle:** [4f069ab1ec24](https://github.com/torvalds/linux/commit/4f069ab1ec243e6b60dc438772905855c60774e8) moves RPMB unregister into remove/unbind and serializes request routing with teardown. It is not a new change in this interval.
+
+### Trend observations
+
+- Allocation performance uses batching and locality: current SLUB has per-CPU sheaves and a per-NUMA-node barn; PCP lists serve the page allocator. These reduce centralized lock traffic but add draining and CPU-hotplug requirements.
+- Fragmentation is a placement/mobility problem, not just a free-byte count: buddy order, migratetype, zone, node, watermarks and pinned pages determine whether compaction can form a large block.
+- Device memory requirements are separate from CPU allocation policy: DMA masks, IOMMU reachability, cache synchronization and ownership are defined by the DMA API/platform, not GFP_DMA or a guessed PFN.
+- Memcg and swap fixes show that accounting/lifetime bugs can manifest as performance regressions or OOM events. This is evidence from b312ada, not a new allocator API.
+
+### Proposed/review status and limitations
+
+- Previously recorded MGLRU lock-contention RFC and mmap-readahead folio-order proposal remain proposal/review evidence, not merged functionality.
+- No new page-allocator/SLUB review thread newer than the previous checkpoint was independently verified.
+- Release/linux-next status came from kernel.org. Mainline history/diffs came from the GitHub torvalds/linux mirror. Direct git.kernel.org Git-object access remains unavailable.
+- No newer linux-next object hash, full v7.4-rc4 build, arm64 build, allocator fault injection, CMA/compaction hardware test or real DMA experiment was performed.
+- Lesson 12 lab is an educational buddy model plus read-only /proc observer; it does not test the kernel allocator.
+
+### Next checkpoint
+
+Compare against mainline merge 4f069ab1ec243e6b60dc438772905855c60774e8 and linux-next next-20261127. Recheck kernel.org, Linus history, MM/page_alloc/slab pulls and lore.kernel.org. Continue with Lesson 13 — NUMA, Memory Policy, Memory Hotplug, CMA and Device DMA Constraints.
