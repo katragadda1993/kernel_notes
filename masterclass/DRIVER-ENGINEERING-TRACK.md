@@ -180,3 +180,31 @@ For an ALSA PCM stream, distinguish the hardware DMA schedule from the Linux hos
 Measure DMA pointer progress, IRQ-to-wakeup latency, wakeup-to-run latency and refill execution time separately. A host scheduling delay can cause XRUN even while the DMA engine is operating correctly. Conversely, a FIFO underflow with the host thread running on time points toward a hardware/data-path problem.
 
 Do not solve every latency issue by assigning SCHED_FIFO. Prove the worst-case execution budget, account for IRQ/thread priorities and ensure the selected policy cannot starve recovery, firmware IPC or other system work.
+
+
+## User virtual memory, device mmap and DMA ownership
+
+Complete [Lesson 10 — Virtual Memory, Address Spaces, Page Tables and Page Faults](lessons/00-foundations/lesson-10-virtual-memory-address-spaces-page-tables-page-faults.md) before implementing a driver that maps buffers or device resources into userspace.
+
+Keep these address domains separate:
+
+- userspace virtual address: meaningful in one process mm;
+- kernel virtual address: meaningful in the kernel mapping;
+- CPU physical address/page frame: RAM address used by the CPU memory system;
+- device IOVA/dma_addr_t: address presented to the device after DMA API/IOMMU mapping;
+- PCIe BAR/MMIO resource: device register aperture, not ordinary cacheable RAM.
+
+### Driver design checklist
+
+- For coherent DMA buffers, use the appropriate DMA mmap helper (for example dma_mmap_coherent()) rather than inventing raw PFN remapping.
+- For MMIO, use the correct I/O mapping helper and architecture/device memory attributes; never expose privileged registers by default.
+- Set VMA flags and permissions according to the mapping type and subsystem contract; do not copy a random VM_IO/VM_PFNMAP flag recipe.
+- Treat VMA lifetime independently from file-descriptor lifetime. A mapping may remain after close(); use vm_ops open/close or another explicit reference design.
+- On remove/hot-unplug, prevent new mappings, stop new submissions, stop/drain DMA, synchronize IRQ/work/firmware callbacks and keep backing state alive until all mappings close.
+- For DMA to user pages, use an appropriate pin_user_pages*() API, map the resulting SG list through the DMA API, and unmap/unpin only after device completion.
+- Account for FOLL_LONGTERM restrictions, migration/reclaim effects, cache synchronization and process exit.
+- Never pass a userspace pointer directly to hardware or assume the CPU physical address is the device DMA address.
+
+### Audio/DSP capstone scenario
+
+An audio application mmaps a PCM ring, while an audio DSP consumes the same backing pages through a DMA/IOMMU mapping. Draw both translation paths. Define which component owns each period, what prevents page migration/free during DMA, how cache ownership is transferred on non-coherent systems, and how the VMA/device reference survives application close and device unplug.
