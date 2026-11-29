@@ -4,7 +4,7 @@ Last updated: 2026-11-29
 
 ## Overall status
 
-The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/Kbuild fundamentals, source-tree/configuration/build workflow, module runtime/logging/teardown, memory allocation/GFP context, object lifetime/references/error unwinding, execution contexts/synchronization, and task/process/scheduler fundamentals. A lesson is marked content-complete only when its source walkthrough, lab, debugging exercise, exercises, knowledge check and references are present. Lab validation is reported separately from content completeness.
+The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/Kbuild fundamentals, source-tree/configuration/build workflow, module runtime/logging/teardown, allocation/GFP context, object lifetime, synchronization, task/process/scheduler, virtual memory/page faults, and page cache/reclaim/swap/memory pressure/OOM. A lesson is marked content-complete only when its source walkthrough, lab, debugging exercise, exercises, knowledge check and references are present. Lab validation is reported separately from content completeness.
 
 ## Lesson ledger
 
@@ -21,6 +21,7 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 | [08 — Execution contexts and synchronization](lessons/00-foundations/lesson-08-execution-contexts-synchronization.md) | 3 | Process/hard-IRQ/threaded-IRQ/softirq/workqueue contexts; mutex, spinlock/raw_spinlock, IRQ/BH exclusion, wait queues, completions, PREEMPT_RT and memory ordering | Complete | External module compiled, MODPOST/link passed with W=1 against 6.12.107+deb13-amd64; modinfo/readelf inspected. Not loaded because host runs 6.18.57. Runtime wakeup/cancellation, lockdep, sanitizers, Sparse, PREEMPT_RT, arm64 and hardware remain unverified | v7.4-rc4 |
 | [09 — Task state, process creation and scheduler fundamentals](lessons/00-foundations/lesson-09-task-state-process-creation-scheduler-fundamentals.md) | 3 | task_struct, PID/TID/TGID, task/exit states, fork/clone/clone3, TASK_NEW, wakeup, per-CPU runqueues, scheduling classes, EEVDF and context switching | Complete | Userspace lab built with GCC 14.2.0 using -O2 -g -Wall -Wextra -Werror -pthread; six consecutive runs passed and observed S/Z states, COW/MAP_SHARED and pthread TGID/TID. perf, trace-cmd, bpftrace, strace and scheduler tracefs events unavailable, so kernel scheduler trace was not run | v7.4-rc4 |
 | [10 — Virtual memory, address spaces, page tables and page faults](lessons/00-foundations/lesson-10-virtual-memory-address-spaces-page-tables-page-faults.md) | 3 | mm_struct, VMAs/Maple Tree, page-table hierarchy, TLB, x86/arm64 fault paths, demand-zero, COW, mprotect/munmap and CPU-MMU versus IOMMU | Complete | Userspace mmap/mincore/getrusage/fork-COW/mprotect lab built with GCC 14.2.0 and passed six consecutive runs on Linux 6.18.57 x86-64. Observed 0/2048 resident immediately after mmap, 2048/2048 after write-touch, 2048 minor-fault delta and child COW delta 1. No kernel PTE inspection or major file-backed I/O test is claimed | v7.4-rc4 |
+| [11 — Page cache, reclaim, swap, memory pressure and OOM](lessons/00-foundations/lesson-11-page-cache-reclaim-swap-memory-pressure-oom.md) | 3/13 | address_space/XArray, folios, dirty/writeback, readahead, kswapd/direct reclaim, workingset/MGLRU, swap/zswap/zram, memcg, PSI and OOM | Complete | GCC 14.2.0 userspace observer built with -Wall -Wextra -Werror; six consecutive 16 MiB runs passed on Linux 6.18.57 x86-64. Observed 4096/4096 anon and file pages resident before DONTNEED, 4367 minor faults, zero major faults, then 0/4096 file pages resident in this overlayfs container. No real pressure, swap, PSI, memcg OOM, kernel PTE or hardware test | v7.4-rc4 |
 
 ## Coverage notes
 
@@ -41,7 +42,7 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 
 ## Next sequential lesson
 
-**Lesson 11 — Page Cache, Reclaim, Swap, Memory Pressure and OOM:** page-cache folios, reclaim, workingsets, LRU generations, swap, memory cgroups, PSI, compaction and OOM diagnosis.
+**Lesson 12 — Page Allocator Internals, Buddy Allocation, Per-CPU Page Lists, SLUB and Compaction:** allocation fast/slow paths, PCP lists, buddy orders, SLUB freelists, fragmentation and compaction.
 
 ## Definition of done
 
@@ -115,3 +116,16 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 - mprotect() changed the second page to read-only; the lab performed a read only and did not intentionally trigger SIGSEGV.
 - mincore() reports residency, not exact PTE contents or PFNs. getrusage() is process fault accounting and can vary across systems.
 - No kernel page-table walk, major file-backed fault, swap-in, THP, arm64, full v7.4-rc4 build or hardware test was performed.
+
+
+## Lesson 11 lab validation detail
+
+- Build command: make clean all in the Lesson 11 lab directory.
+- Compiler: GCC 14.2.0; flags -O2 -g -Wall -Wextra -Werror -std=c11.
+- Host: Linux 6.18.57 x86-64; base page size 4096 bytes; temporary file on overlayfs.
+- Result: build passed; six consecutive 16 MiB runs completed successfully.
+- Each run observed 4096/4096 anonymous pages resident and 4096/4096 file-cache pages resident after touching one byte per page.
+- The captured run showed 4367 minor faults and zero major faults. After unmapping and issuing POSIX_FADV_DONTNEED, mincore observed 0/4096 file pages resident in this container.
+- POSIX_FADV_DONTNEED is advisory and mincore is a residency snapshot; these are not portable eviction guarantees or PFN/PTE inspection.
+- The container had no swap and /proc/pressure/memory was unavailable. No intentional global memory pressure, swap-out/in, memcg OOM, PSI stall, kernel reclaim trace, KASAN/lockdep, arm64 or hardware validation was performed.
+- The lab reads cgroup v2 files when available but does not modify cgroup limits or VM sysctls.
