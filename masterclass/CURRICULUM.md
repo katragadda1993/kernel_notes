@@ -71,6 +71,8 @@ Lab: trace a system call and diagnose a deliberately introduced race.
 
 **Completed lesson:** [Lesson 09 — Task State, Process Creation and Scheduler Fundamentals](lessons/00-foundations/lesson-09-task-state-process-creation-scheduler-fundamentals.md) covers task_struct, task/process/thread identity, PID/TID/TGID, task and exit states, fork/clone/clone3, TASK_NEW publication, wakeup, per-CPU runqueues, scheduling classes, EEVDF and context switching. Its userspace lab built with GCC 14.2.0 and passed six consecutive runs, observing S/Z states, COW/shared memory and pthread TGID/TID behavior. Kernel scheduler tracepoints were not exercised because tracefs/perf tools were unavailable.
 
+**Completed lesson:** [Lesson 10 — Virtual Memory, Address Spaces, Page Tables and Page Faults](lessons/00-foundations/lesson-10-virtual-memory-address-spaces-page-tables-page-faults.md) covers mm_struct, VMAs and Maple Tree, the five-level software page-table hierarchy, TLB behavior, x86/arm64 fault entry, handle_mm_fault(), demand-zero allocation, COW, file-backed faults, mprotect/munmap and the distinction between CPU page tables and IOMMU mappings. Its mmap/mincore/getrusage/fork-COW/mprotect lab built with GCC 14.2.0 and passed six consecutive runs on Linux 6.18.57 x86-64. The lab does not inspect private kernel PTEs or exercise major file-backed I/O faults.
+
 ## Stage 4 — Driver model and user interfaces
 1. Linux device model: device, driver, bus and class
 2. Character devices and major/minor numbers
