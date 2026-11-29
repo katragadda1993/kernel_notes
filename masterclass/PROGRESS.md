@@ -1,10 +1,10 @@
 # Masterclass Progress
 
-Last updated: 2026-11-28
+Last updated: 2026-11-29
 
 ## Overall status
 
-The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/Kbuild fundamentals, source-tree/configuration/build workflow, module runtime/logging/teardown, memory allocation/GFP context, and object lifetime/references/error unwinding. A lesson is marked content-complete only when its source walkthrough, lab, debugging exercise, exercises, knowledge check and references are present. Lab validation is reported separately from content completeness.
+The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/Kbuild fundamentals, source-tree/configuration/build workflow, module runtime/logging/teardown, memory allocation/GFP context, object lifetime/references/error unwinding, and execution contexts/synchronization. A lesson is marked content-complete only when its source walkthrough, lab, debugging exercise, exercises, knowledge check and references are present. Lab validation is reported separately from content completeness.
 
 ## Lesson ledger
 
@@ -18,6 +18,7 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 
 | [06 — Memory allocation and GFP context](lessons/00-foundations/lesson-06-memory-allocation-gfp.md) | 2/3 | kmalloc family, vmalloc/kvmalloc, kmem_cache, buddy/SLUB overview, GFP context, DMA distinction and memory observability | Complete | Module compiled, modpost/link passed against 6.12.107+deb13-amd64; modinfo/readelf inspected. Read-only memory-observe.sh passed syntax and ran on 6.18.57. Module not loaded because headers do not match host; runtime GFP/timer/workqueue, memory pressure/fault injection, Sparse, v7.4-rc4, arm64 and hardware remain unverified | v7.4-rc4 |
 | [07 — Kernel object lifetime, references and error unwinding](lessons/00-foundations/lesson-07-object-lifetime-references-error-unwinding.md) | 2/4 | ERR_PTR, refcount_t/kref, device/kobject refs, devres, RCU, async callback lifetime and probe/remove unwind | Complete | External module compiled, modpost/link passed against 6.12.107+deb13-amd64; modinfo/readelf inspected. Not loaded because host runs 6.18.57. Runtime cancellation, failed-init injection, KASAN/KCSAN, lockdep, Sparse, arm64 and hardware remain unverified | v7.4-rc4 |
+| [08 — Execution contexts and synchronization](lessons/00-foundations/lesson-08-execution-contexts-synchronization.md) | 3 | Process/hard-IRQ/threaded-IRQ/softirq/workqueue contexts; mutex, spinlock/raw_spinlock, IRQ/BH exclusion, wait queues, completions, PREEMPT_RT and memory ordering | Complete | External module compiled, MODPOST/link passed with W=1 against 6.12.107+deb13-amd64; modinfo/readelf inspected. Not loaded because host runs 6.18.57. Runtime wakeup/cancellation, lockdep, sanitizers, Sparse, PREEMPT_RT, arm64 and hardware remain unverified | v7.4-rc4 |
 
 ## Coverage notes
 
@@ -34,10 +35,11 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 - Lesson 06's allocation module compiled and linked successfully against 6.12.107+deb13-amd64 headers. modinfo confirmed the module description, GPL license, parameters and 6.12.107 vermagic; readelf identified an ELF64 x86-64 relocatable object. The module was not loaded because the running host is 6.18.57. The read-only memory-observe.sh passed syntax validation and ran on 6.18.57, reading available /proc and /sys allocator snapshots. No memory-pressure/fault-injection or runtime timer/workqueue allocation result is claimed.
 - Lesson 07's kref/delayed-work module compiled, completed modpost and linked against 6.12.107+deb13-amd64 headers. modinfo confirmed its parameters and vermagic; readelf confirmed an ELF64 x86-64 relocatable module. It was not loaded because the running host is 6.18.57. Runtime cancellation, failed-init path, refcount debugging, KASAN/KCSAN, lockdep, Sparse, arm64 and real hardware are unverified.
 - Sparse is not installed. No full v7.4-rc4 build, arm64 cross-build, QEMU boot or hardware validation is claimed.
+- Lesson 08 lab build: make -C /tmp/lesson08 KDIR=/usr/src/linux-headers-6.12.107+deb13-amd64 W=1. Kbuild compile, MODPOST and link passed; modinfo/readelf inspection passed. Running host is 6.18.57, so module insertion was not attempted. The lab does not register a real IRQ; hard-IRQ and PREEMPT_RT behavior are source/theory only.
 
 ## Next sequential lesson
 
-**Lesson 08 — Execution Contexts and Synchronization:** process/softirq/hard-IRQ context, preemption, mutexes, spinlocks, IRQ-safe locking, completions, wait queues and the memory-ordering rules needed by drivers.
+**Lesson 09 — Task State, Process Creation and Scheduler Fundamentals:** task_struct, task states, fork/clone, wakeup, run queues, scheduling classes and context-switch fundamentals.
 
 ## Definition of done
 
@@ -75,3 +77,13 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 - readelf -h identified an ELF64 little-endian x86-64 relocatable module.
 - Running host is 6.18.57. Module insertion was deliberately not attempted because the module was built against 6.12.107 headers.
 - No runtime callback/cancellation, failed-init injection, refcount underflow/use-after-free, KASAN/KCSAN, lockdep, Sparse, arm64 or hardware result is claimed.
+
+
+## Lesson 08 lab validation detail
+
+- Build command: make -C /tmp/lesson08 KDIR=/usr/src/linux-headers-6.12.107+deb13-amd64 W=1.
+- Result: Kbuild compiled lesson08_sync.o, completed MODPOST and linked lesson08_sync.ko; no compiler warning appeared in the captured W=1 output.
+- modinfo confirmed module metadata, parameters and 6.12.107+deb13-amd64 vermagic.
+- readelf -h identified an ELF64 little-endian x86-64 relocatable module.
+- Running host is 6.18.57. The module was not loaded because the build headers do not match the running kernel.
+- No runtime wakeup/cancellation, lockdep, KASAN/KCSAN, Sparse, PREEMPT_RT, arm64 or hardware result is claimed.
