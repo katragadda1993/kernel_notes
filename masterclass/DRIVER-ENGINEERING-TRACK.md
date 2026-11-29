@@ -262,3 +262,64 @@ Rules:
 8. Test low-memory and fragmentation failure paths; -ENOMEM must not leave a partially programmed DMA engine or stale descriptor.
 
 See [Lesson 12](lessons/00-foundations/lesson-12-page-allocator-internals-buddy-pcp-slub-compaction.md).
+
+
+## NUMA, memory hotplug, CMA and device DMA constraints
+
+Complete [Lesson 13](lessons/00-foundations/lesson-13-numa-memory-policy-hotplug-cma-dma-constraints.md) before selecting a device-visible buffer allocator.
+
+### Probe-time contract
+
+Record the following before allocating DMA memory:
+
+1. Device NUMA node from firmware/device model; allow NUMA_NO_NODE when locality is unknown.
+2. Streaming and coherent DMA masks supported by the hardware.
+3. Whether the platform uses direct DMA, IOMMU translation or SWIOTLB.
+4. Whether the engine supports scatter-gather and the maximum descriptor segment length.
+5. Segment boundary/alignment requirements.
+6. Whether hardware needs physically contiguous pages, one contiguous DMA segment, or simply an SG list.
+7. Whether the device has a dedicated reserved-memory/CMA pool and whether the binding requires devm_of_reserved_mem_device_init().
+8. Whether memory can be pinned long-term and whether that conflicts with memory hot-remove.
+
+### Selection rules
+
+- Use kmalloc/kmem_cache for CPU-only metadata.
+- Use dma_pool or the appropriate coherent DMA API for small device-visible descriptors.
+- Use dma_map_sg()/dma_map_sgtable() for SG payloads when the hardware supports them. Program the returned mapped segment count and unmap with the original input entry count.
+- Use dma_alloc_coherent() for coherent rings/control structures when the device contract requires it; do not infer the physical address from the CPU pointer.
+- Use CMA only when physical contiguity is a real requirement or the platform DMA backend chooses the device/default CMA area. CMA allocation can fail when pages cannot be migrated.
+- Prefer IOMMU-backed mappings or SG over large physically contiguous allocations when the hardware and platform support them.
+- Set and check DMA masks before allocating or mapping buffers. Never replace a failed mask with address truncation or a guessed GFP_DMA flag.
+- Use device locality where appropriate, but measure actual node placement and account for fallback.
+- Avoid long-term pins when possible. If pins are required, define a bounded lifetime and ensure the device is stopped/drained before unpinning.
+- Do not online/offline memory from a driver as a shortcut for allocating buffers. Memory hotplug is a separate platform/admin lifecycle with explicit locks and notifiers.
+
+### Hot-remove and DMA teardown checklist
+
+1. Stop new submissions and prevent new descriptors from becoming device-owned.
+2. Quiesce the engine and wait for outstanding transactions to complete or abort.
+3. Mask/synchronize IRQs and drain tasklets/workqueues that can touch the ring.
+4. Unmap streaming DMA mappings and release coherent/CMA buffers only after device access has ceased.
+5. Unpin user pages only after all device references are gone.
+6. Make failure paths idempotent and preserve a valid state if reset/remove races with suspend or memory-hotplug notifications.
+7. Capture memory node, DMA mask, IOVA, mapped SG count, pin count, DMA ownership and teardown state in diagnostics.
+
+### Audio/DSP and PCIe design review
+
+For a PCM/DSP ring, preallocate period-critical descriptors before stream start. Measure the DMA completion path separately from the host task's NUMA locality and wake-to-run latency. A memory-local host buffer can still be unreachable to a 32-bit DMA engine.
+
+For a PCIe accelerator with a 32-bit DMA mask on a 64-bit system, decide whether the IOMMU can provide a suitable low IOVA, whether SG is supported, whether SWIOTLB is enabled, or whether a DMA32/CMA pool is required. A 64-bit BAR does not imply 64-bit DMA capability.
+
+### Validation matrix
+
+| Test | Expected evidence |
+|---|---|
+| DMA mask setup | Return code and supported width recorded |
+| SG mapping | Returned mapped nents, addresses and lengths obey descriptor limits |
+| CMA pressure | Allocation success/failure, CMA bitmap/counters and migration diagnostics |
+| NUMA placement | numa_maps/numastat and device node recorded |
+| Runtime suspend/reset | DMA stopped before clocks/power disappear; descriptors reclaimed once |
+| Memory hot-remove | No DMA access to pages being migrated/offlined; pin and migration failures handled |
+| Remove/unbind race | IRQ/work/DMA quiesced before mappings, pins and memory are released |
+
+See [Lesson 13 lab files](lessons/00-foundations/lesson-13-numa-memory-policy-hotplug-cma-dma-constraints/README.md).
