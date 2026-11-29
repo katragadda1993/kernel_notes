@@ -69,6 +69,8 @@ Lab: trace a system call and diagnose a deliberately introduced race.
 
 **Completed lesson:** [Lesson 08 — Execution Contexts and Synchronization](lessons/00-foundations/lesson-08-execution-contexts-synchronization.md) covers process, hard-IRQ, threaded-IRQ, softirq, workqueue and timer contexts; mutex/spinlock/raw-spinlock selection; IRQ/BH exclusion; wait queues and completions; PREEMPT_RT semantics; and CPU/DMA memory ordering. The lab module compiled and linked with W=1 against 6.12.107 headers and passed modinfo/readelf inspection. It was not loaded on the 6.18.57 host because the kernel/header versions differ.
 
+**Completed lesson:** [Lesson 09 — Task State, Process Creation and Scheduler Fundamentals](lessons/00-foundations/lesson-09-task-state-process-creation-scheduler-fundamentals.md) covers task_struct, task/process/thread identity, PID/TID/TGID, task and exit states, fork/clone/clone3, TASK_NEW publication, wakeup, per-CPU runqueues, scheduling classes, EEVDF and context switching. Its userspace lab built with GCC 14.2.0 and passed six consecutive runs, observing S/Z states, COW/shared memory and pthread TGID/TID behavior. Kernel scheduler tracepoints were not exercised because tracefs/perf tools were unavailable.
+
 ## Stage 4 — Driver model and user interfaces
 1. Linux device model: device, driver, bus and class
 2. Character devices and major/minor numbers
