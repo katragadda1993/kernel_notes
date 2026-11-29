@@ -3,7 +3,7 @@
 A practical, source-driven path from foundations to advanced Linux kernel and hardware-driver engineering.
 
 ## Current progress
-Lessons 01–08 are content-complete. The syscall and ELF labs ran on x86-64; the BusyBox initramfs/chroot self-test passed; Lesson 03's external module and Lesson 05's runtime module compiled against 6.12.107 headers but were not loaded into the 6.18.57 host. Lesson 04's audit helper passed syntax and mock-fixture checks only. Lesson 05's module metadata and ELF sections were inspected; runtime workqueue/dynamic-debug behavior and init-failure injection remain unverified. Lesson 06's allocation module compiled against 6.12.107 headers, and the read-only memory observer ran on the 6.18.57 host; the module was not loaded because the kernel/header versions differ. Lesson 07's kref/delayed-work module compiled and passed modpost/link against 6.12.107 headers, but was not loaded on the 6.18.57 host. Runtime cancellation and failed-init injection remain unverified. Lesson 08's synchronization module compiled and linked with W=1 against 6.12.107 headers and passed modinfo/readelf inspection; it was not loaded on the 6.18.57 host because the versions differ. Runtime, lockdep, PREEMPT_RT, arm64 and hardware behavior remain unverified. No full v7.4-rc4 build, arm64 cross-build, Sparse run or QEMU kernel boot is claimed. See [PROGRESS.md](PROGRESS.md).
+Lessons 01–09 are content-complete. The syscall and ELF labs ran on x86-64; the BusyBox initramfs/chroot self-test passed; Lesson 03's external module and Lesson 05's runtime module compiled against 6.12.107 headers but were not loaded into the 6.18.57 host. Lesson 04's audit helper passed syntax and mock-fixture checks only. Lesson 05's module metadata and ELF sections were inspected; runtime workqueue/dynamic-debug behavior and init-failure injection remain unverified. Lesson 06's allocation module compiled against 6.12.107 headers, and the read-only memory observer ran on the 6.18.57 host; the module was not loaded because the kernel/header versions differ. Lesson 07's kref/delayed-work module compiled and passed modpost/link against 6.12.107 headers, but was not loaded on the 6.18.57 host. Runtime cancellation and failed-init injection remain unverified. Lesson 08's synchronization module compiled and linked with W=1 against 6.12.107 headers and passed modinfo/readelf inspection; it was not loaded on the 6.18.57 host because the versions differ. Runtime, lockdep, PREEMPT_RT, arm64 and hardware behavior remain unverified. Lesson 09's userspace fork/task-state lab built with GCC 14.2.0 and passed six consecutive runs, observing S and Z states, COW/shared-memory behavior and pthread TGID/TID identity. perf, trace-cmd, bpftrace, strace and scheduler tracefs events were unavailable, so kernel scheduler tracing was not run. No full v7.4-rc4 build, arm64 cross-build, Sparse run or QEMU kernel boot is claimed. See [PROGRESS.md](PROGRESS.md).
 
 ## Learning philosophy
 - Understand the concept, then inspect the implementation in kernel source.
@@ -15,7 +15,7 @@ Lessons 01–08 are content-complete. The syscall and ELF labs ran on x86-64; th
 ## Start here
 1. [Complete curriculum](CURRICULUM.md)
 2. [Lesson format and engineering standards](LESSON-STANDARD.md)
-3. [Linux kernel and driver interview question bank](INTERVIEW-QUESTION-BANK.md) — 206 source-backed questions, continuously expanding.
+3. [Linux kernel and driver interview question bank](INTERVIEW-QUESTION-BANK.md) — 216 source-backed questions, continuously expanding.
 4. [Progress ledger](PROGRESS.md) — lesson completion and validation status.
 5. [Lesson 01: User/kernel boundary](lessons/00-foundations/lesson-01-user-kernel-boundary.md) — privilege, syscalls, exceptions and IRQs.
 6. [Lesson 02: Linux boot and early initialization](lessons/00-foundations/lesson-02-linux-boot-and-early-init.md) — x86/arm64 entry, initcalls, initramfs and PID 1.
@@ -25,9 +25,10 @@ Lessons 01–08 are content-complete. The syscall and ELF labs ran on x86-64; th
 10. [Lesson 06: Memory allocation and GFP context](lessons/00-foundations/lesson-06-memory-allocation-gfp.md) — kmalloc, SLUB, buddy allocator, vmalloc, GFP masks and DMA allocation boundaries.
 11. [Lesson 07: Object lifetime, references and error unwinding](lessons/00-foundations/lesson-07-object-lifetime-references-error-unwinding.md) — ERR_PTR, kref/refcount_t, devres, RCU, asynchronous callbacks and probe/remove ownership.
 12. [Lesson 08: Execution contexts and synchronization](lessons/00-foundations/lesson-08-execution-contexts-synchronization.md) — process/IRQ/softirq context, mutexes, spinlocks, wait queues, completions, PREEMPT_RT and memory ordering.
-13. [Upstream merge and trend watch](UPSTREAM-TREND-WATCH.md) — mainline, linux-next, merge windows, subsystem trends and weekly engineering analysis.
-14. [Driver engineering track](DRIVER-ENGINEERING-TRACK.md) — end-to-end hardware-driver lifecycle and capstone projects.
-15. [Kernel source archaeology](SOURCE-ARCHAEOLOGY.md) — learn why designs exist through commits, reviews and mailing-list history.
+13. [Lesson 09: Task state, process creation and scheduler fundamentals](lessons/00-foundations/lesson-09-task-state-process-creation-scheduler-fundamentals.md) — task_struct, PID/TID/TGID, fork/clone, task states, wakeups, runqueues, scheduling classes and EEVDF. [Lab files](lessons/00-foundations/lesson-09-task-state-process-creation-scheduler-fundamentals/README.md).
+14. [Upstream merge and trend watch](UPSTREAM-TREND-WATCH.md) — mainline, linux-next, merge windows, subsystem trends and weekly engineering analysis.
+15. [Driver engineering track](DRIVER-ENGINEERING-TRACK.md) — end-to-end hardware-driver lifecycle and capstone projects.
+16. [Kernel source archaeology](SOURCE-ARCHAEOLOGY.md) — learn why designs exist through commits, reviews and mailing-list history.
 
 ## Curriculum map
 | Stage | Focus |
