@@ -269,3 +269,32 @@ The [GENI SPI fix](https://github.com/torvalds/linux/commit/946d9ed1aa021d572467
 - **Documented facts:** use the merge diffs and linked mailing-list discussion for the reported races and code changes.
 - **Observed source behavior:** inspect the v7.4-rc4 implementation separately from the later merge commit.
 - **Engineering interpretation:** a PM transition is a synchronization protocol across IRQ, register clock, firmware wake and DMA ownership—not merely a clock API call.
+
+
+## Lesson 09 — Task construction, scheduler class transitions and wakeup
+
+### sched_ext enable/disable race — merged mainline
+
+- Commit: [f441d24349a3](https://github.com/torvalds/linux/commit/f441d24349a3fb7f0b0f8f76f05686e448fd0b10), 2026-11-25.
+- **Maintainer evidence:** Tejun Heo's merge description documents a race while static-key call sites are being patched on enable and an RT-starvation risk while tasks fall back to fair scheduling on disable.
+- **Observed diff:** the task-routing gate is published only after scheduler-core patching is complete; fair-server bandwidth is attached before fallback; initial enqueue carries the selected-runqueue flag when CPU selection already happened.
+- **Engineering interpretation:** a scheduling-class change is a lifecycle protocol spanning policy assignment, runqueue membership, CPU selection, class callbacks and teardown. The task must never be visible as runnable to a scheduler core that cannot yet select its class.
+- **Validation ideas:** stress enable/disable while tasks fork, exit, migrate and change policy; trace sched_process_fork, sched_wakeup_new, sched_switch and CPU hotplug; check for runnable-but-never-selected tasks and disable stalls.
+
+### Waitqueue bookmark cleanup — merged mainline
+
+- Commit: [964d54793da7](https://github.com/torvalds/linux/commit/964d54793da74d0fe3d8f3b5742590f954a21c97), 2026-11-26.
+- **Documented rationale:** list traversal hacks remained after the wait-bookmark mechanism had already been removed.
+- **Observed diff:** __wake_up_common() uses ordinary safe list iteration instead of stale manual head checks and safe-from iteration.
+- **Engineering interpretation:** cleanup commits are valuable archaeology evidence, but do not infer a behavior change beyond what the diff and commit message support.
+
+### BPF struct_ops BTF identity — merged mainline
+
+- Commit: [80184a7381c1](https://github.com/torvalds/linux/commit/80184a7381c11eae0103f0c432e2adf6a5fd476f), 2026-11-26.
+- **Documented rationale:** type IDs are not globally unique among modules.
+- **Observed diff:** struct_ops association checks include the BTF object and expected struct_ops descriptor, not only a numeric type ID/member index.
+- **Engineering interpretation:** dynamic kernel extension points need strong type identity and lifetime validation. A numeric identifier without its namespace/context can be ambiguous.
+
+### Mainline checkpoint correction
+
+The 2026-11-29 08:14 IST trend note omitted [block merge 3dbdc13bd4b3](https://github.com/torvalds/linux/commit/3dbdc13bd4b313b3d94c0f719378a4641a39db46), whose recorded timestamp was 07:44 IST. The merge includes protection-information buffer bouncing for write-side reference-tag remapping, zero-length secure-discard validation and non-power-of-two discard splitting. The omission is corrected in UPSTREAM-TREND-WATCH.md; no newer mainline commit was visible at the 09:12 IST check.
