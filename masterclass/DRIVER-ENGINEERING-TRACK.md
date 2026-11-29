@@ -245,3 +245,20 @@ For an audio XRUN or DSP command timeout under memory pressure, capture one alig
 - firmware IPC latency and DSP-side underrun/overrun status.
 
 A rising memory.high counter with no OOM kill is already meaningful: the workload may be throttled and synchronously reclaiming. A memcg OOM can occur while the host still has available RAM. Do not tune swappiness or OOM sysctls before identifying the failing boundary.
+
+
+## Memory-allocation and DMA integration checkpoint
+
+Before selecting a buffer allocator in a driver, document DMA address width/mask, IOMMU presence, SG/descriptor support, coherent versus streaming memory, physical-contiguity versus contiguous-IOVA requirements, and whether memory must be preallocated before a real-time path.
+
+Rules:
+1. Use kmalloc()/kmem_cache for CPU-only metadata; use dma_pool or the appropriate coherent DMA API for small device-visible descriptors.
+2. Use dma_map_single()/dma_map_sg() or the appropriate DMA API for streaming payloads. Honor the returned DMA address and direction.
+3. Do not use virt_to_phys(), page_to_phys() or GFP_DMA as a substitute for the DMA API.
+4. Avoid large high-order allocations unless hardware truly requires contiguous physical pages. Prefer SG or IOMMU-backed mappings when supported.
+5. Preallocate/map audio/DSP buffers before stream start. Do not allocate in a hard IRQ or PCM period callback.
+6. On stop, timeout, reset and remove, stop the bus master, drain descriptors, synchronize IRQ/work and only then unmap/free.
+7. Record allocation order, GFP flags, NUMA node, DMA mask, IOVA, mapping direction and teardown state.
+8. Test low-memory and fragmentation failure paths; -ENOMEM must not leave a partially programmed DMA engine or stale descriptor.
+
+See [Lesson 12](lessons/00-foundations/lesson-12-page-allocator-internals-buddy-pcp-slub-compaction.md).
