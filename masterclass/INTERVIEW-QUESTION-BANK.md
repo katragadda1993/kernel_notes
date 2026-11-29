@@ -486,3 +486,37 @@ Answer checkpoint: Trace period IRQ, snd_pcm_period_elapsed(), sched_wakeup and 
 
 **216. [Staff | Architecture/trade-off] Design scheduling for a periodic audio host thread that refills a DMA ring. Compare fair scheduling, SCHED_FIFO/RR and SCHED_DEADLINE.**  
 Answer checkpoint: Start with measured execution time, period, buffer slack and worst-case latency. Fair scheduling offers proportional sharing but no hard deadline. FIFO/RR can reduce contention but may starve kernel/IRQ workers if priorities are wrong. Deadline reservations model runtime/deadline/period but require admission and accurate budgets. Also account for IRQ affinity, CPU capacity, power-state exit, firmware/codec timing and recovery behavior.
+
+
+## 19. Lesson 10 — Virtual memory, address spaces and page faults (Questions 217–226)
+
+**217. [Beginner | Fundamentals] What is the difference between a VMA and a present page-table entry?**  
+Answer checkpoint: A VMA describes a half-open virtual range and its backing/permission policy. A PTE (or higher-level huge mapping) describes an actual translation and access attributes. A VMA can exist while pages remain nonresident and have no present PTE.
+
+**218. [Beginner | Fundamentals] Why is a TLB miss not necessarily a page fault?**  
+Answer checkpoint: A TLB miss can trigger a hardware page-table walk. If the walk finds a valid mapping, hardware fills the TLB and execution continues. A page fault/translation exception occurs when the mapping is absent, malformed or the access violates permissions.
+
+**219. [Intermediate | Fundamentals] What does mm_struct own, and why can multiple tasks share it?**  
+Answer checkpoint: It describes an address space, including the page-table root, VMA index, mmap_lock and accounting. Threads created with CLONE_VM share the same mm; fork normally creates a new mm whose pages can initially be shared via COW.
+
+**220. [Intermediate | Fundamentals] Explain demand-zero allocation and copy-on-write.**  
+Answer checkpoint: An anonymous VMA can be created without allocating every backing page. First access faults and the kernel may map a zero page or allocate a zero-filled folio. After fork, eligible pages are shared read-only; a write fault lets the kernel reuse an exclusive page or copy it for the writer.
+
+**221. [Intermediate | Source/API] Trace an x86-64 user write fault from do_user_addr_fault() to the architecture-independent MM core.**  
+Answer checkpoint: The exception path captures CR2/error-code information, validates user access, obtains a stable VMA through the VMA-lock fast path or mmap-lock fallback, and calls handle_mm_fault(). The core walks/allocates page-table levels and resolves the PTE/huge-page case.
+
+**222. [Advanced | Source/API] What does do_wp_page() decide, and when does it call wp_page_copy()?**  
+Answer checkpoint: It handles write-protection faults. For a private mapping it checks whether the anonymous folio can be safely reused exclusively; if not, it takes a reference and invokes the copy path to create a private writable page. Shared mappings follow a different path and should not be COW-copied as private data.
+
+**223. [Advanced | Source/API] Why are mmap_lock, VMA locks, rmap locks and page-table locks not interchangeable?**  
+Answer checkpoint: They stabilize different layers: address-space/VMA metadata, a particular VMA, reverse mappings from folios to VMAs, and page-table entries. Correct fault, reclaim, migration and unmap paths acquire the relevant locks in documented order and maintain references.
+
+**224. [Intermediate | Debugging] A process gets SIGBUS after truncating a file that it has mmap()ed. How do you investigate?**  
+Answer checkpoint: Identify the faulting address and VMA/file offset, compare the access with the current file size and filesystem/device errors, and inspect the mapping's backing fault path. Do not assume every mapped-file fault failure is SIGSEGV; SIGBUS can represent an invalid backing-store page.
+
+**225. [Advanced | Debugging] A PCIe device reports IOMMU faults after userspace unmaps a buffer. Design the ownership audit.**  
+Answer checkpoint: Validate the range, pin user pages for the required DMA lifetime, build/map the SG list with the DMA API, submit descriptors only after mapping, stop and drain DMA before unmapping and unpinning, and handle process exit, timeout, cancellation and reset. The CPU virtual address and device IOVA are separate.
+
+**226. [Staff | Architecture/trade-off] Design a safe mmap() interface for an audio DMA ring that must survive file-descriptor close and device hot-unplug.**  
+Answer checkpoint: Choose the correct coherent-buffer or I/O mapping helper and VMA attributes; maintain a reference for each VMA through vm_ops open/close; prevent new mappings during removal; stop DMA and synchronize callbacks; keep backing state valid until the last VMA closes; and never rely on devm alone for mappings that outlive remove(). Include cache-coherency, IOMMU and permission constraints.
+
