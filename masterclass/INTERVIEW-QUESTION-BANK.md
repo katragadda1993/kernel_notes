@@ -553,3 +553,36 @@ Answer checkpoint: Inspect the OOM log constraint/task_memcg, cgroup memory.max 
 
 **236. [Staff | Architecture/trade-off] Design memory policy for a low-latency audio/DSP service in a shared cgroup. Compare larger preallocated rings, on-demand GFP_KERNEL allocation, GFP_NOWAIT fallback, memory.high and memory.max.**  
 Answer checkpoint: Quantify working set, period deadline and buffer slack. Preallocation bounds critical-path latency but increases reserved footprint. GFP_KERNEL may enter direct reclaim and violate deadlines; GFP_NOWAIT avoids direct reclaim but must have a safe failure/reserve path. memory.high provides pressure/throttling visibility and memory.max is a hard containment boundary that can cause group OOM. Include swap/writeback, DMA pinning, recovery and observability in the design.
+
+
+## 21. Lesson 12 — Page allocator, buddy, PCP, SLUB and compaction (Questions 237–246)
+
+**237. [Beginner | Fundamentals] What does allocation order 4 mean on a 4 KiB base-page system?**  
+Answer checkpoint: 16 contiguous base pages, or 64 KiB. It is a physical page-block order, not a generic byte count or slab object count.
+
+**238. [Beginner | Fundamentals] Why can an order-3 allocation fail when a zone reports 32 free pages?**  
+Answer checkpoint: Pages may be scattered, in an ineligible zone/node or in incompatible migration types. Eight contiguous pages in an eligible block are required, subject to watermarks and policy.
+
+**239. [Intermediate | Fundamentals] What is the purpose of PCP lists, and how are they different from buddy free areas?**  
+Answer checkpoint: PCP lists cache eligible free pages per CPU and batch movement to/from zone buddy lists to reduce lock contention. They are not zone->free_area[order] lists and not every order is PCP eligible.
+
+**240. [Intermediate | Fundamentals] Explain the difference between reclaim and compaction.**  
+Answer checkpoint: Reclaim tries to free pages by evicting/reclaiming contents. Compaction migrates movable pages to create larger contiguous free ranges. Pinned/unmovable pages can prevent compaction even when total free memory is substantial.
+
+**241. [Intermediate | Source/API] Trace alloc_pages() through the v7.4-rc4 page allocator fast path.**  
+Answer checkpoint: The public wrapper reaches __alloc_pages_noprof() and __alloc_frozen_pages_noprof(), prepares an allocation context and calls get_page_from_freelist(). The eligible zonelist is checked for cpuset/nodemask/watermark constraints; rmqueue() tries rmqueue_pcplist() when eligible and falls back to rmqueue_buddy().
+
+**242. [Advanced | Source/API] How does the slow path decide whether to reclaim, compact or fail?**  
+Answer checkpoint: __alloc_pages_slowpath() interprets GFP flags, order, costly-order status, __GFP_NORETRY/__GFP_RETRY_MAYFAIL, reserve policy and whether direct reclaim/compaction are allowed. It may wake kswapd, retry, reclaim, compact or enter OOM handling when permitted.
+
+**243. [Advanced | Source/API] Describe the v7.4-rc4 SLUB sheaf-and-barn design and its relationship to the page allocator.**  
+Answer checkpoint: Each CPU has main/spare/RCU-free sheaves containing object pointers; a per-NUMA-node barn batches full/empty sheaves; per-node partial slab lists manage slabs with free objects. slab_alloc_node() first tries the per-CPU sheaf path and then ___slab_alloc(), which obtains a partial or new slab. New slabs are backed by pages from the page allocator.
+
+**244. [Intermediate | Debugging] A high-order allocation fails although MemAvailable is large. What evidence do you collect?**  
+Answer checkpoint: Record order/GFP/node/nodemask/cpuset/context. Compare buddyinfo, pagetypeinfo, zone watermarks, migration types, PCP/zone constraints and compaction outcomes. Identify pinned/unmovable allocations and unnecessary contiguity requirements.
+
+**245. [Advanced | Debugging] A SLUB cache grows continuously and slab objects are occasionally corrupted. How do you separate a leak from freelist corruption?**  
+Answer checkpoint: Identify cache via slabinfo/sysfs, inspect active/total objects and cache merging, use targeted SLUB debug on a disposable system, correlate kmem alloc/free traces and page-owner evidence, and audit double-free/use-after-free, constructor assumptions, object lifetime and kmem_cache_destroy() ordering.
+
+**246. [Staff | Architecture/trade-off] Design memory allocation for a multichannel audio DMA ring and PCIe descriptor queue under memory pressure.**  
+Answer checkpoint: Separate CPU-only metadata from device-visible descriptors/payloads. Use kmem_cache/kmalloc for CPU metadata, dma_pool or coherent DMA allocation for small descriptors/rings, and streaming DMA/SG for payloads where supported. Set DMA masks, preallocate before the real-time path, avoid high-order allocations without a true contiguity requirement, and stop/drain DMA before unmap/free. Include IOMMU reachability, cache synchronization, NUMA locality, bounded -ENOMEM recovery and telemetry.
