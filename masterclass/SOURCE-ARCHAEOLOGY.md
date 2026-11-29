@@ -241,3 +241,31 @@ The [SCMI device lifetime fix 6abe8fe36b29ff51d1a42c2f338972883f4751a5](https://
 - **Documented facts:** use the linked upstream commit messages and pinned v7.4-rc4 kref/devres/workqueue documentation.
 - **Observed lab implementation:** one kref belongs to the module owner and one to delayed work; cancellation returning true means the cancel path owns the pending-work put, while a running callback owns its own put.
 - **Engineering interpretation:** memory lifetime, code lifetime, publication lifetime and device DMA ownership are independent contracts. Every one must be closed before teardown completes.
+
+
+## Lesson 08 — Execution context, IRQ ordering and device clocks
+
+### Qualcomm SoundWire IRQ/clock race — merged mainline plus follow-up review
+
+The [SoundWire Qualcomm fix](https://github.com/torvalds/linux/commit/81403a0a7d70893ca5073aad48ae0c8508ac6c1a) disables the controller IRQ before HCLK is gated and enables it after the clock is prepared on resume. The [patch discussion](https://lkml.iu.edu/2610.1/02715.html) documents the race: the interrupt thread could still clear/read status after ClockStopNow completion while runtime suspend removed the clock. The first proposal used synchronize_irq(); the revised patch used disable_irq() to close the re-entry window as well.
+
+**Follow-up review, not merged mainline at the 2026-11-29 checkpoint:** [the proposed re-arm patch](https://lkml.iu.edu/hypermail/linux/kernel/2611.3/13057.html) reports a second-order issue: keeping the controller IRQ masked for the full clock-stop interval can suppress peripheral-initiated alerts. It proposes re-arming after the clock is gated because the handler itself enables the clock before accessing registers.
+
+- **Documented fact:** the merged diff moves IRQ disable/enable around clock gating; the review thread describes the in-flight handler race.
+- **Documented proposal:** the later patch describes the lost SDCA jack-alert wake path and proposes a different re-arm point.
+- **Engineering interpretation:** synchronization must drain current users without removing the event path that is supposed to wake the device. Test both “no register access after clock-off” and “alert while clock-off” properties.
+- **Validation:** correlate IRQ entry/exit, controller clock state, runtime-PM references, ClockStopNow completion, wake IRQ and codec alert status across repeated suspend/resume and jack-event races.
+
+### DMAengine descriptor mapping and runtime-PM ownership
+
+The [DMAengine fixes merge](https://github.com/torvalds/linux/commit/bb13fcd7f4385fdf64340e5561a26bd951bc3d78) adds descriptor unmapping before Renesas DMAC descriptors are recycled/freed and balances runtime-PM references on error paths using pm_runtime_resume_and_get() and a missing put. This is a practical source-reading exercise in separating descriptor memory lifetime, DMA mapping lifetime and PM usage count.
+
+### Qualcomm GENI SPI sub-byte storage semantics
+
+The [GENI SPI fix](https://github.com/torvalds/linux/commit/946d9ed1aa021d572467a1cdcdc2991f89b788a1) was reported as hardware-reproduced data corruption for unusual bits-per-word settings. The diff centralizes FIFO packing based on the byte representation of a stored SPI word and updates RX/TX length calculations. Compare bits-per-word, bytes-per-word, FIFO width and transfer length; they are not interchangeable.
+
+### Facts versus interpretation
+
+- **Documented facts:** use the merge diffs and linked mailing-list discussion for the reported races and code changes.
+- **Observed source behavior:** inspect the v7.4-rc4 implementation separately from the later merge commit.
+- **Engineering interpretation:** a PM transition is a synchronization protocol across IRQ, register clock, firmware wake and DMA ownership—not merely a clock API call.
