@@ -40,7 +40,7 @@ The accepted range is 1–128 MiB. The program:
 Only when a user systemd manager and memory-controller delegation are available:
 
 ~~~sh
-systemd-run --user --scope \
+systemd-run --user --scope --unit=lesson11-lab \
   -p MemoryAccounting=yes \
   -p MemoryHigh=64M \
   -p MemoryMax=192M \
