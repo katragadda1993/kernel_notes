@@ -208,3 +208,40 @@ Keep these address domains separate:
 ### Audio/DSP capstone scenario
 
 An audio application mmaps a PCM ring, while an audio DSP consumes the same backing pages through a DMA/IOMMU mapping. Draw both translation paths. Define which component owns each period, what prevents page migration/free during DMA, how cache ownership is transferred on non-coherent systems, and how the VMA/device reference survives application close and device unplug.
+
+
+## Memory pressure, reclaim and DMA-backed driver behavior
+
+Complete [Lesson 11 — Page Cache, Reclaim, Swap, Memory Pressure and OOM](lessons/00-foundations/lesson-11-page-cache-reclaim-swap-memory-pressure-oom.md) before treating allocation latency as a generic scheduler or DMA problem.
+
+For each driver allocation, record:
+
+- allocation size/order, GFP mask, execution context and whether direct reclaim is permitted;
+- whether the object is reclaimable, pinned, DMA-mapped, coherent, streaming or device-private;
+- whether reclaim can enter filesystem I/O or wait on a callback that depends on the same driver;
+- which memory cgroup is charged and which memory.high/memory.max boundary applies;
+- whether latency correlates with PSI some/full, memory.events:high, pgscan_direct, pgsteal_direct, writeback or pswpin/pswpout;
+- whether a high-order allocation fails from fragmentation even when aggregate free memory appears adequate.
+
+### DMA/audio design checklist under pressure
+
+1. Preallocate period-critical descriptors, ring metadata and bounded work items during stream setup.
+2. Do not allocate with a sleepable GFP mask from hard IRQ or while holding a spinlock.
+3. Treat GFP_NOWAIT as a possible failure, not a guarantee; provide a bounded reserve or explicit error/recovery path.
+4. Keep user-page pin lifetime separate from DMA mapping lifetime. Stop and drain the device before unmapping and unpinning.
+5. Avoid long-term pins unless the device/ABI requires them; pins can block migration and reduce reclaim/compaction options.
+6. Monitor per-cgroup memory.current/stat/events/pressure rather than relying only on host MemFree.
+7. Distinguish a DMA/FIFO failure from a host period-thread delayed by direct reclaim or swap/writeback latency.
+8. Never treat page-cache folios as a substitute for the DMA API or infer a dma_addr_t from a CPU physical address.
+
+### Memory-pressure failure review
+
+For an audio XRUN or DSP command timeout under memory pressure, capture one aligned timeline containing:
+- DMA pointer and descriptor ownership transitions;
+- IRQ entry/exit and period notification;
+- task wakeup and actual scheduled execution;
+- reclaim/writeback/swap events and PSI;
+- cgroup high/max/oom event deltas;
+- firmware IPC latency and DSP-side underrun/overrun status.
+
+A rising memory.high counter with no OOM kill is already meaningful: the workload may be throttled and synchronously reclaiming. A memcg OOM can occur while the host still has available RAM. Do not tune swappiness or OOM sysctls before identifying the failing boundary.
