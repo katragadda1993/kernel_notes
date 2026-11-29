@@ -618,7 +618,8 @@ Answer checkpoints: [Interview question bank](../../INTERVIEW-QUESTION-BANK.md),
 
 All implementation links below are pinned to Linux **v7.4-rc4**.
 
-- [kernel/fork.c — copy_process()](https://github.com/torvalds/linux/blob/v7.4-rc4/kernel/fork.c#L2029-L2055)
+- [kernel/fork.c — copy_process() construction](https://github.com/torvalds/linux/blob/v7.4-rc4/kernel/fork.c#L2029-L2055)
+- [kernel/fork.c — scheduler setup and resource sharing in copy_process()](https://github.com/torvalds/linux/blob/v7.4-rc4/kernel/fork.c#L2290-L2348)
 - [kernel/fork.c — kernel_clone() and wake_up_new_task() call](https://github.com/torvalds/linux/blob/v7.4-rc4/kernel/fork.c#L2744-L2840)
 - [kernel/sched/core.c — sched_fork()](https://github.com/torvalds/linux/blob/v7.4-rc4/kernel/sched/core.c#L4877-L4910)
 - [kernel/sched/core.c — wake_up_new_task()](https://github.com/torvalds/linux/blob/v7.4-rc4/kernel/sched/core.c#L5015-L5055)
@@ -627,17 +628,21 @@ All implementation links below are pinned to Linux **v7.4-rc4**.
 - [kernel/sched/core.c — context_switch()](https://github.com/torvalds/linux/blob/v7.4-rc4/kernel/sched/core.c#L5525-L5588)
 - [kernel/exit.c — zombie state and reaping](https://github.com/torvalds/linux/blob/v7.4-rc4/kernel/exit.c#L740-L780)
 - [include/linux/sched.h — task-state definitions](https://github.com/torvalds/linux/blob/v7.4-rc4/include/linux/sched.h#L106-L152)
-- [include/linux/sched.h — task_struct and sched_entity](https://github.com/torvalds/linux/blob/v7.4-rc4/include/linux/sched.h#L573-L610)
+- [include/linux/sched.h — sched_entity](https://github.com/torvalds/linux/blob/v7.4-rc4/include/linux/sched.h#L573-L610)
+- [include/linux/sched.h — task_struct](https://github.com/torvalds/linux/blob/v7.4-rc4/include/linux/sched.h#L836-L900)
+- [kernel/sched/sched.h — scheduling-class declarations and active-class iteration](https://github.com/torvalds/linux/blob/v7.4-rc4/kernel/sched/sched.h#L2909-L2928)
 - [include/uapi/linux/sched.h — clone flags](https://github.com/torvalds/linux/blob/v7.4-rc4/include/uapi/linux/sched.h#L11-L35)
 - [include/asm-generic/vmlinux.lds.h — scheduling-class order](https://github.com/torvalds/linux/blob/v7.4-rc4/include/asm-generic/vmlinux.lds.h#L155-L164)
 - [kernel/sched/fair.c — pick_eevdf() and fair_sched_class](https://github.com/torvalds/linux/blob/v7.4-rc4/kernel/sched/fair.c#L1132-L1185)
 - [Documentation/scheduler/sched-design-CFS.rst](https://github.com/torvalds/linux/blob/v7.4-rc4/Documentation/scheduler/sched-design-CFS.rst)
 - [Documentation/scheduler/sched-eevdf.rst](https://github.com/torvalds/linux/blob/v7.4-rc4/Documentation/scheduler/sched-eevdf.rst)
-- [Linux sched_ext documentation](https://github.com/torvalds/linux/tree/v7.4-rc4/Documentation/scheduler)
+- [sched_ext documentation](https://github.com/torvalds/linux/blob/v7.4-rc4/Documentation/scheduler/sched-ext.rst)
 - [sched_ext merged fixes, 2026-11-25](https://github.com/torvalds/linux/commit/f441d24349a3fb7f0b0f8f76f05686e448fd0b10)
 - [Waitqueue bookmark cleanup, 2026-11-26](https://github.com/torvalds/linux/commit/964d54793da74d0fe3d8f3b5742590f954a21c97)
 - [BPF struct_ops BTF identity fix, 2026-11-26](https://github.com/torvalds/linux/commit/80184a7381c11eae0103f0c432e2adf6a5fd476f)
-- [fork(2), clone(2), waitpid(2) — Linux man-pages](https://man7.org/linux/man-pages/)
+- [fork(2)](https://man7.org/linux/man-pages/man2/fork.2.html)
+- [clone(2)](https://man7.org/linux/man-pages/man2/clone.2.html)
+- [waitpid(2)](https://man7.org/linux/man-pages/man2/waitpid.2.html)
 - [proc_pid_stat(5) — Linux process state reporting](https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html)
 
 ## 14. Completion criteria
