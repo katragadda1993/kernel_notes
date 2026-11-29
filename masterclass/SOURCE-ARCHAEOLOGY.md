@@ -387,3 +387,35 @@ Review exercise: identify which operations stay in the per-CPU fast path and whi
 ## Page allocator and slab maintainer routing
 
 The [November 2026 MAINTAINERS discussion](https://lore.kernel.org/linux-mm/20261101-maint-page_alloc-update-v1-0-27e8c246b13d@kernel.org/) documents dedicated page_alloc and slab allocator integration trees under the broader MM integration flow. This is a maintainer-process change, not runtime allocator behavior. Use get_maintainer.pl and current MAINTAINERS when preparing patches.
+
+
+## NUMA policy, memory hotplug and CMA: design backstory
+
+### Documented history
+
+- The v7.4-rc4 NUMA memory-policy documentation records Linux NUMA support on platforms since the 2.4 era and the current task/VMA policy support arriving in Linux 2.6 around May 2004. The original engineering problem is placement control on machines where local and remote memory have different costs.
+- The 2010 CMA patch series explains a different problem: embedded camera/video and similar devices needed large physically contiguous buffers, while permanently reserving all unused buffer memory would waste RAM. The proposed MIGRATE_CMA type allowed suitable movable/reclaimable pages to use the area while the device did not need it; those pages could be migrated out when a contiguous allocation was requested. See the [December 2010 CMA patch](https://lkml.iu.edu/hypermail/linux/kernel/1012.1/02207.html).
+- The February 2012 DMA-framework integration series describes CMA as a helper for allocating contiguous chunks and returning unused CMA memory to the system for movable use. See [CMA DMA integration](https://lkml.rescloud.iu.edu/hypermail/linux/kernel/1202.2/02800.html).
+- The memory-hotplug documentation describes capacity-on-demand, memory resizing in VMs, replacement of DIMMs/NUMA nodes and reducing energy consumption as use cases. Memory offlining is a migration/isolation operation, not just removing an entry from a memory map.
+
+### Observed Linux v7.4-rc4 implementation
+
+- In [mm/mempolicy.c](https://github.com/torvalds/linux/blob/v7.4-rc4/mm/mempolicy.c#L2286-L2355), policy_nodemask() translates the selected policy into a preferred node and/or node mask. [alloc_pages_mpol()](https://github.com/torvalds/linux/blob/v7.4-rc4/mm/mempolicy.c#L2475-L2555) passes that information into the page allocator.
+- [mm/memory_hotplug.c](https://github.com/torvalds/linux/blob/v7.4-rc4/mm/memory_hotplug.c#L1500-L1620) adds a resource, registers a node if needed, invokes architecture memory addition and creates memory-block devices. [offline_pages()](https://github.com/torvalds/linux/blob/v7.4-rc4/mm/memory_hotplug.c#L1930-L2200) disables conflicting per-CPU/LRU activity, isolates the range, migrates movable pages and rolls back isolation on failure. remove_memory() requires all memory blocks offline.
+- [mm/cma.c](https://github.com/torvalds/linux/blob/v7.4-rc4/mm/cma.c#L928-L1005) exposes cma_alloc()/cma_release(). [kernel/dma/contiguous.c](https://github.com/torvalds/linux/blob/v7.4-rc4/kernel/dma/contiguous.c#L410-L470) selects device-specific, optional per-NUMA or default CMA areas. [kernel/dma/direct.c](https://github.com/torvalds/linux/blob/v7.4-rc4/kernel/dma/direct.c#L117-L151) uses dev_to_node() in the direct allocation path and validates the physical range against coherent DMA constraints.
+- [dma_alloc_attrs()](https://github.com/torvalds/linux/blob/v7.4-rc4/kernel/dma/mapping.c#L633-L684) dispatches to direct, IOMMU or device DMA ops. Therefore CMA is not the universal path for coherent allocation; the selected DMA backend matters.
+- The DMA API documentation allows SG entries to be merged by the mapping implementation, including with an IOMMU. The returned mapped count and the original unmap count are different concepts.
+
+### Engineering interpretation
+
+NUMA, CMA and IOMMU solve different constraints:
+
+- NUMA policy is about CPU/memory locality.
+- CMA is about obtaining physically contiguous pages.
+- IOMMU is about device-visible address translation.
+- DMA masks and segment limits define what the device can actually consume.
+- Memory hot-remove is about proving that all pages in a range can be migrated/offlined safely.
+
+A driver can satisfy one constraint and still violate another. For example, a device-local page can lie above a 32-bit DMA limit; a physically contiguous CMA buffer can still be outside the device's DMA mask; an IOMMU mapping can solve addressability but does not permit the driver to keep DMA active while pages are being unpinned or removed.
+
+Review exercise: for a 32-bit PCIe engine on a multi-node machine, compare low-address CMA, DMA32 allocation, IOMMU IOVA mapping, SWIOTLB and SG descriptors. State which hardware/platform facts must be measured before choosing.
