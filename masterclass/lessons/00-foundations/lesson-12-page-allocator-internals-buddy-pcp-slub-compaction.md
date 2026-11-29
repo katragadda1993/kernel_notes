@@ -43,6 +43,15 @@
 
 A successful kmalloc() does not make an object DMA-safe.
 
+
+### Design backstory: why buddy and slab are separate
+
+The buddy algorithm is suited to page-level requests expressed as powers of two: splitting a larger block and merging a free buddy gives the allocator a structured way to manage contiguous page runs. That simplicity comes with external fragmentation and power-of-two internal waste.
+
+The slab family addresses a different problem: kernel subsystems frequently allocate many small objects whose sizes are unrelated to page orders. Keeping same-size objects in page-backed caches reduces repeated page-allocation work and object-level waste. The current SLUB source header attributes the implementation to SGI in 2007 and records later SUSE work in 2025. The v7.4-rc4 sheaf/barn design is a further evolution focused on CPU-local batching and NUMA-local sharing, not a replacement for the buddy allocator.
+
+Sources: [SLUB source history/header](https://github.com/torvalds/linux/blob/v7.4-rc4/mm/slub.c#L1-L35), [sheaf/barn integration](https://github.com/torvalds/linux/commit/7a78f7ba9f24962c8033e0152bf34a7903ff61ba).
+
 ## 2. Nodes, zones and migration types
 
 A NUMA node is a locality domain. A zone is a physical-memory range with addressability/placement constraints. A pageblock is a larger unit used by migration and compaction. A zone's free_area contains buddy blocks by order and migration type.
