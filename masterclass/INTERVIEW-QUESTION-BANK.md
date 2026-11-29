@@ -586,3 +586,36 @@ Answer checkpoint: Identify cache via slabinfo/sysfs, inspect active/total objec
 
 **246. [Staff | Architecture/trade-off] Design memory allocation for a multichannel audio DMA ring and PCIe descriptor queue under memory pressure.**  
 Answer checkpoint: Separate CPU-only metadata from device-visible descriptors/payloads. Use kmem_cache/kmalloc for CPU metadata, dma_pool or coherent DMA allocation for small descriptors/rings, and streaming DMA/SG for payloads where supported. Set DMA masks, preallocate before the real-time path, avoid high-order allocations without a true contiguity requirement, and stop/drain DMA before unmap/free. Include IOMMU reachability, cache synchronization, NUMA locality, bounded -ENOMEM recovery and telemetry.
+
+
+## Lesson 13 — NUMA, memory hotplug, CMA and device DMA constraints
+
+**247. [Beginner | Fundamentals] What is a NUMA node, and why can remote memory access affect performance?**  
+Answer checkpoint: A node is a CPU/memory locality domain. Remote access can have different latency and bandwidth. Inspect node distance and actual page placement; the distance value is relative, not nanoseconds. See [Lesson 13](lessons/00-foundations/lesson-13-numa-memory-policy-hotplug-cma-dma-constraints.md).
+
+**248. [Beginner | Fundamentals] Compare task memory policy, VMA memory policy and cpuset memory restrictions. Which takes precedence?**  
+Answer checkpoint: Task policy controls eligible future allocations for a task; VMA policy can override a virtual range; cpuset is an administrative allowed-node restriction and takes priority. Existing pages are not automatically relocated when a policy changes.
+
+**249. [Intermediate | Fundamentals] Compare MPOL_BIND, MPOL_PREFERRED and MPOL_INTERLEAVE.**  
+Answer checkpoint: BIND restricts eligible nodes for applicable allocation zones; PREFERRED tries one node and can fall back; INTERLEAVE distributes pages across a node mask. Allocation can still fail because of cpuset, zone, GFP or memory pressure constraints.
+
+**250. [Intermediate | Fundamentals] What is the difference between CMA and an IOMMU?**  
+Answer checkpoint: CMA supplies physically contiguous pages from a reserved/migratable area. An IOMMU translates device IOVAs to physical pages and can map scattered pages. Neither removes the need to obey DMA masks and the DMA API.
+
+**251. [Intermediate | Source/API] Trace a NUMA-policy-aware VMA allocation in Linux v7.4-rc4.**  
+Answer checkpoint: handle_mm_fault() reaches the anonymous fault/COW allocation path; vma_alloc_folio() obtains the VMA policy; alloc_pages_mpol() calls policy_nodemask() and passes a preferred node/nodemask into the page allocator. See mm/mempolicy.c and the Lesson 13 source links.
+
+**252. [Advanced | Source/API] Describe the memory hotplug add, online, offline and remove sequence. Which locks and migration operations matter?**  
+Answer checkpoint: add_memory_resource()/__add_memory_resource() add the resource and architecture mapping under device-hotplug and memory-hotplug serialization; online_pages() associates PFNs with a zone; offline_pages() isolates pageblocks and migrates movable pages under mem_hotplug_lock write mode; remove_memory() requires all memory blocks offline. get_online_mems()/put_online_mems() protect readers.
+
+**253. [Advanced | Source/API] How can dma_alloc_coherent() reach CMA in the direct DMA backend, and what still validates the device address range?**  
+Answer checkpoint: dma_alloc_attrs() dispatches to dma_direct_alloc(); the direct backend calls dma_alloc_contiguous(), which can select device-specific, per-NUMA or default CMA, then validates the physical range with dma_coherent_ok(). An IOMMU backend follows a different dispatch path. The DMA mask is not bypassed.
+
+**254. [Intermediate | Debugging] mbind() reports success, but numa_maps shows pages on an unexpected node. What do you inspect?**  
+Answer checkpoint: Confirm policy was installed before first-touch; inspect whether pages already existed, whether the mapping is MAP_SHARED file-backed, cpuset.mems.effective, the requested node mask, automatic NUMA balancing, task affinity and numa_maps policy/residency counts. Policy success does not prove every page was newly allocated there.
+
+**255. [Advanced | Debugging] A PCIe DMA engine fails only for buffers above 4 GiB or when a transfer crosses a descriptor boundary. How do you isolate it?**  
+Answer checkpoint: Verify hardware DMA width and dma_set_mask_and_coherent() result; inspect IOMMU/IOVA and dma-ranges; check coherent versus streaming mask; inspect mapped SG count, maximum segment size, segment boundary and descriptor length; check dma_mapping_error()/DMA API debug and IOMMU faults. Never truncate a CPU physical address.
+
+**256. [Staff | Architecture/trade-off] Design an audio/DSP DMA ring on a multi-node SoC that supports memory hot-remove and has a 32-bit peripheral DMA engine.**  
+Answer checkpoint: Separate CPU-only metadata, coherent descriptors and streaming payloads. Establish device NUMA locality, DMA mask and IOMMU/SG capabilities. Use CMA only for a real physical-contiguity requirement and verify addressability; otherwise prefer SG/IOMMU. Avoid unbounded long-term pins, preallocate before real-time streaming, and stop/drain DMA before unmap/unpin/free so hot-remove can migrate pages safely.
