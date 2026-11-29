@@ -4,7 +4,7 @@ Last updated: 2026-11-29
 
 ## Overall status
 
-The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/Kbuild fundamentals, source-tree/configuration/build workflow, module runtime/logging/teardown, allocation/GFP context, object lifetime, synchronization, task/process/scheduler, virtual memory/page faults, page cache/reclaim/swap/memory pressure/OOM, and page allocator/PCP/SLUB/compaction internals. A lesson is marked content-complete only when its source walkthrough, lab, debugging exercise, exercises, knowledge check and references are present. Lab validation is reported separately from content completeness.
+The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/Kbuild fundamentals, source-tree/configuration/build workflow, module runtime/logging/teardown, allocation/GFP context, object lifetime, synchronization, task/process/scheduler, virtual memory/page faults, page cache/reclaim/swap/memory pressure/OOM, page allocator/PCP/SLUB/compaction, NUMA policy, memory hotplug, CMA and device DMA constraints. A lesson is marked content-complete only when its source walkthrough, lab, debugging exercise, exercises, knowledge check and references are present. Lab validation is reported separately from content completeness.
 
 ## Lesson ledger
 
@@ -23,6 +23,7 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 | [10 — Virtual memory, address spaces, page tables and page faults](lessons/00-foundations/lesson-10-virtual-memory-address-spaces-page-tables-page-faults.md) | 3 | mm_struct, VMAs/Maple Tree, page-table hierarchy, TLB, x86/arm64 fault paths, demand-zero, COW, mprotect/munmap and CPU-MMU versus IOMMU | Complete | Userspace mmap/mincore/getrusage/fork-COW/mprotect lab built with GCC 14.2.0 and passed six consecutive runs on Linux 6.18.57 x86-64. Observed 0/2048 resident immediately after mmap, 2048/2048 after write-touch, 2048 minor-fault delta and child COW delta 1. No kernel PTE inspection or major file-backed I/O test is claimed | v7.4-rc4 |
 | [11 — Page cache, reclaim, swap, memory pressure and OOM](lessons/00-foundations/lesson-11-page-cache-reclaim-swap-memory-pressure-oom.md) | 3/13 | address_space/XArray, folios, dirty/writeback, readahead, kswapd/direct reclaim, workingset/MGLRU, swap/zswap/zram, memcg, PSI and OOM | Complete | GCC 14.2.0 userspace observer passed six 16 MiB runs on Linux 6.18.57 x86-64; observed anon/file residency and DONTNEED behavior. No real pressure, swap, PSI, memcg OOM or hardware test | v7.4-rc4 |
 | [12 — Page allocator, buddy, PCP, SLUB and compaction](lessons/00-foundations/lesson-12-page-allocator-internals-buddy-pcp-slub-compaction.md) | 3/13 | Nodes/zones, allocation orders, migration types, buddy split/coalesce, PCP lists, SLUB sheaves/barn, slow path, compaction and DMA memory choices | Complete | GCC 14.2.0 C model built with -Wall -Wextra -Werror and passed six runs. Python 3.13 observer passed syntax/JSON validation and parsed 3 zones plus 12 slab caches on Linux 6.18.57 x86-64. No real high-order allocation, pressure, compaction, SLUB debug, CMA or hardware DMA test | v7.4-rc4 |
+| [13 — NUMA, memory policy, hotplug, CMA and DMA constraints](lessons/00-foundations/lesson-13-numa-memory-policy-hotplug-cma-dma-constraints.md) | 3/13 | NUMA nodes/distances, task/VMA policies, cpuset precedence, memory add/online/offline/remove, ZONE_MOVABLE/pinning, CMA/MIGRATE_CMA, reserved memory, DMA masks, segment constraints and IOMMU/SG | Complete | GCC 14.2.0 C probe built with -Wall -Wextra -Werror; mbind to node 0 succeeded before first-touch and numa_maps reported N0=2048. Python topology observer and DMA model passed; see Lesson 13 detail. No multi-node, hotplug, CMA allocation or hardware DMA test | v7.4-rc4 |
 
 ## Coverage notes
 
@@ -141,3 +142,21 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 - /proc/pagetypeinfo and /proc/zoneinfo were available; /proc/allocinfo and page-owner debugfs stacks were unavailable.
 - The C model is educational only; it does not implement Linux's buddy allocator. The observer is a non-atomic read-only snapshot.
 - No real high-order kernel allocation under pressure, compaction, SLUB debugging, page-owner instrumentation, CMA, NUMA hardware, DMA hardware, arm64 or full v7.4-rc4 build was performed.
+
+
+## Lesson 13 lab validation detail
+
+- Build: make clean all in the Lesson 13 lab directory.
+- Compiler/runtime: GCC 14.2.0, Python 3.13.5; Linux 6.18.57 x86-64; 4 KiB pages.
+- C flags: -O2 -g -Wall -Wextra -Werror -std=c11.
+- Result: C NUMA policy probe built and ran. mbind(MPOL_BIND) to online node 0 succeeded before first touch; the 8 MiB mapping touched 2,048 pages and /proc/self/numa_maps reported bind:0 and N0=2048.
+- Read-only topology observer parsed one online node (node 0), CPU list 0-4, distance 10, 48 memory blocks and memory block size 8,000,000 bytes on this host. Sample memory blocks included valid_zones=none and DMA32.
+- The host did not expose CmaTotal/CmaFree in /proc/meminfo or CMA debugfs areas. No CMA allocation was attempted.
+- DMA model accepted a 256 KiB range below the 32-bit mask, rejected a range beginning at 4 GiB, and split the valid range into four 64 KiB segments under a modeled 64 KiB boundary and 128 KiB maximum segment size.
+- make check passed; Python syntax compilation passed; topology observer output parsed as valid JSON.
+- The topology observer is read-only. The DMA model is educational and does not invoke the kernel DMA API.
+- No multiple-node test, automatic NUMA migration test, memory hot-add/offline/remove, actual CMA allocation, IOMMU/SWIOTLB, DMA hardware, non-coherent cache, arm64 or full v7.4-rc4 kernel build was performed. Hotplug sysfs writes were deliberately not attempted.
+
+## Next lesson
+
+Lesson 14 — DMA API and IOMMU: coherent versus streaming mapping, scatter-gather, SWIOTLB, cache ownership and DMAengine.
