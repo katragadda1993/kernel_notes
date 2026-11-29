@@ -124,3 +124,31 @@ Devres resources are tied to device detach and are not reference-counted. Do not
 8. Let devres release the remaining device-bound resources after `remove()` returns.
 
 For PCIe audio/DSP designs, keep the descriptor ring, streaming payload, stream state and firmware IPC context as separate ownership objects. A stream reference must not accidentally keep a removed MMIO mapping or active DMA buffer alive.
+
+
+## Execution-context and synchronization prerequisite
+
+Complete [Lesson 08 — Execution Contexts and Synchronization](lessons/00-foundations/lesson-08-execution-contexts-synchronization.md) before implementing concurrent IRQ/DMA/firmware paths.
+
+For each callback/API, record whether it runs in process, threaded-IRQ, hard-IRQ, softirq, timer or workqueue context; whether it can sleep; which lock classes it may acquire; and which producers can run concurrently. Draw a lock-order graph rather than relying on code order intuition.
+
+### Driver context checklist
+
+- Keep a hard-IRQ primary handler minimal: identify/acknowledge the source, capture only essential state and defer sleepable work.
+- Prefer threaded IRQs or workqueues for operations that need mutexes, bus transactions, firmware IPC or waits.
+- Use mutexes for sleepable task-context configuration; use spinlocks for short non-sleeping shared-state sections.
+- Re-evaluate `spinlock_t` versus `raw_spinlock_t` under PREEMPT_RT. Do not assume `_irqsave` has identical hard-IRQ masking semantics on RT.
+- Distinguish local IRQ/BH/preemption disabling from cross-CPU mutual exclusion.
+- Use wait queues for predicates and completions for one-shot operations; publish the condition/data before waking.
+- Define CPU-to-CPU acquire/release ordering separately from DMA descriptor ordering and MMIO accessor rules.
+- On teardown, stop new producers, mask/synchronize IRQs, stop DMA, drain threaded/workqueue/timer/firmware callbacks, then release locks and state. Never wait while holding a lock required by the callback being drained.
+
+### Audio/DMA design exercise
+
+For an ALSA PCM stream, document the path from process-context hw_params/trigger through DMA descriptor submission, hard-IRQ or threaded-IRQ completion, period notification and XRUN recovery. Identify:
+1. Which state is protected by the stream mutex.
+2. Which fast-path indices/status fields require a short lock or atomic protocol.
+3. Whether the primary IRQ can touch the same state on PREEMPT_RT.
+4. Which DMA barrier/cache-sync operation transfers ownership.
+5. Which completion/wait queue represents command or drain completion.
+6. How runtime suspend prevents register access after clocks are gated while preserving required wake events.
