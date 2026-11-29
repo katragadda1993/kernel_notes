@@ -152,3 +152,31 @@ For an ALSA PCM stream, document the path from process-context hw_params/trigger
 4. Which DMA barrier/cache-sync operation transfers ownership.
 5. Which completion/wait queue represents command or drain completion.
 6. How runtime suspend prevents register access after clocks are gated while preserving required wake events.
+
+
+## Task model, scheduler and latency-sensitive driver paths
+
+Complete [Lesson 09 — Task State, Process Creation and Scheduler Fundamentals](lessons/00-foundations/lesson-09-task-state-process-creation-scheduler-fundamentals.md) before designing a driver that blocks, wakes workers or depends on bounded host-side response time.
+
+For every driver task/thread, document:
+
+- whether it is a userspace process, kernel thread, threaded IRQ or workqueue worker;
+- which resources it shares with other tasks and who owns each task_struct/device reference;
+- the wait predicate and the event that changes it;
+- whether the task can sleep, which wait/completion API it uses and how signals/timeouts are handled;
+- the wakeup producer, IRQ/firmware/DMA completion source and the tracepoint used to correlate wakeup with actual execution;
+- CPU affinity, cpuset/cgroup constraints, scheduling policy and priority;
+- teardown ordering so no producer can wake a task after its state or device resources are freed.
+
+### Audio DMA scheduling exercise
+
+For an ALSA PCM stream, distinguish the hardware DMA schedule from the Linux host-task schedule:
+
+1. DMA consumes descriptors and moves samples independently once ownership is transferred.
+2. A period interrupt or completion path updates ALSA state and wakes a userspace waiter or kernel worker.
+3. The waiter becomes runnable, is placed on a runqueue and eventually executes.
+4. The host refills/submits the next period before buffer slack is exhausted.
+
+Measure DMA pointer progress, IRQ-to-wakeup latency, wakeup-to-run latency and refill execution time separately. A host scheduling delay can cause XRUN even while the DMA engine is operating correctly. Conversely, a FIFO underflow with the host thread running on time points toward a hardware/data-path problem.
+
+Do not solve every latency issue by assigning SCHED_FIFO. Prove the worst-case execution budget, account for IRQ/thread priorities and ensure the selected policy cannot starve recovery, firmware IPC or other system work.
