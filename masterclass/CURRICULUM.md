@@ -203,10 +203,12 @@ Break stages into focused 45–90 minute lessons. A lesson is complete only when
 2. SMP boot, CPU hotplug, topology, NUMA and cache locality
 3. TLB shootdowns, page-table locking and memory barriers
 4. Buddy allocator, SLUB internals, reclaim, compaction and huge pages
-5. Memory pressure, OOM, page migration and working-set behavior
+5. Page cache/folios, dirty/writeback, readahead, reclaim, workingset/MGLRU, swap, memcg/PSI and OOM
 6. Early boot, initcalls, linker sections and initramfs handoff
 7. Boot-time failures, early console and panic triage
 Lab: trace a page fault and allocation path on a pinned kernel revision.
+
+Completed foundation lessons: [Lesson 10 — Virtual Memory, Address Spaces, Page Tables and Page Faults](lessons/00-foundations/lesson-10-virtual-memory-address-spaces-page-tables-page-faults.md); [Lesson 11 — Page Cache, Reclaim, Swap, Memory Pressure and OOM](lessons/00-foundations/lesson-11-page-cache-reclaim-swap-memory-pressure-oom.md).
 
 ## Stage 14 — Firmware and heterogeneous SoC integration
 1. remoteproc lifecycle, firmware loading and crash recovery
@@ -239,7 +241,7 @@ Lab: trace a virtio or VFIO data path in a VM.
 
 ## Stage 17 — VFS, filesystems, storage and advanced networking
 1. VFS operation tables, inode/dentry lifetime and mount namespaces
-2. Page cache, writeback, direct I/O and filesystem consistency
+2. VFS/page-cache integration, writeback, direct I/O and filesystem consistency
 3. Block multiqueue, blk-mq scheduling and NVMe queue lifecycle
 4. TCP/IP receive/transmit paths, NAPI and SKB lifetime
 5. XDP, AF_XDP, zero-copy and NIC queue scaling
