@@ -637,3 +637,60 @@ The newest five commits in the GitHub torvalds/linux mainline listing were inspe
 - **Firmware/MMIO attributes are part of memory correctness:** EFI runtime MMIO must use architecture-appropriate device attributes; CPU page allocator placement alone does not define safe device/firmware access.
 
 These are selected recent fixes, not a statistical claim that the entire kernel is trending in only these directions. The 11:19-to-12:16 interval itself still has no newer mainline merge.
+
+
+## Checkpoint — 2026-11-29 13:16 IST (Lesson 13: NUMA, hotplug, CMA and DMA constraints)
+
+### Release and integration state
+
+The [kernel.org release index](https://cdn.kernel.org/) was checked at 13:16 IST:
+
+- Mainline: **7.4-rc4**, dated 2026-11-22.
+- Latest stable: **7.3.6**, dated 2026-11-23.
+- Stable 7.2.15 is marked EOL.
+- Listed LTS releases: **6.18.65**, **6.12.119**, **6.6.163**, **6.1.193**, **5.15.226** and **5.10.275**, dated 2026-11-23.
+- Latest listed linux-next: **next-20261127**, dated 2026-11-27. No newer snapshot or independently verified linux-next object hash was available in this check.
+
+### Mainline merge delta since the 12:16 IST checkpoint
+
+The GitHub torvalds/linux commit listing was queried again, sorted by committer date. Its newest visible merge is still [4f069ab1ec243e6b60dc438772905855c60774e8](https://github.com/torvalds/linux/commit/4f069ab1ec243e6b60dc438772905855c60774e8), the SCSI fixes pull timestamped 2026-11-29 04:50:44 UTC (10:20:44 IST).
+
+**No newer mainline commit or release delta was visible between 12:16 and 13:16 IST.** This is a no-material-delta interval, not a claim that upstream development stopped.
+
+### Relevant recent merged-mainline changes carried forward
+
+These changes were already present in the 12:16 checkpoint; they are included here only because they remain useful context for the current memory/device lesson.
+
+1. **DMAengine fixes — [bb13fcd7f438](https://github.com/torvalds/linux/commit/bb13fcd7f4385fdf64340e5561a26bd951bc3d78), merged 2026-11-28 16:51:41 UTC.** The DMAengine fixes pull includes descriptor unmap/lifetime and runtime-PM reference-accounting fixes. Driver impact: descriptor ownership and device/runtime-PM lifetime must remain balanced through completion, termination and teardown. Validate partial submission, terminate_async/synchronize ordering, runtime suspend and error unwind.
+2. **IOMMU fixes — [8c8611425a36](https://github.com/torvalds/linux/commit/8c8611425a367d250339cdb05aa898971d35abdb), merged 2026-11-27 20:23:42 UTC.** This is the v7.4-rc4 IOMMU fixes integration. Treat it as a merged subsystem pull; inspect its exact constituent commits before attributing a specific behavior change. DMA driver impact remains address translation, mapping lifetime, IOVA allocation and fault handling.
+3. **EFI memory attributes — [f93eb7cfc4bf](https://github.com/torvalds/linux/commit/f93eb7cfc4bfa5d46340f360873726e3e77f2365), merged 2026-11-28 17:23:37 UTC.** Includes RISC-V EFI runtime MMIO mapping with device attributes, alongside x86 kexec and EFI stub fixes. Impact: architecture-specific memory attributes are part of safe MMIO mapping; CPU physical placement alone does not describe device access semantics.
+4. **SoundWire IRQ/clock lifecycle — [81403a0a7d70](https://github.com/torvalds/linux/commit/81403a0a7d70893ca5073aad48ae0c8508ac6c1a), merged 2026-11-28 16:11:57 UTC.** The SoundWire fixes pull includes the Qualcomm IRQ/clock ordering correction discussed in the previous checkpoint. Driver impact: IRQ teardown and clock gating must be serialized with in-flight bus events.
+5. **SCSI/UFS RPMB lifetime — [4f069ab1ec24](https://github.com/torvalds/linux/commit/4f069ab1ec243e6b60dc438772905855c60774e8), merged 2026-11-29 10:20 IST.** The RPMB bus object is explicitly unregistered during remove/unbind and frame routing is serialized with teardown. This remains the latest visible mainline merge.
+
+No claim is made that any of these changes is newly merged after 12:16 IST.
+
+### Pull-request and mailing-list scan
+
+GitHub pull-request searches were run for NUMA, CMA, memory hotplug and DMA/IOMMU in torvalds/linux; they surfaced no matching PR results. Targeted lore.kernel.org searches for newer NUMA/hotplug/CMA/DMA discussion also returned no usable result in this run. This is a search result limitation, not proof that no proposal or discussion exists.
+
+No new linux-next or proposed/review item was promoted to merged status. Previously recorded MGLRU lock-contention RFC and mmap readahead folio-order proposal remain proposal/review evidence only.
+
+### Trend interpretation
+
+No new upstream trend is claimed for this one-hour interval. The lesson's cross-cutting engineering observations are:
+
+- **Locality and reachability are separate:** NUMA placement optimizes CPU memory locality; DMA masks and IOMMU mappings define device reachability. A local page is not automatically DMA-addressable.
+- **Contiguity and translation are separate:** CMA supplies physical contiguity; IOMMU maps device IOVAs to physical pages. SG support can reduce the need for CMA but only if the device descriptor model and DMA API mapping support it.
+- **Mobility and device ownership conflict:** long-term pins can block page migration and memory hot-remove. Drivers must stop/drain DMA before unmap/unpin/free.
+- **Lifetime remains a recurring driver review theme:** the recent DMAengine, SoundWire and UFS fixes show why descriptor completion, IRQ/clock state and subsystem-visible child objects must be serialized with teardown. This is a cross-subsystem observation, not a claim of a newly measured trend.
+
+### Validation and limitations
+
+- Upstream release status came from kernel.org.
+- Mainline history was checked through the GitHub torvalds/linux mirror. Direct git.kernel.org Git-object verification remains unavailable.
+- No new linux-next object hash, full v7.4-rc4 build, arm64 build or real IOMMU/CMA/hotplug/DMA hardware experiment was performed.
+- Lesson 13 lab passed on Linux 6.18.57 x86-64; it is a userspace NUMA probe, read-only topology observer and educational DMA constraint model. It does not test kernel memory hotplug or actual DMA hardware.
+
+### Next checkpoint
+
+Compare against mainline merge 4f069ab1ec243e6b60dc438772905855c60774e8 and linux-next next-20261127. Recheck kernel.org, Linus history, MM/IOMMU/DMAengine pulls and lore.kernel.org. Continue with **Lesson 14 — DMA API and IOMMU: Coherent vs Streaming Mapping, Scatter-Gather, SWIOTLB, Cache Ownership and DMAengine**.
