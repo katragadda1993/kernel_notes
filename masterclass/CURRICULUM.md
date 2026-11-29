@@ -208,7 +208,7 @@ Break stages into focused 45–90 minute lessons. A lesson is complete only when
 7. Boot-time failures, early console and panic triage
 Lab: trace a page fault and allocation path on a pinned kernel revision.
 
-Completed foundation lessons: [Lesson 10 — Virtual Memory, Address Spaces, Page Tables and Page Faults](lessons/00-foundations/lesson-10-virtual-memory-address-spaces-page-tables-page-faults.md); [Lesson 11 — Page Cache, Reclaim, Swap, Memory Pressure and OOM](lessons/00-foundations/lesson-11-page-cache-reclaim-swap-memory-pressure-oom.md).
+Completed foundation lessons: [Lesson 10 — Virtual Memory, Address Spaces, Page Tables and Page Faults](lessons/00-foundations/lesson-10-virtual-memory-address-spaces-page-tables-page-faults.md); [Lesson 11 — Page Cache, Reclaim, Swap, Memory Pressure and OOM](lessons/00-foundations/lesson-11-page-cache-reclaim-swap-memory-pressure-oom.md); [Lesson 12 — Page Allocator Internals, Buddy Allocation, Per-CPU Page Lists, SLUB and Compaction](lessons/00-foundations/lesson-12-page-allocator-internals-buddy-pcp-slub-compaction.md).
 
 ## Stage 14 — Firmware and heterogeneous SoC integration
 1. remoteproc lifecycle, firmware loading and crash recovery
