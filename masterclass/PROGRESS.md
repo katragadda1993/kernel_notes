@@ -20,6 +20,7 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 | [07 — Kernel object lifetime, references and error unwinding](lessons/00-foundations/lesson-07-object-lifetime-references-error-unwinding.md) | 2/4 | ERR_PTR, refcount_t/kref, device/kobject refs, devres, RCU, async callback lifetime and probe/remove unwind | Complete | External module compiled, modpost/link passed against 6.12.107+deb13-amd64; modinfo/readelf inspected. Not loaded because host runs 6.18.57. Runtime cancellation, failed-init injection, KASAN/KCSAN, lockdep, Sparse, arm64 and hardware remain unverified | v7.4-rc4 |
 | [08 — Execution contexts and synchronization](lessons/00-foundations/lesson-08-execution-contexts-synchronization.md) | 3 | Process/hard-IRQ/threaded-IRQ/softirq/workqueue contexts; mutex, spinlock/raw_spinlock, IRQ/BH exclusion, wait queues, completions, PREEMPT_RT and memory ordering | Complete | External module compiled, MODPOST/link passed with W=1 against 6.12.107+deb13-amd64; modinfo/readelf inspected. Not loaded because host runs 6.18.57. Runtime wakeup/cancellation, lockdep, sanitizers, Sparse, PREEMPT_RT, arm64 and hardware remain unverified | v7.4-rc4 |
 | [09 — Task state, process creation and scheduler fundamentals](lessons/00-foundations/lesson-09-task-state-process-creation-scheduler-fundamentals.md) | 3 | task_struct, PID/TID/TGID, task/exit states, fork/clone/clone3, TASK_NEW, wakeup, per-CPU runqueues, scheduling classes, EEVDF and context switching | Complete | Userspace lab built with GCC 14.2.0 using -O2 -g -Wall -Wextra -Werror -pthread; six consecutive runs passed and observed S/Z states, COW/MAP_SHARED and pthread TGID/TID. perf, trace-cmd, bpftrace, strace and scheduler tracefs events unavailable, so kernel scheduler trace was not run | v7.4-rc4 |
+| [10 — Virtual memory, address spaces, page tables and page faults](lessons/00-foundations/lesson-10-virtual-memory-address-spaces-page-tables-page-faults.md) | 3 | mm_struct, VMAs/Maple Tree, page-table hierarchy, TLB, x86/arm64 fault paths, demand-zero, COW, mprotect/munmap and CPU-MMU versus IOMMU | Complete | Userspace mmap/mincore/getrusage/fork-COW/mprotect lab built with GCC 14.2.0 and passed six consecutive runs on Linux 6.18.57 x86-64. Observed 0/2048 resident immediately after mmap, 2048/2048 after write-touch, 2048 minor-fault delta and child COW delta 1. No kernel PTE inspection or major file-backed I/O test is claimed | v7.4-rc4 |
 
 ## Coverage notes
 
@@ -40,7 +41,7 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 
 ## Next sequential lesson
 
-**Lesson 10 — Virtual Memory, Address Spaces, Page Tables and Page Faults:** mm_struct, VMA lifecycle, page tables, page faults, COW fault handling, TLBs and memory-management observability.
+**Lesson 11 — Page Cache, Reclaim, Swap, Memory Pressure and OOM:** page-cache folios, reclaim, workingsets, LRU generations, swap, memory cgroups, PSI, compaction and OOM diagnosis.
 
 ## Definition of done
 
@@ -100,3 +101,17 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 - Host kernel: 6.18.57, x86-64.
 - perf, trace-cmd, bpftrace, strace and mounted scheduler tracefs events were unavailable; no kernel scheduler trace or wake-to-run measurement is claimed.
 - This is a userspace semantic lab; no kernel module, full v7.4-rc4 build, arm64 test or hardware scheduler test was performed.
+
+
+## Lesson 10 lab validation detail
+
+- Build command: `make clean all` in the Lesson 10 lab directory.
+- Compiler: GCC 14.2.0; flags -O2 -g -Wall -Wextra -Werror -std=c11.
+- Host: Linux 6.18.57 x86-64; runtime page size 4096 bytes.
+- Result: build passed; six consecutive executions reached PASS.
+- Observed immediately after mmap(): mincore reported 0/2048 pages resident.
+- After writing one byte per page: mincore reported 2048/2048 resident and getrusage minor-fault delta was 2048 in the captured runs.
+- After fork(), the child write reported one minor fault in the captured runs; the parent retained its original byte, demonstrating MAP_PRIVATE COW isolation.
+- mprotect() changed the second page to read-only; the lab performed a read only and did not intentionally trigger SIGSEGV.
+- mincore() reports residency, not exact PTE contents or PFNs. getrusage() is process fault accounting and can vary across systems.
+- No kernel page-table walk, major file-backed fault, swap-in, THP, arm64, full v7.4-rc4 build or hardware test was performed.
