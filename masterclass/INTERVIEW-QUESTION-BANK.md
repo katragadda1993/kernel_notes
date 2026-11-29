@@ -420,3 +420,36 @@ Answer checkpoint: Not if the callback was running or had already completed: the
 
 **196. [Advanced | Architecture/trade-off] Design lifetime for an audio DSP device whose PCM stream can remain open while the physical device is unbound.**  
 Answer checkpoint: Separate the driver binding's devres resources from the stream/private state retained by open users. Stop new operations, mark the device dead, stop DMA and firmware access, unregister/disable callbacks, drain IRQ/work and detach the hardware. Keep the stream state alive with explicit references until each open user releases it; do not retain devm pointers or DMA buffers past detach.
+
+
+## 18. Lesson 08 — Execution contexts and synchronization (Questions 197–206)
+
+**197. [Beginner | Fundamentals] Why is “process context” not by itself proof that a function may sleep?**  
+Answer checkpoint: The task may be inside a spinlock, have preemption/interrupt state constrained, or be executing a path with atomic-context rules. Trace the complete call path and held-lock/context state before using a mutex, wait or sleepable allocation.
+
+**198. [Beginner | Fundamentals] What does `preempt_disable()` protect, and why is it not an inter-CPU lock?**  
+Answer checkpoint: It prevents the current task from being preempted on its current CPU. Another CPU can still execute concurrently, and interrupts are not automatically disabled. Use a real lock or a documented atomic/RCU protocol for shared state.
+
+**199. [Intermediate | Fundamentals] How do `spinlock_t` and `raw_spinlock_t` differ on PREEMPT_RT?**  
+Answer checkpoint: On non-RT, spinlock_t has traditional spinning semantics. On PREEMPT_RT it is implemented with an RT-mutex-based mechanism and remains preemptible; raw_spinlock_t retains strict spinning/non-preemptible semantics. Raw locks belong only in narrowly justified low-level paths.
+
+**200. [Intermediate | Fundamentals] When should a driver use a wait queue instead of a completion?**  
+Answer checkpoint: A wait queue is predicate-based and suits repeated conditions/events such as queue-not-empty or DMA-progress state. A completion represents a one-shot or counted completion event such as firmware boot or command-done. Both require correct object lifetime and associated state publication.
+
+**201. [Intermediate | Source/API] Why can `spin_lock_irqsave()` be needed in task context when an IRQ handler uses the same lock?**  
+Answer checkpoint: On a non-RT kernel it prevents a local interrupt from preempting the task while the task owns the lock and then deadlocking when the handler takes that lock. It also acquires the lock for cross-CPU exclusion. Re-evaluate the pattern for PREEMPT_RT and true hard-IRQ handlers.
+
+**202. [Intermediate | Source/API] What does pairing `smp_store_release()` with `smp_load_acquire()` guarantee?**  
+Answer checkpoint: Writes before the release are published before the flag; reads after the acquire observe data published before that flag. It establishes a CPU-to-CPU publication relation for that protocol, not DMA cache maintenance or arbitrary MMIO ordering.
+
+**203. [Advanced | Source/API] Why might a descriptor ring need `dma_wmb()` rather than only a spinlock or `smp_wmb()`?**  
+Answer checkpoint: The device is a DMA observer, not just another CPU. The DMA barrier orders descriptor fields before the ownership handoff as required by the DMA API/device protocol. The driver must still use correct mappings/cache sync and the specified MMIO doorbell accessor.
+
+**204. [Intermediate | Debugging] A driver reports “sleeping function called from invalid context” after adding a mutex. How do you investigate?**  
+Answer checkpoint: Capture the stack and trace whether the call originated in hard IRQ, softirq, timer, spinlock-held or IRQ-disabled context. Move sleepable work to a threaded IRQ/workqueue or redesign with preallocation and a minimal atomic handoff; do not blindly replace the mutex with GFP_ATOMIC/spinlocks.
+
+**205. [Advanced | Debugging] SoundWire playback intermittently fails after runtime clock stop, and a proposed IRQ re-arm change may affect peripheral wake. What do you test?**  
+Answer checkpoint: Correlate IRQ entry/exit, status clearing, ClockStopNow completion and HCLK state. Verify the merged fix drains in-flight handlers before clock gating. Separately test peripheral-initiated alerts during clock stop against the proposed re-arm behavior; keep proposed code distinct from merged mainline until verified.
+
+**206. [Advanced | Architecture/trade-off] Design synchronization for an audio DMA engine with a process-context PCM setup path, threaded IRQ, hard-IRQ primary handler, workqueue recovery and PREEMPT_RT support.**  
+Answer checkpoint: Use a sleepable mutex for stream/configuration state in task/threaded contexts; keep the hard-IRQ primary minimal and avoid sleepable locks; use a narrow raw lock or atomic handoff only for state genuinely shared with a true hard IRQ; use a short spinlock for task/thread shared fast-path state as appropriate; use a wait queue/completion for predicates/one-shot completion; define lock order, descriptor DMA barriers, PM references and teardown that stops hardware and drains every producer before freeing state.
