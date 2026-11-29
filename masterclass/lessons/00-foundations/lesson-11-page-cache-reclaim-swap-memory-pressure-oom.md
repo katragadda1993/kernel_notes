@@ -457,7 +457,7 @@ cat /sys/fs/cgroup/memory.pressure
 Optional cgroup exercise, only in a delegated cgroup v2 environment with systemd user scopes:
 
 ~~~sh
-systemd-run --user --scope \
+systemd-run --user --scope --unit=lesson11-lab \
   -p MemoryAccounting=yes \
   -p MemoryHigh=64M \
   -p MemoryMax=192M \
