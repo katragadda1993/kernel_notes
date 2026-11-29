@@ -150,6 +150,27 @@ For non-RT code sharing a lock with a hard IRQ, task context commonly disables l
 
 `disable_irq(irq)` disables the IRQ and waits for active handlers to finish. `disable_irq_nosync(irq)` does not wait for an in-flight handler. `synchronize_irq(irq)` waits for active handlers without permanently disabling the line. Do not call synchronous `disable_irq()` from that same handler; it can wait for itself.
 
+Because `disable_irq()` and `synchronize_irq()` wait for in-flight handlers, call them only from a context that may sleep (for example, a runtime-PM callback), never from hard IRQ/softirq or while holding a lock needed by the handler.
+
+### 5.4 Threaded IRQ call path
+
+A typical device-managed request is:
+
+~~~c
+ret = devm_request_threaded_irq(dev, irq,
+                                device_irq_primary,
+                                device_irq_thread,
+                                IRQF_ONESHOT,
+                                dev_name(dev), data);
+~~~
+
+- The **primary handler** runs in hard-IRQ context when it is not force-threaded: identify the interrupt, acknowledge/mask the device source as required, capture minimal state and return `IRQ_WAKE_THREAD` when deferred service is needed. It must not sleep.
+- The **thread function** runs in task context and can take a mutex or perform a sleepable bus/firmware operation, subject to its lock and IRQ constraints.
+- `IRQF_ONESHOT` keeps the interrupt line masked while the thread is active so the same interrupt is not re-entered before the threaded service completes. Device-level status/ack rules still come from the hardware specification.
+- On PREEMPT_RT, many IRQ handlers are forced-threaded; explicitly non-threaded handlers remain subject to hard-IRQ restrictions.
+
+For a DMA audio controller, the primary handler might capture/ack a period-complete status and wake the thread; the thread can inspect stream state, handle an error or notify the subsystem. If the fast path is sufficiently simple and the subsystem contract permits it, a threaded IRQ may not need a separate lengthy worker.
+
 `spin_lock_bh()` both provides lock exclusion and disables local softirq execution for the critical section. `local_bh_disable()` alone is not cross-CPU mutual exclusion.
 
 ## 6. Wait queues and completions
