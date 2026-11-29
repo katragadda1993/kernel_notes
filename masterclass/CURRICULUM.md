@@ -67,6 +67,8 @@ Lab: build a module with managed resources, asynchronous work and robust error u
 10. Races, use-after-free and reference leaks
 Lab: trace a system call and diagnose a deliberately introduced race.
 
+**Completed lesson:** [Lesson 08 — Execution Contexts and Synchronization](lessons/00-foundations/lesson-08-execution-contexts-synchronization.md) covers process, hard-IRQ, threaded-IRQ, softirq, workqueue and timer contexts; mutex/spinlock/raw-spinlock selection; IRQ/BH exclusion; wait queues and completions; PREEMPT_RT semantics; and CPU/DMA memory ordering. The lab module compiled and linked with W=1 against 6.12.107 headers and passed modinfo/readelf inspection. It was not loaded on the 6.18.57 host because the kernel/header versions differ.
+
 ## Stage 4 — Driver model and user interfaces
 1. Linux device model: device, driver, bus and class
 2. Character devices and major/minor numbers
