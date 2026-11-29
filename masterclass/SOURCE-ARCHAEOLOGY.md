@@ -327,3 +327,42 @@ The lock hierarchy matters because page faults can run concurrently with VMA rea
 5. Explain why munmap must coordinate reverse mappings and TLB invalidation before page-table/backing memory can be freed.
 
 **Classification:** historical merged-mainline implementation evolution (2022); not a new change in the 2026-11-29 checkpoint.
+
+
+## Lesson 11 — Page cache, reclaim, folio lifetime and memory pressure
+
+### Core MM fixes merged for the 7.4-rc5 development cycle
+
+- Mainline merge: [1f1b6ca3145a](https://github.com/torvalds/linux/commit/1f1b6ca3145a1179d88b0033a871e4e187da0d4e), confirmed by the [kernel pull tracker](https://lore.kernel.org/linux-mm/179580310260.1619291.6788259909947175750.pr-tracker-bot@kernel.org/).
+- **Documented maintainer rationale:** David Hildenbrand's pull message lists folio-lock deadlocks during split/migration, stale TLB/rmap ordering, MADV_FREE data-loss/stale-swap issues, device-memory migration lifetime, a failed-copy_process() mm lifetime issue, and shmem huge-shrinker/swap-write failures.
+- **Observed diff:** mm/vmscan flushes deferred writable TLB entries before unlocking a folio; shmem retains a folio when its swap write fails; MADV_FREE handling is reworked to verify exclusivity and swap state; device migration fixes hold/re-find fault folios and correct anon-rmap lifetime; failed copy_process() clears p->mm under task_lock before dropping the mm reference because perf events/BPF programs can still reach the task.
+- **Engineering interpretation:** reclaim, migration, TLB invalidation, page-table removal and filesystem writeback are one ownership protocol. A folio cannot be freed or reused while a stale writable translation, failed backing write or external reference can still reach it.
+- **Validation ideas:** stress truncate/readahead/reclaim, MADV_FREE with shared mappings, THP split/migration, device-private migration and failed fork cleanup under KASAN, lockdep, fault injection and targeted selftests.
+
+### MGLRU lock-hold time — RFC/review, not merged
+
+- Discussion: [November 27 RFC](https://lore.kernel.org/linux-mm/20261127060315.1119672-1-ridong.chen@linux.dev/), with [MGLRU maintainer response](https://lore.kernel.org/linux-mm/awnYv_mxag0b6Dny@KASONG-MC4/).
+- **Author's evidence:** in a synthetic 24-thread workload refaulting file pages from one memcg, about 40% of cycles were spent waiting for lru_lock. The proposed changes move LRU-size updates to once per zone and prefetch folio metadata outside the critical section; the reported combined result reached +21.6% reads per CPU at 24 CPUs, while the one-CPU result was +0.3%.
+- **Review evidence:** Kairui Song noted other MGLRU work in flight and questioned whether added complexity was justified relative to end-to-end gains.
+- **Classification:** RFC/review, not mainline and not released. Treat the benchmark as workload-specific evidence, not a universal MGLRU performance claim.
+
+### mmap readahead folio-order serialization — proposed patch
+
+- Discussion: [mm/readahead invalidate-lock patch](https://lore.kernel.org/linux-mm/20261127072340.73758-1-zhaogongyi@bytedance.com/) and [Jan Kara review](https://lore.kernel.org/linux-mm/pmv77fehocb557wy6vtcu2fank4uf54k42n22owpyuxxzxfgkj@46pvovh3r7jg/).
+- **Documented race:** page_cache_ra_order() read mapping_min_folio_order() before taking the shared invalidate lock. Concurrent set_blocksize() could update block size and minimum folio order under the exclusive lock, allowing mmap readahead to allocate a folio smaller than the new block size and reach a NULL dereference in the buffer-head path.
+- **Proposed correction:** take the shared invalidate lock before calculating the folio-order limits and retain it across allocation/submission. Jan Kara reviewed the fix positively.
+- **Classification:** proposed/review at this checkpoint; do not treat it as merged. Regression tests should race mmap/MAP_POPULATE/madvise readahead with block-size changes and exercise the buffer-head end-of-device path.
+
+### RPMB unregister and devres lifetime — merged mainline
+
+- Mainline merge: [4f069ab1ec24](https://github.com/torvalds/linux/commit/4f069ab1ec243e6b60dc438772905855c60774e8), November 29, 2026.
+- **Maintainer summary:** James Bottomley identified the UFS RPMB lifecycle decoupling as the largest driver fix in the SCSI pull.
+- **Observed diff:** rpmb_route_frames() serializes the route callback with a mutex and returns -ENODEV after the callback is cleared; unregister clears the callback under the mutex, then removes the device and drops the reference; documentation moves unregister from the underlying device release callback to remove/unbind.
+- **Engineering interpretation:** a subsystem-visible child object may outlive devres resources owned by the parent driver. Devres only describes the driver's managed resource lifetime; it does not automatically serialize external subsystem callbacks or child-device references.
+- **Validation ideas:** race frame routing with remove/unbind, ensure in-flight requests complete or fail deterministically, test repeated unregister and probe failure, and use KASAN/KCSAN/refcount debugging.
+
+### Evidence labels
+
+- **Merged mainline:** 1f1b6ca3145a and 4f069ab1ec24.
+- **RFC/proposed:** MGLRU lock-hold-time series and mmap readahead folio-order serialization.
+- **Engineering interpretation:** page reclaim and driver lifetime share the same fundamentals—ownership, references, lock order, I/O completion and safe teardown.
