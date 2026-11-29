@@ -388,3 +388,46 @@ The four reconciliation merges above have timestamps earlier than the previous 0
 ### Next checkpoint
 
 Compare against mainline merge 7cd8495c0f16275c4f9abe1cef09a7b5fcd6d046 and linux-next next-20261127. Recheck the official release index, mainline commit history, subsystem pulls and mailing-list reports.
+
+
+## Checkpoint 2026-11-29 08:14 IST — SoundWire, DMAengine, PHY, EFI and SPI fixes
+
+### Release and integration status
+
+- The [kernel.org release index](https://www.kernel.org/) currently lists published mainline **7.4-rc4** (2026-11-22), stable **7.3.6** (2026-11-23), and LTS **6.18.65**, **6.12.119**, **6.6.163**, **6.1.193**, **5.15.226** and **5.10.275** (2026-11-23).
+- The same index lists linux-next **next-20261127** (2026-11-27). No newer official daily snapshot was found in this check. The exact linux-next Git object/hash was not independently queried.
+- The stable-review directory shows **7.3.7-rc2** dated 2026-11-26; this is a review candidate, not a published 7.3.7 release.
+- The latest visible commit in the GitHub mirror's torvalds/linux commit search is [946d9ed1aa021d572467a1cdcdc2991f89b788a1](https://github.com/torvalds/linux/commit/946d9ed1aa021d572467a1cdcdc2991f89b788a1), committed 2026-11-28 22:04:07 UTC (2026-11-29 03:34 IST). Direct git.kernel.org tip access was not independently verified in this run.
+- The published release tag remains 7.4-rc4. The merged development pulls below include tags labelled 7.4-rc5; they are **not** evidence that a published 7.4-rc5 release exists.
+
+### Upstream briefing — changes since the 2026-11-28 09:10 IST checkpoint
+
+1. **Merged mainline development — Qualcomm SoundWire IRQ/clock ordering:** [81403a0a7d70893ca5073aad48ae0c8508ac6c1a](https://github.com/torvalds/linux/commit/81403a0a7d70893ca5073aad48ae0c8508ac6c1a), 2026-11-28 16:11:57 UTC. The Qualcomm controller now disables its IRQ before gating HCLK and enables it after the clock is prepared on resume. The [original review thread](https://lkml.iu.edu/2610.1/02715.html) documents the in-flight interrupt thread touching registers while the clock was being removed. Hardware symptoms included bus clash, parity and AUTO_ENUM_FAILED. **Follow-up proposal, not merged mainline:** [re-arm after gating](https://lkml.iu.edu/hypermail/linux/kernel/2611.3/13057.html) argues that masking the controller IRQ throughout clock stop can break peripheral-initiated wake (e.g. SDCA jack alerts). Keep the proposed wake fix separate from merged code.
+2. **Merged mainline development — PHY fixes/reverts:** [fa65df6bc62e6380fd76031fe15677c9c70c1484](https://github.com/torvalds/linux/commit/fa65df6bc62e6380fd76031fe15677c9c70c1484), 2026-11-28 16:33:57 UTC. Includes reverting a Qualcomm PCIe PHY reset-skip optimization after a real link-training regression, plus delayed-work cancellation and clock/resource fixes. The [regression discussion](https://lkml.iu.edu/hypermail/linux/kernel/2610.3/17243.html) explains why a bootloader-reported PHY-up state did not prove the full host/PHY/endpoint sequence was usable.
+3. **Merged mainline development — DMAengine error-path/lifetime fixes:** [bb13fcd7f4385fdf64340e5561a26bd951bc3d78](https://github.com/torvalds/linux/commit/bb13fcd7f4385fdf64340e5561a26bd951bc3d78), 2026-11-28 16:51:41 UTC. Renesas DMAC unmaps descriptors before recycling/freeing them and switches to pm_runtime_resume_and_get() for balanced failure semantics; STM32 MDMA drops a runtime-PM reference on an early -EBUSY path; idxd frees a minor ID on setup failure.
+4. **Merged mainline development — watchdog/PM:** [e0768fa6b6413323037e33d670de9c3a65be318c](https://github.com/torvalds/linux/commit/e0768fa6b6413323037e33d670de9c3a65be318c), 2026-11-28 17:00:05 UTC. Avoids hardware access when a watchdog is stopped, stops a running watchdog during noirq suspend and restores it on resume, and fixes clock availability in an atomic restart handler. This is a useful example of why PM callbacks and restart context have different constraints.
+5. **Merged mainline development — EFI/MMIO/cache ordering:** [f93eb7cfc4bfa5d46340f360873726e3e77f2365](https://github.com/torvalds/linux/commit/f93eb7cfc4bfa5d46340f360873726e3e77f2365), 2026-11-28 17:23:37 UTC. RISC-V EFI runtime MMIO mappings use PAGE_KERNEL_IO rather than PAGE_KERNEL; the pull also adds an arm64 zboot cache-maintenance barrier and handles stale EFI config tables across kexec. Device-memory attributes and cache barriers are separate from ordinary CPU locking.
+6. **Merged mainline development — CIFS lifetime and endianness:** [088c27249716d8484acbd2fb2bc89f301e11cba4](https://github.com/torvalds/linux/commit/088c27249716d8484acbd2fb2bc89f301e11cba4), 2026-11-28 20:52:26 UTC. Fixes a server use-after-free in reconnect teardown, charset conversions and big-endian handling.
+7. **Merged mainline development — Qualcomm GENI SPI sub-byte packing:** [946d9ed1aa021d572467a1cdcdc2991f89b788a1](https://github.com/torvalds/linux/commit/946d9ed1aa021d572467a1cdcdc2991f89b788a1), 2026-11-28 22:04:07 UTC. Hardware-reproduced corruption with unusual bits-per-word configurations was fixed by calculating FIFO packing and transfer lengths from bytes occupied per stored SPI word, and safely draining RX FIFO when no receive buffer exists.
+
+### Trend observations
+
+- **IRQ, clock and PM sequencing — recurring, high confidence:** SoundWire and watchdog fixes show that interrupt completion, register accessibility, clock state and suspend/wakeup state must be treated as one transition. The SoundWire follow-up proposal highlights the second-order risk: quiescing an IRQ must not accidentally suppress a required peripheral wake source.
+- **Ownership and failure-path balance — recurring, high confidence:** DMA descriptor unmapping, PM usage-count balancing, delayed-work cancellation and CIFS reconnect references all require explicit cleanup on every error/teardown edge.
+- **Protocol width versus memory representation — hardware-relevant:** the GENI SPI fix is a concrete reminder that bits-per-word, bytes-per-word in memory, FIFO packing and DMA length are distinct quantities. Include non-byte-aligned and sub-byte cases in driver validation.
+- **Firmware handoff state is not proof of link readiness:** the Qualcomm PHY revert shows that a reported PHY-up bit can be stale or inconsistent with the host controller's later reset sequence. Validate the complete LTSSM/link/endpoint path.
+
+### Lesson connection
+
+Lesson 08 uses the merged SoundWire IRQ/clock change as a concrete synchronization case, the proposed peripheral-wake patch as an explicitly unmerged review item, and the DMAengine fixes to reinforce descriptor and PM ownership. Source baseline remains v7.4-rc4; later development merges are analysed separately.
+
+### Validation and limitations
+
+- Mainline merge metadata and diffs were inspected through the GitHub torvalds/linux mirror. The newest visible commit is recorded above; direct git.kernel.org mainline-tip verification was unavailable.
+- kernel.org's official index supplies release and linux-next status. The exact linux-next object hash was not independently queried.
+- No claim is made that 7.4-rc5 or 7.3.7 has been released.
+- The SoundWire wake re-arm item is a proposal/review report, not a confirmed mainline merge in this checkpoint.
+
+### Next checkpoint
+
+Compare against mainline merge 946d9ed1aa021d572467a1cdcdc2991f89b788a1 and linux-next next-20261127. Recheck kernel.org, Linus mainline history, subsystem pulls and review threads. Continue the sequential curriculum with Lesson 09 — Task State, Process Creation and Scheduler Fundamentals.
