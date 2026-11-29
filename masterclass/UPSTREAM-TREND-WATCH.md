@@ -431,3 +431,48 @@ Lesson 08 uses the merged SoundWire IRQ/clock change as a concrete synchronizati
 ### Next checkpoint
 
 Compare against mainline merge 946d9ed1aa021d572467a1cdcdc2991f89b788a1 and linux-next next-20261127. Recheck kernel.org, Linus mainline history, subsystem pulls and review threads. Continue the sequential curriculum with Lesson 09 — Task State, Process Creation and Scheduler Fundamentals.
+
+
+## Checkpoint 2026-11-29 09:12 IST — Scheduler/task lifecycle and mainline reconciliation
+
+### Release and integration status
+
+- The official [kernel.org release index](https://www.kernel.org/) still lists mainline **7.4-rc4** (2026-11-22), stable **7.3.6** (2026-11-23), and LTS **6.18.65**, **6.12.119**, **6.6.163**, **6.1.193**, **5.15.226** and **5.10.275** (2026-11-23).
+- The same index still lists linux-next **next-20261127** (2026-11-27). No newer official daily snapshot was visible at this check. The exact linux-next Git object/hash was not independently queried.
+- The GitHub torvalds/linux recent-commit listing at 09:12 IST showed [3dbdc13bd4b3](https://github.com/torvalds/linux/commit/3dbdc13bd4b313b3d94c0f719378a4641a39db46) as the newest visible mainline commit. Its recorded timestamp is 2026-11-29 02:14:47 UTC (07:44:47 IST).
+- **Checkpoint reconciliation:** the previous 08:14 IST note listed 946d9ed1aa02 as the latest visible commit but did not include 3dbdc13bd4b3, even though the latter's recorded timestamp is 07:44 IST. This checkpoint corrects that omission. No mainline commit newer than 3dbdc13bd4b3 was returned by the current recent-commit listing. This is a correction to the prior checkpoint, not a claim of a post-08:14 merge.
+- No published 7.4-rc5 or 7.3.7 release is inferred from pull-request tags or stable-review candidates.
+
+### Upstream briefing
+
+1. **Merged mainline — block integrity/discard fixes:** [3dbdc13bd4b3](https://github.com/torvalds/linux/commit/3dbdc13bd4b313b3d94c0f719378a4641a39db46), 2026-11-29 02:14:47 UTC. The block pull fixes discard splitting for non-power-of-two granularities, rejects zero-length secure-discard ranges, bounces user protection-information buffers when write-side reference-tag remapping would modify caller memory, and fixes ublk selftest header selection. The PI bounce is an ownership/immutability fix: remapping must operate on a private copy rather than a user buffer mapped read-only. The discard fixes protect boundary and cache-invalidation semantics. This merge predates the previous checkpoint timestamp but was omitted there.
+2. **Merged mainline — sched_ext lifecycle races:** [f441d24349a3](https://github.com/torvalds/linux/commit/f441d24349a3fb7f0b0f8f76f05686e448fd0b10), 2026-11-25. Tejun Heo's pull describes an enable race where tasks could switch to sched_ext before static-key patching was complete, and a disable race where RT work could starve tasks falling back to fair scheduling during RCU teardown. The merge gates task routing until the core is ready, attaches fair-server bandwidth before fallback and carries ENQUEUE_RQ_SELECTED through the initial enqueue when CPU selection has already run. This is merged mainline, not merely a sched_ext proposal.
+3. **Merged mainline — waitqueue traversal cleanup:** [964d54793da7](https://github.com/torvalds/linux/commit/964d54793da74d0fe3d8f3b5742590f954a21c97), 2026-11-26. Oleg Nesterov removes obsolete list-head checks and safe-from traversal logic in __wake_up_common() after the earlier wait-bookmark mechanism had already been removed. Treat this as cleanup, not as a newly introduced wakeup semantic.
+4. **Merged mainline — BPF struct_ops type identity:** [80184a7381c1](https://github.com/torvalds/linux/commit/80184a7381c11eae0103f0c432e2adf6a5fd476f), 2026-11-26. The BPF association check now compares the BTF object as well as type ID/member index because numeric type IDs are not globally unique across modules. sched_ext and bpf_testmod callers pass the expected struct_ops type explicitly. The commit links to the [patch discussion](https://patch.msgid.link/20261125032938.670542-10-alexei.starovoitov@gmail.com).
+5. **Merged mainline — Qualcomm GENI SPI packing:** [946d9ed1aa02](https://github.com/torvalds/linux/commit/946d9ed1aa021d572467a1cdcdc2991f89b788a1), 2026-11-28. The hardware-reproduced sub-byte bits-per-word fix distinguishes logical transfer bits from the bytes occupied in memory/FIFO packing. This remains a useful reminder for DMA length and FIFO boundary tests.
+
+### Lesson 09 connection and source archaeology
+
+- The sched_ext merge is a scheduler-class lifecycle example: class selection, runqueue enqueue and static-key enable/disable must transition consistently. A task must not become runnable in a class the active scheduler core cannot yet select.
+- The waitqueue cleanup reinforces that a wakeup is a state/queue protocol. It does not mean the task executes immediately, and the waiter must always recheck its predicate.
+- The BPF struct_ops fix reinforces that numeric identifiers alone may not uniquely identify a type across module/BTF contexts.
+- The block and SPI fixes reinforce two hardware-driver lessons: user-buffer ownership must be explicit, and protocol bit width must not be confused with byte count or FIFO packing.
+
+### Trend observations
+
+- **Scheduler extensibility has lifecycle and type-safety requirements:** the sched_ext enable/disable race and BTF identity fix are two related, concrete changes. They support an engineering observation about class-transition and type-validation complexity; they are not enough by themselves to claim a broad long-term trend.
+- **Wakeup correctness is separate from execution latency:** waitqueue traversal, task-state matching, runqueue placement and eventual CPU execution are distinct stages. Measure them separately in latency-sensitive driver/audio paths.
+- **Data ownership remains a recurring driver correctness theme:** block PI bounce, DMA descriptor unmapping and runtime-PM reference balancing all require explicit ownership on success and error paths.
+- **Protocol representation boundaries need negative tests:** SPI sub-byte packing and discard non-power-of-two granularities show why non-aligned lengths, zero-length requests and boundary splits belong in validation matrices.
+
+### Validation and limitations
+
+- Release and linux-next status came from the official kernel.org index.
+- Mainline commit metadata/diffs were inspected through the GitHub torvalds/linux mirror. Direct git.kernel.org Git-object access remained unavailable (403).
+- No newer linux-next snapshot or exact linux-next object hash was independently established.
+- The sched_ext and BPF commits above are merged mainline; no proposal or linux-next-only patch is presented as released functionality.
+- No scheduler tracepoint capture was performed in the lesson authoring environment because tracefs events and perf/trace-cmd were unavailable.
+
+### Next checkpoint
+
+Compare against mainline commit 3dbdc13bd4b313b3d94c0f719378a4641a39db46 and linux-next next-20261127. Recheck kernel.org, Linus mainline history, scheduler/subsystem pulls and lore.kernel.org. Continue with Lesson 10 — Virtual Memory, Address Spaces, Page Tables and Page Faults.
