@@ -298,3 +298,32 @@ The [GENI SPI fix](https://github.com/torvalds/linux/commit/946d9ed1aa021d572467
 ### Mainline checkpoint correction
 
 The 2026-11-29 08:14 IST trend note omitted [block merge 3dbdc13bd4b3](https://github.com/torvalds/linux/commit/3dbdc13bd4b313b3d94c0f719378a4641a39db46), whose recorded timestamp was 07:44 IST. The merge includes protection-information buffer bouncing for write-side reference-tag remapping, zero-length secure-discard validation and non-power-of-two discard splitting. The omission is corrected in UPSTREAM-TREND-WATCH.md; no newer mainline commit was visible at the 09:12 IST check.
+
+
+## Maple Tree and the VMA metadata index
+
+**Question:** Why does Linux need both VMAs and page tables, and why did the VMA index move from a linked-list/red-black-tree arrangement to Maple Tree?
+
+### Evidence
+
+- In v7.4-rc4, include/linux/mm_types.h embeds struct maple_tree mm_mt in struct mm_struct. vm_area_struct stores the [vm_start, vm_end) interval, vm_page_prot, vm_flags, vm_file, vm_pgoff and optional vm_ops.
+- The architecture page-fault handlers use lock_vma_under_rcu() as an optimistic VMA lookup/stabilization path before falling back to mmap_lock-based lookup.
+- The Maple Tree is a range-oriented B-tree designed for non-overlapping ranges, iteration, gap search, cache efficiency and optional RCU-safe access. See the [kernel Maple Tree documentation](https://docs.kernel.org/6.14/core-api/maple_tree.html).
+- Commit [c9dbe82cb99db5b6029c6bc43fcf7881d3f50268](https://github.com/torvalds/linux/commit/c9dbe82cb99db5b6029c6bc43fcf7881d3f50268), dated 2022-09-27, changes dup_mmap() to use a native Maple Tree iterator and bulk node preallocation. Its commit message explains that the tree already tracked VMAs, but an older rbtree iterator was still being used to walk the list. It also records the performance reason for preallocating tree nodes.
+- The [process address documentation](https://docs.kernel.org/6.18/mm/process_addrs.html) explains mmap_lock, VMA locks, reverse-mapping locks and page-table locks as separate stabilization layers.
+
+### Interpretation
+
+The Maple Tree is an index for kernel metadata describing virtual ranges. It is not a CPU translation structure and it does not map a virtual page to a physical page. Hardware page-table walks use PGD/P4D/PUD/PMD/PTE structures. The VMA index answers which mapping policy/backing object covers an address; the page tables answer whether the address currently translates and with what access permissions.
+
+The lock hierarchy matters because page faults can run concurrently with VMA readers, mapping changes, reclaim, migration and unmap. A stable VMA pointer alone does not prove that a PTE is present or that the backing folio is pinned.
+
+### Questions for source review
+
+1. Compare mm->mm_mt with the hardware PGD root.
+2. Find lock_vma_under_rcu() in the pinned source and identify its fallback path.
+3. Follow do_user_addr_fault() to handle_mm_fault(), then __handle_mm_fault().
+4. Follow a write-protection fault into do_wp_page() and wp_page_copy().
+5. Explain why munmap must coordinate reverse mappings and TLB invalidation before page-table/backing memory can be freed.
+
+**Classification:** historical merged-mainline implementation evolution (2022); not a new change in the 2026-11-29 checkpoint.
