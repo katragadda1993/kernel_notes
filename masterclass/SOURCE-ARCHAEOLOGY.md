@@ -448,3 +448,13 @@ The [v7 patch series](https://lists.openwall.net/linux-kernel/2026/11/16/263) pr
 The [8c8611425a36 IOMMU fixes pull](https://github.com/torvalds/linux/commit/8c8611425a367d250339cdb05aa898971d35abdb), merged 2026-11-27, fixes AMD Cezanne IOMMU-v2 page-table cache visibility, VeriSilicon IOMMU runtime-PM/IRQ/TLB-resume issues and Hyper-V domain lifetime when domain deletion fails.
 
 **Engineering interpretation:** DMA correctness spans the client mapping, provider channel, device/bus/IOMMU association, IOMMU page-table cache visibility, TLB invalidation, runtime PM, descriptor completion and object teardown. A valid DMA address at submission time is not sufficient if the mapping/domain is removed before the device stops issuing requests.
+
+
+### Provenance tooling limitation — 2026-11-30
+
+The connected GitHub interface provided per-file commit history, commit messages and patch details for the DMAengine header/mapping files. The GitHub blame HTML endpoint was rejected by the connector, and direct git.kernel.org object access was unavailable. Therefore this checkpoint uses commit-history/merge-message archaeology plus the linked mailing-list review; it does **not** claim line-level git blame verification. When a local v7.4-rc5 checkout is available, validate exact line provenance with:
+
+~~~sh
+git blame -L '/dmaengine_get_dma_device/,+25' v7.4-rc5 -- include/linux/dmaengine.h
+git log --follow -- Documentation/core-api/dma-api-howto.rst
+~~~
