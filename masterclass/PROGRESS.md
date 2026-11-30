@@ -48,7 +48,7 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 
 ## Next sequential lesson
 
-**Lesson 13 — NUMA, Memory Policy, Memory Hotplug, CMA and Device DMA Constraints:** node-local allocation, zonelists, memory policies, hotplug/offline, contiguous-memory reservation, IOMMU interaction and device-specific DMA reachability.
+**Lesson 17 — Interrupt Subsystem: IRQ Domains, irqchip, Threaded IRQs, MSI/MSI-X, Affinity, Ordering and Safe Teardown.**
 
 ## Definition of done
 
@@ -189,7 +189,7 @@ Lesson 17 — Interrupt Subsystem: IRQ Domains, irqchip, Threaded IRQs, MSI/MSI-
 
 ## Lesson 16 lab validation detail
 
-- Build command: \`make -C /usr/src/linux-headers-6.12.107+deb13-amd64 M=/tmp/lesson16 W=1 modules\`.
+- Build command: `make -C /usr/src/linux-headers-6.12.107+deb13-amd64 M=/tmp/lesson16 W=1 modules`.
 - Compiler: GCC 14.2.0. Host: Linux 6.18.64 x86-64. Build headers: 6.12.107+deb13-amd64.
 - Kbuild compile, MODPOST and module link passed; no warning appeared in the captured W=1 output.
 - modinfo confirmed GPL license, description, OF alias example,lesson16-platform-demo, ACPI alias EXM0001 and 6.12.107 vermagic.
