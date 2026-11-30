@@ -749,3 +749,64 @@ Compare against mainline release commit fe6ff8d5d675 and linux-next next-2026112
 
 
 **Additional provenance limitation:** the GitHub connector exposed per-file commit history and full commit/merge messages, but rejected the GitHub /blame/ HTML endpoint; direct git.kernel.org object access was also unavailable. Line-level git blame is therefore not claimed for this checkpoint. Commit history, patch descriptions and the linked lore review were used instead.
+
+
+## Checkpoint — 2026-12-01 00:17 IST (Lesson 15: DMAengine Provider Internals)
+
+### Release and integration state
+
+The [official kernel.org index](https://www.kernel.org/) was checked at 2026-12-01 00:17 IST:
+
+- Mainline: **7.4-rc5**, published 2026-11-29.
+- Latest stable: **7.3.7**, published 2026-11-30.
+- LTS: **6.18.66** and **6.12.120**, published 2026-11-30; 6.6.163, 6.1.193, 5.15.226 and 5.10.275 remain listed from 2026-11-23.
+- Latest listed linux-next: **next-20261127** (2026-11-27). The [linux-next mirror](https://kernel.googlesource.com/pub/scm/linux/kernel/git/next/linux-next) still exposes next-20261127 as its newest dated integration branch.
+
+### Mainline merge delta since the 2026-11-30 23:15 IST checkpoint
+
+The latest visible Linus mainline mirror head remains the v7.4-rc5 release commit [fe6ff8d5d675](https://github.com/torvalds/linux/commit/fe6ff8d5d675c01793b9f051d16055dd4aa75244), already recorded in the previous checkpoint. A fresh GitHub mainline commit query did not expose a newer commit or DMAengine merge after that release checkpoint. No newer linux-next snapshot was listed. Therefore **no material new mainline merge delta** is recorded for this short interval; no commit list is manufactured.
+
+### Relevant proposed/review item added to this checkpoint
+
+**DesignWare DMA provider completion/termination serialization — proposed/review, not merged.**
+
+The [DMAengine DW v12 seven-patch series](https://lists.openwall.net/linux-kernel/2026/11/21/1223) was posted 2026-11-21 and a [virt-dma channel conversion review](https://lkml.iu.edu/hypermail/linux/kernel/2611.3/06148.html) is dated 2026-11-25. The [queued-residue patch](https://lists.openwall.net/linux-kernel/2026/11/21/1227) explains that a status query which searches only the active descriptor can report zero residue for a submitted/issued transaction that has not started.
+
+The series proposes to:
+- serialize hardware completion, error recovery and termination under a per-channel lock;
+- embed a virt_dma_chan and use common cookie/descriptor/callback ownership;
+- keep the controller tasklet for hardware events while virt-dma handles client notifications;
+- preserve software-LLP and hardware-LLP progress in the status path;
+- report full remaining bytes for queued submitted/issued descriptors;
+- preserve bus-error status and bytes not confirmed at the destination across polling and callback results.
+
+**Current source comparison:** v7.4-rc5 drivers/dma/dw/core.c still has its private channel lock and descriptor queues. The merged-mainline TI EDMA provider at v7.4-rc5 already uses virt-dma. The DW conversion remains review material; do not present it as a released feature or claim it is in linux-next without a matching branch/source check.
+
+### 3–8 item briefing
+
+No new mainline merge was identified in this checkpoint. One relevant review item is retained because it directly informs provider design and the next lesson:
+
+1. **Proposed/review — DesignWare completion/termination serialization:** v12 combines channel locking, virt-dma transaction ownership, callback draining and queued-residue reporting. The revision history shows review-driven changes to lock scope, error recovery and channel release. See the cover letter and Nov-25 review above.
+2. **Merged mainline baseline — virt-dma helper:** the v7.4-rc5 virt-dma implementation provides common submitted/issued/completed lists, cookie handling and tasklet callbacks; TI EDMA is a concrete in-tree user.
+3. **Merged mainline baseline — ALSA cyclic PCM client:** v7.4-rc5 sound/core/pcm_dmaengine.c prepares a cyclic descriptor, submits/issues it, updates software position in the period callback and derives the pointer from whole-buffer residue when the provider reports it.
+4. **No new release/integration delta:** kernel.org still lists v7.4-rc5, stable 7.3.7, LTS 6.18.66/6.12.120 and linux-next next-20261127.
+
+### Evidence-backed trend observations
+
+1. **Completion/termination serialization is a concrete provider-lifecycle concern.** The DW series has evolved through multiple revisions and maintainer reviews, repeatedly refining lock scope, error recovery, callback draining and channel release. This is evidence about this controller series, not proof that every DMAengine provider has the same defect.
+2. **Residue quality affects client-visible correctness.** A queued-cookie or cyclic-residue error can mislead ALSA's PCM pointer and produce false underrun/overrun behavior even when payload DMA is progressing.
+3. **Framework helpers do not remove hardware obligations.** virt-dma centralizes software queue/callback state, but providers must still prove controller idle, acknowledge IRQs, preserve hardware LLP state and stop peripheral request sources.
+4. **Callback context is part of the lifetime contract.** Deferred tasklet callbacks avoid invoking clients under the hardware IRQ lock, but they are atomic-context callbacks and must be synchronized before client state is freed.
+
+### Validation and limitations
+
+- Release state was checked against kernel.org and the linux-next mirror.
+- Mainline commit history was checked through the GitHub torvalds/linux mirror. Direct git.kernel.org object access was unavailable.
+- v7.4-rc5 provider documentation, DMAengine header, virt-dma implementation, TI EDMA, DesignWare DMA and ALSA PCM helper were inspected.
+- The DW v12 series was not applied or built; it remains proposed/review.
+- Lesson 15's six-run C lab is an educational userspace state-machine model. It does not run virt-dma, real IRQs, locks, DMA hardware, ALSA or IOMMU.
+- No full v7.4-rc5 build, arm64 build, Sparse, lockdep, DMA API debug, KUnit provider test or hardware audio/PCIe transfer was performed.
+
+### Next checkpoint
+
+Compare against mainline release commit fe6ff8d5d675 and linux-next next-20261127. Recheck kernel.org, Linus mainline, DMAengine/IOMMU pulls and lore.kernel.org review. Continue with **Lesson 16 — Platform Driver Model, Device Tree/ACPI Resources, MMIO, Probe Deferral and Device/Driver Binding**.
