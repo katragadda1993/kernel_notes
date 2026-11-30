@@ -746,3 +746,6 @@ The broader [DMA channel bus and FSL eDMA per-channel IOMMU v7 series](https://l
 ### Next checkpoint
 
 Compare against mainline release commit fe6ff8d5d675 and linux-next next-20261127. Recheck kernel.org, Linus mainline, DMAengine/IOMMU pulls and lore.kernel.org. Continue with **Lesson 15 — DMAengine Provider Internals, virt-dma, Cyclic DMA, Descriptor Rings, Residue and Audio PCM Integration**.
+
+
+**Additional provenance limitation:** the GitHub connector exposed per-file commit history and full commit/merge messages, but rejected the GitHub /blame/ HTML endpoint; direct git.kernel.org object access was also unavailable. Line-level git blame is therefore not claimed for this checkpoint. Commit history, patch descriptions and the linked lore review were used instead.
