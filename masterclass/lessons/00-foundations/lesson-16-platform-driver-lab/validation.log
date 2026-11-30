@@ -1,0 +1,38 @@
+Lesson 16 validation record
+Date: 2026-12-01
+Compiler: GCC 14.2.0
+Host: Linux 6.18.64 x86-64
+Build headers: /usr/src/linux-headers-6.12.107+deb13-amd64
+
+Command:
+  make -C /usr/src/linux-headers-6.12.107+deb13-amd64 M=/tmp/lesson16 W=1 modules
+
+Observed:
+  CC [M]  lesson16_platform.o
+  MODPOST
+  CC [M]  lesson16_platform.mod.o
+  CC [M]  .module-common.o
+  LD [M]  lesson16_platform.ko
+  BTF [M] lesson16_platform.ko
+
+modinfo:
+  license: GPL
+  description: Linux kernel masterclass Lesson 16 platform driver example
+  OF alias: example,lesson16-platform-demo
+  ACPI alias: EXM0001
+  vermagic: 6.12.107+deb13-amd64 SMP preempt mod_unload modversions
+
+readelf:
+  Class: ELF64
+  Type: REL (Relocatable file)
+  Machine: Advanced Micro Devices X86-64
+
+Result:
+  External module compile and metadata/ELF inspection passed with W=1.
+  No warning appeared in the captured build output.
+
+Not performed:
+  Module load/unload (host 6.18.64 does not match 6.12.107 build headers);
+  DT compilation/schema validation (dtc/dt-schema unavailable);
+  Sparse; v7.4-rc5 full build; arm64 build; QEMU boot; runtime probe;
+  MMIO/clock/reset/IRQ/PM/DMA/hardware tests.
