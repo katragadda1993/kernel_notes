@@ -688,3 +688,38 @@ Answer checkpoint: Distinguish asynchronous termination from synchronization. St
 **276. [Staff | Architecture/trade-off] Design a multi-channel DMAengine provider for audio, SPI and UART. How do you balance virt-dma reuse against hardware-specific queues and residue requirements?**  
 Answer checkpoint: Use virt-dma for common cookie/list/callback ownership only if its lock and lifecycle model fits the controller. Keep hardware LLP/descriptor state and controller-wide IRQ/reset handling explicit. Define lock ordering, callback context, residue granularity, per-channel isolation, cyclic period behavior and the stop/synchronize/remove sequence. Validate with queued-cookie status, error injection, callback/termination races, DMA API debug, KUnit and real peripheral loopback.
 
+
+
+## Lesson 16 — Platform Driver Model, Device Tree/ACPI, MMIO and Probe Deferral
+
+Cross-link: [Lesson 16](lessons/00-foundations/lesson-16-platform-driver-device-tree-acpi-mmio-probe-deferral.md)
+
+**277. [Beginner | Fundamentals] What problem does the Linux platform bus solve, and who should enumerate a platform device?**  
+Answer checkpoint: It models devices with limited bus infrastructure, common for directly addressed SoC peripherals. Firmware or platform setup enumerates the device; the driver binds later and implements probe/remove. A driver should not normally create the device it is meant to drive or guess its physical address.
+
+**278. [Beginner | Fundamentals] What is the difference between a platform_device and a platform_driver?**  
+Answer checkpoint: The device represents one enumerated hardware instance with struct device, resources and firmware-node information. The driver provides match data and callbacks. A device can remain registered across driver unbind/rebind, so device lifetime is not the same as one probe lifetime.
+
+**279. [Intermediate | Fundamentals] Explain the platform bus match order in Linux v7.4-rc5.**  
+Answer checkpoint: driver_override, OF match, ACPI match, platform_device_id table, then fallback device-name/driver-name comparison. A specific firmware match can therefore succeed even when the generated platform device name differs from the driver name.
+
+**280. [Intermediate | Fundamentals] Why is a Device Tree binding an ABI rather than a private driver configuration file?**  
+Answer checkpoint: Firmware, bootloaders and other software consume the hardware description. Compatible strings and properties must describe real hardware capabilities and stable resource relationships. Use specific compatibles, valid fallback strings and schema constraints; do not encode transient Linux implementation details.
+
+**281. [Intermediate | Source/API] Trace of_platform_populate() to the platform driver probe callback.**  
+Answer checkpoint: OF population walks available bus children, creates platform devices through of_platform_bus_create()/of_platform_device_create_pdata(), registers them with the device core, and driver attachment invokes platform_match() then platform_probe(). The platform wrapper applies OF clock defaults and attaches a PM domain before calling the driver's probe.
+
+**282. [Intermediate | Source/API] What does devm_platform_ioremap_resource() do beyond calling ioremap()?**  
+Answer checkpoint: It obtains the indexed IORESOURCE_MEM resource, reserves the region and delegates to devm_ioremap_resource() for managed mapping. It returns an __iomem token or ERR_PTR. The wrapper also allows resource flags such as IORESOURCE_MEM_NONPOSTED to select appropriate mapping behavior.
+
+**283. [Advanced | Source/API] When should a platform driver return -EPROBE_DEFER, and how does the core retry it?**  
+Answer checkpoint: Return it when a required supplier such as clock, reset, IRQ domain or power provider is not ready yet. The driver core records the device on a deferred list; successful supplier probing triggers retry work. Do not convert permanent errors or optional absence into deferral, and do not busy-wait in probe.
+
+**284. [Advanced | Debugging] A DT-described audio controller matches its driver but remains deferred because devm_clk_get() returns -EPROBE_DEFER. How do you isolate the dependency chain?**  
+Answer checkpoint: Verify the clock phandle/cell arguments and clock-names, inspect the clock provider's own probe result and parent clocks/power domains, check device-link suppliers and deferred-probe reason, and confirm the consumer propagates the error. A provider that never probes successfully cannot trigger a successful consumer retry.
+
+**285. [Advanced | Debugging] Probe succeeds on one board, but readl() returns 0xffffffff or causes a bus fault on another board. What do you inspect before changing register code?**  
+Answer checkpoint: Verify compatible specificity, translated reg/ranges, resource size and ownership, power-domain activation, clock/reset order, interconnect/firewall permissions, register offset/width/endianness and whether the block is powered. Read only a documented side-effect-free register; do not spray writes to unknown offsets.
+
+**286. [Staff | Architecture/trade-off] Design an audio platform driver shared by Device Tree and ACPI systems with a power domain, clock/reset suppliers, IRQ, DMA and firmware-shared memory. How do you keep probe and remove correct?**  
+Answer checkpoint: Use firmware match tables and common fwnode property APIs where semantics match; acquire translated resources through platform helpers; preserve -EPROBE_DEFER for unavailable suppliers; attach/resume the PM domain and sequence clock/reset according to hardware. Publish the ALSA/ASoC interface only after initialization. On remove, stop streams and peripheral requests, stop DMA, mask/ack IRQs, synchronize callbacks/firmware, unregister the subsystem, then allow devres to release mappings and power resources. Validate bind/unbind races, suspend/resume, error injection and DMA quiescence.
