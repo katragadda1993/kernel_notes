@@ -375,3 +375,53 @@ Provider review checklist:
 7. For ASoC/ALSA, validate period cadence, pointer residue, in-flight bytes, XRUN behavior, suspend/resume and hw_free/close/remove races.
 
 The Lesson 15 lab is a userspace state-machine model only. It passed six consecutive runs but is not a kernel provider, KUnit test or hardware DMA test. The DW v12 completion/termination/virt-dma series is proposed/review, not merged mainline at the 2026-12-01 checkpoint.
+
+
+## Platform-device enumeration, probe and remove lifecycle (Lesson 16)
+
+Pinned baseline: [Linux v7.4-rc5 platform driver documentation](https://github.com/torvalds/linux/blob/v7.4-rc5/Documentation/driver-api/driver-model/platform.rst).
+
+### Enumeration and matching
+- Firmware/platform code enumerates the device; the driver should not normally create its own platform_device or probe arbitrary physical addresses.
+- Device Tree population creates platform devices for appropriate bus children; ACPI enumeration may create platform devices from namespace/static-table resources.
+- platform_match() checks driver_override, OF, ACPI, platform_device_id and finally name.
+- Prefer platform_driver_register() for normal devices. platform_driver_probe() is run-once, non-hotpluggable and incompatible with deferred probe.
+
+### Probe checklist
+1. Validate the compatible/HID and match data.
+2. Acquire required clocks, regulators, resets and PM-domain dependencies; propagate -EPROBE_DEFER.
+3. Obtain MMIO through devm_platform_ioremap_resource() or its named variant.
+4. Obtain required/optional IRQs through platform_get_irq*(); never pass a negative IRQ to request_irq().
+5. Configure DMA mask and IOMMU-aware resources before publishing DMA-capable interfaces.
+6. Initialize locks/state, hardware and IRQ handling; only then register ALSA/ASoC, netdev, misc or other subsystem interfaces.
+7. Use dev_err_probe() for probe errors and deferred-probe diagnostics.
+
+### Firmware description checklist
+- Compatible strings describe hardware programming compatibility, not driver names.
+- reg ranges and parent ranges must describe the actual bus address translation.
+- interrupts/interrupts-extended, clocks, resets, power-domains, dmas, iommus and interconnects must follow their provider bindings.
+- Treat Device Tree binding properties as ABI. Validate YAML schemas and dtbs_check in a full source tree.
+- Use device_property_*()/fwnode_property_*() when a property is common to OF and ACPI; retain bus-specific resource APIs where required.
+
+### MMIO checklist
+- Keep __iomem tokens separate from ordinary pointers; use Sparse.
+- Use readl()/writel() for ordinary register accesses; document any relaxed accessor.
+- Flush posted writes with a device readback only when required by the hardware protocol.
+- Use managed resource wrappers so IORESOURCE_MEM_NONPOSTED and architecture-specific mapping rules are honored.
+
+### Remove/unbind checklist
+- Stop new subsystem requests and stream starts.
+- Stop peripheral DMA requests, bus mastering and descriptor fetch.
+- Mask/ack device interrupts; synchronize IRQ and deferred callbacks.
+- Stop firmware/shared-memory consumers and synchronize IPC callbacks.
+- Unregister subsystem interfaces and release references.
+- Only then allow devres to unmap MMIO and release clocks/resets/regulators.
+- Do not release a firmware-node reference on every driver unbind if the reference is owned by the registered device.
+
+### Source case studies
+- [Clock/power fixes merged after v7.4-rc5](https://github.com/torvalds/linux/commit/19cc08c1a6a650f8e54c0461ff198be6448f425d): Exynos clock/power dependency deferral and Qualcomm shared PCIe/USB power-domain handling.
+- [Virtio OF-node reference fix](https://github.com/torvalds/linux/commit/b31ad78b6fc87209556621f615020fc02390f005): pair the OF reference with device registration/unregistration.
+- [ACPI static IRQ mapping deferral RFC v2](https://lkml.iu.edu/hypermail/linux/kernel/2611.3/16244.html): proposed/review only, not a released platform API.
+
+### Lab evidence
+The [Lesson 16 lab](lessons/00-foundations/lesson-16-platform-driver-lab/README.md) compiles an illustrative OF/ACPI platform module with W=1 against 6.12.107 headers. It was not loaded on the 6.18.64 host; no real probe, MMIO, IRQ, PM, DMA or hardware result is claimed.
