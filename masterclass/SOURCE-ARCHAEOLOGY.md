@@ -439,7 +439,7 @@ The DMAengine provider guide records the historical progression from async_tx me
 
 ### Proposed/review design: DMA channel bus and FSL eDMA
 
-The [v7 patch series](https://lore.kernel.org/linux-iommu/20261116-edma-iommu-v3-v7-0-32794ba8efbf@nxp.com/) proposes a dedicated DMA channel bus and per-channel FSL eDMA IOMMU/DT child-node support. The Nov-17 review explains that synthetic channel devices were class devices without a bus, preventing the IOMMU core's normal bus notifier path from configuring/releasing per-channel domains. Assigning dev->bus after device_register() is unsafe because bus_add_device() already ran with no bus and bus_remove_device() can later drop an unacquired reference. Review discussion also considers a struct-device/PASID-style representation.
+The [v7 patch series](https://lists.openwall.net/linux-kernel/2026/11/16/263) proposes a dedicated DMA channel bus and per-channel FSL eDMA IOMMU/DT child-node support. The series rationale explains that synthetic channel devices were class devices without a bus, preventing the IOMMU core's normal bus notifier path from configuring/releasing per-channel domains. Assigning dev->bus after device_register() is unsafe because bus_add_device() already ran with no bus and bus_remove_device() can later drop an unacquired reference. A separate Nov-17 v6 review discusses a struct-device/PASID-style representation.
 
 **Status at 2026-11-30:** proposal/review, not merged mainline. The existence of dmaengine_get_dma_device() in v7.4-rc5 does not mean the full bus/DT series has merged.
 
