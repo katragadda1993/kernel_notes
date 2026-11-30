@@ -284,4 +284,6 @@ The curriculum is a stable foundation, not a frozen syllabus. Each run must insp
 
 **Completed lesson:** [Lesson 14 — DMA API and IOMMU: Coherent vs Streaming Mapping, Scatter-Gather, SWIOTLB, Cache Ownership and DMAengine](lessons/00-foundations/lesson-14-dma-api-iommu-coherent-streaming-sg-swiotlb-dmaengine.md) covers CPU virtual/physical versus DMA/IOVA addresses, DMA masks, coherent and streaming mappings, cache ownership, DMA barriers, SG mapped/original counts, IOMMU, SWIOTLB, DMAengine client/cyclic transfers and termination lifetime. Its GCC 14.2.0 userspace model passed six runs; no real DMA/IOMMU/SWIOTLB hardware test is claimed.
 
-**Next sequential lesson:** Lesson 15 — DMAengine Provider Internals, virt-dma, Cyclic DMA, Descriptor Rings, Residue and Audio PCM Integration.
+**Completed lesson:** [Lesson 15 — DMAengine Provider Internals, virt-dma, Cyclic DMA, Descriptor Rings, Residue and Audio PCM Integration](lessons/00-foundations/lesson-15-dmaengine-provider-internals-virt-dma-cyclic-residue-audio-pcm.md) covers provider capability registration, descriptor/cookie lifecycle, virt-dma lists and callbacks, hardware IRQ completion, queued/cyclic residue, ALSA PCM periods/pointers and safe termination/synchronization. Its GCC 14.2.0 userspace state-machine lab passed six tests and six consecutive runs; no real kernel provider, IRQ, ALSA or DMA hardware test is claimed.
+
+**Next sequential lesson:** Lesson 16 — Platform Driver Model, Device Tree/ACPI Resources, MMIO, Probe Deferral and Device/Driver Binding.
