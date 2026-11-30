@@ -347,7 +347,7 @@ See [Lesson 13 lab files](lessons/00-foundations/lesson-13-numa-memory-policy-ho
 
 Some providers can attach a separate DMA mapping device/domain to a channel. The helper dmaengine_get_dma_device() exists specifically to choose the correct mapping device. This is conditional: chan_dma_dev must be set by the provider; do not assume every channel has its own IOMMU domain.
 
-The proposed DMA channel bus/FSL eDMA per-channel IOMMU series is still review material at the 2026-11-30 checkpoint. Never assign dev->bus after device_register() as a workaround. The bus/IOMMU association must be established before registration so bus reference accounting and IOMMU probe/release notifications are balanced.
+The proposed DMA channel bus/FSL eDMA per-channel IOMMU series is still review material at the 2026-11-30 checkpoint. The submitter reports local i.MX95 bind/unbind and per-channel IOMMU tests using a local DT overlay; treat that as author-reported, not mainline CI. Include controller unbind and IOMMU-group release in the test plan. Never assign dev->bus after device_register() as a workaround. The bus/IOMMU association must be established before registration so bus reference accounting and IOMMU probe/release notifications are balanced.
 
 ### Audio/DSP validation checklist
 
