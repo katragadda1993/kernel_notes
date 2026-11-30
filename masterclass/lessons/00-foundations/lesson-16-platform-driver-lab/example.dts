@@ -1,0 +1,29 @@
+/*
+ * Schematic example only. All addresses, IRQ numbers and phandle arguments
+ * are placeholders. This is not a real hardware binding or board DTS.
+ */
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+
+/ {
+	soc {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		audio_ctrl@12340000 {
+			compatible = "example,lesson16-platform-demo";
+			reg = <0x0 0x12340000 0x0 0x1000>;
+
+			interrupt-parent = <&gic>;
+			interrupts = <GIC_SPI 123 IRQ_TYPE_LEVEL_HIGH>;
+
+			clocks = <&gcc 42>;
+			clock-names = "core";
+			resets = <&gcc 43>;
+			reset-names = "core";
+
+			status = "okay";
+		};
+	};
+};
