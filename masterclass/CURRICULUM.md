@@ -86,6 +86,8 @@ Lab: trace a system call and diagnose a deliberately introduced race.
 10. remove, shutdown and hot-unplug safety
 Lab: create a character driver and a simple platform driver.
 
+**Completed lesson:** [Lesson 16 — Platform Driver Model, Device Tree/ACPI Resources, MMIO, Probe Deferral and Device/Driver Binding](lessons/00-foundations/lesson-16-platform-driver-device-tree-acpi-mmio-probe-deferral.md) covers platform-device enumeration versus driver binding, OF/ACPI match order, resource translation, managed MMIO mapping, clocks/resets/PM domains, supplier links, -EPROBE_DEFER, devres ordering and safe unbind. Its illustrative external module compiled with W=1 against 6.12.107 headers and passed modinfo/readelf inspection; it was not loaded on the 6.18.64 host. The schematic DTS was not compiled or schema-validated because dtc/dt-schema were unavailable.
+
 ## Stage 5 — Register-level hardware programming
 1. MMIO vs port I/O; map and unmap registers
 2. readl/writel, relaxed accessors and endianness
