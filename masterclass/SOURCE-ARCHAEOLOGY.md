@@ -419,3 +419,32 @@ NUMA, CMA and IOMMU solve different constraints:
 A driver can satisfy one constraint and still violate another. For example, a device-local page can lie above a 32-bit DMA limit; a physically contiguous CMA buffer can still be outside the device's DMA mask; an IOMMU mapping can solve addressability but does not permit the driver to keep DMA active while pages are being unpinned or removed.
 
 Review exercise: for a 32-bit PCIe engine on a multi-node machine, compare low-address CMA, DMA32 allocation, IOMMU IOVA mapping, SWIOTLB and SG descriptors. State which hardware/platform facts must be measured before choosing.
+
+
+## DMA API and DMAengine: mapping semantics and per-channel device history
+
+### Documented design rationale
+
+The DMA API HOWTO explicitly distinguishes CPU virtual, CPU physical and device bus addresses. It notes that IOMMUs and host bridges can translate between the device bus address space and physical RAM, and that drivers should use the architecture/bus-independent DMA API rather than guessing physical addresses. The v7.4-rc5 DMA API HOWTO/reference are pinned in [Lesson 14](lessons/00-foundations/lesson-14-dma-api-iommu-coherent-streaming-sg-swiotlb-dmaengine.md).
+
+The DMAengine provider guide records the historical progression from async_tx memory-to-memory use toward a broader DMAengine framework that also supports peripheral slave and cyclic transfers. The provider owns channel hardware/descriptors/interrupts; the client requests a channel and supplies transfer parameters.
+
+### Merged source changes inspected
+
+- [61527d7e6998](https://github.com/torvalds/linux/commit/61527d7e6998e87b3acd04f1cd2f4d6814385051) adds dmaengine_get_provider_device() and documents why dmaengine_get_dma_device() is semantically different. The commit message states that some DMA engines provide per-channel IOMMU mapping: the provider-device helper is for finding a channel by filter, while the DMA-device helper is for DMA mapping. In most cases the values are the same, but the meanings differ.
+- [3b97a3ec4205](https://github.com/torvalds/linux/commit/3b97a3ec420542591c10db8600cf481f1038a011) adds dmaengine_chan_dev()/vchan_chan_dev() helpers instead of open-coding access to the per-channel device.
+- [6ad1b49cc30d](https://github.com/torvalds/linux/commit/6ad1b49cc30dc9bc7c06dd44241e61fe6f82c0b8) adds the chan_dev union name to clarify the distinction between dma_chan::device (provider) and dma_chan::chan_dev (per-channel sysfs/device object). The commit explicitly says the per-channel object is used by some DMAengine drivers for IOMMU mapping.
+- The v7.4-rc5 [include/linux/dmaengine.h](https://github.com/torvalds/linux/blob/v7.4-rc5/include/linux/dmaengine.h) implements dmaengine_get_dma_device(): if chan->chan_dev->chan_dma_dev is set it returns dmaengine_chan_dev(chan); otherwise it returns dmaengine_get_provider_device(chan). This is optional per-channel behavior, not a guarantee that every channel has a distinct IOMMU domain.
+- The v7.4-rc5 header uses enum dma_transfer_direction for DMAengine preparation (DMA_MEM_TO_DEV / DMA_DEV_TO_MEM), while the generic DMA mapping APIs use enum dma_data_direction (DMA_TO_DEVICE / DMA_FROM_DEVICE). Check the pinned header rather than copying signatures from an older documentation version.
+
+### Proposed/review design: DMA channel bus and FSL eDMA
+
+The [v7 patch series](https://lore.kernel.org/linux-iommu/20261116-edma-iommu-v3-v7-0-32794ba8efbf@nxp.com/) proposes a dedicated DMA channel bus and per-channel FSL eDMA IOMMU/DT child-node support. The Nov-17 review explains that synthetic channel devices were class devices without a bus, preventing the IOMMU core's normal bus notifier path from configuring/releasing per-channel domains. Assigning dev->bus after device_register() is unsafe because bus_add_device() already ran with no bus and bus_remove_device() can later drop an unacquired reference. Review discussion also considers a struct-device/PASID-style representation.
+
+**Status at 2026-11-30:** proposal/review, not merged mainline. The existence of dmaengine_get_dma_device() in v7.4-rc5 does not mean the full bus/DT series has merged.
+
+### Merged IOMMU fixes and validation implications
+
+The [8c8611425a36 IOMMU fixes pull](https://github.com/torvalds/linux/commit/8c8611425a367d250339cdb05aa898971d35abdb), merged 2026-11-27, fixes AMD Cezanne IOMMU-v2 page-table cache visibility, VeriSilicon IOMMU runtime-PM/IRQ/TLB-resume issues and Hyper-V domain lifetime when domain deletion fails.
+
+**Engineering interpretation:** DMA correctness spans the client mapping, provider channel, device/bus/IOMMU association, IOMMU page-table cache visibility, TLB invalidation, runtime PM, descriptor completion and object teardown. A valid DMA address at submission time is not sufficient if the mapping/domain is removed before the device stops issuing requests.
