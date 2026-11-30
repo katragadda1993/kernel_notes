@@ -619,3 +619,36 @@ Answer checkpoint: Verify hardware DMA width and dma_set_mask_and_coherent() res
 
 **256. [Staff | Architecture/trade-off] Design an audio/DSP DMA ring on a multi-node SoC that supports memory hot-remove and has a 32-bit peripheral DMA engine.**  
 Answer checkpoint: Separate CPU-only metadata, coherent descriptors and streaming payloads. Establish device NUMA locality, DMA mask and IOMMU/SG capabilities. Use CMA only for a real physical-contiguity requirement and verify addressability; otherwise prefer SG/IOMMU. Avoid unbounded long-term pins, preallocate before real-time streaming, and stop/drain DMA before unmap/unpin/free so hot-remove can migrate pages safely.
+
+
+## Lesson 14 — DMA API, IOMMU, SWIOTLB and DMAengine (Questions 257–266)
+
+**257. [Beginner | Fundamentals] Why are CPU virtual, CPU physical and DMA addresses different concepts?**  
+Answer checkpoint: The CPU uses virtual addresses translated by the CPU MMU; RAM has physical addresses; devices issue bus/DMA transactions. An IOMMU or host bridge can translate a device-visible IOVA/bus address to physical RAM. A dma_addr_t is opaque to the CPU and must not be dereferenced.
+
+**258. [Beginner | Fundamentals] When should a driver use dma_alloc_coherent() versus dma_map_single()/dma_map_sg()?**  
+Answer checkpoint: Coherent allocation is appropriate for device-visible control structures such as descriptor rings/mailboxes. Streaming mapping is an ownership/mapping contract for payload buffers. Coherent memory still needs ordering barriers; streaming memory needs correct direction and sync/unmap transitions.
+
+**259. [Intermediate | Fundamentals] Explain DMA_TO_DEVICE, DMA_FROM_DEVICE and DMA_BIDIRECTIONAL.**  
+Answer checkpoint: They describe data flow relative to RAM. TO_DEVICE means the device reads RAM; FROM_DEVICE means the device writes RAM; BIDIRECTIONAL is for buffers genuinely used in both directions. Choose the narrow correct direction and do not let CPU and device race ownership.
+
+**260. [Intermediate | Fundamentals] Why does dma_map_sg() return mapped_nents, while dma_unmap_sg() takes the original nents?**  
+Answer checkpoint: The DMA backend may merge input scatterlist entries into fewer device-visible segments. Program descriptors using mapped_nents and sg_dma_address()/sg_dma_len(); unmap and SG sync operations use the original input count.
+
+**261. [Intermediate | Source/API] Trace dma_map_sg() through the v7.4-rc5 generic DMA mapping layer. Which backends may handle the request?**  
+Answer checkpoint: The client calls the generic DMA API with a struct device and direction. The DMA mapping layer dispatches through device DMA ops to direct mapping, IOMMU DMA mapping or SWIOTLB bounce handling as configured. The driver must use the returned DMA segments and must not branch on an assumed backend.
+
+**262. [Advanced | Source/API] What does dmaengine_get_dma_device(chan) return, and why is it different from dmaengine_get_provider_device(chan)?**  
+Answer checkpoint: The DMA-mapping helper returns the per-channel device when chan_dma_dev is set, otherwise the provider device. The provider-device helper identifies the DMA controller for channel/provider operations. Map/unmap/sync with the DMA device associated with the channel; do not blindly use chan->device->dev.
+
+**263. [Advanced | Source/API] Why are dma_sync_single_for_cpu() and dma_wmb() not substitutes for one another?**  
+Answer checkpoint: dma_sync_* transfers cache/ownership visibility for a streaming mapping on platforms requiring it. dma_wmb()/dma_rmb() order CPU accesses to device-visible descriptor memory. Coherent descriptor rings may need barriers even though they do not need streaming cache sync.
+
+**264. [Intermediate | Debugging] A driver works on coherent x86 but corrupts receive buffers on a non-coherent ARM platform. What is your first investigation?**  
+Answer checkpoint: Verify DMA_FROM_DEVICE direction, mapping lifetime, sync_for_cpu before CPU reads and sync_for_device before device reuse. Check cache-line sharing, buffer alignment and descriptor ownership barriers. Enable DMA API debugging where available and reduce to one aligned page.
+
+**265. [Advanced | Debugging] Audio DMA works without IOMMU but faults with IOMMU enabled after runtime suspend/resume. How do you isolate it?**  
+Answer checkpoint: Check the mapping device returned by dmaengine_get_dma_device(), channel IOMMU domain/requester ID, IOVA written to the descriptor, map lifetime, TLB invalidation/resume, DMA termination and runtime-PM reference balance. Capture fault address, access type and stream/requester ID; prove the engine is quiesced before unmap.
+
+**266. [Staff | Architecture/trade-off] Design per-channel IOMMU isolation for an SoC DMA controller that feeds audio, SPI and UART clients. What device-model and teardown rules matter?**  
+Answer checkpoint: Each DMA channel needing a distinct IOMMU context must have a correctly registered struct device/bus relationship before device_register(), with firmware description of real channel resources/stream IDs and balanced IOMMU probe/release notifications. Use dmaengine_get_dma_device(chan) for mapping, preserve provider-device semantics for channel discovery, and serialize channel unbind, domain removal, outstanding DMA, IRQ/callback completion and memory unmap. Do not assign dev->bus after registration; it can unbalance bus references and cause UAF. See the Lesson 14 v7 per-channel IOMMU review, which is proposal/review evidence rather than a merged feature.
