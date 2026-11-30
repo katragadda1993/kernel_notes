@@ -250,8 +250,9 @@ The v7.4-rc5 API distinction matters:
 - For receive, map RAM with DMA_FROM_DEVICE and prepare the slave transfer with DMA_DEV_TO_MEM. For transmit, use DMA_TO_DEVICE and DMA_MEM_TO_DEV.
 - dmaengine_get_dma_device(chan) returns the device to use for DMA mapping. In v7.4-rc5 it selects the per-channel device when chan_dma_dev is set; otherwise it returns the provider device. Do not blindly map with the peripheral's dev or chan->device->dev.
 - dmaengine_prep_slave_sg() receives mapped_nents. dma_unmap_sg() still receives orig_nents.
+- Some providers hold a spinlock from successful prep until submit, so keep descriptor preparation, callback assignment and dmaengine_submit() closely paired; do not sleep or perform unrelated work in between. After dmaengine_submit(), the descriptor belongs to the provider and the client must treat its descriptor pointer as invalid.
 - dmaengine_submit() queues a descriptor and returns a cookie; dma_async_issue_pending() starts pending work.
-- Completion callbacks run in the documented DMAengine tasklet context; keep them short and non-sleeping.
+- Completion callbacks run in the documented DMAengine tasklet context; keep them short and non-sleeping. Slave/cyclic callbacks may prepare/submit the next transaction or request dmaengine_terminate_async(), so providers must drop their internal locks before invoking callbacks.
 
 Receive example (illustrative driver fragment):
 
