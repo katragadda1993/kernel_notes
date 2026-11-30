@@ -810,3 +810,61 @@ No new mainline merge was identified in this checkpoint. One relevant review ite
 ### Next checkpoint
 
 Compare against mainline release commit fe6ff8d5d675 and linux-next next-20261127. Recheck kernel.org, Linus mainline, DMAengine/IOMMU pulls and lore.kernel.org review. Continue with **Lesson 16 — Platform Driver Model, Device Tree/ACPI Resources, MMIO, Probe Deferral and Device/Driver Binding**.
+
+
+## Checkpoint — 2026-12-01 05:12 IST (Lesson 16: Platform Driver Model)
+
+### Release and integration state
+
+The [official kernel.org index](https://www.kernel.org/) was checked at 2026-12-01 05:12 IST:
+
+- Mainline release tag: **7.4-rc5**, published 2026-11-29.
+- Stable: **7.3.7**, published 2026-11-30.
+- LTS: **6.18.66** and **6.12.120**, published 2026-11-30; 6.6.163, 6.1.193, 5.15.226 and 5.10.275 remain listed from 2026-11-23.
+- Latest linux-next listed by kernel.org: **next-20261130**. The Google Gitiles branch page still displayed next-20261127 in its cached tag list; do not infer the newer tag's contents from that stale listing.
+
+### Mainline delta since the 2026-12-01 00:17 IST checkpoint
+
+The previous checkpoint compared the latest published release tag with itself and missed mainline merges already present after v7.4-rc5. This checkpoint corrects that baseline: a release tag is not the same thing as the current Linus branch head.
+
+1. **Merged mainline after v7.4-rc5 — clock/power-domain fixes:** [19cc08c1a6a6](https://github.com/torvalds/linux/commit/19cc08c1a6a650f8e54c0461ff198be6448f425d), merged 2026-11-30 21:12 UTC (2026-12-01 02:42 IST). The pull message says Qualcomm Glymur PCIe/PHY power domains now use collapse voting for shared masters; USB/USB PHY domains use retention-on to preserve configuration across suspend. Samsung Exynos changes propagate -EPROBE_DEFER from AudioSubsystem input clocks, call pm_runtime_get_sync() before using Exynos5 sub-CMU resources, and defer until the power domain is available. This is in the Linus mainline branch after the v7.4-rc5 tag; it is not in the published v7.4-rc5 release artifact.
+2. **Merged mainline before the prior checkpoint but previously omitted — virtio/vhost fixes:** [95c201c4d3b7](https://github.com/torvalds/linux/commit/95c201c4d3b78d2a1f273f40b13106a566de6272), merged 2026-11-30 17:20 UTC (22:50 IST). The earlier checkpoint failed to include it because it treated the v7.4-rc5 tag as the mainline head. Relevant subchanges:
+   - [b31ad78b6fc8](https://github.com/torvalds/linux/commit/b31ad78b6fc87209556621f615020fc02390f005) moves of_node_put() from virtio driver remove to unregister_virtio_device(). The OF-node reference is acquired for device registration, not per driver bind. Repeated unbinds previously consumed references the device did not own; unregistering a never-bound device could leak the reference.
+   - [803b45f83129](https://github.com/torvalds/linux/commit/803b45f83129f5140c84b4fa5d8614f4a36ce6b3) makes vhost-net teardown request synchronization before worker memory is freed. A tap detach can complete zerocopy skb callbacks on a different thread after vhost worker flush, so the old assumption that stopping virtqueues was sufficient did not cover all queueing producers.
+3. **Merged mainline release boundary:** v7.4-rc5 remains the latest published mainline tag in the kernel.org index. The above merges are branch commits after that tag and must not be described as included in the v7.4-rc5 release.
+4. **No newer published linux-next tag than next-20261130 was listed** by kernel.org at this checkpoint.
+
+### Proposed/review: ACPI ARM64 static-table IRQ mapping deferral
+
+The [RFC v2 0/9 series](https://lkml.iu.edu/hypermail/linux/kernel/2611.3/16244.html), posted 2026-11-30 by Lorenzo Pieralisi, remains **proposed/review**, not merged mainline or released functionality.
+
+The problem statement: ACPI static-table devices such as SMMUs, MPAM and MMIO timers can be created with GSI resources before the relevant IRQ domain exists. With GICv5 interrupt-wiring-block (IWB) domains, the controller's IRQ domain may only appear when the IWB driver probes. The RFC proposes returning -EPROBE_DEFER from acpi_register_gsi() when no matching domain exists and exposing the IRQ through standard platform_get_irq*() paths for static firmware nodes. The author reports GICv5 FVP testing with MMIO timer, SBSA watchdog and SMMUv3 IRQ routing; this is submitter-reported RFC testing, not mainline CI. The RFC must not be treated as a merged API.
+
+### 3–8 item upstream briefing
+
+1. **Merged mainline, post-rc5 — Exynos AudioSubsystem clock deferral:** propagate -EPROBE_DEFER from input clocks so the clock provider does not register a partially described mux tree.
+2. **Merged mainline, post-rc5 — Exynos sub-CMU power sequencing:** runtime-resume the device before accessing its clock-controller resources and defer until the power domain is available.
+3. **Merged mainline, post-rc5 — Qualcomm Glymur shared power domains:** use collapse voting for shared PCIe/PHY domains and retention-on for USB/PHY domains so one consumer does not destroy configuration needed by another or by resume.
+4. **Merged mainline, pre-checkpoint correction — virtio OF-node lifetime:** pair the OF-node reference with device registration/unregistration rather than driver bind/unbind.
+5. **Merged mainline, pre-checkpoint correction — vhost worker teardown:** synchronize external queueing producers as well as the worker thread before freeing worker state.
+6. **Proposed/review — ACPI static-table IRQ deferral:** a late-created IRQ domain can be a supplier dependency for a platform device; the RFC aims to make platform_get_irq*() retryable.
+7. **Release status:** mainline 7.4-rc5, stable 7.3.7, LTS 6.18.66/6.12.120 and linux-next next-20261130 remain the latest versions listed by kernel.org at the checkpoint.
+
+### Evidence-backed trend observations
+
+1. **Supplier readiness is a cross-framework probe contract.** The Exynos clock fixes and ACPI IRQ-domain RFC both show that clocks, power domains and interrupt domains can appear after consumers are enumerated. Correct -EPROBE_DEFER propagation is necessary; busy-waiting or treating every error as optional absence hides ordering defects.
+2. **Power-domain ownership is not always exclusive.** Qualcomm Glymur's collapse-voting changes document shared PCIe domains and retention requirements for USB configuration. Drivers must understand shared masters and boot-firmware state rather than assuming a consumer can unilaterally power off a block.
+3. **Firmware-node references belong to the object that acquired them.** The virtio fix moves OF-node release from driver unbind to device unregister. This is a concrete device-lifetime correction and a useful review rule for platform/firmware enumeration.
+4. **Teardown must quiesce every producer, not just the primary worker.** The vhost fix shows a detach path can queue work from an external thread after a worker flush. Platform drivers should similarly account for IRQ, DMA completion, firmware callbacks, user requests and workqueue producers.
+
+### Validation and provenance limitations
+
+- Release state was checked against kernel.org; linux-next tag status was checked against the official index and the Gitiles mirror (whose tag listing lagged the official index).
+- Mainline merge messages and diffs were inspected through the GitHub torvalds/linux mirror. Direct git.kernel.org object access was unavailable.
+- The ACPI IRQ deferral series is RFC v2 and was not applied or built.
+- Lesson 16's external module compiled with W=1 against 6.12.107 headers on a 6.18.64 host. It was not loaded. The DT example was not compiled/schema-validated because dtc/dt-schema were unavailable; Sparse was unavailable.
+- No v7.4-rc5 full build, arm64 build, QEMU boot, real probe/deferred-probe run, runtime PM, MMIO, IRQ, DMA or hardware validation was performed.
+
+### Next checkpoint
+
+Compare against the latest Linus mainline merge after 19cc08c1a6a6 and kernel.org's next listed linux-next tag. Continue with **Lesson 17 — Interrupt Subsystem: IRQ Domains, irqchip, Threaded IRQs, MSI/MSI-X, Affinity, Ordering and Safe Teardown**.
