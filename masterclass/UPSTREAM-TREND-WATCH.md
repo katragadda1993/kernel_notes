@@ -694,3 +694,55 @@ No new upstream trend is claimed for this one-hour interval. The lesson's cross-
 ### Next checkpoint
 
 Compare against mainline merge 4f069ab1ec243e6b60dc438772905855c60774e8 and linux-next next-20261127. Recheck kernel.org, Linus history, MM/IOMMU/DMAengine pulls and lore.kernel.org. Continue with **Lesson 14 — DMA API and IOMMU: Coherent vs Streaming Mapping, Scatter-Gather, SWIOTLB, Cache Ownership and DMAengine**.
+
+
+## Checkpoint — 2026-11-30 23:15 IST (Lesson 14: DMA API and IOMMU)
+
+### Release and integration state
+
+The [official kernel.org index](https://cdn.kernel.org/) was checked for this run:
+
+- Mainline: **7.4-rc5**, published 2026-11-29.
+- Latest stable: **7.3.7**, published 2026-11-30.
+- LTS: **6.18.66** and **6.12.120** published 2026-11-30; **6.6.163**, **6.1.193**, **5.15.226** and **5.10.275** remain listed from 2026-11-23.
+- Latest listed linux-next: **next-20261127** (2026-11-27). No newer snapshot was listed through 2026-11-30.
+
+The lesson is pinned to the v7.4-rc5 source tree. The official release index and the v7.4-rc5 header/docs are the version authorities; do not copy signatures from older kernel documentation without checking the pinned header.
+
+### Mainline merge/release delta since the 2026-11-29 13:16 IST checkpoint
+
+The GitHub torvalds/linux commit listing was checked through the v7.4-rc5 tag. The release commit [fe6ff8d5d675](https://github.com/torvalds/linux/commit/fe6ff8d5d675c01793b9f051d16055dd4aa75244) is timestamped 2026-11-29 22:20:14 UTC (2026-11-30 03:50:14 IST). The following are **merged mainline** changes, not linux-next or review proposals:
+
+1. **EDAC VersalNet lifetime/error handling — [2dc1ae5b4658](https://github.com/torvalds/linux/commit/2dc1ae5b46584a151fcfda5699e76bf7f6fc577f), merged 2026-11-30 03:44 IST.** Fixes a use-after-free in remove_one_mc(), device_register() error handling in init_one_mc() and rpmsg channel-info initialization/name truncation. Driver lesson: error paths and remove paths must balance device references and not free an object while asynchronous or subsystem callbacks can still reach it.
+2. **Scheduler/core-scheduling fixes — [945795c62731](https://github.com/torvalds/linux/commit/945795c627313ecb805efe6d7cfce35ecfd65787), merged 2026-11-30 03:11 IST.** Clears stale runqueue core/deadline-server picks, fixes forced-idle accounting and a TOCTOU race in CPU push-stop, and adds a core-sched forced-idle deadline-server selftest. Engineering relevance: shared scheduling state needs explicit invalidation when the chosen task changes; tests should cover forced-idle and replacement paths, not just normal selection.
+3. **perf/BPF event lifetime fixes — [2328801b3140](https://github.com/torvalds/linux/commit/2328801b31400659a9bb87d9762a213715ac1d00), merged 2026-11-30 03:08 IST.** Cancels PMU hrtimers on unregister, fixes sysfs registration races and remove_on_exec UAF, and prevents BPF programs from reading an uninitialized sample address. Driver/tooling lesson: unregister must stop asynchronous timers and readers before object release; uninitialized event fields must never become BPF-visible.
+4. **x86 urgent fixes — [2b51da20dc62](https://github.com/torvalds/linux/commit/2b51da20dc62934a4add515a59043002f2d31d96), merged 2026-11-30 03:18 IST.** Makes SafeRET robust against NMIs, fixes AMD SMCA bank lookup and applies Hygon erratum workarounds. Architecture lesson: entry/exit mitigations must be correct under asynchronous NMI arrival, not just the normal exception path.
+5. **Locking/SRCU fixes — [0aa17b8efc7e](https://github.com/torvalds/linux/commit/0aa17b8efc7e1647f1fdb897eb319476958c6364), merged 2026-11-30 02:22 IST.** Fixes __bitlock() definition, disables context analysis for __free() helpers and makes srcu_dereference_check() reader-lock checking conditional. Review lesson: cleanup annotations and lock assertions must model the actual context and reader contract.
+6. **Kernel security-reporting documentation — [a30be8b2de97](https://github.com/torvalds/linux/commit/a30be8b2de97d6430a91246d7d72e36a3696c2fd), merged 2026-11-30 01:38 IST.** Clarifies how to report security bugs, submit patch/reproducer separately, route maintainer reports and why AI-found bugs are handled publicly. This is a documentation/process change, not a new vulnerability policy inferred beyond the merged text.
+7. **KHO debugfs lifetime fix — [d89b56aeb013](https://github.com/torvalds/linux/commit/d89b56aeb013309b75f18c505f989fd966eda80f), merged 2026-11-30 01:03 IST.** Removes debugfs exposure of incoming sub-FDT data owned by previous-kernel users, because those users may have freed the memory. This is a direct example of why debugfs visibility does not extend the lifetime of externally owned memory.
+
+No new DMAengine or IOMMU merge was visible after the prior checkpoint. The most relevant already-merged DMA/IOMMU pull remains [8c8611425a36](https://github.com/torvalds/linux/commit/8c8611425a367d250339cdb05aa898971d35abdb), merged 2026-11-27: AMD Cezanne IOMMU-v2 page-table cache visibility, VeriSilicon runtime-PM/IRQ/TLB-resume fixes for RK3588 AV1 and Hyper-V domain/page-table lifetime on failed domain deletion. This is carried forward as context, not mislabeled as a new merge.
+
+### DMAengine per-channel IOMMU: precise status
+
+The v7.4-rc5 header already contains dmaengine_get_dma_device(chan). Its documented behavior is to return the per-channel device when chan_dma_dev is set, otherwise the provider device. The separate dmaengine_get_provider_device() helper identifies the provider device for channel/provider operations. This distinction was introduced in merged DMAengine work; see [61527d7e6998](https://github.com/torvalds/linux/commit/61527d7e6998e87b3acd04f1cd2f4d6814385051) and the [v7.4-rc5 header](https://github.com/torvalds/linux/blob/v7.4-rc5/include/linux/dmaengine.h).
+
+The broader [DMA channel bus and FSL eDMA per-channel IOMMU v7 series](https://lore.kernel.org/linux-iommu/20261116-edma-iommu-v3-v7-0-32794ba8efbf@nxp.com/) remains **proposed/review**, not a merged mainline feature in this checkpoint. The Nov-17 review explains that channel devices were class devices without a bus, so the IOMMU core did not receive normal bus probe/release notifications. Assigning dev->bus after device_register() can unbalance bus references and cause a teardown UAF. Review also discusses a struct-device/PASID-style association. Do not infer that every DMAengine channel has an independent IOMMU domain: the existing helper uses the per-channel device only when the provider sets chan_dma_dev.
+
+### Evidence-backed trend observations
+
+1. **DMA correctness is a lifecycle problem, not only an address problem.** The merged IOMMU pull includes page-table cache visibility, IRQ context, runtime-PM balance, TLB resume and domain lifetime. The DMAengine channel-bus review extends the same reasoning to device registration, per-channel IOMMU notification and remove ordering.
+2. **Asynchronous teardown remains a recurring cross-subsystem risk.** EDAC, perf and KHO fixes all remove UAF paths where a timer, callback, debugfs reader or device reference outlived its owner. The correct validation pattern is to race completion/readers against unregister/remove and prove quiescence before freeing.
+3. **Scheduler and observability code are adding explicit race regression tests.** The scheduler pull includes a forced-idle DL-server selftest while perf fixes address unregister/sysfs/BPF sample lifetime. This is a repeated emphasis on testing teardown and rare scheduling states, not a claim that one patch alone defines a trend.
+4. **AI-assisted bug discovery is entering documented maintainer workflow.** The security-bugs documentation now explicitly discusses AI-found bugs and public handling. Treat this as a process clarification; reports still need a reproducible, technically precise issue and the documented disclosure route.
+
+### Validation and limitations
+
+- Kernel release and linux-next state were checked against kernel.org.
+- Linus mainline history was checked via the GitHub torvalds/linux mirror and commit messages. Direct git.kernel.org object verification was unavailable.
+- v7.4-rc5 DMA API/DMAengine headers and docs were inspected. No full v7.4-rc5 build, arm64 build, Sparse, lockdep, DMA API debug, IOMMU hardware, SWIOTLB forced-bounce test or audio/PCIe DMA hardware run was performed.
+- Lesson 14's six-run C program is an educational userspace model only; it does not call the kernel DMA API.
+
+### Next checkpoint
+
+Compare against mainline release commit fe6ff8d5d675 and linux-next next-20261127. Recheck kernel.org, Linus mainline, DMAengine/IOMMU pulls and lore.kernel.org. Continue with **Lesson 15 — DMAengine Provider Internals, virt-dma, Cyclic DMA, Descriptor Rings, Residue and Audio PCM Integration**.
