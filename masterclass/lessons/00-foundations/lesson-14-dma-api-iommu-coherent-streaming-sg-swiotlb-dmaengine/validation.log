@@ -1,0 +1,25 @@
+rm -f dma_model run-*.log
+cc -O2 -g -Wall -Wextra -Werror -std=c11 -o dma_model dma_model.c
+PASS: six consecutive runs
+
+Environment:
+Linux 6.18.57 x86_64 GNU/Linux
+gcc (Debian 14.2.0-19) 14.2.0
+
+Final run:
+Lesson 14: DMA API model (not a real kernel DMA mapping)
+device DMA mask: 0xffffffff (32-bit)
+original SG entries: 5
+mapped DMA segments: 3
+  segment[0]: phys=0x110000000 -> dma/IOVA=0x80000000 len=8192
+  segment[1]: phys=0x110010000 -> dma/IOVA=0x80010000 len=8192
+  segment[2]: phys=0x110020000 -> dma/IOVA=0x80020000 len=4096
+unmap argument required by DMA API: original nents=5
+SG unmap count check: mapped count rejected; original count accepted
+32-bit mask check: high physical RAM is reachable through low IOVA
+64 KiB segment-boundary check: crossing range rejected
+map: owner=DEVICE
+sync_for_cpu: owner=CPU (CPU may inspect received data)
+sync_for_device: owner=DEVICE (device may reuse buffer)
+unmap after completion: owner=UNMAPPED
+PASS: SG count, DMA mask and streaming ownership model
