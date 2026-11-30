@@ -261,6 +261,7 @@ struct device *dma_dev;
 struct dma_async_tx_descriptor *desc;
 int orig_nents = sgt->orig_nents;
 int mapped_nents;
+int ret;
 dma_cookie_t cookie;
 
 chan = dma_request_chan(dev, "rx");
