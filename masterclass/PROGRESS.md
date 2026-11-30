@@ -1,10 +1,10 @@
 # Masterclass Progress
 
-Last updated: 2026-11-29
+Last updated: 2026-11-30
 
 ## Overall status
 
-The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/Kbuild fundamentals, source-tree/configuration/build workflow, module runtime/logging/teardown, allocation/GFP context, object lifetime, synchronization, task/process/scheduler, virtual memory/page faults, page cache/reclaim/swap/memory pressure/OOM, page allocator/PCP/SLUB/compaction, NUMA policy, memory hotplug, CMA and device DMA constraints. A lesson is marked content-complete only when its source walkthrough, lab, debugging exercise, exercises, knowledge check and references are present. Lab validation is reported separately from content completeness.
+The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/Kbuild fundamentals, source-tree/configuration/build workflow, module runtime/logging/teardown, allocation/GFP context, object lifetime, synchronization, task/process/scheduler, virtual memory/page faults, page cache/reclaim/swap/memory pressure/OOM, page allocator/PCP/SLUB/compaction, NUMA policy, memory hotplug, CMA and device DMA constraints, DMA API address domains, coherent/streaming ownership, SG mapping, IOMMU/SWIOTLB and DMAengine lifecycle. A lesson is marked content-complete only when its source walkthrough, lab, debugging exercise, exercises, knowledge check and references are present. Lab validation is reported separately from content completeness.
 
 ## Lesson ledger
 
@@ -24,6 +24,8 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 | [11 — Page cache, reclaim, swap, memory pressure and OOM](lessons/00-foundations/lesson-11-page-cache-reclaim-swap-memory-pressure-oom.md) | 3/13 | address_space/XArray, folios, dirty/writeback, readahead, kswapd/direct reclaim, workingset/MGLRU, swap/zswap/zram, memcg, PSI and OOM | Complete | GCC 14.2.0 userspace observer passed six 16 MiB runs on Linux 6.18.57 x86-64; observed anon/file residency and DONTNEED behavior. No real pressure, swap, PSI, memcg OOM or hardware test | v7.4-rc4 |
 | [12 — Page allocator, buddy, PCP, SLUB and compaction](lessons/00-foundations/lesson-12-page-allocator-internals-buddy-pcp-slub-compaction.md) | 3/13 | Nodes/zones, allocation orders, migration types, buddy split/coalesce, PCP lists, SLUB sheaves/barn, slow path, compaction and DMA memory choices | Complete | GCC 14.2.0 C model built with -Wall -Wextra -Werror and passed six runs. Python 3.13 observer passed syntax/JSON validation and parsed 3 zones plus 12 slab caches on Linux 6.18.57 x86-64. No real high-order allocation, pressure, compaction, SLUB debug, CMA or hardware DMA test | v7.4-rc4 |
 | [13 — NUMA, memory policy, hotplug, CMA and DMA constraints](lessons/00-foundations/lesson-13-numa-memory-policy-hotplug-cma-dma-constraints.md) | 3/13 | NUMA nodes/distances, task/VMA policies, cpuset precedence, memory add/online/offline/remove, ZONE_MOVABLE/pinning, CMA/MIGRATE_CMA, reserved memory, DMA masks, segment constraints and IOMMU/SG | Complete | GCC 14.2.0 C probe built with -Wall -Wextra -Werror; mbind to node 0 succeeded before first-touch and numa_maps reported N0=2048. Python topology observer and DMA model passed; see Lesson 13 detail. No multi-node, hotplug, CMA allocation or hardware DMA test | v7.4-rc4 |
+
+| [14 — DMA API and IOMMU](lessons/00-foundations/lesson-14-dma-api-iommu-coherent-streaming-sg-swiotlb-dmaengine.md) | 4 | DMA address domains, masks, coherent/streaming mappings, cache sync/barriers, SG mapped/original nents, IOMMU/IOVA, SWIOTLB, DMAengine client/cyclic/termination | Complete | GCC 14.2.0 C userspace model built with -Wall -Wextra -Werror; six consecutive runs passed. Demonstrated five input SG entries to three synthetic IOVA segments, 32-bit mask reachability, boundary rejection and ownership transitions. No real DMA/IOMMU/SWIOTLB/DMAengine hardware test | v7.4-rc5 |
 
 ## Coverage notes
 
@@ -157,6 +159,17 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 - The topology observer is read-only. The DMA model is educational and does not invoke the kernel DMA API.
 - No multiple-node test, automatic NUMA migration test, memory hot-add/offline/remove, actual CMA allocation, IOMMU/SWIOTLB, DMA hardware, non-coherent cache, arm64 or full v7.4-rc4 kernel build was performed. Hotplug sysfs writes were deliberately not attempted.
 
+## Lesson 14 lab validation detail
+
+- Build command: make clean all check in the Lesson 14 lab directory.
+- Compiler: GCC 14.2.0; flags -O2 -g -Wall -Wextra -Werror -std=c11.
+- Host: Linux 6.18.57 x86-64.
+- Result: C userspace model built and passed six consecutive runs.
+- The model started with five SG entries backed by illustrative physical addresses above 4 GiB and produced three synthetic low IOVAs. It verified a 32-bit DMA mask can accept the synthetic IOVA while rejecting the physical address, checked a modeled 64 KiB boundary and rejected mapped_nents as the unmap count.
+- The ownership model exercised DEVICE -> CPU -> DEVICE -> CPU -> UNMAPPED for a reusable DMA_FROM_DEVICE mapping.
+- This is an educational model only. It does not invoke dma_map_sg(), program an IOMMU, exercise cache maintenance/barriers, SWIOTLB, DMAengine, interrupts or hardware.
+- No kernel module, full v7.4-rc5 build, arm64, non-coherent board, PCIe/audio DMA or real IOMMU fault test was performed.
+
 ## Next lesson
 
-Lesson 14 — DMA API and IOMMU: coherent versus streaming mapping, scatter-gather, SWIOTLB, cache ownership and DMAengine.
+Lesson 15 — DMAengine Provider Internals, virt-dma, Cyclic DMA, Descriptor Rings, Residue and Audio PCM Integration.
