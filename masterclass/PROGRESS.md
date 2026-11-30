@@ -4,7 +4,7 @@ Last updated: 2026-12-01
 
 ## Overall status
 
-The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/Kbuild fundamentals, source-tree/configuration/build workflow, module runtime/logging/teardown, allocation/GFP context, object lifetime, synchronization, task/process/scheduler, virtual memory/page faults, page cache/reclaim/swap/memory pressure/OOM, page allocator/PCP/SLUB/compaction, NUMA policy, memory hotplug, CMA and device DMA constraints, DMA API address domains, coherent/streaming ownership, SG mapping, IOMMU/SWIOTLB, DMAengine provider descriptors, virt-dma, cyclic audio residue and callback/termination lifetime. A lesson is marked content-complete only when its source walkthrough, lab, debugging exercise, exercises, knowledge check and references are present. Lab validation is reported separately from content completeness.
+The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/Kbuild fundamentals, source-tree/configuration/build workflow, module runtime/logging/teardown, allocation/GFP context, object lifetime, synchronization, task/process/scheduler, virtual memory/page faults, page cache/reclaim/swap/memory pressure/OOM, page allocator/PCP/SLUB/compaction, NUMA policy, memory hotplug, CMA and device DMA constraints, DMA API address domains, coherent/streaming ownership, SG mapping, IOMMU/SWIOTLB, DMAengine provider descriptors, virt-dma, cyclic audio residue and callback/termination lifetime, platform-device enumeration, OF/ACPI matching, MMIO resource mapping, supplier deferral and safe platform-driver unbind. A lesson is marked content-complete only when its source walkthrough, lab, debugging exercise, exercises, knowledge check and references are present. Lab validation is reported separately from content completeness.
 
 ## Lesson ledger
 
@@ -27,6 +27,7 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 
 | [14 — DMA API and IOMMU](lessons/00-foundations/lesson-14-dma-api-iommu-coherent-streaming-sg-swiotlb-dmaengine.md) | 6 | DMA address domains, masks, coherent/streaming mappings, cache sync/barriers, SG mapped/original nents, IOMMU/IOVA, SWIOTLB, DMAengine client/cyclic/termination | Complete | GCC 14.2.0 C userspace model built with -Wall -Wextra -Werror; six consecutive runs passed. Demonstrated five input SG entries to three synthetic IOVA segments, 32-bit mask reachability, boundary rejection and ownership transitions. No real DMA/IOMMU/SWIOTLB/DMAengine hardware test | v7.4-rc5 |
 | [15 — DMAengine provider, virt-dma, cyclic and audio PCM](lessons/00-foundations/lesson-15-dmaengine-provider-internals-virt-dma-cyclic-residue-audio-pcm.md) | 6 | Provider registration/capabilities, descriptor lifecycle, virt-dma queues/cookies, IRQ callbacks, residue, cyclic DMA, ALSA PCM pointer and safe termination | Complete | GCC 14.2.0 C userspace provider-state model built with -Wall -Wextra -Werror; six tests passed and executable passed six consecutive runs. No kernel provider, real IRQ/virt-dma, DMA hardware, ALSA or IOMMU test | v7.4-rc5 |
+| [16 — Platform driver model, Device Tree/ACPI, MMIO and probe deferral](lessons/00-foundations/lesson-16-platform-driver-device-tree-acpi-mmio-probe-deferral.md) | 4/5 | Platform-device enumeration and matching, OF/ACPI resources, managed MMIO, clocks/resets/PM domains, -EPROBE_DEFER, device links and remove lifetime | Complete | External module built with W=1 against 6.12.107+deb13-amd64 headers using GCC 14.2.0; MODPOST/link passed; modinfo confirmed OF/ACPI aliases and readelf confirmed ELF64 x86-64 ET_REL. Not loaded on Linux 6.18.64 because build headers differ. DTS not compiled/schema-checked (dtc/dt-schema unavailable); Sparse, v7.4-rc5 build, arm64 and hardware remain unverified | v7.4-rc5 |
 
 ## Coverage notes
 
@@ -183,4 +184,20 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 
 ## Next lesson
 
-Lesson 16 — Platform Driver Model, Device Tree/ACPI Resources, MMIO, Probe Deferral and Device/Driver Binding.
+Lesson 17 — Interrupt Subsystem: IRQ Domains, irqchip, Threaded IRQs, MSI/MSI-X, Affinity, Ordering and Safe Teardown.
+
+
+## Lesson 16 lab validation detail
+
+- Build command: \`make -C /usr/src/linux-headers-6.12.107+deb13-amd64 M=/tmp/lesson16 W=1 modules\`.
+- Compiler: GCC 14.2.0. Host: Linux 6.18.64 x86-64. Build headers: 6.12.107+deb13-amd64.
+- Kbuild compile, MODPOST and module link passed; no warning appeared in the captured W=1 output.
+- modinfo confirmed GPL license, description, OF alias example,lesson16-platform-demo, ACPI alias EXM0001 and 6.12.107 vermagic.
+- readelf identified ELF64, x86-64, relocatable object.
+- Module was not loaded because host kernel 6.18.64 does not match the 6.12.107 build headers; firmware identifiers/register layout are fictional.
+- The example DTS is schematic and was not compiled or schema-validated because dtc/dt-schema were unavailable. Sparse was unavailable.
+- No runtime probe, resource mapping, MMIO read, clock/reset, IRQ, PM, DMA, arm64, v7.4-rc5 full build or hardware test is claimed.
+
+## Current next sequential lesson
+
+**Lesson 17 — Interrupt Subsystem: IRQ Domains, irqchip, Threaded IRQs, MSI/MSI-X, Affinity, Ordering and Safe Teardown.** This follows platform resource discovery and covers the interrupt-controller and consumer-side lifecycle in depth.
