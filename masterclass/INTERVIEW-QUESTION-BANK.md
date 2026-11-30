@@ -652,3 +652,39 @@ Answer checkpoint: Check the mapping device returned by dmaengine_get_dma_device
 
 **266. [Staff | Architecture/trade-off] Design per-channel IOMMU isolation for an SoC DMA controller that feeds audio, SPI and UART clients. What device-model and teardown rules matter?**  
 Answer checkpoint: Each DMA channel needing a distinct IOMMU context must have a correctly registered struct device/bus relationship before device_register(), with firmware description of real channel resources/stream IDs and balanced IOMMU probe/release notifications. Use dmaengine_get_dma_device(chan) for mapping, preserve provider-device semantics for channel discovery, and serialize channel unbind, domain removal, outstanding DMA, IRQ/callback completion and memory unmap. Do not assign dev->bus after registration; it can unbalance bus references and cause UAF. See the Lesson 14 v7 per-channel IOMMU review, which is proposal/review evidence rather than a merged feature.
+
+
+## Lesson 15 — DMAengine Provider Internals, virt-dma, Cyclic DMA and ALSA PCM
+
+Cross-link: [Lesson 15](lessons/00-foundations/lesson-15-dmaengine-provider-internals-virt-dma-cyclic-residue-audio-pcm.md)
+
+**267. [Beginner | Fundamentals] What is the responsibility split between a DMAengine provider and a client?**  
+Answer checkpoint: The provider owns controller capabilities, channels, hardware descriptors, IRQ handling, residue, completion and termination. The client requests/configures a channel, maps its payload according to the DMA API, prepares/submits work and consumes callbacks/status. The DMAengine core mediates discovery and common transaction APIs.
+
+**268. [Beginner | Fundamentals] Why are descriptor preparation, submission and issue-pending separate phases?**  
+Answer checkpoint: Preparation constructs a transaction without starting it. Submit transfers descriptor ownership to the DMAengine provider/framework and assigns a cookie. Issue-pending makes submitted work eligible for hardware execution. This allows clients to queue several transactions before ringing the controller doorbell.
+
+**269. [Intermediate | Fundamentals] How can one DMAengine transaction contain multiple hardware LLIs?**  
+Answer checkpoint: A transaction is the client-visible unit identified by one descriptor/cookie and callback. The provider may split it into several hardware linked-list entries, segments or child descriptors to satisfy controller limits. The provider retires the transaction only when all required hardware work has completed or failed.
+
+**270. [Intermediate | Fundamentals] What does residue mean for a cyclic DMA buffer?**  
+Answer checkpoint: It is the number of bytes remaining in the whole cyclic buffer before wrap, not merely the remainder of the current period. At the ring boundary, the current position returns to zero and residue returns to the full buffer size. ALSA uses this to derive the PCM pointer.
+
+**271. [Intermediate | Source/API] What state transition does vchan_issue_pending() perform, and what lock contract applies?**  
+Answer checkpoint: It moves descriptors from the submitted list to the issued list and reports whether work is pending. The caller must hold the virtual channel lock. The provider then starts the next hardware descriptor if the channel is idle.
+
+**272. [Intermediate | Source/API] What does vchan_cookie_complete() guarantee, and what must the provider establish first?**  
+Answer checkpoint: With the virtual-channel lock held, it marks the transaction cookie complete, queues the descriptor for deferred callback processing and schedules the virt-dma bottom half. The provider must first establish real hardware completion and ensure device-written data/status is visible under the DMA mapping contract.
+
+**273. [Advanced | Source/API] How should device_tx_status() handle a queued cookie and a NULL tx_state?**  
+Answer checkpoint: It must report the requested cookie, not blindly inspect only the active channel descriptor. A queued but not started transaction normally has its full length as residue. The callback must tolerate tx_state == NULL, using a local temporary state if internal residue calculation still requires one, and populate caller state with dma_set_residue() when supplied.
+
+**274. [Advanced | Debugging] ALSA playback position jumps backward at every period boundary although DMA continues. What do you inspect?**  
+Answer checkpoint: Check whether the provider reports residue against the entire cyclic buffer or resets it relative to each period. Correlate buffer size, period size, residue, current DMA address, period IRQ count and callback count. A wrong whole-ring residue can make the PCM pointer appear to wrap too early and trigger false XRUN handling.
+
+**275. [Staff | Debugging] A stream crashes after STOP/hw_free because a period callback touches freed PCM runtime state. How do you prove and fix the race?**  
+Answer checkpoint: Distinguish asynchronous termination from synchronization. Stop the peripheral request source, stop descriptor fetch, mask/ack IRQs, terminate active and queued work, prevent new callbacks, synchronize IRQ/bottom-half/callback execution, then free the cyclic descriptor, buffer and substream state. Instrument callback entry/exit and teardown ordering; stress stop against period IRQs and runtime PM.
+
+**276. [Staff | Architecture/trade-off] Design a multi-channel DMAengine provider for audio, SPI and UART. How do you balance virt-dma reuse against hardware-specific queues and residue requirements?**  
+Answer checkpoint: Use virt-dma for common cookie/list/callback ownership only if its lock and lifecycle model fits the controller. Keep hardware LLP/descriptor state and controller-wide IRQ/reset handling explicit. Define lock ordering, callback context, residue granularity, per-channel isolation, cyclic period behavior and the stop/synchronize/remove sequence. Validate with queued-cookie status, error injection, callback/termination races, DMA API debug, KUnit and real peripheral loopback.
+
