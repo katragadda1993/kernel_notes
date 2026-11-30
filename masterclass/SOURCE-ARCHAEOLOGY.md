@@ -458,3 +458,33 @@ The connected GitHub interface provided per-file commit history, commit messages
 git blame -L '/dmaengine_get_dma_device/,+25' v7.4-rc5 -- include/linux/dmaengine.h
 git log --follow -- Documentation/core-api/dma-api-howto.rst
 ~~~
+
+
+## DMAengine provider archaeology — virt-dma, queued residue and teardown
+
+Pinned baseline: [Linux v7.4-rc5 DMAengine provider guide](https://github.com/torvalds/linux/blob/v7.4-rc5/Documentation/driver-api/dmaengine/provider.rst).
+
+The provider guide records the framework's progression from asynchronous memory-to-memory operations toward peripheral slave transfers. The current source provides a useful implementation contrast:
+
+- [drivers/dma/virt-dma.c](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/dma/virt-dma.c) initializes a virtual channel's cookie/lock/lists and dispatches completed descriptor callbacks from a tasklet.
+- [drivers/dma/virt-dma.h](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/dma/virt-dma.h) defines the submitted, issued, completed and terminated descriptor operations. Helpers that manipulate these lists document the caller's lock requirement.
+- [drivers/dma/ti/edma.c](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/dma/ti/edma.c) is a merged-mainline provider example using vchan_issue_pending(), vchan_cookie_complete(), vchan_cyclic_callback() and vchan_synchronize().
+- [drivers/dma/dw/core.c](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/dma/dw/core.c) remains a contrasting provider with its own descriptor queues and channel lock in this release.
+
+### Proposed/review: DW completion, termination and queued residue
+
+The [v12 seven-patch series](https://lists.openwall.net/linux-kernel/2026/11/21/1223) proposes to serialize completion/error recovery with termination, embed a virt_dma_chan, preserve hardware-event processing in the controller tasklet and move client callback ownership to virt-dma. The [Nov-25 review](https://lkml.iu.edu/hypermail/linux/kernel/2611.3/06148.html) discusses the mechanical channel/lock conversion.
+
+The [queued-residue patch](https://lists.openwall.net/linux-kernel/2026/11/21/1227) documents a specific status bug: if the provider only searches the active descriptor, a cookie still queued in submitted/issued lists may be reported with zero residue. The proposed fix searches the active, issued and submitted state. The v12 cover letter also records repeated review changes around error recovery, callback draining and channel release.
+
+**Classification:** proposed/review as of 2026-12-01; not present in v7.4-rc5 DesignWare source. Do not backport or describe it as released functionality without a merged commit and target-tree verification.
+
+### Source-derived engineering lessons
+
+1. A DMAengine cookie identifies a framework transaction, not a hardware ring slot.
+2. One transaction may own several hardware LLIs; child descriptors must not be freed until the transaction and callbacks are retired.
+3. A status query is part of the client-visible contract. Queued and active cookies require distinct residue handling.
+4. Completion and termination must share a consistent channel-state/lock model; a tasklet or callback may race with remove.
+5. virt-dma centralizes common software ownership but does not stop the controller, clear its IRQ status, prove bus-master idle or calculate hardware LLP residue.
+
+**Provenance limitation:** the connected GitHub interface provides pinned source, commit/merge metadata and mailing-list patch content, but direct git.kernel.org object access and line-level blame were unavailable in this checkpoint. The analysis above is source/patch-message archaeology, not a claim that git blame was run.
