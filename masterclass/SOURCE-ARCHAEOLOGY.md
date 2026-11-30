@@ -488,3 +488,49 @@ The [queued-residue patch](https://lists.openwall.net/linux-kernel/2026/11/21/12
 5. virt-dma centralizes common software ownership but does not stop the controller, clear its IRQ status, prove bus-master idle or calculate hardware LLP residue.
 
 **Provenance limitation:** the connected GitHub interface provides pinned source, commit/merge metadata and mailing-list patch content, but direct git.kernel.org object access and line-level blame were unavailable in this checkpoint. The analysis above is source/patch-message archaeology, not a claim that git blame was run.
+
+
+## Lesson 16 — Platform enumeration, supplier deferral and firmware-node lifetime
+
+Pinned implementation baseline: Linux v7.4-rc5.
+
+### Platform bus contract — documented design
+
+The [platform-device documentation](https://github.com/torvalds/linux/blob/v7.4-rc5/Documentation/driver-api/driver-model/platform.rst) describes a pseudo-bus for devices on interconnects with limited infrastructure, common in SoCs. Enumeration is performed outside the driver; the driver supplies probe/remove and consumes resources. This separation prevents a driver from guessing which physical block exists on a board.
+
+### OF enumeration and match order — observed source behavior
+
+- [drivers/of/platform.c](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/of/platform.c) creates platform devices for available OF nodes under buses selected for population.
+- [drivers/base/platform.c](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/base/platform.c) matches driver_override, OF, ACPI, platform_device_id and finally the driver/device name.
+- The platform wrapper applies OF clock defaults and attaches a generic PM domain before invoking the platform driver's probe.
+- [drivers/base/dd.c](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/base/dd.c) checks supplier links before probe and owns the deferred-probe retry lists/work.
+
+### Merged mainline — clock and power dependency fixes
+
+[Merge 19cc08c1a6a6](https://github.com/torvalds/linux/commit/19cc08c1a6a650f8e54c0461ff198be6448f425d), merged 2026-11-30 21:12 UTC, includes:
+- Exynos AudioSubsystem clock-provider changes that propagate -EPROBE_DEFER from input clocks instead of continuing with incomplete parent information.
+- Exynos5 sub-CMU changes that runtime-resume the device before using clock-controller resources and defer until power domains are available.
+- Qualcomm Glymur changes for shared PCIe/PHY collapse voting and USB/PHY retention-on.
+
+**Engineering interpretation:** a platform device's existence does not imply that every resource provider is ready or that its register bank is powered. The probe contract must preserve supplier dependencies and power state.
+
+### Merged mainline — firmware-node reference lifetime
+
+[virtio commit b31ad78b6fc8](https://github.com/torvalds/linux/commit/b31ad78b6fc87209556621f615020fc02390f005), included in merge 95c201c4d3b7, moves of_node_put() from virtio driver remove to unregister_virtio_device(). The commit explains that the OF node reference is acquired at device registration, not every driver bind. Repeated unbinds therefore consumed references not owned by the driver, while unregistering a never-bound device could leak the reference.
+
+**Engineering interpretation:** pair get/put at the same ownership layer. Device reference, firmware-node reference, driver binding and probe-attempt resources are distinct lifetimes.
+
+### Merged mainline — asynchronous worker teardown
+
+[vhost commit 803b45f83129](https://github.com/torvalds/linux/commit/803b45f83129f5140c84b4fa5d8614f4a36ce6b3), included in merge 95c201c4d3b7, changes vhost-net cleanup/reset-owner paths to request synchronized worker freeing. Its commit message documents a TUN detach/zerocopy completion path that could queue work from a thread other than the vhost worker after the worker flush, causing a use-after-free.
+
+**Engineering interpretation:** flushing the primary worker does not prove that all external producers have stopped. A platform driver must include IRQ, DMA, firmware and subsystem callbacks in its teardown proof.
+
+### Proposed/review — ACPI static-table IRQ mapping deferral
+
+The [RFC v2 series posted 2026-11-30](https://lkml.iu.edu/hypermail/linux/kernel/2611.3/16244.html) proposes returning -EPROBE_DEFER when acpi_register_gsi() cannot find the required IRQ domain for static-table devices. Its motivating scenario involves GICv5 IWB IRQ domains created when the IWB driver probes, potentially after platform devices from GTDT/IORT/MPAM static tables have been created.
+
+**Classification:** RFC/proposed, not merged. The author reports GICv5 FVP testing; this is submitter-reported evidence, not mainline CI. Do not teach the proposed behavior as a released guarantee.
+
+### Provenance
+The platform bus rationale and binding rules above are documented in the pinned kernel docs. Match order, PM-domain attachment and deferred-list behavior are observed in v7.4-rc5 source. The cross-subsystem lifecycle lessons are engineering interpretation based on the cited merged commit messages and diffs. Direct git.kernel.org object access was unavailable; GitHub mirror commit diffs and mailing-list archives were used. Line-level blame is not claimed.
