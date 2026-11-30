@@ -1,10 +1,10 @@
 # Masterclass Progress
 
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 ## Overall status
 
-The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/Kbuild fundamentals, source-tree/configuration/build workflow, module runtime/logging/teardown, allocation/GFP context, object lifetime, synchronization, task/process/scheduler, virtual memory/page faults, page cache/reclaim/swap/memory pressure/OOM, page allocator/PCP/SLUB/compaction, NUMA policy, memory hotplug, CMA and device DMA constraints, DMA API address domains, coherent/streaming ownership, SG mapping, IOMMU/SWIOTLB and DMAengine lifecycle. A lesson is marked content-complete only when its source walkthrough, lab, debugging exercise, exercises, knowledge check and references are present. Lab validation is reported separately from content completeness.
+The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/Kbuild fundamentals, source-tree/configuration/build workflow, module runtime/logging/teardown, allocation/GFP context, object lifetime, synchronization, task/process/scheduler, virtual memory/page faults, page cache/reclaim/swap/memory pressure/OOM, page allocator/PCP/SLUB/compaction, NUMA policy, memory hotplug, CMA and device DMA constraints, DMA API address domains, coherent/streaming ownership, SG mapping, IOMMU/SWIOTLB, DMAengine provider descriptors, virt-dma, cyclic audio residue and callback/termination lifetime. A lesson is marked content-complete only when its source walkthrough, lab, debugging exercise, exercises, knowledge check and references are present. Lab validation is reported separately from content completeness.
 
 ## Lesson ledger
 
@@ -26,6 +26,7 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 | [13 — NUMA, memory policy, hotplug, CMA and DMA constraints](lessons/00-foundations/lesson-13-numa-memory-policy-hotplug-cma-dma-constraints.md) | 3/13 | NUMA nodes/distances, task/VMA policies, cpuset precedence, memory add/online/offline/remove, ZONE_MOVABLE/pinning, CMA/MIGRATE_CMA, reserved memory, DMA masks, segment constraints and IOMMU/SG | Complete | GCC 14.2.0 C probe built with -Wall -Wextra -Werror; mbind to node 0 succeeded before first-touch and numa_maps reported N0=2048. Python topology observer and DMA model passed; see Lesson 13 detail. No multi-node, hotplug, CMA allocation or hardware DMA test | v7.4-rc4 |
 
 | [14 — DMA API and IOMMU](lessons/00-foundations/lesson-14-dma-api-iommu-coherent-streaming-sg-swiotlb-dmaengine.md) | 6 | DMA address domains, masks, coherent/streaming mappings, cache sync/barriers, SG mapped/original nents, IOMMU/IOVA, SWIOTLB, DMAengine client/cyclic/termination | Complete | GCC 14.2.0 C userspace model built with -Wall -Wextra -Werror; six consecutive runs passed. Demonstrated five input SG entries to three synthetic IOVA segments, 32-bit mask reachability, boundary rejection and ownership transitions. No real DMA/IOMMU/SWIOTLB/DMAengine hardware test | v7.4-rc5 |
+| [15 — DMAengine provider, virt-dma, cyclic and audio PCM](lessons/00-foundations/lesson-15-dmaengine-provider-internals-virt-dma-cyclic-residue-audio-pcm.md) | 6 | Provider registration/capabilities, descriptor lifecycle, virt-dma queues/cookies, IRQ callbacks, residue, cyclic DMA, ALSA PCM pointer and safe termination | Complete | GCC 14.2.0 C userspace provider-state model built with -Wall -Wextra -Werror; six tests passed and executable passed six consecutive runs. No kernel provider, real IRQ/virt-dma, DMA hardware, ALSA or IOMMU test | v7.4-rc5 |
 
 ## Coverage notes
 
@@ -170,6 +171,16 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 - This is an educational model only. It does not invoke dma_map_sg(), program an IOMMU, exercise cache maintenance/barriers, SWIOTLB, DMAengine, interrupts or hardware.
 - No kernel module, full v7.4-rc5 build, arm64, non-coherent board, PCIe/audio DMA or real IOMMU fault test was performed.
 
+## Lesson 15 lab validation detail
+
+- Build command: make clean all check in the Lesson 15 lab directory.
+- Compiler: GCC 14.2.0; flags -O2 -g -Wall -Wextra -Werror -std=c11.
+- Host: Linux 6.18.57 x86-64.
+- Result: deterministic C userspace provider-state model built successfully and passed all six tests; the executable also passed six consecutive runs.
+- The model checked active and queued cookie residue, completion/queue advancement, cyclic whole-buffer residue wrap (12 KiB, 8 KiB, 4 KiB, 16 KiB, ...), invalid period geometry, termination callback suppression and descriptor-ring capacity.
+- The model does not include kernel headers or call DMAengine/virt-dma. It does not test locks, IRQs, real descriptor memory, DMA hardware, IOMMU, ALSA, runtime PM or provider remove.
+- No full v7.4-rc5 build, arm64 build, Sparse, lockdep, KUnit or hardware audio/PCIe DMA test was performed.
+
 ## Next lesson
 
-Lesson 15 — DMAengine Provider Internals, virt-dma, Cyclic DMA, Descriptor Rings, Residue and Audio PCM Integration.
+Lesson 16 — Platform Driver Model, Device Tree/ACPI Resources, MMIO, Probe Deferral and Device/Driver Binding.
