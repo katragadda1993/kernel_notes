@@ -359,3 +359,19 @@ The proposed DMA channel bus/FSL eDMA per-channel IOMMU series is still review m
 6. Force IOMMU fault and SWIOTLB path only on a disposable test setup; capture requester ID, IOVA, access type and mapping lifetime.
 
 See [Lesson 14](lessons/00-foundations/lesson-14-dma-api-iommu-coherent-streaming-sg-swiotlb-dmaengine.md) and its [lab](lessons/00-foundations/lesson-14-dma-api-iommu-coherent-streaming-sg-swiotlb-dmaengine/README.md).
+
+
+## Lesson 15 — DMAengine provider, cyclic audio and teardown invariants
+
+Use [Lesson 15](lessons/00-foundations/lesson-15-dmaengine-provider-internals-virt-dma-cyclic-residue-audio-pcm.md) as the provider-side companion to Lesson 14's DMA API/client mapping work.
+
+Provider review checklist:
+1. Advertise only hardware-supported directions, widths, burst sizes, SG and cyclic capabilities.
+2. Keep DMAengine transaction descriptors distinct from hardware LLIs/ring entries; document how many hardware entries implement one cookie.
+3. Define the lock protecting submitted/issued/active/completed state and keep IRQ/tasklet/callback lock ordering explicit.
+4. Report residue for the requested cookie, including queued work; for cyclic audio, report whole-buffer residue with documented granularity.
+5. Never invoke a client callback under the provider spinlock. Treat virt-dma tasklet callbacks as atomic-context callbacks.
+6. On termination, stop peripheral request generation and descriptor fetch before freeing hardware-visible state. Synchronize IRQs and callbacks before freeing the client buffer/substream.
+7. For ASoC/ALSA, validate period cadence, pointer residue, in-flight bytes, XRUN behavior, suspend/resume and hw_free/close/remove races.
+
+The Lesson 15 lab is a userspace state-machine model only. It passed six consecutive runs but is not a kernel provider, KUnit test or hardware DMA test. The DW v12 completion/termination/virt-dma series is proposed/review, not merged mainline at the 2026-12-01 checkpoint.
