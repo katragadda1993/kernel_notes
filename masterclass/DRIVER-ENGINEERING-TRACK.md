@@ -323,3 +323,39 @@ For a PCIe accelerator with a 32-bit DMA mask on a 64-bit system, decide whether
 | Remove/unbind race | IRQ/work/DMA quiesced before mappings, pins and memory are released |
 
 See [Lesson 13 lab files](lessons/00-foundations/lesson-13-numa-memory-policy-hotplug-cma-dma-constraints/README.md).
+
+
+## DMA API, IOMMU and DMAengine ownership contract (Lesson 14)
+
+### Address and allocation rules
+
+- Treat dma_addr_t as an opaque device-visible address. Do not dereference it or derive it with virt_to_phys().
+- Set/check streaming and coherent DMA masks before allocation. Record max mapping size, max segment size, segment boundary, descriptor address width and alignment.
+- Use coherent DMA allocation or dma_pool for descriptors/control structures. Use streaming DMA mapping for payloads when appropriate.
+- Coherent visibility does not replace descriptor ordering: publish fields before ownership/doorbell with dma_wmb(); after observing device completion/ownership, use dma_rmb() before reading other device-written fields.
+- Streaming cache ownership is managed with dma_map_*/dma_sync_*/dma_unmap_* and the correct direction. Do not access a buffer while the device owns it.
+
+### DMAengine client rules
+
+- Request a channel, then obtain its DMA mapping device with dmaengine_get_dma_device(chan). The v7.4-rc5 helper returns the per-channel device when chan_dma_dev is set; otherwise it returns the provider device. Do not blindly use the peripheral's struct device or chan->device->dev.
+- DMA API direction and DMAengine transfer direction are distinct enums: receive maps RAM with DMA_FROM_DEVICE and prepares DMA_DEV_TO_MEM; transmit maps with DMA_TO_DEVICE and prepares DMA_MEM_TO_DEV.
+- For SG, program hardware with mapped_nents and sg_dma_address()/sg_dma_len(); unmap/sync with original nents.
+- Keep the mapping and callback context alive until completion or termination is synchronized. After dmaengine_submit(), the descriptor belongs to the DMAengine provider; do not reuse the descriptor pointer.
+- dmaengine_terminate_sync() may sleep and cannot be called in atomic/callback context. After terminate_async(), call dmaengine_synchronize() before freeing buffers/callback state. Do not issue new work between async termination and synchronize.
+
+### Per-channel IOMMU and teardown
+
+Some providers can attach a separate DMA mapping device/domain to a channel. The helper dmaengine_get_dma_device() exists specifically to choose the correct mapping device. This is conditional: chan_dma_dev must be set by the provider; do not assume every channel has its own IOMMU domain.
+
+The proposed DMA channel bus/FSL eDMA per-channel IOMMU series is still review material at the 2026-11-30 checkpoint. Never assign dev->bus after device_register() as a workaround. The bus/IOMMU association must be established before registration so bus reference accounting and IOMMU probe/release notifications are balanced.
+
+### Audio/DSP validation checklist
+
+1. Test 48/96 kHz mono/stereo/multichannel; calculate bytes/s from channels × sample container bytes × sample rate.
+2. Verify DMA mask, mapped IOVA width, descriptor alignment, max segment and ring boundary.
+3. Record original SG count and mapped count separately.
+4. Verify period callback context and worst-case period deadline; separate DMA completion latency from scheduler wake-to-run latency.
+5. Race stop/hw_free/runtime suspend/remove against active DMA; prove peripheral request source stopped, DMA terminated, callback/IRQ synchronized, mapping unmapped and buffer freed in that order.
+6. Force IOMMU fault and SWIOTLB path only on a disposable test setup; capture requester ID, IOVA, access type and mapping lifetime.
+
+See [Lesson 14](lessons/00-foundations/lesson-14-dma-api-iommu-coherent-streaming-sg-swiotlb-dmaengine.md) and its [lab](lessons/00-foundations/lesson-14-dma-api-iommu-coherent-streaming-sg-swiotlb-dmaengine/README.md).
