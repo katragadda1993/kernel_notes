@@ -1008,3 +1008,65 @@ The previous checkpoint recorded Linus mainline head [19cc08c1a6a6](https://gith
 ### Next checkpoint
 
 Compare against the next official kernel.org linux-next tag and next Linus mainline merge after 19cc08c1a6a6. Continue with **Lesson 19 — PCI/PCIe Architecture, Enumeration, Configuration Space, BARs, AER, Reset and Recovery**.
+
+
+---
+
+## Follow-up mainline audit — 2026-12-01 23:15 IST (supersedes the earlier no-delta statement)
+
+The previous 22:16 checkpoint recorded mainline head 19cc08c1a6a6, but that scan was incomplete. Current torvalds/linux history shows three merges timestamped 21:39–22:11 IST that were already in the branch by 22:16 but were missed, plus [MM fix 693c2e04e3f1](https://github.com/torvalds/linux/commit/693c2e04e3f1d4c59af236e1211b7b8cb165a790) at 22:29 IST, after the checkpoint. Current mainline head is 693c2e04e3f1.
+
+### New/previously missed merged mainline changes
+
+1. **PM-domain fixes pull — [1ec0c4729b0d](https://github.com/torvalds/linux/commit/1ec0c4729b0d5827e0f1049295333cd07d8bf968)** (2026-12-01 22:11 IST; merged before the 22:16 checkpoint but missed by its scan). The pmdomain-v7.4-rc2 pull includes:
+   - [genpd/device-link lifetime fix e279833a5362](https://github.com/torvalds/linux/commit/e279833a5362089b65aa512299782fccfc66e1ea): genpd_free_data() waits for pending device-link removals before dropping genpd->dev; freed state arrays and state_count are cleared.
+   - [MediaTek MT8183 audio fix 837951cb3655](https://github.com/torvalds/linux/commit/837951cb36555651c5693ba6302c76724fc68b3d): mark the audio domain KEEP_DEFAULT_OFF because firmware may leave it partially on and genpd can mistake that for a fully initialized state; force a real off/on cycle. The patch comment ties this to silent audio after premature sync_state.
+   - [Rockchip rollback fix faa6cd23f626](https://github.com/torvalds/linux/commit/faa6cd23f6269990b09ec63849239aae5cdb238b): if leaving idle mode fails during power-on, re-enter idle and call the low-level power-off path while PMU transition resources are held, avoiding a partially powered domain and preserving saved QoS state.
+   - [Qualcomm RPMhPD fix 89625a08484d](https://github.com/torvalds/linux/commit/89625a08484d9f671ad76c7ec7c345edad301885): gfx and gmxc are exempted from the pre-sync_state maximum-corner clamp so their early votes use the normal active/sleep corner mapping.
+   - The same pull fixes provider probe/remove leaks and reference accounting across Samsung, Renesas, i.MX, MediaTek and Rockchip: node references, notifier cleanup, successful-clock-only put, regulator supply ownership and failed-probe rollback.
+   - **Call paths:** genpd provider remove → genpd_free_data() → wait for device-link removal → put genpd device; MT8183 provider initialization/sync_state → default-off policy → full power cycle; Rockchip genpd power_on → leave idle → rollback on failure; RPMhPD corner aggregation before/after sync_state.
+   - **Hardware impact:** provider/consumer lifetime safety, deterministic MT8183 audio-domain initialization, transactional Rockchip power-on and correct early Qualcomm graphics-domain voting.
+   - **Backport/compatibility:** provider-specific. Backport matching provider code and SoC data together; do not copy KEEP_DEFAULT_OFF, corner exceptions or rollback helpers to unrelated SoCs.
+   - **Regression/validation:** race device-link add/remove with genpd provider unbind; cold-boot MT8183 with firmware leaving the audio domain partially on and verify a full off/on; inject Rockchip idle-request failures and verify rollback/QoS; exercise Qualcomm gfx/gmxc votes before sync_state. No hardware validation was performed by this lesson.
+
+2. **LSM copy-up credential cleanup — [6f459d73d653](https://github.com/torvalds/linux/commit/6f459d73d653ad8c9dd2051be19a4b8b0c279886)** (2026-12-01 21:43 IST; missed by the previous scan). security_inode_copy_up() now releases credentials allocated by an earlier LSM hook and resets the output pointer to NULL if a later hook fails.
+   - **Call path:** overlayfs copy-up → security_inode_copy_up() → stacked LSM hooks → cleanup on later-hook error.
+   - **Impact:** prevents a credential reference leak on partial success/error.
+   - **Backport/validation:** keep the output-pointer contract and surrounding hook semantics together; test an early allocating hook followed by a failing hook with refcount/leak checking. No runtime LSM test was performed.
+
+3. **SELinux XFRM/audit fixes — [f3d1ce2b6ac3](https://github.com/torvalds/linux/commit/f3d1ce2b6ac3398b0fb33a58402f1ab20a95e0a9)** (2026-12-01 21:39 IST; missed by the previous scan).
+   - XFRM context allocation rejects lengths that cannot fit ctx_len after adding the NUL terminator.
+   - Network audit initialization sets sport/dport to zero before later population.
+   - **Call paths:** SELinux XFRM user-context allocation → length validation; network audit initialization → packet/socket fields → AVC record.
+   - **Impact/backport:** prevents length truncation/overflow and uninitialized audit fields; backport with the matching ctx_len type/helper. Validate boundary lengths around PAGE_SIZE/type_max and audit paths without a socket. No SELinux/XFRM runtime test was performed.
+
+4. **kvmalloc IRQ-context guard — [693c2e04e3f1](https://github.com/torvalds/linux/commit/693c2e04e3f1d4c59af236e1211b7b8cb165a790)** (2026-12-01 22:29 IST; genuinely after the 22:16 checkpoint).
+   - **Old:** kvmalloc() could fall back to vmalloc() after a kmalloc attempt even with GFP_ATOMIC. vmalloc uses internal locks that are unsafe if the caller already holds a spinlock usable in hard/soft IRQ context.
+   - **New:** __kvmalloc_node_noprof() checks irqs_disabled() or in_interrupt() before the vmalloc fallback and returns NULL instead of entering the unsafe path.
+   - **Call path:** kvmalloc()/kvmalloc_node() → __kvmalloc_node_noprof() → kmalloc attempt → vmalloc fallback guard.
+   - **Impact:** GFP_ATOMIC does not make every kvmalloc fallback safe in interrupt-disabled context; large allocations can now fail rather than entering an unsafe vmalloc path. Callers must handle NULL and avoid large kvmalloc allocations in IRQ context.
+   - **Backport/risk/validation:** the commit fixes the non-blocking vmalloc support introduced by Fixes c6307674ed82. Backport with that context; audit callers that expect large kvmalloc success with GFP_ATOMIC. Validate hard-IRQ/softirq/IRQ-disabled call sites under lockdep and process-context fallback. This repository lab did not test the kernel allocator.
+
+### Updated concise briefing
+
+1. Mainline head is 693c2e04e3f1; the previous 22:16 scan missed three earlier merges and the 22:29 MM fix.
+2. PM-domain pull 1ec0c4729b0d: genpd/device-link lifetime, MT8183 silent-audio initialization, Rockchip power-on rollback, Qualcomm RPMhPD sync_state and provider cleanup.
+3. LSM merge 6f459d73d653: release partially created copy-up credentials if a later hook fails.
+4. SELinux merge f3d1ce2b6ac3: XFRM context-length boundary and audit-port initialization.
+5. MM commit 693c2e04e3f1: block unsafe vmalloc fallback from kvmalloc in interrupt-disabled contexts.
+6. Kernel.org still lists mainline 7.4-rc5, stable 7.3.7, current LTS releases and linux-next next-20261201.
+7. The next-20261201 browse endpoint returned 403; its tree contents are not independently verified.
+8. The PM clock prepare-reference v2 series remains proposed/review; mainline status is not merged. linux-next inclusion is unverified because the latest snapshot cannot be browsed.
+
+### Updated evidence-backed observations
+
+1. **Genpd/device-link object lifetime is a recurring correctness boundary.** The new genpd_free_data() wait-before-put fix aligns with earlier device-link and child-object teardown fixes in UFS/GPIO drivers. Provider objects must outlive asynchronous link-removal work that still references them.
+2. **SoC audio power-domain initialization is firmware-state-sensitive.** Exynos AudioSubsystem supplier deferral in 19cc08c1a6a6 and MT8183 KEEP_DEFAULT_OFF in 837951cb3655 both address audio bring-up assumptions around clock/domain readiness and bootloader state. This is evidence across two SoC implementations, not a universal sequence.
+3. **Provider power transitions need transactional rollback.** The Rockchip rollback fix and earlier Qualcomm collapse/retention changes show that failed transitions/shared-domain assumptions must not leave hardware and genpd state divergent.
+4. **Allocation flags do not override implementation context constraints.** The kvmalloc fix demonstrates that GFP_ATOMIC cannot make a vmalloc fallback safe while hard/soft IRQs are disabled. Audit the allocation call path, not only GFP flags.
+
+### Updated validation and source-archaeology limits
+
+- The pmdomain, LSM and SELinux merge messages/diffs and the kvmalloc fix were inspected through the torvalds/linux GitHub mirror; exact subcommits are linked above.
+- The pmdomain provider diffs were inspected for genpd lifetime, MT8183 audio state, Rockchip rollback and Qualcomm RPMhPD corner handling.
+- No full v7.4-rc5 build or hardware validation was performed for these upstream changes. Lesson 18's local lab validates only its userspace state model and compile-only illustrative module.

@@ -603,3 +603,65 @@ Rafael J. Wysocki's [review reply](https://lkml.rescloud.iu.edu/hypermail/linux/
 ### Provenance note
 
 The merge messages and commit diffs were inspected through the torvalds/linux GitHub mirror; the PM pull thread and PM clock v2 review messages were inspected through public mailing-list archives. Line-level git blame was not available through the connected GitHub actions in this run. Facts, observed diff behavior and engineering interpretation are separated above.
+
+
+---
+
+## Follow-up mainline archaeology — PM-domain, LSM/SELinux and kvmalloc fixes (2026-12-01)
+
+### Generic PM domain and device-link lifetime
+
+[Commit e279833a5362](https://github.com/torvalds/linux/commit/e279833a5362089b65aa512299782fccfc66e1ea), merged through [pmdomain pull 1ec0c4729b0d](https://github.com/torvalds/linux/commit/1ec0c4729b0d5827e0f1049295333cd07d8bf968).
+
+- **Documented fact:** the patch comment says pending device-link removals still reference genpd->dev.
+- **Observed code:** genpd_free_data() calls device_link_wait_removal() before put_device(&genpd->dev); freed state arrays are cleared and state_count reset.
+- **Engineering interpretation:** provider teardown must wait for asynchronous dependency-link cleanup before dropping the provider device reference. devres alone cannot prove device-link removal has completed.
+- **Validation idea:** repeatedly add/remove consumer links while unbinding a genpd provider under KASAN/KCSAN and refcount debugging.
+
+### MediaTek MT8183 audio power-domain initialization
+
+[Commit 837951cb3655](https://github.com/torvalds/linux/commit/837951cb36555651c5693ba6302c76724fc68b3d).
+
+- **Documented fact:** the source comment says firmware may leave the audio domain partially on, while genpd detects it as on even though it is not fully initialized; a real off/on cycle is required.
+- **Observed code:** the MT8183 audio domain is marked MTK_SCPD_KEEP_DEFAULT_OFF.
+- **Engineering interpretation:** firmware boot state is not necessarily equivalent to a fully initialized runtime-PM domain state. An apparently “on” domain can still require a controlled initialization cycle before audio clients use it.
+- **Validation idea:** cold boot with the relevant firmware state, verify provider state detection, full off/on, clock readiness and actual audio stream operation. Do not infer the same sequence for another SoC.
+
+### Rockchip power-on rollback
+
+[Commit faa6cd23f626](https://github.com/torvalds/linux/commit/faa6cd23f6269990b09ec63849239aae5cdb238b).
+
+- **Observed code:** if leaving idle mode fails during power-on, the provider calls a rollback helper that reasserts idle and uses the low-level power-off path while the PMU lock and transition resources are held. The comment explains that this avoids overwriting saved QoS state.
+- **Engineering interpretation:** genpd power_on is a transaction. A failed intermediate stage must restore the prior state or leave a defined recoverable state; returning an error while hardware is partially on is not sufficient.
+- **Validation idea:** inject failures at idle-request, power-control and QoS restore stages; verify state, QoS and subsequent retry.
+
+### Qualcomm RPMhPD sync_state behavior
+
+[Commit 89625a08484d](https://github.com/torvalds/linux/commit/89625a08484d9f671ad76c7ec7c345edad301885).
+
+- **Observed code:** gfx and gmxc are exempted from the pre-sync_state maximum-corner clamp in rpmhpd_aggregate_corner().
+- **Engineering interpretation:** provider synchronization can change how early votes are interpreted; domain-specific boot/firmware requirements may need explicit treatment.
+- **Validation idea:** inspect early active/sleep corner requests before and after sync_state and verify GPU/GPU-memory performance and power behavior on the matching platform.
+
+### kvmalloc interrupt-context guard
+
+[Commit 693c2e04e3f1](https://github.com/torvalds/linux/commit/693c2e04e3f1d4c59af236e1211b7b8cb165a790).
+
+- **Documented fact:** the commit message says kvmalloc may call vmalloc even with GFP_ATOMIC, while vmalloc uses naked spinlocks and must not be entered if the caller already holds spinlocks usable in hard/soft IRQ context.
+- **Observed code:** __kvmalloc_node_noprof() returns NULL before vmalloc fallback when irqs_disabled() or in_interrupt() is true.
+- **Engineering interpretation:** GFP flags alone do not prove that a multi-path allocator is safe in a particular execution context. Follow the fallback call graph.
+- **Validation idea:** audit kvmalloc call sites under IRQ-disabled/softirq context; exercise allocation failure and NULL handling under lockdep. Do not deliberately trigger unsafe vmalloc from a production IRQ.
+
+### LSM copy-up credential cleanup
+
+[Commit 6f459d73d653](https://github.com/torvalds/linux/commit/6f459d73d653ad8c9dd2051be19a4b8b0c279886).
+
+- **Observed code:** security_inode_copy_up() releases credentials created by an earlier LSM hook if a later hook fails, and resets the output pointer to NULL.
+- **Engineering interpretation:** stacked hook chains need transactional ownership: partial success must be unwound when a later policy module rejects the operation.
+
+### SELinux XFRM and audit initialization
+
+[Commit f3d1ce2b6ac3](https://github.com/torvalds/linux/commit/f3d1ce2b6ac3398b0fb33a58402f1ab20a95e0a9).
+
+- **Observed code:** the XFRM context allocator rejects lengths that cannot fit ctx_len after adding the NUL terminator; network audit initialization sets sport/dport to zero before later population.
+- **Engineering interpretation:** integer-width boundaries and deterministic initialization are security/audit correctness, not merely cleanup.
