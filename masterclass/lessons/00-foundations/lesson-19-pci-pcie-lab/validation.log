@@ -1,0 +1,24 @@
+Environment: Linux 6.18.64 x86-64; GCC 14.2.0.
+Build flags: -O2 -g -Wall -Wextra -Werror -std=c11.
+
+Executed:
+  make clean all check
+  six consecutive runs of ./pci_model and ./pci_sysfs_inspect 4
+  AddressSanitizer + UndefinedBehaviorSanitizer build/run of pci_model
+  GCC -fanalyzer build of pci_sysfs_inspect
+
+Results:
+- Both C programs compiled with strict warnings.
+- Deterministic model passed BDF parsing/range validation, 32-bit and 64-bit BAR-mask size examples, MPS path minimum and Gen3 x4 encoded-rate calculation.
+- Six consecutive model + read-only sysfs observer runs passed.
+- ASan/UBSan model run passed.
+- GCC -fanalyzer observer build completed without diagnostics.
+- Read-only sysfs observer inspected four devices. The first and several others were virtio-pci devices. Configuration reads returned 64 bytes, so PCIe standard/extended capabilities, negotiated link speed/width and AER were not available in this container. current_link_speed, current_link_width and IOMMU-group links were absent for these entries.
+- The sysfs result is a snapshot of this host/container only; it is not evidence of a physical PCIe Root Complex, endpoint link, AER implementation or hardware behavior.
+
+Not performed:
+- No configuration-space writes or BAR sizing writes.
+- No BAR mmap, driver bind/unbind, reset, link retraining or AER injection.
+- No physical PCIe/NVMe/FPGA/DSP hardware test.
+- No kernel module or full v7.4-rc5 kernel build.
+- No arm64, IOMMU, P2PDMA, SR-IOV, VFIO or endpoint-controller hardware validation.
