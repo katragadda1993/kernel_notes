@@ -1,0 +1,30 @@
+Lesson 18 validation record
+Date: 2026-12-01 23:15 IST
+Host: Linux 6.18.64 x86-64
+Compiler: GCC 14.2.0
+Python: 3.13.5
+Build headers: /usr/src/linux-headers-6.12.107+deb13-amd64
+
+Commands executed:
+  make KDIR=/usr/src/linux-headers-6.12.107+deb13-amd64 clean
+  make KDIR=/usr/src/linux-headers-6.12.107+deb13-amd64 all check
+  ./power_sequence_model   # six additional consecutive executions
+  sh -n runtime_pm_observer.sh
+  modinfo ./lesson18_pm_demo.ko
+  readelf -h ./lesson18_pm_demo.ko
+
+Observed results:
+- The userspace C model compiled with -O2 -g -Wall -Wextra -Werror -std=c11.
+- The model passed 17 assertions and printed SUMMARY: 0 failure(s).
+- Six additional consecutive model executions also printed SUMMARY: 0 failure(s).
+- The external platform module compiled with Kbuild W=1, completed MODPOST and linked to lesson18_pm_demo.ko.
+- modinfo reported GPL license, the fictional OF alias, module description and 6.12.107+deb13-amd64 vermagic.
+- readelf identified an ELF64, little-endian, x86-64 relocatable object.
+- runtime_pm_observer.sh passed shell syntax validation.
+
+Not performed / unverified:
+- The module was not loaded because build headers (6.12.107) do not match the running host (6.18.64).
+- The compatible string, register window and hardware semantics are fictional; no hardware was bound.
+- The read-only sysfs observer was syntax-checked but not run against a selected target device.
+- No runtime-PM callback, clock provider, regulator, reset controller, genpd, system-suspend, wake IRQ, DMA, firmware IPC, audio, PCIe, arm64, Sparse, lockdep, KASAN/KCSAN or full v7.4-rc5 kernel build was performed.
+- The userspace model illustrates sequencing and reference accounting only; it is not the Linux PM core and does not model real hardware timing or electrical behavior.
