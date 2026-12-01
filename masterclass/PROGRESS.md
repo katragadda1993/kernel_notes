@@ -31,6 +31,8 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 | [17 — Interrupt subsystem: IRQ domains, threaded IRQs, MSI/MSI-X and teardown](lessons/00-foundations/lesson-17-interrupt-subsystem-irq-domains-threaded-msi-affinity-teardown.md) | 5/6 | hwirq/virq, hierarchical irq_domain, irq_chip, generic flow handlers, shared/threaded IRQs, IRQF_ONESHOT, MSI/MSI-X vector allocation, affinity, tracing and safe teardown | Complete | GCC 14.2.0 external module built with W=1 against 6.12.107+deb13-amd64 headers on Linux 6.18.64; MODPOST/link passed; modinfo/readelf verified OF alias and ELF64 x86-64 ET_REL. Module not loaded because headers differ from running host. Deterministic C model passed six checks and six consecutive runs; read-only IRQ observer passed sh -n and ran, showing host PCI-MSIX entries. No real irqdomain, irqchip, MSI-X, CPU-affinity, PREEMPT_RT, arm64 or hardware test | v7.4-rc5 |
 | [18 — Clocks, resets, regulators, runtime PM and system sleep](lessons/00-foundations/lesson-18-clocks-resets-regulators-runtime-pm-system-sleep-power-sequencing.md) | 8/driver lifecycle | CCF prepare/enable and rate changes, regulator constraints/shared rails, reset ownership, genpd/device links, runtime-PM usage/autosuspend, system sleep/wakeup and SoC power sequencing | Complete | GCC 14.2.0 userspace power-sequence model passed 17 assertions and six additional consecutive runs. External platform module compiled with W=1 against 6.12.107+deb13-amd64 headers; MODPOST/link, modinfo and readelf passed. Module not loaded on Linux 6.18.64 because headers differ. Observer passed sh -n but was not run against a selected device. No runtime callbacks, clock/regulator/reset/genpd, system-sleep, wake IRQ, DMA, audio, PCIe, arm64, Sparse, lockdep or hardware test | v7.4-rc5 |
 
+| [19 — PCI/PCIe architecture, enumeration, configuration space, BARs, AER and recovery](lessons/00-foundations/lesson-19-pci-pcie-architecture-enumeration-config-bars-aer-recovery.md) | 6 | Host bridge/Root Complex, BDF/configuration space, bus scanning, BAR/resource assignment, MSI/MSI-X, MPS/MRRS, DMA/IOMMU/P2PDMA, AER/DPC, reset and link recovery | Complete | GCC 14.2.0 C model and read-only sysfs observer built with -Wall -Wextra -Werror; six consecutive runs passed; ASan/UBSan model run and GCC -fanalyzer observer build passed. Host exposed four PCI sysfs entries but only 64-byte config reads, no PCIe/AER extended capabilities or link attributes. No physical PCIe, AER, reset, DMA, IOMMU or hardware test | v7.4-rc5 |
+
 ## Coverage notes
 
 - Stage 0 items 1–2 are introduced by Lesson 01.
@@ -198,7 +200,7 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 
 ## Next lesson
 
-Lesson 19 — PCI/PCIe Architecture, Enumeration, Configuration Space, BARs, AER, Reset and Recovery.
+Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM and Teardown.
 
 
 ## Lesson 16 lab validation detail
@@ -214,7 +216,7 @@ Lesson 19 — PCI/PCIe Architecture, Enumeration, Configuration Space, BARs, AER
 
 ## Current next sequential lesson
 
-**Lesson 19 — PCI/PCIe Architecture, Enumeration, Configuration Space, BARs, AER, Reset and Recovery.** Lesson 18 is complete; the next deep dive connects PCI core enumeration and configuration space with the DMA, IRQ and power-management foundations already covered.
+**Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM and Teardown.** Lesson 18 is complete; the next deep dive connects PCI core enumeration and configuration space with the DMA, IRQ and power-management foundations already covered.
 
 
 ## Lesson 18 lab validation detail
@@ -227,3 +229,18 @@ Lesson 19 — PCI/PCIe Architecture, Enumeration, Configuration Space, BARs, AER
 - runtime_pm_observer.sh passed sh -n. It was not run against a selected device.
 - The module was not loaded because build headers do not match the running 6.18.64 kernel. The compatible string/register semantics are fictional.
 - No real PM callback, clock, regulator, reset controller, genpd, system sleep, wake IRQ, DMA, firmware IPC, audio, PCIe, arm64, Sparse, lockdep, KASAN/KCSAN or full v7.4-rc5 build was performed.
+
+
+## Lesson 19 lab validation detail
+
+- Host: Linux 6.18.64 x86-64; compiler: GCC 14.2.0.
+- make clean all check built both C programs with -O2 -g -Wall -Wextra -Werror -std=c11.
+- The deterministic model passed BDF range checks, illustrative 32-bit/64-bit BAR mask arithmetic, MPS path minimum and Gen3 x4 encoded throughput.
+- Six consecutive executions of the model plus read-only sysfs observer passed.
+- The model also passed an AddressSanitizer/UndefinedBehaviorSanitizer run; the observer compiled with GCC -fanalyzer without diagnostics.
+- The observer inspected four host PCI entries. The environment exposed virtio-pci functions and only 64-byte configuration reads; PCIe/AER capabilities and link speed/width attributes were unavailable. This is an environment limitation, not a physical-link result.
+- No config writes, BAR sizing writes, BAR mappings, resets, link retraining, AER injection, physical PCIe/NVMe/DSP/FPGA, DMA, IOMMU or P2PDMA test was performed. No full v7.4-rc5 build or arm64 build was performed.
+
+## Current next sequential lesson
+
+**Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM and Teardown.**
