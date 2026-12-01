@@ -138,7 +138,9 @@ Lab: write a mock I2C or SPI client and exercise error paths.
 8. Interconnect bandwidth requests
 9. Pin states and low-power states
 10. Probe dependencies and power-domain sequencing
-Lab: add runtime PM to a driver and test repeated suspend/resume.\n\n**Completed lesson:** [Lesson 18 — Clocks, Resets, Regulators, Runtime PM, System Sleep and Device Power Sequencing](lessons/00-foundations/lesson-18-clocks-resets-regulators-runtime-pm-system-sleep-power-sequencing.md) covers CCF prepare/enable and rate control, regulator constraints/shared rails, reset ownership, genpd/device links, runtime-PM usage/autosuspend, system sleep/wakeup, DMA/firmware quiescence and audio/DSP/PCIe examples. Its userspace sequencing model passed 17 assertions and six additional runs; the illustrative external module compiled with W=1 against 6.12.107 headers but was not loaded on the 6.18.64 host. No hardware PM behavior is claimed.
+Lab: add runtime PM to a driver and test repeated suspend/resume.
+
+**Completed lesson:** [Lesson 18 — Clocks, Resets, Regulators, Runtime PM, System Sleep and Device Power Sequencing](lessons/00-foundations/lesson-18-clocks-resets-regulators-runtime-pm-system-sleep-power-sequencing.md) covers CCF prepare/enable and rate control, regulator constraints/shared rails, reset ownership, genpd/device links, runtime-PM usage/autosuspend, system sleep/wakeup, DMA/firmware quiescence and audio/DSP/PCIe examples. Its userspace sequencing model passed 17 assertions and six additional runs; the illustrative external module compiled with W=1 against 6.12.107 headers but was not loaded on the 6.18.64 host. No hardware PM behavior is claimed.
 
 ## Stage 9 — Audio and DSP driver engineering
 1. ALSA architecture: cards, PCM, controls and components
@@ -292,5 +294,9 @@ The curriculum is a stable foundation, not a frozen syllabus. Each run must insp
 
 **Completed lesson:** Lesson 17 — Interrupt Subsystem: IRQ Domains, irqchip, Threaded IRQs, MSI/MSI-X, Affinity and Safe Teardown.
 
-**Next sequential lesson:** Lesson 18 — Clocks, Resets, Regulators, Runtime PM, System Sleep and Device Power Sequencing.
-\n\n**Next sequential lesson:** [Lesson 19 — PCI/PCIe Architecture, Enumeration, Configuration Space, BARs, AER, Reset and Recovery](lessons/00-foundations/lesson-19-pci-pcie-architecture-enumeration-config-bars-aer-recovery.md).
+**Completed lesson:** [Lesson 18 — Clocks, Resets, Regulators, Runtime PM, System Sleep and Device Power Sequencing](lessons/00-foundations/lesson-18-clocks-resets-regulators-runtime-pm-system-sleep-power-sequencing.md).
+
+**Next sequential lesson:** [Lesson 19 — PCI/PCIe Architecture, Enumeration, Configuration Space, BARs, AER, Reset and Recovery](lessons/00-foundations/lesson-19-pci-pcie-architecture-enumeration-config-bars-aer-recovery.md).
+
+
+**Next sequential lesson:** [Lesson 19 — PCI/PCIe Architecture, Enumeration, Configuration Space, BARs, AER, Reset and Recovery](lessons/00-foundations/lesson-19-pci-pcie-architecture-enumeration-config-bars-aer-recovery.md).
