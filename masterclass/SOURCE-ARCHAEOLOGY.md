@@ -534,3 +534,33 @@ The [RFC v2 series posted 2026-11-30](https://lkml.iu.edu/hypermail/linux/kernel
 
 ### Provenance
 The platform bus rationale and binding rules above are documented in the pinned kernel docs. Match order, PM-domain attachment and deferred-list behavior are observed in v7.4-rc5 source. The cross-subsystem lifecycle lessons are engineering interpretation based on the cited merged commit messages and diffs. Direct git.kernel.org object access was unavailable; GitHub mirror commit diffs and mailing-list archives were used. Line-level blame is not claimed.
+
+
+---
+
+## Lesson 17 — GPIO IRQ action lifetime and chip-removal races
+
+### Merged mainline evidence
+
+The [GPIO fixes merge 3852adbb0111](https://github.com/torvalds/linux/commit/3852adbb01116275eadf41c67af5ef68abe9755a) was merged for v7.4-rc5. Its pull message explicitly lists GPIO character-device locking/resource fixes, shared-proxy IRQ removal ordering and controller driver corrections.
+
+Relevant commits:
+
+- [1f7d535465a5](https://github.com/torvalds/linux/commit/1f7d535465a5568187cbdfec3beb734bfb5e5015): shared GPIO proxies are removed before parent IRQs are forcibly freed.
+- [93552fdc4a40](https://github.com/torvalds/linux/commit/93552fdc4a400ed2742f57502c42439a4b7da293): character-device IRQ release is serialized before parent IRQ and irqchip teardown.
+- [dceb3a75ee33](https://github.com/torvalds/linux/commit/dceb3a75ee3300d98ecc6d1bfd1b45ef14fb5a13): a userspace line-release path must not free an IRQ again after chip removal has already freed it.
+- [f46725141e3d](https://github.com/torvalds/linux/commit/f46725141e3db9bfd7531a039e15171f7326135f): preserve the IRQ name lifetime when either the consumer or chip-removal path frees the action.
+
+### Evidence classification
+
+- **Documented facts:** commit messages describe the double-free warning, stale/disposed mapping risk, locking/notifier ordering and reproductions with gpio-sim. The merge message confirms these fixes were included in the v7.4-rc5 GPIO pull.
+- **Observed code/patch behavior:** release notifiers and proxy teardown are ordered before remaining parent IRQ actions are forcibly removed; release paths are serialized so a stale consumer does not call free_irq() on an action already removed by chip teardown.
+- **Engineering interpretation:** a Linux IRQ number is not a durable object identity after its mapping is disposed. Any asynchronous release path must be synchronized with chip removal and must know whether it still owns the action. Do not rely on irq_has_action() as an unsynchronized ownership protocol.
+
+### Review exercise
+
+Draw a timeline with (1) userspace edge request, (2) proxy IRQ request, (3) parent gpiochip removal, (4) proxy notifier, (5) free_irq(), (6) irq_domain disposal and (7) userspace close. Identify the interleaving that could produce “Trying to free already-free IRQ” or touch a reused descriptor. Then propose a serialization rule and a repeated gpio-sim bind/remove/close test.
+
+### Provenance note
+
+The connected GitHub actions exposed commit history, merge messages and diffs, but not line-level git blame in this run. The source archaeology record therefore distinguishes commit-message evidence from engineering interpretation and does not claim a blame-based history.
