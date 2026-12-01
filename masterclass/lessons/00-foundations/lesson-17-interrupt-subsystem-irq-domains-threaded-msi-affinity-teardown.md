@@ -52,7 +52,7 @@ Do not assume the number printed in a peripheral manual is the Linux IRQ number.
 - **virq:** Linux's virtual IRQ number used by generic IRQ APIs such as request_threaded_irq().
 - **irq_desc:** generic descriptor for a Linux IRQ. It holds state, actions and the flow handler.
 - **irq_data:** per-domain interrupt data, including the hardware IRQ and controller/domain association. Hierarchical domains can have parent irq_data layers.
-- **irq_domain:** mapping and allocation object connecting a firmware/controller specifier to Linux IRQ state.
+- **irq_domain:** mapping and allocation object connecting a firmware/controller specifier to Linux IRQ state. An IRQ domain is not an IOMMU domain: the former maps interrupt identifiers, while the latter maps device DMA addresses.
 
 A simplified translation path is:
 
@@ -76,7 +76,7 @@ Device Tree / ACPI interrupt specifier
 
 The exact firmware translation function depends on the architecture, controller and firmware representation. Common generic entry points include irq_create_fwspec_mapping() and irq_domain_alloc_irqs(). Do not hard-code a global IRQ number from a board manual into a portable driver.
 
-The v7.4-rc5 implementation is in [kernel/irq/irqdomain.c](https://github.com/torvalds/linux/blob/v7.4-rc5/kernel/irq/irqdomain.c) and the public structures are in [include/linux/irqdomain.h](https://github.com/torvalds/linux/blob/v7.4-rc5/include/linux/irqdomain.h).
+The v7.4-rc5 implementation is in [kernel/irq/irqdomain.c](https://github.com/torvalds/linux/blob/v7.4-rc5/kernel/irq/irqdomain.c) and the public structures are in [include/linux/irqdomain.h](https://github.com/torvalds/linux/blob/v7.4-rc5/include/linux/irqdomain.h). Depending on the domain type, irq_domain_ops supplies translation and allocation/free/activation callbacks. Controller drivers connect irq_chip operations to a flow handler; peripheral consumers do not create these mappings themselves.
 
 ### Hierarchical domains
 
