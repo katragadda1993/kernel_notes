@@ -760,3 +760,40 @@ Answer checkpoint: Stop the DMA producer and mask its device interrupt source, f
 
 **296. [Staff | Architecture/design trade-off] Design IRQ routing for a SoC audio controller with a GIC parent, GPIO wake interrupt, DSP mailbox event and PCIe MSI-X DMA queues. How do you balance latency, affinity and lifetime?**  
 Answer checkpoint: Keep controller translation in irqchip/IRQ domains and device service in consumers. Use firmware-described trigger/wake configuration, a short primary plus threaded service where sleeping is required, and MSI-X vectors aligned to queue/CPU/NUMA topology. Quiesce each producer independently, synchronize IRQ actions and callbacks, and restore controller/vector state after reset/resume. Validate edge/level, suspend wake, CPU hotplug, repeated bind/unbind and DMA/firmware races.
+
+
+---
+
+## Lesson 18 — Clocks, resets, regulators, runtime PM and system sleep
+
+Cross-link: [Lesson 18](lessons/00-foundations/lesson-18-clocks-resets-regulators-runtime-pm-system-sleep-power-sequencing.md)
+
+**297. [Beginner | Fundamentals] What is the difference between a clock's prepare reference and enable reference?**  
+Answer checkpoint: Prepare may sleep and performs provider setup; enable is intended to be atomic-safe. clk_prepare_enable() composes both, and clk_disable_unprepare() reverses them. A hard IRQ must not call the sleepable prepare path.
+
+**298. [Beginner | Fundamentals] Why can a regulator remain enabled after one consumer calls regulator_disable()?**  
+Answer checkpoint: Supplies can be shared and the regulator core maintains consumer enable references and machine constraints. One consumer dropping its reference does not imply the rail can be switched off while another consumer still needs it.
+
+**299. [Intermediate | Fundamentals] Why are shared and exclusive reset controls not interchangeable?**  
+Answer checkpoint: An exclusive reset gives one consumer authority to assert/deassert according to the hardware contract. Shared reset users coordinate deassert references; one consumer must not assert a shared line while another consumer still needs the block.
+
+**300. [Intermediate | Fundamentals] What does the runtime-PM usage counter represent, and what does it not prove?**  
+Answer checkpoint: It tracks software usage references that prevent runtime suspend. It does not directly prove rails, clocks, reset or hardware state match the PM core's active/suspended status; probe must initialize status to the real hardware state.
+
+**301. [Advanced | Source/API] Compare pm_runtime_resume_and_get() with pm_runtime_get_sync() on a failed resume.**  
+Answer checkpoint: resume_and_get() increments usage only on success and undoes the increment if resume fails. get_sync() leaves the usage count incremented even on error, so the caller must balance with pm_runtime_put_noidle() on the failure path.
+
+**302. [Advanced | Source/API] What does DEFINE_RUNTIME_DEV_PM_OPS() provide, and when should a driver avoid it?**  
+Answer checkpoint: It wires runtime suspend/resume callbacks and uses pm_runtime_force_suspend()/pm_runtime_force_resume() for system sleep. Avoid it when system sleep requires a different wake, retention, firmware or context-save sequence; provide explicit system-sleep callbacks instead.
+
+**303. [Intermediate | Source/API] Why should a runtime-gated clock normally be acquired with devm_clk_get() rather than devm_clk_get_enabled()?**  
+Answer checkpoint: devm_clk_get_enabled() holds an enable reference for the bind lifetime and devres releases it on detach. If runtime suspend also disables/unprepares that reference, detach can double-balance it. Use a plain managed handle and let runtime-PM callbacks own balanced enable/disable.
+
+**304. [Advanced | Debugging] A driver logs a clock-disable imbalance warning only after repeated runtime suspend/resume followed by unbind. How do you isolate it?**  
+Answer checkpoint: Search for devm_clk_get_enabled() and explicit clk_disable_unprepare(), draw acquisition and devres LIFO release order, inspect runtime callback counts and confirm exactly one owner for each prepare/enable reference. Stress autosuspend and bind/unbind after fixing ownership.
+
+**305. [Staff | Debugging] An audio/DSP block resumes but the first DMA period after idle is silent and the next stream start sometimes times out. What power/firmware/driver state do you inspect?**  
+Answer checkpoint: Correlate runtime-PM transitions with genpd, regulator and clock state; verify actual MCLK/BCLK and PLL lock; check reset release and register context; wait for DSP/remoteproc mailbox handshake; verify DMA is restored and interrupt source unmasked. Prove no firmware callback or DMA access races suspend. An ALSA XRUN alone does not prove a PM failure.
+
+**306. [Staff | Architecture/design trade-off] Design power sequencing for two PCIe controllers sharing a PHY/power domain, a USB controller requiring retention, and an audio/DSP consumer with a wake detector. Who owns collapse, retention and resume ordering?**  
+Answer checkpoint: The shared domain/provider owns collapse voting and retention capability; consumers express dependencies through genpd, device links and resource frameworks. The audio path must stop DMA/firmware before dropping private clocks/rails, while the always-on wake source remains available. The provider must account for boot-firmware and other-master votes. Validate suspend/resume, reset, link retraining, wake IRQ and concurrent consumer transitions; do not let an individual consumer unilaterally power off a shared domain.

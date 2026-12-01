@@ -933,3 +933,78 @@ The following IRQ-related changes are already merged in mainline/v7.4-rc5 and ar
 ### Next checkpoint
 
 Compare against the next kernel.org linux-next tag and the next Linus mainline merge after 19cc08c1a6a6. Continue with **Lesson 18 — Clocks, Resets, Regulators, Runtime PM, System Sleep and Device Power Sequencing**.
+
+
+---
+
+## Checkpoint — 2026-12-01 23:15 IST (Lesson 18: clock, regulator, reset and PM lifecycle)
+
+### Release and integration state
+
+The [official kernel.org index](https://www.kernel.org/) was rechecked at 23:15 IST:
+
+- Mainline release candidate: **7.4-rc5** (2026-11-29); stable **7.3.7** (2026-11-30).
+- Longterm: **6.18.66**, **6.12.120**, **6.6.163**, **6.1.193**.
+- **7.2.15**, **5.15.227** and **5.10.276** are marked EOL.
+- Latest linux-next listed: **next-20261130** (2026-11-30).
+
+**Correction to the 22:16 checkpoint:** it recorded linux-next next-20261201. The current official kernel.org index lists next-20261130. The Gitiles mirror confirms tag object c38c0dcbcf0d701aa9775b6cdfeb219050efde8c pointing to commit 253f86660c1f882fbf554db5eaa34bc5d66dc7e8 (“Add linux-next specific files for 20261130”). No next-20261201 tag was found; next-20261130 is the verified snapshot.
+
+### Mainline delta since 22:16 IST
+
+The previous checkpoint recorded Linus mainline head [19cc08c1a6a6](https://github.com/torvalds/linux/commit/19cc08c1a6a650f8e54c0461ff198be6448f425d). The current torvalds/linux mirror still returns that commit as newest. **No newer mainline merge was visible after 22:16 IST.** The following are relevant current evidence, not new post-checkpoint deltas.
+
+1. **Merged mainline after the v7.4-rc5 tag — clock/power-domain fixes:** [19cc08c1a6a6](https://github.com/torvalds/linux/commit/19cc08c1a6a650f8e54c0461ff198be6448f425d), merged 2026-11-30 21:12 UTC.
+   - Qualcomm Glymur adds collapse voting for PCIe/PHY domains shared with other masters, including domains enabled by boot firmware, and changes USB/USB PHY GDSCs to RET/ON to preserve configuration across suspend.
+   - Samsung Exynos propagates -EPROBE_DEFER from AudioSubsystem input clocks, runtime-resumes Exynos5 sub-CMU before register access, and defers until power domains are available.
+   - **Call path:** platform clock-provider probe → supplier clock/power-domain readiness → runtime resume → clock-controller register access; domain transitions remain provider/genpd-owned.
+   - **Impact:** avoids unilateral collapse of shared PCIe/PHY domains, preserves USB context and prevents a clock provider from accessing resources before its PM domain is ready.
+   - **Backport/compatibility:** only with matching Qualcomm/Samsung provider code and platform description. Do not copy GDSC collapse/retention flags to unrelated SoCs.
+   - **Regression/validation:** verify PCIe link training with concurrent masters, USB resume/configuration, Exynos deferred-probe completion and repeated PM cycles. This repository lab did not exercise those SoCs.
+
+2. **Released mainline v7.4-rc5 — PM fixes:** [2cf42c49089d](https://github.com/torvalds/linux/commit/2cf42c49089d09e6b2a1dc35186f15721fe18c9c), from Rafael Wysocki's pm-7.4-rc5 pull.
+   - **Old:** intel_pstate resume used a lock that could produce lockdep ordering warnings after a cpufreq-core change; CPU-online could retain stale cpuinfo.max_freq after HWP/turbo state changed while offline.
+   - **New:** a dedicated power_ctl_update_lock serializes MSR power-control updates; CPU-online refreshes cpuinfo.max_freq while the policy write lock is held.
+   - **Call path:** system resume → intel_pstate_resume(); CPU hotplug online → intel_pstate_cpu_online() → refresh CPU capability/frequency information.
+   - **Impact/backport:** system resume and CPU-hotplug must preserve lock order and policy state. Backport only against matching intel_pstate/cpufreq context.
+   - **Evidence/validation:** maintainer pull describes the lockdep regression and stale frequency state. This lesson did not test intel_pstate or CPU hotplug.
+
+3. **Proposed/review — PM clock prepare-reference release:** [v2 cover letter](https://lkml.rescloud.iu.edu/hypermail/linux/kernel/2611.1/07280.html), [patch 1/2](https://lkml.rescloud.iu.edu/hypermail/linux/kernel/2611.1/07235.html), [patch 2/2](https://lkml.rescloud.iu.edu/hypermail/linux/kernel/2611.1/07257.html), posted 2026-11-10.
+   - **Old:** pm_clk keeps a prepare reference from clock acquisition until entry removal. Prepare references propagate to parents, so a leaf can pin an ancestor such as Qualcomm RPM XO while all consumers are runtime/system suspended.
+   - **Proposed:** for non-IRQ-safe devices, release the prepare reference across runtime suspend; retain atomic-safe behavior for IRQ-safe devices. Patch 1 derives lock selection from pm_runtime_is_irq_safe(); patch 2 unprepares on suspend.
+   - **Call path:** pm_clk_suspend()/pm_clk_resume() in drivers/base/power/clock_ops.c, clock prepare/enable operations and device runtime-PM context.
+   - **Impact/risk:** may reduce ancestor clock residency, but lock/context rules must remain correct. IRQ-safe devices cannot use a prepare operation that sleeps.
+   - **Review evidence:** Rafael J. Wysocki's [2026-11-10 reply](https://lkml.rescloud.iu.edu/hypermail/linux/kernel/2611.1/08745.html) asks authors of related clock_ops.c changes to inspect each other's changes and provide feedback. No merged commit or linux-next inclusion was found at this checkpoint.
+   - **Classification:** proposed/review only, not v7.4-rc5 functionality and not a backport candidate.
+
+4. **linux-next integration snapshot:** [next-20261130 tag](https://kernel.googlesource.com/pub/scm/linux/kernel/git/next/linux-next.git/%2B/refs/tags/next-20261130) is confirmed by tag object and commit. It is integration/testing material, not a released kernel. Tag metadata was inspected; detailed Next/Trees and merge.log endpoints were not fully retrieved, so no specific PM patch is claimed to be present there.
+
+### Concise upstream briefing
+
+1. No new Linus mainline merge after 22:16 IST; head remains 19cc08c1a6a6.
+2. Kernel.org lists mainline 7.4-rc5 and stable 7.3.7.
+3. Current LTS releases are 6.18.66, 6.12.120, 6.6.163 and 6.1.193; 7.2.15, 5.15.227 and 5.10.276 are marked EOL.
+4. Verified linux-next snapshot is next-20261130, not next-20261201.
+5. The merged clock/power pull provides Qualcomm shared-domain and Samsung Exynos supplier-ordering examples.
+6. The v7.4-rc5 PM pull fixes intel_pstate resume locking and CPU-online max-frequency refresh.
+7. The PM clock prepare-reference v2 series remains proposed/review; do not treat it as merged behavior.
+8. No new AI-assisted kernel-engineering evidence was found since the prior checkpoint; the earlier single UVC review example remains a single signal, not a trend.
+
+### Evidence-backed engineering observations
+
+1. **Supplier readiness is register-access correctness.** Exynos clock-provider changes show that a consumer/provider must wait for input clocks and power-domain readiness; -EPROBE_DEFER is a dependency signal, not a reason to busy-wait.
+2. **Shared power-domain ownership needs provider-level voting/retention.** Qualcomm changes multiple PCIe/PHY and USB/PHY GDSCs. This is evidence for the specific Glymur domains; do not generalize exact flags to other SoCs.
+3. **Clock reference lifetime and PM callback context are coupled.** The proposed pm_clk series documents how prepare references pin ancestors and why IRQ-safe devices require atomic-safe operations. This is a review-stage design discussion, not a released change.
+4. **System resume correctness includes lock ordering and state refresh.** The v7.4-rc5 intel_pstate pull demonstrates that CPU-hotplug and resume can expose stale policy data or lockdep regressions.
+
+### Source archaeology and validation limits
+
+- The 19cc merge message/diff were inspected through the torvalds/linux GitHub mirror. The 2cf42 PM merge message/diff and Rafael Wysocki's pull context were inspected.
+- The PM clock v2 cover letter, both patch diffs and maintainer reply were inspected. No merge was found.
+- The linux-next tag object was confirmed through the Gitiles mirror. Detailed merge.log/Next/Trees retrieval was incomplete; no per-patch linux-next claims are made.
+- Line-level git blame was not available through the connected GitHub actions. Commit history, merge messages, source diffs and mailing-list review evidence were used instead.
+- Lesson 18 model passed 17 assertions and six additional consecutive runs. Its module compiled with W=1 against 6.12.107 headers, but was not loaded on the 6.18.64 host. No actual clock, regulator, reset, genpd, runtime-PM callback, system sleep, wake IRQ, DMA, audio, PCIe, arm64 or hardware validation is claimed.
+
+### Next checkpoint
+
+Compare against the next official kernel.org linux-next tag and next Linus mainline merge after 19cc08c1a6a6. Continue with **Lesson 19 — PCI/PCIe Architecture, Enumeration, Configuration Space, BARs, AER, Reset and Recovery**.
