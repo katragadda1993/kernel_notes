@@ -868,3 +868,68 @@ The problem statement: ACPI static-table devices such as SMMUs, MPAM and MMIO ti
 ### Next checkpoint
 
 Compare against the latest Linus mainline merge after 19cc08c1a6a6 and kernel.org's next listed linux-next tag. Continue with **Lesson 17 — Interrupt Subsystem: IRQ Domains, irqchip, Threaded IRQs, MSI/MSI-X, Affinity, Ordering and Safe Teardown**.
+
+
+---
+
+## Checkpoint — 2026-12-01 22:16 IST (Lesson 17: IRQ domains, threaded IRQs and MSI/MSI-X)
+
+### Release and integration state
+
+The [official kernel.org index](https://www.kernel.org/) was checked at 2026-12-01 22:16 IST:
+
+- Mainline release tag: **7.4-rc5** (2026-11-29).
+- Stable: **7.3.7** (2026-11-30).
+- LTS: **6.18.66**, **6.12.120**, **6.6.163**, **6.1.193**.
+- **5.15.227** and **5.10.276** are marked EOL (2026-12-01).
+- Latest linux-next tag listed: **next-20261201**.
+
+The official linux-next browse link returned HTTP 403 during this run. The tag is confirmed by the kernel.org index, but its commit contents were not independently inspected.
+
+### Mainline delta since the 2026-12-01 05:12 IST checkpoint
+
+The previous checkpoint recorded Linus mainline head [19cc08c1a6a6](https://github.com/torvalds/linux/commit/19cc08c1a6a650f8e54c0461ff198be6448f425d). The current torvalds/linux GitHub mirror's master branch still points to that exact commit (committer timestamp 2026-11-30 21:12:04 UTC). **No newer mainline commit or merge was visible after the previous checkpoint.**
+
+The following IRQ-related changes are already merged in mainline/v7.4-rc5 and are included as relevant source evidence, not as new post-checkpoint deltas:
+
+1. **Merged mainline — GPIO IRQ teardown series:** [merge 3852adbb0111](https://github.com/torvalds/linux/commit/3852adbb01116275eadf41c67af5ef68abe9755a), dated 2026-11-27 18:47 UTC. The pull message lists GPIO character-device locking/resource fixes, shared GPIO proxy teardown ordering, gpio-davinci lifetime/controller fixes and related driver corrections.
+2. **Merged mainline — proxy/parent IRQ ordering:** [1f7d535465a5](https://github.com/torvalds/linux/commit/1f7d535465a5568187cbdfec3beb734bfb5e5015) removes shared GPIO proxies before freeing parent-controller IRQs. The commit message describes a double-free race when proxy release and parent chip removal interleave.
+3. **Merged mainline — IRQ release serialization:** [93552fdc4a40](https://github.com/torvalds/linux/commit/93552fdc4a400ed2742f57502c42439a4b7da293) changes chip-removal ordering so character-device users release their IRQ actions before remaining parent IRQs and mappings are removed.
+4. **Merged mainline — avoid a second free:** [dceb3a75ee33](https://github.com/torvalds/linux/commit/dceb3a75ee3300d98ecc6d1bfd1b45ef14fb5a13) prevents a userspace line-release path from freeing an IRQ again after gpiochip removal has already freed it.
+5. **Merged mainline — irqchip resource/retrigger correctness:** [65cac1217004](https://github.com/torvalds/linux/commit/65cac1217004da03c3d2418bd7a7fda038117809), merged 2026-11-01, fixes wired MSI descriptor cleanup in irq-msi-lib and RISC-V IMSIC hardware retrigger reporting.
+
+### Proposed/review
+
+- **ACPI ARM64 static-table IRQ mapping deferral:** [RFC v2 0/9](https://lkml.iu.edu/hypermail/linux/kernel/2611.3/16244.html), posted 2026-11-30. It proposes retryable IRQ mapping when a GICv5 interrupt-wiring-block domain appears after static ACPI-described devices. The author reports FVP testing, but this remains proposed/review and is not released functionality.
+- **AI-assisted kernel engineering signal:** [UVC quirk sorting v3](https://lore-kernel.gnuweeb.org/linux-media/20261201-uvc-sorted-v3-0-a68b2f3afb08%40chromium.org/), posted 2026-12-01, says an LLM helped derive a regular expression for a device quirk group. This is one proposed/review patch-series example, not sufficient evidence of a broad trend.
+
+### 3–8 item upstream briefing
+
+1. No mainline merge after the previous checkpoint; mainline head remains 19cc08c1a6a6.
+2. Kernel.org lists mainline 7.4-rc5, stable 7.3.7 and linux-next next-20261201.
+3. LTS 6.18.66 and 6.12.120 are current; 5.15.227 and 5.10.276 are marked EOL.
+4. The v7.4-rc5 GPIO pull includes multiple IRQ-action and chip-removal lifetime fixes.
+5. The GPIO series demonstrates why child proxy release, userspace line requests, parent IRQ actions and irqdomain mappings must be serialized.
+6. The November 1 irqchip pull fixed both wired MSI descriptor lifetime and RISC-V IMSIC retrigger reporting.
+7. The ACPI IRQ-domain deferral series is still an RFC; it must not be treated as merged.
+8. The UVC LLM-assisted regex example is a single review-stage signal; no AI-kernel-engineering trend is claimed.
+
+### Evidence-backed engineering observations
+
+1. **IRQ teardown is an ownership problem.** The GPIO series contains multiple fixes across proxy removal, notifier ordering, IRQ action release and double-free prevention. A virq mapping, irqaction, userspace request and parent chip have distinct lifetimes.
+2. **Quiesce the device before synchronizing software.** synchronize_irq() drains in-flight handlers but does not stop a peripheral from asserting a new event. Mask the device source first and stop DMA/firmware producers independently.
+3. **MSI descriptor lifetime and hardware retrigger are separate contracts.** Controller resource cleanup and delivery/retrigger semantics need independent tests.
+4. **End-to-end latency crosses IRQ and scheduler boundaries.** A short hardirq does not guarantee a prompt threaded handler or userspace wakeup; correlate IRQ entry/exit with sched_wakeup/sched_switch.
+
+### Validation and provenance limitations
+
+- kernel.org release and linux-next tag state were read from the official index.
+- Linus mainline head was checked through the torvalds/linux GitHub mirror; it remains 19cc08c1a6a6.
+- linux-next browse returned HTTP 403; direct git.kernel.org objects and the current tip/irq branch were unavailable.
+- GPIO merge messages and commit diffs were inspected. The ACPI IRQ RFC remains proposed/review.
+- Line-level git blame was not available through the connected GitHub actions in this run; source archaeology uses merge messages, commit diffs and linked review evidence instead.
+- Lesson 17's external module compiled with W=1 against 6.12.107 headers on a 6.18.64 host and was not loaded. The userspace model passed six checks and six consecutive runs. No actual irqdomain, irqchip, MSI-X, CPU-affinity, PREEMPT_RT, arm64 or hardware test was performed.
+
+### Next checkpoint
+
+Compare against the next kernel.org linux-next tag and the next Linus mainline merge after 19cc08c1a6a6. Continue with **Lesson 18 — Clocks, Resets, Regulators, Runtime PM, System Sleep and Device Power Sequencing**.
