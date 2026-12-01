@@ -101,6 +101,8 @@ Lab: create a character driver and a simple platform driver.
 10. regmap and register-level debug
 Lab: implement a mock register-backed driver and document its register sequence.
 
+**Completed lesson:** [Lesson 17 — Interrupt Subsystem: IRQ Domains, irqchip, Threaded IRQs, MSI/MSI-X, Affinity and Safe Teardown](lessons/00-foundations/lesson-17-interrupt-subsystem-irq-domains-threaded-msi-affinity-teardown.md) covers hwirq/virq mapping, hierarchical IRQ domains, irqchip and flow handlers, request_threaded_irq(), shared IRQs, IRQF_ONESHOT, MSI/MSI-X vector allocation, affinity, tracing and synchronized teardown. Its illustrative external module compiled with W=1 against 6.12.107 headers and passed MODPOST/link/modinfo/readelf checks; it was not loaded on the 6.18.64 host. The deterministic userspace model passed six checks and six runs; no real irqdomain, MSI-X or hardware test is claimed.
+
 ## Stage 6 — DMA and high-speed interconnects
 1. CPU virtual, physical and device DMA addresses
 2. DMA masks; coherent vs streaming mappings
@@ -288,4 +290,6 @@ The curriculum is a stable foundation, not a frozen syllabus. Each run must insp
 
 **Completed lesson:** [Lesson 15 — DMAengine Provider Internals, virt-dma, Cyclic DMA, Descriptor Rings, Residue and Audio PCM Integration](lessons/00-foundations/lesson-15-dmaengine-provider-internals-virt-dma-cyclic-residue-audio-pcm.md) covers provider capability registration, descriptor/cookie lifecycle, virt-dma lists and callbacks, hardware IRQ completion, queued/cyclic residue, ALSA PCM periods/pointers and safe termination/synchronization. Its GCC 14.2.0 userspace state-machine lab passed six tests and six consecutive runs; no real kernel provider, IRQ, ALSA or DMA hardware test is claimed.
 
-**Next sequential lesson:** Lesson 16 — Platform Driver Model, Device Tree/ACPI Resources, MMIO, Probe Deferral and Device/Driver Binding.
+**Completed lesson:** Lesson 17 — Interrupt Subsystem: IRQ Domains, irqchip, Threaded IRQs, MSI/MSI-X, Affinity and Safe Teardown.
+
+**Next sequential lesson:** Lesson 18 — Clocks, Resets, Regulators, Runtime PM, System Sleep and Device Power Sequencing.
