@@ -984,7 +984,7 @@ The previous checkpoint recorded Linus mainline head [19cc08c1a6a6](https://gith
 1. No new Linus mainline merge after 22:16 IST; head remains 19cc08c1a6a6.
 2. Kernel.org lists mainline 7.4-rc5 and stable 7.3.7.
 3. Current LTS releases are 6.18.66, 6.12.120, 6.6.163 and 6.1.193; 7.2.15, 5.15.227 and 5.10.276 are marked EOL.
-4. Verified linux-next snapshot is next-20261130, not next-20261201.
+4. kernel.org lists linux-next next-20261201; its tag browse endpoint returned 403, so no per-patch next-20261201 claim is made.
 5. The merged clock/power pull provides Qualcomm shared-domain and Samsung Exynos supplier-ordering examples.
 6. The v7.4-rc5 PM pull fixes intel_pstate resume locking and CPU-online max-frequency refresh.
 7. The PM clock prepare-reference v2 series remains proposed/review; do not treat it as merged behavior.
