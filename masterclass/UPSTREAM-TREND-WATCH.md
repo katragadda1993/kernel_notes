@@ -1070,3 +1070,63 @@ The previous 22:16 checkpoint recorded mainline head 19cc08c1a6a6, but that scan
 - The pmdomain, LSM and SELinux merge messages/diffs and the kvmalloc fix were inspected through the torvalds/linux GitHub mirror; exact subcommits are linked above.
 - The pmdomain provider diffs were inspected for genpd lifetime, MT8183 audio state, Rockchip rollback and Qualcomm RPMhPD corner handling.
 - No full v7.4-rc5 build or hardware validation was performed for these upstream changes. Lesson 18's local lab validates only its userspace state model and compile-only illustrative module.
+
+
+---
+
+## Checkpoint 2026-12-02 00:14 IST — Lesson 19 PCI/PCIe run
+
+### Release and tree status
+
+Official [kernel.org release index](https://www.kernel.org/) at this checkpoint lists:
+- Mainline: **7.4-rc5** (2026-11-29)
+- Stable: **7.3.7** (2026-11-30)
+- LTS: **6.18.66** and **6.12.120** (2026-11-30), **6.6.163** and **6.1.193** (2026-11-23)
+- **5.15.227** and **5.10.276** are marked EOL (2026-12-01)
+- Latest listed linux-next: **next-20261201** (2026-12-01)
+
+The linux-next browse endpoint returned HTTP 403 in this run. The tag/date are confirmed by kernel.org; the tree contents and per-commit linux-next integration are not independently verified.
+
+The previous repository checkpoint is 2026-12-01 23:15 IST with Linus mainline head **693c2e04e3f1**. A fresh GitHub mainline commit search still returned 693c2e04e3f1 as the newest visible commit. **No new mainline merge after the previous checkpoint was identified.** Do not report the already-recorded PM-domain, LSM, SELinux or kvmalloc merges as new.
+
+### PCI v7.4 baseline selected for Lesson 19 — merged mainline, not a new delta
+
+The [PCI v7.4 pull request](https://lkml.iu.edu/2610.2/14881.html) was merged by [17bb0e2f6c8043f70a693a5f3797471cbed354c8](https://github.com/torvalds/linux/commit/17bb0e2f6c8043f70a693a5f3797471cbed354c8) on 2026-10-24 and is part of the v7.4-rc5 source baseline. The pull contains 139 commits. It is not a post-23:15 delta; it is the current PCI implementation baseline and provides important source archaeology for this lesson.
+
+Selected changes and impact:
+
+1. **VMD DMA-write/MSI ordering errata — merged mainline.** [Meteor Lake MTL016, 7307899e](https://github.com/torvalds/linux/commit/7307899e381cb0c16245793a4adde7491d73a2b3) and [Arrow Lake ARL004, 2c88c2dc](https://github.com/torvalds/linux/commit/2c88c2dc18528489b403fe95741f5731e292f7ba). The commit message documents that the VMD may deliver a child MSI before the child's posted DMA writes containing an NVMe completion entry have reached memory. The VMD handler then demultiplexes to a child handler that sees no completion; block I/O is recovered only after timeout/polling. The workaround captures the initiating child configuration address and performs a child config read before dispatch. A read terminating at the VMD itself did not order against the child's writes. The change is specific to affected VMD IDs; it is not a generic reason to add delays or dummy reads to all MSI handlers. The Meteor Lake commit reports measurements on an affected laptop; those are submitter/commit-message results, not this repository's hardware test.
+
+2. **Qualcomm Root Port link-down outbound blocker — merged mainline.** [967a73293ae5](https://github.com/torvalds/linux/commit/967a73293ae5f57af68e815942078e110c1f6d08). Old behavior allowed software to continue accessing downstream BAR/config space after link-down; accesses could fail to complete and create a Completion Timeout AER storm. The driver programs read/write outbound blocker ranges during supported IP revision post-init and enables the blocker in the link-down IRQ thread. A per-controller mutex serializes this with Root Port reset because reset reinitializes the same control register. Hardware impact is limited to Qualcomm controller revisions whose global IRQ can signal link-down. Backport only with matching IP-revision hooks/register definitions. Validate link-down, concurrent AER reset, blocker reprogramming and resume on the target SoC.
+
+3. **MPS saved-state consistency — merged mainline.** [581cf67cb6f6](https://github.com/torvalds/linux/commit/581cf67cb6f66eabc6bcd7f61dd64b2559270507). Previously **pcie_set_mps()** changed the live Device Control register but not the PCI core's saved copy. A Root Port reset/recovery could restore an older, larger MPS than the endpoint below it, allowing malformed TLPs. The fix updates saved Device Control when MPS changes. Backport with the saved PCIe capability-state layout and reset flow; validate hot-add, pci=pcie_bus_safe, Root Port reset and endpoint MPSS combinations.
+
+4. **P2PDMA provider lifetime and mapping teardown — merged mainline.** [PCI/P2PDMA RCU teardown fix 1b82c6657e95](https://github.com/torvalds/linux/commit/1b82c6657e957f598b6e19e045e0bbd5cb370083), included in [P2PDMA branch merge 1ce77df1f9a5](https://github.com/torvalds/linux/commit/1ce77df1f9a500ada1a19ff3b191dbcef6b9056d). The merge also corrects **pci_p2pdma_add_resource()** failure unwinding so BAR mappings are not removed while another registration is still using them. The P2PDMA provider pointer is cleared and RCU readers are synchronized before freeing state. This is relevant to FPGA/GPU/NVMe peer transfers: provider remove must revoke importer mappings and wait for readers before BAR-backed memory disappears.
+
+5. **Endpoint NTB MSI-X selection — merged mainline.** [a5401ce3ab23](https://github.com/torvalds/linux/commit/a5401ce3ab2356b7861f53d09205008b7a49d57e). The endpoint function previously ignored the peer's MSI-X selection and raised MSI even when the host had configured MSI-X. The result could be an invalid MSI address, IOMMU faults and missing doorbell interrupts. The fix records the selected type, configures MSI-X table/PBA in the endpoint config BAR and raises the selected interrupt type. Validate both MSI and MSI-X, table/PBA sizing, IOMMU mappings and doorbell/link-event delivery.
+
+6. **SoC controller integration examples — merged mainline.** The same pull contains [i.MX95 MPLLB bandwidth tuning 5a642c81b31b](https://github.com/torvalds/linux/commit/5a642c81b31bbd426edceb071ba50839c225220a), Renesas Gen4 controller/PM support, i.MX suspend-poweroff sequencing, Qualcomm link-down handling, MediaTek 64-bit translation-window truncation correction and DesignWare iATU fixes. These are controller/SoC-specific changes, not generic PCI-core settings. Backport with matching controller revision and firmware/DT binding. Validate link training, resource translation, suspend/resume and error recovery on the named platform.
+
+### Proposed/review context — PCI Live Update roadmap
+
+The [PCI core Live Update roadmap RFC](https://lkml.iu.edu/hypermail/linux/kernel/2610.0/02659.html) describes staged work for preserving VFIO-assigned devices across kexec. It says base PCI core support was applied to a liveupdate tree for 7.4, while saved-capability-state indexing, P2P preservation, ATS/PASID and SR-IOV work were separate future series with tentative targets. This is a roadmap, not proof that all those features are merged or released. No later status change was verified in this run.
+
+### Trend observations (interpretation, not a single-commit claim)
+
+1. **PCIe error containment and recovery are tightly coupled to access blocking and state restoration — high confidence.** Qualcomm link-down blocker, MPS saved-state repair, BAR restoration after D3hot in the same pull and AER/Root Port reset flows all show that recovery is more than toggling PERST#. Validate the full hierarchy and saved state.
+2. **DMA completion visibility is a cross-layer contract — medium/high confidence.** Two VMD generations have documented MSI-ordering errata, while PCI documentation describes normal MSI ordering guarantees. The lesson is to identify the actual requester/bridge path and hardware erratum; do not generalize the workaround.
+3. **PCIe peer/endpoint functionality requires explicit interrupt and lifetime ownership — high confidence.** P2PDMA RCU teardown and VNTB MSI-X selection both fix cases where address/interrupt mappings outlived or mismatched the owning provider/peer.
+4. **SoC PCIe controller integration remains highly platform-specific — high confidence.** The v7.4 PCI pull spans DesignWare, Qualcomm, i.MX, Renesas, MediaTek, Rockchip, Xilinx and other controllers, with distinct PHY, iATU, reset, power and link quirks. Keep generic PCI-core behavior separate from controller-specific workarounds.
+5. **AI-assisted patching is visible but not a standalone trend conclusion — low confidence.** The MPS and VMD commits include Assisted-by: LLM; normal maintainer review, source evidence and platform testing remain decisive. Two acknowledgements in one pull are an emerging signal, not proof of a general adoption rate.
+
+### Source archaeology and validation limits
+
+- The PCI pull request, merge message, exact subcommits and diffs were inspected through the public LKML archive and torvalds/linux GitHub mirror.
+- v7.4-rc5 source was inspected for **pci_host_probe()**, scan/setup, function-driver probe/remove, DesignWare host initialization, AER recovery, PCI reset and the PCI/AER documentation.
+- Line-level **git blame** was not available through the connected GitHub actions; commit messages, merge messages, source and diffs were used instead.
+- No new mainline merge after 2026-12-01 23:15 IST was identified. linux-next tag/date is known but its browse endpoint returned 403, so no linux-next patch status is asserted.
+- Lesson 19's lab is a userspace model plus read-only sysfs observation. No PCIe hardware, AER injection, reset, link retraining, DMA, IOMMU or P2PDMA test was performed.
+
+### Next checkpoint
+
+Compare against the next official kernel.org release/RC and linux-next tag, then inspect Linus mainline merges after 693c2e04e3f1. Continue with **Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM and Teardown**.
