@@ -797,3 +797,40 @@ Answer checkpoint: Correlate runtime-PM transitions with genpd, regulator and cl
 
 **306. [Staff | Architecture/design trade-off] Design power sequencing for two PCIe controllers sharing a PHY/power domain, a USB controller requiring retention, and an audio/DSP consumer with a wake detector. Who owns collapse, retention and resume ordering?**  
 Answer checkpoint: The shared domain/provider owns collapse voting and retention capability; consumers express dependencies through genpd, device links and resource frameworks. The audio path must stop DMA/firmware before dropping private clocks/rails, while the always-on wake source remains available. The provider must account for boot-firmware and other-master votes. Validate suspend/resume, reset, link retraining, wake IRQ and concurrent consumer transitions; do not let an individual consumer unilaterally power off a shared domain.
+
+
+---
+
+## Lesson 19 — PCI/PCIe architecture, BARs, AER and recovery
+
+**307. [Beginner | Fundamentals] What does a PCI BDF such as 0000:5e:00.1 identify?**  
+Answer checkpoint: Domain/segment 0000, bus 5e, device 00 and function 1. It identifies one PCI function within a PCI domain; it is not a Linux IRQ number or a physical address.
+
+**308. [Beginner | Fundamentals] Why does a 64-bit memory BAR consume two BAR slots?**  
+Answer checkpoint: The low BAR contains attributes and the lower address bits; the next BAR slot supplies the upper 32 address bits. The pair describes one 64-bit resource, so the next BAR index is not independent.
+
+**309. [Intermediate | Fundamentals] What is the difference between a BAR resource address and a DMA address?**  
+Answer checkpoint: A BAR describes an endpoint resource that the CPU maps for MMIO (or I/O port access). A DMA address is the device-visible address of host memory established by the DMA API and may be an IOVA. Never use a BAR address as a DMA buffer address.
+
+**310. [Intermediate | Fundamentals] Distinguish LnkCap, LnkSta, MPS and MRRS.**  
+Answer checkpoint: LnkCap advertises maximum link speed/width; LnkSta reports negotiated speed/width. MPS limits TLP payload size sent by a function; MRRS limits the requester's maximum read request size. None alone predicts application throughput.
+
+**311. [Advanced | Source/API] Trace a DesignWare Root Complex from controller probe to endpoint function-driver probe.**  
+Answer checkpoint: The host driver obtains resources and initializes the controller/iATU/MSI, starts and waits for the link, then calls pci_host_probe(). PCI core scans the root/subordinate buses, sets up functions, assigns resources, adds devices and the device model matches a pci_driver ID table before invoking its probe callback.
+
+**312. [Advanced | Source/API] Why does a PCI driver call pci_enable_device_mem(), pci_request_regions(), dma_set_mask_and_coherent(), pci_alloc_irq_vectors() and pci_set_master()?**  
+Answer checkpoint: Enable the function, claim MMIO resources, negotiate DMA addressability, allocate Linux IRQ vectors and finally enable PCI bus mastering when DMA resources/device state are ready. Every failure must unwind only resources already acquired.
+
+**313. [Advanced | Source/API] What is the purpose of error_detected(), mmio_enabled(), slot_reset() and resume() in PCI error recovery?**  
+Answer checkpoint: They let a driver quiesce/report recoverability, handle the MMIO-enabled stage, reinitialize after an upstream reset and restart normal operation. A frozen channel means normal MMIO/config access may be unsafe; callback sequence depends on severity and recovery votes.
+
+**314. [Advanced | Debugging] An endpoint disappears after warm reset and the Root Port reports Completion Timeout AERs. What do you inspect first?**  
+Answer checkpoint: Correlate Root Port and endpoint LnkCap/LnkSta, PERST#, refclk, PHY/PLL, controller power/reset, bus-number/resource state and AER/DPC status. After link-down, stop downstream config/MMIO polling; a controller-specific outbound blocker may be required. Do not treat clearing AER counters as recovery.
+
+**315. [Staff | Debugging] NVMe behind an affected VMD reports a completion timeout even though the MSI handler ran. How do you distinguish an interrupt/DMA ordering erratum from a slow SSD?**  
+Answer checkpoint: Check whether the completion queue entry is visible when the child MSI is demultiplexed, correlate the exact VMD/device IDs and erratum, inspect DMA/IOMMU and MSI routing, and compare with the documented child-configuration-read workaround. The VMD's own BAR read or a blind delay is not equivalent. Do not generalize the workaround to unaffected devices.
+
+**316. [Staff | Architecture/design trade-off] Design recovery for a SoC PCIe Root Complex with shared PHY/power, an IOMMU, MSI-X, an NVMe endpoint and an FPGA DMA endpoint.**  
+Answer checkpoint: The host-controller provider owns PHY/power/reset and link state; PCI core owns enumeration/resource/standard recovery; each function driver owns DMA queues and device quiescence. Serialize link-down containment with Root Port reset, prevent downstream accesses while link is down, stop DMA before freeing buffers, restore MPS/BAR/MSI-X/device state after reset, coordinate IOMMU/ACS and validate both endpoints across hot reset, suspend/resume and error injection. Cross-function/shared-domain ownership must be explicit.
+
+Cross-link: [Lesson 19 — PCI/PCIe](lessons/00-foundations/lesson-19-pci-pcie-architecture-enumeration-config-bars-aer-recovery.md); [Lessons 14–18](README.md).
