@@ -1,0 +1,43 @@
+=== Build and model check ===
+make: Entering directory '/tmp/lesson17'
+make -C /usr/src/linux-headers-6.12.107+deb13-amd64 M=/tmp/lesson17 clean
+make[1]: Entering directory '/usr/src/linux-headers-6.12.107+deb13-amd64'
+  CLEAN   /tmp/lesson17/Module.symvers
+make[1]: Leaving directory '/usr/src/linux-headers-6.12.107+deb13-amd64'
+rm -f irq_model
+make -C /usr/src/linux-headers-6.12.107+deb13-amd64 M=/tmp/lesson17 W=1 modules
+make[1]: Entering directory '/usr/src/linux-headers-6.12.107+deb13-amd64'
+  CC [M]  /tmp/lesson17/irq_consumer.o
+  LD [M]  /tmp/lesson17/lesson17_irq_demo.o
+  MODPOST /tmp/lesson17/Module.symvers
+  CC [M]  /tmp/lesson17/lesson17_irq_demo.mod.o
+  CC [M]  /tmp/lesson17/.module-common.o
+  LD [M]  /tmp/lesson17/lesson17_irq_demo.ko
+  BTF [M] /tmp/lesson17/lesson17_irq_demo.ko
+make[1]: Leaving directory '/usr/src/linux-headers-6.12.107+deb13-amd64'
+cc -O2 -g -Wall -Wextra -Werror -std=c11 -o irq_model irq_model.c
+./irq_model
+PASS: shared IRQ returns IRQ_NONE when status is absent
+PASS: top half masks source and wakes threaded handler
+PASS: thread drains events latched during oneshot masking
+PASS: teardown does not re-enable source and drains in-flight thread
+PASS: four-vector MSI-X model keeps vector state independent
+PASS: selected MSI-X vector drains its own events
+SUMMARY: 0 failure(s)
+make: Leaving directory '/tmp/lesson17'
+=== Module metadata ===
+filename:       /tmp/lesson17/lesson17_irq_demo.ko
+license:        GPL
+description:    Lesson 17 threaded IRQ consumer example (fictional hardware)
+alias:          of:N*T*Cexample,lesson17-irq-demoC*
+alias:          of:N*T*Cexample,lesson17-irq-demo
+vermagic:       6.12.107+deb13-amd64 SMP preempt mod_unload modversions
+=== ELF ===
+  Class:                             ELF64
+  Type:                              REL (Relocatable file)
+  Machine:                           Advanced Micro Devices X86-64
+=== Repeated model runs ===
+runs=6
+SUMMARY: 0 failure(s)
+=== Script syntax ===
+sh -n irq-observe.sh: PASS
