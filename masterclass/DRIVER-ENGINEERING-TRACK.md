@@ -447,3 +447,45 @@ For every consumer driver, record:
 - Validation: shared-line not-ours path, interrupt storm, missing edge, level deassertion, CPU hotplug, suspend/resume, reset and repeated bind/unbind.
 
 Capstone item 2 is now explicitly expected to include a threaded IRQ, a documented device-source mask/ack sequence and remove-path synchronization, not merely an IRQ number in the Device Tree.
+
+
+---
+
+## Lesson 18 — Power, clock, reset and runtime-PM lifecycle checklist
+
+Cross-link: [Lesson 18 — Clocks, Resets, Regulators, Runtime PM and System Sleep](lessons/00-foundations/lesson-18-clocks-resets-regulators-runtime-pm-system-sleep-power-sequencing.md).
+
+### Probe and ownership
+
+- Identify which rails, clocks, resets, power domains, interconnect paths and firmware resources are owned by this device versus shared suppliers.
+- Use devm_clk_get() plus explicit prepare/enable references when runtime PM owns clock gating. Do not combine devm_clk_get_enabled() with a second runtime-PM disable path for the same reference.
+- Use regulator handles plus balanced enable/disable in runtime callbacks for runtime-gated rails. Treat optional absence, -EPROBE_DEFER and permanent provider errors distinctly.
+- Choose exclusive/shared reset semantics deliberately. Do not assert a shared reset that another consumer needs.
+- Set initial runtime-PM status to the real hardware state before enabling runtime PM.
+- Use device links/fw_devlink/genpd for supplier ordering; do not duplicate a provider-owned power-domain collapse sequence in the consumer.
+
+### Runtime suspend/resume
+
+- Hold pm_runtime_resume_and_get() around MMIO and operations that require the block powered.
+- Balance every successful get with a put; prefer resume_and_get() over get_sync() for checked acquisition.
+- Mark last busy and use autosuspend only after DMA, firmware and subsystem requests are quiesced.
+- Do not mark a device IRQ-safe if callbacks call sleepable regulator/clock-prepare/reset operations.
+- Roll back partially acquired resources on resume failure. If suspend fails, restore a usable state or keep PM-core status consistent with actual hardware.
+
+### Audio/DSP and PCIe integration
+
+- Before gating audio/DSP resources: stop ALSA streams, stop DMA request generation, wait for DSP/firmware idle, drain mailbox/RPMsg callbacks, mask/ack device IRQ sources and save lost context.
+- On resume: restore domain/rail/clock/reset sequence, verify PLL/ready state, restart firmware IPC, restore DMA and enable interrupt sources only after hardware is ready.
+- For PCIe/USB shared domains, use provider/genpd voting and retention capabilities. A consumer must not unilaterally collapse a domain shared with PHYs, tunnels, boot firmware or another master.
+- Add interconnect/OPP votes for throughput-sensitive windows; do not confuse a bandwidth vote with a runtime-PM usage reference.
+
+### Remove/unbind
+
+- Stop new subsystem operations before PM teardown.
+- Stop DMA and firmware producers independently; synchronize IRQ/work/mailbox callbacks.
+- Ensure no runtime-PM callback can access resources after devres release.
+- Verify repeated autosuspend/resume, system sleep/wakeup, probe failure at each resource stage and repeated bind/unbind.
+
+### Capstone acceptance criteria
+
+A driver capstone using runtime PM must include a resource ownership table, hardware-specific resume/suspend sequence, error-unwind matrix, initial PM-state contract, supplier graph, wakeup policy, DMA/firmware quiescence proof, remove ordering and at least one fault-injection test for each power-on stage. Record real hardware results separately from model/build results.

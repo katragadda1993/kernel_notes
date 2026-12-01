@@ -564,3 +564,42 @@ Draw a timeline with (1) userspace edge request, (2) proxy IRQ request, (3) pare
 ### Provenance note
 
 The connected GitHub actions exposed commit history, merge messages and diffs, but not line-level git blame in this run. The source archaeology record therefore distinguishes commit-message evidence from engineering interpretation and does not claim a blame-based history.
+
+
+---
+
+## Lesson 18 — Clock/power-domain fixes and PM clock reference lifetime
+
+### Merged mainline — clk-fixes-for-linus-v7.4
+
+[Merge 19cc08c1a6a6](https://github.com/torvalds/linux/commit/19cc08c1a6a650f8e54c0461ff198be6448f425d) carries five relevant clock/power changes. Its merge message names Qualcomm Glymur PCIe/USB power-domain handling and Samsung Exynos clock-provider dependency fixes.
+
+**Documented facts from the merge message and patch:**
+- Qualcomm Glymur PCIe/PCIe PHY GDSCs are shared with other masters, including domains enabled by boot firmware; the patch adds collapse-control register/mask metadata for voting.
+- USB and USB PHY GDSCs change from OFF/ON to RET/ON to preserve configuration and fix host-controller resume.
+- Exynos AudioSubsystem clock-provider probe propagates -EPROBE_DEFER from required input clocks.
+- Exynos5 sub-CMU probe runtime-resumes before resource access and defers until required power-domain devices are registered.
+
+**Observed code/diff behavior:** Qualcomm GDSC definitions gain collapse_ctrl/collapse_mask values; USB pwrsts changes to PWRSTS_RET_ON. Exynos probe checks supplier clocks for -EPROBE_DEFER and obtains power-domain platform devices before registering sub-CMU clocks.
+
+**Engineering interpretation:** shared power-domain state belongs to provider/PM-domain ownership, not one leaf consumer. A clock-provider driver that accesses its registers must first ensure its own power domain is active. Firmware-described dependencies must propagate deferral rather than allowing partially initialized providers.
+
+**Compatibility and risk:** these flags and register masks are SoC-specific. Backport only with the matching provider and board integration. Validate concurrent PCIe masters, USB host resume, domain retention, Exynos deferred-probe completion and register access after runtime resume. No hardware test is claimed by this repository lesson.
+
+### Released v7.4-rc5 — PM pull
+
+[Merge 2cf42c49089d](https://github.com/torvalds/linux/commit/2cf42c49089d09e6b2a1dc35186f15721fe18c9c) includes intel_pstate fixes. The diff introduces a dedicated mutex for power-control state updates, makes the lock contract explicit, serializes a no_turbo update against CPU online, and refreshes cpuinfo.max_freq when a CPU comes online. The maintainer pull message says this fixes a lockdep splat during system resume and stale frequency information after CPU hotplug.
+
+**Engineering interpretation:** system-resume and CPU-hotplug are concurrent state transitions. Lock ordering and cached capability refresh are part of power-management correctness, even when the code is not a peripheral clock/regulator driver.
+
+### Proposed/review — PM clock prepare-reference release
+
+[PM: clk v2 cover letter](https://lkml.rescloud.iu.edu/hypermail/linux/kernel/2611.1/07280.html), [patch 1/2](https://lkml.rescloud.iu.edu/hypermail/linux/kernel/2611.1/07235.html), [patch 2/2](https://lkml.rescloud.iu.edu/hypermail/linux/kernel/2611.1/07257.html) describe a proposed change to pm_clk. The cover letter says a prepare reference can propagate to parent clocks and keep an ancestor such as Qualcomm RPM XO active even while consumers are suspended. The proposal would release the prepare reference across runtime suspend for non-IRQ-safe devices while retaining atomic-safe behavior for IRQ-safe devices.
+
+Rafael J. Wysocki's [review reply](https://lkml.rescloud.iu.edu/hypermail/linux/kernel/2611.1/08745.html) asks authors of related clock_ops.c fixes to inspect each other's changes and provide feedback. No merged commit or linux-next inclusion was found at the Lesson 18 checkpoint.
+
+**Classification:** proposed/review, not released behavior. Do not write drivers assuming this change is present. The design issue is useful for review: clock reference lifetime, ancestor clock residency and callback context must be considered together.
+
+### Provenance note
+
+The merge messages and commit diffs were inspected through the torvalds/linux GitHub mirror; the PM pull thread and PM clock v2 review messages were inspected through public mailing-list archives. Line-level git blame was not available through the connected GitHub actions in this run. Facts, observed diff behavior and engineering interpretation are separated above.
