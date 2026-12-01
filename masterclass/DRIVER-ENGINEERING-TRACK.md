@@ -489,3 +489,54 @@ Cross-link: [Lesson 18 — Clocks, Resets, Regulators, Runtime PM and System Sle
 ### Capstone acceptance criteria
 
 A driver capstone using runtime PM must include a resource ownership table, hardware-specific resume/suspend sequence, error-unwind matrix, initial PM-state contract, supplier graph, wakeup policy, DMA/firmware quiescence proof, remove ordering and at least one fault-injection test for each power-on stage. Record real hardware results separately from model/build results.
+
+
+---
+
+## PCI/PCIe function-driver lifecycle and recovery checklist (Lesson 19)
+
+### Probe ownership table
+
+| Resource | Acquire/initialize | Required unwind |
+|---|---|---|
+| PCI function | **pci_enable_device_mem()** | **pci_disable_device()** |
+| BAR regions | **pci_request_regions()** | **pci_release_regions()** |
+| DMA addressability | **dma_set_mask_and_coherent()** | No separate release; preserve device-specific mask contract |
+| BAR mapping | **pci_iomap()** / managed equivalent | **pci_iounmap()** / managed release |
+| DMA descriptors/payloads | DMA API coherent or streaming mapping | Stop device DMA, then unmap/free |
+| MSI/MSI-X vectors | **pci_alloc_irq_vectors()** | Mask source, synchronize/free handlers, then **pci_free_irq_vectors()** |
+| Bus mastering | **pci_set_master()** | Stop/confirm DMA idle, then **pci_clear_master()** |
+| Subsystem registration | ALSA/netdev/NVMe/DRM/etc. | Stop new requests and unregister before releasing backing resources |
+
+### PCIe-specific rules
+
+- Treat the SoC Root Complex controller as a platform driver and enumerated endpoint functions as PCI drivers.
+- Keep controller resources (PHY, clocks, resets, power domains, iATU, host bridge windows) owned by the host-controller driver.
+- Use PCI core resource APIs; never manually assign BARs or write all ones to a live BAR from a diagnostic tool.
+- Do not equate BAR width with DMA mask width. Negotiate the DMA mask independently and use the DMA API.
+- Set bus mastering only after DMA rings and the device state are ready; clear it only after DMA is stopped.
+- Allocate MSI/MSI-X vectors through the PCI core and map vectors with **pci_irq_vector()**. Never derive Linux IRQ numbers from BDF or MSI-X table indices.
+- On link-down, stop downstream config/MMIO accesses until the controller and link are recovered. AER/DPC and controller-specific outbound blockers may be involved.
+- After reset, restore device-specific state; a reset may invalidate BAR decode, MSI/MSI-X, bus mastering, queue state and firmware state.
+- For P2PDMA, prove the path/ACS/IOMMU mapping type and revoke importer mappings before provider BAR-backed memory is released.
+
+### AER and reset recovery contract
+
+- **error_detected()**: stop new requests, quiesce queues/DMA and avoid unsafe MMIO when channel is frozen; return an accurate recovery vote.
+- **mmio_enabled()**: access only registers documented safe for the current recovery stage.
+- **slot_reset()**: restore device-specific registers, queues, MSI/MSI-X, DMA descriptors and firmware handshake after reset.
+- **resume()**: restart subsystem queues only after the PCI hierarchy and device are ready.
+- Serialize controller link-down containment with Root Port reset. Do not allow an IRQ thread and reset worker to race over the same blocker/reset registers.
+
+### Capstone acceptance additions
+
+A PCIe capstone must include:
+- a host-bridge resource/window map (ranges, bus numbers and DMA translation);
+- a BDF/topology diagram and config-space capability inventory;
+- BAR type/size/resource ownership table;
+- DMA mask/IOMMU/MSI-X ownership table;
+- link speed/width, MPS/MRRS and power-state assumptions;
+- AER/DPC, reset and hotplug recovery state machine;
+- a failure-unwind matrix and remove ordering;
+- a validation plan for link-down, reset, suspend/resume, DMA completion ordering and repeated bind/unbind;
+- a clear separation between userspace/sysfs/model evidence and physical-hardware results.
