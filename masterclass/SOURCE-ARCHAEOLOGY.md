@@ -665,3 +665,47 @@ The merge messages and commit diffs were inspected through the torvalds/linux Gi
 
 - **Observed code:** the XFRM context allocator rejects lengths that cannot fit ctx_len after adding the NUL terminator; network audit initialization sets sport/dport to zero before later population.
 - **Engineering interpretation:** integer-width boundaries and deterministic initialization are security/audit correctness, not merely cleanup.
+
+
+---
+
+## Lesson 19 source archaeology — PCI core, Root Complex and recovery (2026-12-02)
+
+### PCI v7.4 merge rationale
+
+The [PCI v7.4 pull request](https://lkml.iu.edu/2610.2/14881.html) was merged by [17bb0e2f6c8043f70a693a5f3797471cbed354c8](https://github.com/torvalds/linux/commit/17bb0e2f6c8043f70a693a5f3797471cbed354c8). The merge message groups changes by enumeration, driver binding, AER/error handling, ASPM, power management, P2PDMA, endpoint framework, host-controller drivers and virtualization. This is documented maintainer context, not an inference from proprietary hardware.
+
+### VMD posted-write/MSI ordering
+
+[7307899e](https://github.com/torvalds/linux/commit/7307899e381cb0c16245793a4adde7491d73a2b3) documents Meteor Lake VMD erratum MTL016. The commit message explains the failing sequence: a child DMA completion write remains posted, VMD signals the child MSI, the VMD IRQ demultiplexer invokes the child handler before the completion entry is visible, and the block layer later recovers through timeout/poll. The chosen workaround reads the initiating child device's config space before dispatch. The commit reports that a VMD-local BAR read did not flush the child path; a child config read did. [2c88c2dc](https://github.com/torvalds/linux/commit/2c88c2dc18528489b403fe95741f5731e292f7ba) applies the same quirk to Arrow Lake ARL004.
+
+- **Observed code:** VMD records a per-requester flush address when allocating the MSI descriptor; **vmd_irq()** performs a serialized **readw()** before **generic_handle_irq()** on affected device IDs.
+- **Engineering interpretation:** the ordering proof must be made at the actual requester/path that issued the posted writes. Do not replace a documented ordering workaround with an arbitrary delay or a read that terminates upstream of the requester.
+- **Scope:** only the named affected VMD IDs; not a general change to PCI MSI semantics.
+
+### Qualcomm Root Port link-down containment
+
+[967a73293ae5](https://github.com/torvalds/linux/commit/967a73293ae5f57af68e815942078e110c1f6d08) explains that downstream config/MMIO accesses after link-down may never complete and can cause a Completion Timeout AER storm.
+
+- **Observed code:** the Qualcomm controller programs read/write outbound blocker ranges during supported IP revision post-init. The global IRQ thread enables the blocker on link-down. A per-controller mutex serializes blocker enable with Root Port reset/reinitialization.
+- **Engineering interpretation:** the link-down handler must prevent new downstream transactions before recovery work tries to access the hierarchy. The exact register path is controller-specific.
+- **Validation idea:** inject link-down while a reset/recovery path is active; verify the blocker is enabled before any downstream access and reprogrammed after controller reset.
+
+### MPS saved-state mismatch
+
+[581cf67cb6f6](https://github.com/torvalds/linux/commit/581cf67cb6f66eabc6bcd7f61dd64b2559270507) documents a mismatch between the live Device Control register and the saved PCIe capability state. A Root Port reset could restore a larger old MPS after a hot-added endpoint forced a smaller value.
+
+- **Observed code:** **pcie_set_mps()** updates the saved Device Control copy after the live register update succeeds.
+- **Engineering interpretation:** config-space state and the PCI core's saved restore image form one logical state. Updating only hardware registers is insufficient when later reset/resume paths restore cached state.
+- **Validation idea:** hot-add an endpoint with smaller MPSS, trigger supported Root Port reset/AER recovery and verify both ends use a compatible MPS.
+
+### P2PDMA provider teardown
+
+[1b82c6657e95](https://github.com/torvalds/linux/commit/1b82c6657e957f598b6e19e045e0bbd5cb370083) waits for RCU readers before freeing P2PDMA state; the broader [P2PDMA merge 1ce77df1f9a5](https://github.com/torvalds/linux/commit/1ce77df1f9a500ada1a19ff3b191dbcef6b9056d) also corrects error unwinding and provider mapping lifecycle.
+
+- **Observed code:** the provider pointer is cleared, RCU readers are synchronized and map/resource teardown is ordered to avoid freeing state still visible to readers/importers.
+- **Engineering interpretation:** a PCI BAR-backed peer-memory provider must not disappear while another device still has a mapping or the PCI core still has readers of provider state.
+
+### Provenance limits
+
+The PCI pull request, selected commit messages and diffs, v7.4-rc5 PCI source and AER documentation were inspected. The connected GitHub actions did not expose line-level git blame; this archaeology uses merge messages, commit history, source and diffs. No proprietary hardware history is inferred.
