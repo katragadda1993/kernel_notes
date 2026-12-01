@@ -4,7 +4,7 @@ Last updated: 2026-12-01
 
 ## Overall status
 
-The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/Kbuild fundamentals, source-tree/configuration/build workflow, module runtime/logging/teardown, allocation/GFP context, object lifetime, synchronization, task/process/scheduler, virtual memory/page faults, page cache/reclaim/swap/memory pressure/OOM, page allocator/PCP/SLUB/compaction, NUMA policy, memory hotplug, CMA and device DMA constraints, DMA API address domains, coherent/streaming ownership, SG mapping, IOMMU/SWIOTLB, DMAengine provider descriptors, virt-dma, cyclic audio residue and callback/termination lifetime, platform-device enumeration, OF/ACPI matching, MMIO resource mapping, supplier deferral and safe platform-driver unbind. A lesson is marked content-complete only when its source walkthrough, lab, debugging exercise, exercises, knowledge check and references are present. Lab validation is reported separately from content completeness.
+The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/Kbuild fundamentals, source-tree/configuration/build workflow, module runtime/logging/teardown, allocation/GFP context, object lifetime, synchronization, task/process/scheduler, virtual memory/page faults, page cache/reclaim/swap/memory pressure/OOM, page allocator/PCP/SLUB/compaction, NUMA policy, memory hotplug, CMA and device DMA constraints, DMA API address domains, coherent/streaming ownership, SG mapping, IOMMU/SWIOTLB, DMAengine provider descriptors, virt-dma, cyclic audio residue and callback/termination lifetime, platform-device enumeration, OF/ACPI matching, MMIO resource mapping, supplier deferral and safe platform-driver unbind, IRQ-domain mapping, generic flow handlers, threaded IRQs, MSI/MSI-X, affinity, interrupt tracing and synchronized IRQ teardown. A lesson is marked content-complete only when its source walkthrough, lab, debugging exercise, exercises, knowledge check and references are present. Lab validation is reported separately from content completeness.
 
 ## Lesson ledger
 
@@ -28,6 +28,7 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 | [14 — DMA API and IOMMU](lessons/00-foundations/lesson-14-dma-api-iommu-coherent-streaming-sg-swiotlb-dmaengine.md) | 6 | DMA address domains, masks, coherent/streaming mappings, cache sync/barriers, SG mapped/original nents, IOMMU/IOVA, SWIOTLB, DMAengine client/cyclic/termination | Complete | GCC 14.2.0 C userspace model built with -Wall -Wextra -Werror; six consecutive runs passed. Demonstrated five input SG entries to three synthetic IOVA segments, 32-bit mask reachability, boundary rejection and ownership transitions. No real DMA/IOMMU/SWIOTLB/DMAengine hardware test | v7.4-rc5 |
 | [15 — DMAengine provider, virt-dma, cyclic and audio PCM](lessons/00-foundations/lesson-15-dmaengine-provider-internals-virt-dma-cyclic-residue-audio-pcm.md) | 6 | Provider registration/capabilities, descriptor lifecycle, virt-dma queues/cookies, IRQ callbacks, residue, cyclic DMA, ALSA PCM pointer and safe termination | Complete | GCC 14.2.0 C userspace provider-state model built with -Wall -Wextra -Werror; six tests passed and executable passed six consecutive runs. No kernel provider, real IRQ/virt-dma, DMA hardware, ALSA or IOMMU test | v7.4-rc5 |
 | [16 — Platform driver model, Device Tree/ACPI, MMIO and probe deferral](lessons/00-foundations/lesson-16-platform-driver-device-tree-acpi-mmio-probe-deferral.md) | 4/5 | Platform-device enumeration and matching, OF/ACPI resources, managed MMIO, clocks/resets/PM domains, -EPROBE_DEFER, device links and remove lifetime | Complete | External module built with W=1 against 6.12.107+deb13-amd64 headers using GCC 14.2.0; MODPOST/link passed; modinfo confirmed OF/ACPI aliases and readelf confirmed ELF64 x86-64 ET_REL. Not loaded on Linux 6.18.64 because build headers differ. DTS not compiled/schema-checked (dtc/dt-schema unavailable); Sparse, v7.4-rc5 build, arm64 and hardware remain unverified | v7.4-rc5 |
+| [17 — Interrupt subsystem: IRQ domains, threaded IRQs, MSI/MSI-X and teardown](lessons/00-foundations/lesson-17-interrupt-subsystem-irq-domains-threaded-msi-affinity-teardown.md) | 5/6 | hwirq/virq, hierarchical irq_domain, irq_chip, generic flow handlers, shared/threaded IRQs, IRQF_ONESHOT, MSI/MSI-X vector allocation, affinity, tracing and safe teardown | Complete | GCC 14.2.0 external module built with W=1 against 6.12.107+deb13-amd64 headers on Linux 6.18.64; MODPOST/link passed; modinfo/readelf verified OF alias and ELF64 x86-64 ET_REL. Module not loaded because headers differ from running host. Deterministic C model passed six checks and six consecutive runs; read-only IRQ observer passed sh -n and ran, showing host PCI-MSIX entries. No real irqdomain, irqchip, MSI-X, CPU-affinity, PREEMPT_RT, arm64 or hardware test | v7.4-rc5 |
 
 ## Coverage notes
 
@@ -46,9 +47,21 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 - Sparse is not installed. No full v7.4-rc4 build, arm64 cross-build, QEMU boot or hardware validation is claimed.
 - Lesson 08 lab build: make -C /tmp/lesson08 KDIR=/usr/src/linux-headers-6.12.107+deb13-amd64 W=1. Kbuild compile, MODPOST and link passed; modinfo/readelf inspection passed. Running host is 6.18.57, so module insertion was not attempted. The lab does not register a real IRQ; hard-IRQ and PREEMPT_RT behavior are source/theory only.
 
+
+
+## Lesson 17 lab validation detail
+
+- Build command: `make clean all check` with `KDIR=/usr/src/linux-headers-6.12.107+deb13-amd64`.
+- Compiler: GCC 14.2.0. Host: Linux 6.18.64 x86-64. Build headers: 6.12.107+deb13-amd64.
+- External module build used W=1; compile, MODPOST and link passed. modinfo confirmed GPL license, fictional OF alias and 6.12.107 vermagic; readelf identified ELF64 x86-64 ET_REL.
+- The module was not loaded because the build headers do not match the running host kernel. Register offsets and compatible string are fictional.
+- The deterministic userspace C state model passed six checks and six consecutive runs: shared IRQ not-ours path, oneshot masking, latched event drain, no source re-enable during teardown and independent vector state.
+- The read-only IRQ observer passed `sh -n` and ran on Linux 6.18.64, reading /proc/interrupts, /proc/softirqs and IRQ affinity lists. The observed PCI-MSIX lines belonged to host virtio devices, not the lab module.
+- No actual IRQ delivery, irqdomain allocation, irqchip, MSI/MSI-X, affinity change, PREEMPT_RT, arm64, full v7.4-rc5 build or hardware test was performed.
+
 ## Next sequential lesson
 
-**Lesson 17 — Interrupt Subsystem: IRQ Domains, irqchip, Threaded IRQs, MSI/MSI-X, Affinity, Ordering and Safe Teardown.**
+**Lesson 18 — Clocks, Resets, Regulators, Runtime PM, System Sleep and Device Power Sequencing.**
 
 ## Definition of done
 
