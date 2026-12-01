@@ -425,3 +425,25 @@ Pinned baseline: [Linux v7.4-rc5 platform driver documentation](https://github.c
 
 ### Lab evidence
 The [Lesson 16 lab](lessons/00-foundations/lesson-16-platform-driver-lab/README.md) compiles an illustrative OF/ACPI platform module with W=1 against 6.12.107 headers. It was not loaded on the 6.18.64 host; no real probe, MMIO, IRQ, PM, DMA or hardware result is claimed.
+
+
+---
+
+## Lesson 17 — Interrupt delivery and teardown checklist
+
+Cross-link: [Lesson 17 — IRQ domains, threaded IRQs, MSI/MSI-X and teardown](lessons/00-foundations/lesson-17-interrupt-subsystem-irq-domains-threaded-msi-affinity-teardown.md).
+
+For every consumer driver, record:
+
+- Firmware/controller trigger type and polarity; never infer a Linux virq from a datasheet hwirq.
+- Whether the IRQ is shared, edge, level, per-CPU, wired or MSI/MSI-X.
+- Device-specific status test and the exact acknowledgement semantics.
+- Hard-IRQ work versus thread/workqueue work; identify every operation that can sleep.
+- IRQF_ONESHOT and peripheral-source masking requirements.
+- MSI vector allocation count, queue-to-vector mapping and CPU affinity policy.
+- Teardown producer inventory: device source, DMA engine, IRQ thread, workqueue, timer, firmware callback and userspace release.
+- Required order: stop producers, flush posted writes where required, synchronize IRQ/callbacks, unregister interfaces, release actions, free MSI vectors and only then free backing state.
+- Lock-order review: never call disable_irq()/synchronize_irq() while holding a lock needed by the handler.
+- Validation: shared-line not-ours path, interrupt storm, missing edge, level deassertion, CPU hotplug, suspend/resume, reset and repeated bind/unbind.
+
+Capstone item 2 is now explicitly expected to include a threaded IRQ, a documented device-source mask/ack sequence and remove-path synchronization, not merely an IRQ number in the Device Tree.
