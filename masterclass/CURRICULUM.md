@@ -296,4 +296,10 @@ The curriculum is a stable foundation, not a frozen syllabus. Each run must insp
 
 **Completed lesson:** [Lesson 18 — Clocks, Resets, Regulators, Runtime PM, System Sleep and Device Power Sequencing](lessons/00-foundations/lesson-18-clocks-resets-regulators-runtime-pm-system-sleep-power-sequencing.md).
 
-**Next sequential lesson:** [Lesson 19 — PCI/PCIe Architecture, Enumeration, Configuration Space, BARs, AER, Reset and Recovery](lessons/00-foundations/lesson-19-pci-pcie-architecture-enumeration-config-bars-aer-recovery.md).
+**Next sequential lesson:** [Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM and Teardown](lessons/00-foundations/lesson-19-pci-pcie-architecture-enumeration-config-bars-aer-recovery.md).
+
+---
+
+**Completed lesson:** [Lesson 19 — PCI/PCIe Architecture, Enumeration, Configuration Space, BARs, AER, Reset and Recovery](lessons/00-foundations/lesson-19-pci-pcie-architecture-enumeration-config-bars-aer-recovery.md). Covers Root Complex/Root Port/switch/endpoint topology, BDF and config space, host bridge scanning/resource assignment, BARs, address translation, MSI/MSI-X, MPS/MRRS, DMA/IOMMU/P2PDMA, AER/DPC, reset and recovery. Its read-only sysfs observer and deterministic userspace model passed the recorded checks; no physical PCIe hardware test is claimed.
+
+**Next sequential lesson:** Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM and Teardown.
