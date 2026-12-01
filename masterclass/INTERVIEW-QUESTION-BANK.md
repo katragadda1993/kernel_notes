@@ -723,3 +723,40 @@ Answer checkpoint: Verify compatible specificity, translated reg/ranges, resourc
 
 **286. [Staff | Architecture/trade-off] Design an audio platform driver shared by Device Tree and ACPI systems with a power domain, clock/reset suppliers, IRQ, DMA and firmware-shared memory. How do you keep probe and remove correct?**  
 Answer checkpoint: Use firmware match tables and common fwnode property APIs where semantics match; acquire translated resources through platform helpers; preserve -EPROBE_DEFER for unavailable suppliers; attach/resume the PM domain and sequence clock/reset according to hardware. Publish the ALSA/ASoC interface only after initialization. On remove, stop streams and peripheral requests, stop DMA, mask/ack IRQs, synchronize callbacks/firmware, unregister the subsystem, then allow devres to release mappings and power resources. Validate bind/unbind races, suspend/resume, error injection and DMA quiescence.
+
+
+---
+
+## Lesson 17 — Interrupt domains, threaded IRQs, MSI/MSI-X and teardown
+
+Cross-link: [Lesson 17](lessons/00-foundations/lesson-17-interrupt-subsystem-irq-domains-threaded-msi-affinity-teardown.md)
+
+**287. [Beginner | Fundamentals] What is the difference between a hardware IRQ (hwirq) and a Linux virtual IRQ (virq)?**  
+Answer checkpoint: hwirq belongs to a particular interrupt controller's numbering. An IRQ domain maps it to a Linux IRQ descriptor/virq used by generic request/free APIs. The numbers need not match.
+
+**288. [Intermediate | Fundamentals] What is the role of an irq_domain, irq_chip and irq_desc?**  
+Answer checkpoint: irq_domain maps controller/firmware interrupt specifiers and allocates IRQ resources; irq_chip implements controller operations such as mask/unmask/ack/EOI; irq_desc is the generic Linux descriptor holding state, flow handling and registered actions.
+
+**289. [Beginner | Fundamentals] What does IRQ_WAKE_THREAD mean, and why is IRQF_ONESHOT useful?**  
+Answer checkpoint: The primary hard-IRQ handler asks the IRQ core to wake thread_fn. IRQF_ONESHOT keeps the Linux IRQ line masked while the thread runs, preventing repeated delivery while a level-sensitive device cause is being serviced.
+
+**290. [Intermediate | Fundamentals] How do MSI and MSI-X differ from legacy PCI INTx?**  
+Answer checkpoint: INTx is pin-based and can be shared. MSI/MSI-X are device-generated memory-write messages. MSI-X provides independently programmable table entries and more flexible vector routing/affinity; the driver obtains Linux IRQs with pci_irq_vector().
+
+**291. [Advanced | Source/API] Trace request_threaded_irq() registration and IRQ_WAKE_THREAD dispatch in Linux v7.4-rc5.**  
+Answer checkpoint: request_threaded_irq() reaches __setup_irq() in kernel/irq/manage.c, which installs an irqaction and sets up a thread when needed. The generic event path in kernel/irq/handle.c sees IRQ_WAKE_THREAD and calls __irq_wake_thread() to wake the action's IRQ thread.
+
+**292. [Advanced | Source/API] Why does hierarchical IRQ-domain allocation separate resource allocation from activation?**  
+Answer checkpoint: __irq_domain_alloc_irqs() allocates descriptors and hardware resources; activation programs the hardware later. This allows failures during allocation to be rolled back before the interrupt is activated and preserves parent-domain relationships.
+
+**293. [Advanced | Source/API] What is the safe allocation and release order for PCI MSI-X vectors and IRQ actions?**  
+Answer checkpoint: Allocate vectors, obtain each Linux IRQ with pci_irq_vector(), then register the action. During teardown stop the device source, synchronize/free each action, and only then call pci_free_irq_vectors(). Do not free the vector mapping while an action still refers to it.
+
+**294. [Advanced | Debugging] A shared GPIO IRQ handler reports every interrupt as handled, even when the event belongs to another device. What should be fixed?**  
+Answer checkpoint: Read the device-specific pending/status bit before claiming the interrupt. Return IRQ_NONE when the source is not this device. Verify shared dev_id uniqueness and trigger/polarity compatibility.
+
+**295. [Staff | Debugging] An audio DMA completion IRQ races stream close and the PCM runtime is freed while a callback is still pending. How do you prove teardown is safe?**  
+Answer checkpoint: Stop the DMA producer and mask its device interrupt source, flush required MMIO writes, terminate/synchronize DMAengine according to its API, synchronize the IRQ/thread, cancel deferred work after all producers are quiesced, then unregister/free PCM and DMA state. IRQ synchronization alone does not stop DMA writes or firmware callbacks.
+
+**296. [Staff | Architecture/design trade-off] Design IRQ routing for a SoC audio controller with a GIC parent, GPIO wake interrupt, DSP mailbox event and PCIe MSI-X DMA queues. How do you balance latency, affinity and lifetime?**  
+Answer checkpoint: Keep controller translation in irqchip/IRQ domains and device service in consumers. Use firmware-described trigger/wake configuration, a short primary plus threaded service where sleeping is required, and MSI-X vectors aligned to queue/CPU/NUMA topology. Quiesce each producer independently, synchronize IRQ actions and callbacks, and restore controller/vector state after reset/resume. Validate edge/level, suspend wake, CPU hotplug, repeated bind/unbind and DMA/firmware races.
