@@ -41,3 +41,8 @@ runs=6
 SUMMARY: 0 failure(s)
 === Script syntax ===
 sh -n irq-observe.sh: PASS
+
+=== Explicit KDIR override retest ===
+make clean KDIR=/usr/src/linux-headers-6.12.107+deb13-amd64: PASS
+make KDIR=/usr/src/linux-headers-6.12.107+deb13-amd64 all check: PASS
+The generic Makefile default is /lib/modules/$(uname -r)/build; the recorded environment used the explicit 6.12.107 header path because the running host is 6.18.64.
