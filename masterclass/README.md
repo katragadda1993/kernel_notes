@@ -84,3 +84,12 @@ Every lesson should include working code or a source walkthrough, build/run inst
 
 ## License
 The repository's existing top-level license governs contributions unless a file states otherwise. Preserve notices and license terms when referencing or adapting upstream code.
+
+
+## Latest completed lesson
+
+**[Lesson 19 — PCI/PCIe Architecture, Enumeration, Configuration Space, BARs, AER, Reset and Recovery](lessons/00-foundations/lesson-19-pci-pcie-architecture-enumeration-config-bars-aer-recovery.md)**
+
+The lesson follows PCI enumeration from a SoC Root Complex through **pci_host_probe()** and function-driver binding, then covers BAR/resource ownership, DMA/IOMMU, MSI/MSI-X, MPS/MRRS, AER/DPC, reset and link recovery. The lab is read-only against sysfs plus a deterministic userspace model; it does not claim physical PCIe validation.
+
+**Next:** Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM and Teardown.
