@@ -1,0 +1,31 @@
+Lesson 22 lab validation
+Date: 2026-12-02
+Host: Linux 6.18.64 x86-64
+Compiler: GCC 14.2.0
+Kernel build headers: /usr/src/linux-headers-6.12.107+deb13-amd64
+
+Commands executed:
+- make -C /tmp/lesson22 clean all check
+- six additional executions of /tmp/lesson22/spi_model
+- make -C /tmp/lesson22 sanitize
+- make -C /tmp/lesson22 module
+- modinfo /tmp/lesson22/spi_client_demo.ko
+- readelf -h /tmp/lesson22/spi_client_demo.ko
+- sh -n /tmp/lesson22/spi-observe.sh
+- /tmp/lesson22/spi-observe.sh
+
+Observed results:
+- C11 model compiled with -O2 -g -Wall -Wextra -Werror and all 10 assertions passed.
+- Six additional consecutive model executions exited successfully.
+- AddressSanitizer and UndefinedBehaviorSanitizer run passed with leak detection enabled; SUMMARY: 0 failure(s).
+- External SPI client module compiled with Kbuild W=1, MODPOST and link passed against 6.12.107+deb13-amd64 headers.
+- modinfo reported module name spi_client_demo, GPL license, OF aliases for example,lesson22-spi-sensor and SPI alias spi:lesson22-spi-sensor.
+- readelf identified ELF64, little-endian, x86-64, relocatable module.
+- Observer passed shell syntax validation. Runtime reported: "SPI sysfs bus is unavailable".
+
+Not performed / unverified:
+- Module load was not attempted: running host is 6.18.64 while module was built against 6.12.107 headers.
+- No SPI controller or target was exposed under /sys/bus/spi in the container.
+- No physical SCK/CS/MOSI/MISO waveform, CPOL/CPHA, CS timing, FIFO, DMA, IOMMU, flash, audio codec, ADC, runtime PM, suspend/resume or controller-unbind test.
+- No dtc/dt-schema validation, Sparse, lockdep, KUnit, kselftest, arm64 build or full Linux v7.4-rc5 build.
+- The userspace model is not a Linux SPI controller emulator and the example device identity/register are fictional.
