@@ -1363,3 +1363,52 @@ Compare the next official kernel.org release/RC and linux-next tag, then inspect
 ### Next checkpoint
 
 Compare the next official kernel.org release/RC and linux-next tag, inspect Linus merges after 693c2e04e3f1, and continue with **Lesson 23 — I3C Architecture, CCCs, Dynamic Address Assignment, IBI, Hot-Join, HDR and Linux I3C Controller/Target Drivers**.
+
+
+## 2026-12-02 15:16 IST — Lesson 23 I3C checkpoint
+
+**Compared with:** 2026-12-02 14:11 IST (Lesson 22 checkpoint).  
+**Result:** no material upstream delta in this interval. Continue the curriculum; do not infer a new trend from the absence of merges.
+
+### Release and integration status
+
+Official [kernel.org release index](https://www.kernel.org/) at this checkpoint:
+
+- Mainline pre-release: **7.4-rc5** (2026-11-29).
+- Latest stable: **7.3.7** (2026-11-30).
+- LTS: **6.18.66** and **6.12.120** (2026-11-30); **6.6.163** and **6.1.193** (2026-11-23).
+- EOL lines shown: **5.15.227** and **5.10.276** (2026-12-01).
+- Latest listed linux-next snapshot: **next-20261201** (2026-12-01).
+
+Latest visible Linus mainline head remains [693c2e04e3f1](https://github.com/torvalds/linux/commit/693c2e04e3f1d4c59af236e1211b7b8cb165a790), committed 2026-12-01 16:59:52 UTC. No newer merge was returned by the repository-scoped recent-commit scan after the previous 14:11 IST checkpoint. The commit itself is an MM/kvmalloc IRQ-context fix; it is not an I3C change.
+
+The linux-next tag is confirmed, but the browse endpoint returned HTTP 403. Individual next-20261201 commits and subsystem integration status are therefore **unverified**; no linux-next patch is described as released functionality.
+
+### I3C-relevant merged mainline baseline (not new post-checkpoint merges)
+
+1. **Merged mainline — I3C v7.4 pull:** [merge 3ad1536d](https://github.com/torvalds/linux/commit/3ad1536d831a104b4134924d418b072b3f175e81). Alexandre Belloni's pull message records generic hub APIs, HDR-mode restriction to controller/bus/Target capability, ACPI multi-instance enumeration correction, WQ_HIGHPRI IBI workqueue, Synaptics SL2610 DesignWare support and MIPI HCI HDR-DDR/cleanup. This merge is already in v7.4-rc5 and predates the last checkpoint.
+2. **Merged mainline — hub API and virtual buses:** [9d60a0ea](https://github.com/torvalds/linux/commit/9d60a0eafae188d2189f03501681f7c8f9503404) exports parent-bus address-slot and normal-use/maintenance locking helpers, CCC helpers and fwnode-aware master registration. The hub core uses these to forward transfers/CCCs/IBIs and preserve parent/child address ownership. The pull explicitly said individual hub drivers were still being developed.
+3. **Merged mainline — HDR capability intersection:** [b968be9e](https://github.com/torvalds/linux/commit/b968be9e719302c6d74beb16224e9d956d26433d) fixes the old controller-only HDR check. The permitted modes now intersect controller support, bus-mode restrictions and Target BCR/GETHDRCAP capability. Mixed-slow/limited buses can prohibit HDR even when the controller supports it.
+4. **Merged mainline — HCI DMA short-read safety:** [b1a25e8e](https://github.com/torvalds/linux/commit/b1a25e8e143ef880450e6399fb0733b66a1c29f0) applies bounce-buffer handling to short reads regardless of IOMMU presence because the controller writes complete DWORDs and can overwrite up to three bytes past the requested buffer. The commit carries a stable tag; check the exact target stable branch before relying on the fix.
+5. **Merged mainline — HCI suspend/IBI/PM lifetime:** [9796ccba](https://github.com/torvalds/linux/commit/9796ccba1254f6bd3b7e6b650ad28ffc56daf6e9) orders ring stop, status polling, IRQ synchronization, IBI drain and ENABLE clear. [1570265b](https://github.com/torvalds/linux/commit/1570265b225757e3684a7c13c36915823f62675d) avoids hardware register access from free_ibi() when runtime PM may not be resumed.
+6. **Merged mainline — MCTP I3C locking:** [750eb5ab](https://github.com/torvalds/linux/commit/750eb5ab457e62e221a9c8521e2274f14c85b387) returns directly on skb allocation failure instead of jumping to a cleanup label that unlocks a mutex not yet acquired. The commit credits Clang thread-safety analysis.
+
+### Proposed/review and target-mode status
+
+- No new I3C-specific mailing-list proposal after the 14:11 IST checkpoint was independently verified in this interval.
+- The historical [I3C target-mode v9 series](https://lkml.iu.edu/2403.1/00775.html), posted 2024-03-08, proposes target-controller/function libraries, configfs binding and TTY-over-I3C. The series is **not** the v7.4-rc5 mainline API; include/linux/i3c/target.h is absent from the pinned tag. Do not use proposed target-mode interfaces in a v7.4-rc5 peripheral/client driver.
+- No linux-next change is promoted to merged/released status because the snapshot's individual objects could not be inspected.
+
+### Trend handling
+
+No new trend conclusion is added for this short interval. The I3C baseline does show three recurring engineering concerns across multiple merged commits: (1) address/capability state must be reconciled across controller, bus and Target; (2) IBI/DMA/ring lifetime must survive PM and teardown races; and (3) controller transfer-width behavior must be validated independently of IOMMU configuration. These are **baseline observations supported by the cited merged fixes**, not new trends discovered after 14:11 IST.
+
+### Source archaeology and validation limits
+
+The Lesson 23 source archaeology records the merge message, exact diffs, controller/core call paths and the historical target-mode lore series. The GitHub connector exposed commit history/diffs and pinned source files but did not expose line-level blame. No proprietary hardware history is inferred.
+
+The Lesson 23 userspace model passed 28 checks, six additional executions, ASan/UBSan and GCC -fanalyzer. The observer script passed shell syntax but no I3C sysfs bus was exposed. No physical controller, target, bus waveform, DAA, CCC, IBI, Hot-Join, HDR, hub, DMA/IOMMU or PM hardware test is claimed.
+
+### Next checkpoint
+
+Recheck kernel.org releases and linux-next, scan Linus merges after 693c2e04e3f1, and inspect new subsystem pull requests/review threads. Continue with Lesson 24: ALSA PCM and ASoC audio pipeline, DMAengine PCM, DAPM, clocks, XRUNs, tracing and teardown.
