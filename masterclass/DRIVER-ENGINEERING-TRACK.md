@@ -693,3 +693,20 @@ The SPI capstone is part of the six learning paths and dedicated driver lifecycl
 12. Integrate the SoC control plane: I3C for sensor/PMIC/DSP configuration and events; mailbox/RPMsg for DSP IPC; shared memory/DMA or a higher-bandwidth interface for firmware/data; I2S/TDM/SoundWire/HDA for audio samples. Validate clocks, resets, regulators, interconnect votes, runtime PM and wakeup.
 
 Do not sign off from the userspace model alone. Require physical bus captures, target/controller revision, firmware schema validation, IRQ/PM traces, IOMMU evidence and repeated bind/unbind/suspend tests.
+
+
+## Audio PCM/ASoC lifecycle integration — Lesson 24
+
+For a PCM-capable SoC audio path, extend the generic driver lifecycle checklist with these ownership boundaries:
+
+1. **Card/DAI topology:** prove the machine/card driver pairs the intended CPU DAI and codec DAI; document protocol, polarity, mastership, TDM slots, slot width, channel masks and clock providers.
+2. **PCM constraints:** advertise only supported rates, formats, channels, period sizes and buffer sizes. Distinguish significant sample bits, physical storage width, FIFO access width and TDM slot width.
+3. **DMA configuration:** derive direction from playback/capture, map the correct peripheral FIFO address, bus width and maxburst, and use the DMA channel's mapping device when required by its IOMMU topology.
+4. **Period and pointer contract:** prove period callback cadence, pointer units (frames), residue granularity, wrap behavior and XRUN handling. Never use descriptor-level residue as though it were byte-accurate.
+5. **DAPM and power:** trace the active signal graph and ensure required supplies, clocks, amplifiers and codec widgets are enabled in the correct order. A RUNNING PCM does not prove the analog route is active.
+6. **DSP/firmware:** separate PCM sample transport from control IPC. Track FE/BE state, topology, firmware readiness, shared-memory ownership, mailbox/RPMsg errors and recovery.
+7. **Failure unwind:** inject errors at every hw_params/prepare stage. Make hw_free safe after partial failure and repeated hw_params; release only resources owned by the stream.
+8. **Teardown:** stop new triggers, quiesce DMA, synchronize callbacks, release ASRC/DSP contexts, disable DAI/codec routes, drop runtime-PM references and only then free PCM/DMA state.
+9. **Validation:** include playback and capture, channel mapping, S16/S24/S32, TDM, repeated start/stop, concurrent streams, suspend/resume, DSP reset, XRUN recovery, KASAN/KCSAN/lockdep and real pin-level clock/data capture where hardware is available.
+
+Capstone additions: implement or review a DMAengine PCM client; prove cyclic period and residue behavior; inspect DAPM graph transitions; reproduce a repeated-hw_params ownership failure; and write a source-backed root-cause report for an audio XRUN or silent-path issue.
