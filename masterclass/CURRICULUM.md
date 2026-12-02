@@ -296,7 +296,7 @@ The curriculum is a stable foundation, not a frozen syllabus. Each run must insp
 
 **Completed lesson:** [Lesson 18 — Clocks, Resets, Regulators, Runtime PM, System Sleep and Device Power Sequencing](lessons/00-foundations/lesson-18-clocks-resets-regulators-runtime-pm-system-sleep-power-sequencing.md).
 
-**Next sequential lesson:** [Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM and Teardown](lessons/00-foundations/lesson-19-pci-pcie-architecture-enumeration-config-bars-aer-recovery.md).
+**Completed lesson:** [Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM and Teardown](lessons/00-foundations/lesson-20-usb3-xhci-urbs-endpoints-dma-rings-runtime-pm-teardown.md).
 
 ---
 
