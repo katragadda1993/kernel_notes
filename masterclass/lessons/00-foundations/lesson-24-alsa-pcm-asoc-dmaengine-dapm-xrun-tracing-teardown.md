@@ -104,6 +104,24 @@ Do not collapse these layers into one driver merely because one silicon block co
 
 Never use the words sample, frame and byte interchangeably.
 
+### 4.1.1 PCM state machine
+
+The ALSA core exposes states through snd_pcm_state_t. A simplified lifecycle is:
+
+| State | Meaning |
+|---|---|
+| OPEN | Substream opened; hardware parameters are not yet committed |
+| SETUP | hw_params has configured the runtime |
+| PREPARED | prepare completed and the stream can be triggered |
+| RUNNING | the stream is active |
+| PAUSED | the stream is paused when the driver supports pause |
+| DRAINING | playback is completing queued frames |
+| XRUN | playback underrun or capture overrun occurred |
+| SUSPENDED | stream is suspended |
+| DISCONNECTED | the underlying device/card is no longer available |
+
+The exact legal transitions depend on the command and current state. hw_free releases the configured hardware resources and returns the runtime to an unconfigured state. The userspace lab uses a deliberately smaller SETUP/PREPARED/RUNNING/PAUSED/XRUN/STOPPED model; its STOPPED label is not an ALSA enum state.
+
 ### 4.2 Format storage and physical width
 
 For interleaved PCM:
