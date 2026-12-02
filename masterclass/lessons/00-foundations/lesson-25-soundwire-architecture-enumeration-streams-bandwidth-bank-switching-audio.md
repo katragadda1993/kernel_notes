@@ -265,6 +265,8 @@ Relevant observed code:
 
 This is why “sum of sample payloads is less than the advertised clock rate” is not a sufficient admission test. The allocator must fit the streams into frame columns and ports while respecting the actual lane connectivity and existing streams.
 
+One additional v7.4-rc5 guard is easy to miss: `_sdw_prepare_stream()` checks whether the Master maximum clock frequency is divisible by the stream sample rate. If not, it reports “Async mode not supported” and returns `-EINVAL`. Do not assume arbitrary asynchronous sample-rate relationships are supported just because the controller advertises a high maximum clock. Check the actual Master/Peripheral capability and the controller-specific compute-parameters callback.
+
 Pinned implementation: [generic_bandwidth_allocation.c](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/soundwire/generic_bandwidth_allocation.c).
 
 ### 5.3 Practical bandwidth-debug sequence
