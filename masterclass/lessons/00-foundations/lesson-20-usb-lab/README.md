@@ -6,7 +6,7 @@ This lab contains a userspace C state-machine model for URB lifetime/anchor/kill
 
 ~~~sh
 make clean all check
-./usb-observe.sh
+sh usb-observe.sh
 ~~~
 
 Optional sanitizer run:
