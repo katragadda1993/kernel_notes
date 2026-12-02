@@ -202,6 +202,22 @@ static int daa(struct bus *bus)
             goto out;
         t->dyn_addr = addr;
     }
+
+    /* SETNEWDA-like move to a firmware-requested address after ENTDAA. */
+    for (i = 0U; i < bus->target_count; i++) {
+        struct target *t = &bus->targets[order[i]];
+        uint8_t old_addr = t->dyn_addr;
+        uint8_t preferred = t->preferred_dyn_addr;
+        if (!old_addr || !preferred || t->static_addr || old_addr == preferred)
+            continue;
+        if (bus->slots[preferred] != SLOT_DESIRED) {
+            ret = -EBUSY;
+            goto out;
+        }
+        bus->slots[old_addr] = SLOT_FREE;
+        bus->slots[preferred] = SLOT_I3C;
+        t->dyn_addr = preferred;
+    }
     ret = 0;
 out:
     maintenance_end(bus);
@@ -343,7 +359,7 @@ int main(void)
     struct bus bus;
     struct target a = { .pid = UINT64_C(0x123456789abc), .static_addr = 0x68,
         .preferred_dyn_addr = 0x10, .supports_ibi = true, .supports_hdr_ddr = true };
-    struct target b = { .pid = UINT64_C(0x223456789abc), .supports_ibi = false };
+    struct target b = { .pid = UINT64_C(0x223456789abc), .supports_ibi = false, .preferred_dyn_addr = 0x12 };
     struct target c = { .pid = UINT64_C(0x323456789abc), .supports_ibi = true };
     unsigned char mdb = 0x42U;
     struct target *ta, *tb, *tc;
@@ -366,6 +382,7 @@ int main(void)
     tb = &bus.targets[1];
     tc = &bus.targets[2];
     CHECK("DAA assigns preferred static-address target first", ret == 0 && ta->dyn_addr == 0x10U);
+    CHECK("DAA applies preferred dynamic address after ENTDAA for target without static address", tb->dyn_addr == 0x12U);
     CHECK("DAA assigns unique addresses to remaining targets", tb->dyn_addr != 0U && tc->dyn_addr != 0U &&
           tb->dyn_addr != tc->dyn_addr && tb->dyn_addr != ta->dyn_addr && tc->dyn_addr != ta->dyn_addr);
     CHECK("I2C and I3C address slots remain distinct", bus.slots[0x50U] == SLOT_I2C && bus.slots[0x10U] == SLOT_I3C);
