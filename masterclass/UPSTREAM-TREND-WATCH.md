@@ -1226,3 +1226,84 @@ The pull request says many small USB fixes were found by Anthropic scans. This i
 ### Next checkpoint
 
 Compare the next official kernel.org release/RC and linux-next tag, then inspect Linus mainline merges after 693c2e04e3f1. Continue with **Lesson 21 — I2C/SMBus Controller, Adapter and Client Drivers, Repeated-Start Transfers, Fault Handling and Runtime PM**.
+
+
+## Checkpoint 2026-12-02 13:18 IST — Lesson 21 I2C/SMBus run
+
+### Repository and previous checkpoint
+
+- Repository: katragadda1993/kernel_notes, branch main.
+- Previous upstream checkpoint: 2026-12-02 00:14 IST; mainline head 693c2e04e3f1.
+- A fresh mainline commit search still returned 693c2e04e3f1 as newest visible. **No new Linus mainline merge after the previous checkpoint was identified.**
+- The linux-next tag/date is confirmed as next-20261201 (2026-12-01); its browse endpoint returned HTTP 403, so no individual linux-next commits are claimed as inspected.
+- Official kernel.org index at 13:18 IST: mainline 7.4-rc5 (2026-11-29); stable 7.3.7 (2026-11-30); LTS 6.18.66 and 6.12.120 (2026-11-30), 6.6.163 and 6.1.193 (2026-11-23); 5.15.227 and 5.10.276 marked EOL (2026-12-01); linux-next next-20261201.
+
+### Concise upstream briefing
+
+1. **Merged mainline baseline — I2C v7.4 part 1:** [pull request](https://lkml.iu.edu/2610.2/12065.html), merge [bb436f2a8568](https://github.com/torvalds/linux/commit/bb436f2a8568d14f176475c79b0d5069f0a6f9e3). Includes SMBus block-read bounds, ACPI DMA-safe buffers, Qualcomm CCI stretching/timing, i.MX LPI2C per-channel DMA mapping device, DesignWare FIFO tuning and Novatek NT72676.
+2. **Merged mainline baseline — I2C v7.4 part 2:** [pull request](https://lists.openwall.net/linux-kernel/2026/10/25/895), merge [25e7ab89f477](https://github.com/torvalds/linux/commit/25e7ab89f4774b0f842cee0e8a20c11f755924d5). Includes dynamic timeouts, i.MX transfer-mode changes, DesignWare block-read queueing, ACPI adapter reference cleanup, sh_mobile IRQ/MMIO ordering and a Rust I2C reference-safety correction.
+3. **Merged mainline — dynamic timeout:** [core helper 6d49edd9](https://github.com/torvalds/linux/commit/6d49edd9a348b2d6549dac420152d30aeb970953) derives a transfer budget from byte count, bus frequency, safety factor and floor; [GENI integration 02d9f7b8](https://github.com/torvalds/linux/commit/02d9f7b8324d3a09b01c9a4c0ab0e6846e6691dc) applies it to FIFO, SE-DMA and GPI. Disabled config retains static timeout; user I2C_TIMEOUT overrides. Validate long/short transfers, stretch and arbitration.
+4. **Merged mainline — I2C DMA/IOMMU mapping:** [i.MX LPI2C 49060010](https://github.com/torvalds/linux/commit/4906001042f89cc98f3b310254ab48a16132b17e) maps through dmaengine_get_dma_device(chan), preserving per-channel IOMMU domain correctness. Backports must use the target tree's available DMAengine API and validate map/unmap symmetry.
+5. **Merged mainline — clock stretching and SMBus bounds:** [Qualcomm CCI 0265dfc5](https://github.com/torvalds/linux/commit/0265dfc5d2a8de303561ced996c46b38f95cb4ef) enables stretching for GMSL remote-target latency; [SMBus block read 68f38264](https://github.com/torvalds/linux/commit/68f382641f8c8034a7867f7ece8e29ca1ce18601) adds destination-length checking and -EMSGSIZE. The CCI change is controller-specific; test actual remote bridge timing. Audit client buffer lengths when backporting.
+6. **Merged mainline — Rust I2C safety:** [f0e53c16](https://github.com/torvalds/linux/commit/f0e53c16b1562f06775e46ceb263b72785363674) removes an unsound Device-to-I2cClient reference conversion. This tightens type/lifetime safety; it is not evidence of a broad Rust driver migration by itself.
+7. **Proposed/review — Rockchip shutdown polling:** [review thread](https://lore-kernel.gnuweeb.org/linux-i2c/20261127-rk3x-atomic-transfer-fix-v1-1-076c94c07241%40collabora.com/). Proposed disable_irq_nosync() instead of disable_irq() in an atomic polling/shutdown path where waiting for another CPU can deadlock. Reviewed-by was supplied; still not merged. Do not generalize to normal remove, which must synchronize handlers.
+8. **Proposed/review — late-probe resources:** [R-Car DMA release discussion](https://lore-kernel.gnuweeb.org/linux-i2c/rc-b1-20261110-vc-182-eee62ef398fd%40gmail.com/) questions whether the described pre-Gen3 case can use DMA at all; keep the hardware scenario unresolved. [IMG-SCB PM cleanup](https://lore-kernel.gnuweeb.org/linux-i2c/20261126140522.3991135-1-congnt264%40gmail.com/) proposes balancing a runtime-PM/clock state if adapter registration fails. Neither is merged or validated.
+
+### Selected change analysis
+
+#### Dynamic timeout: static budget to transfer-aware budget
+
+- **Old behavior:** controller drivers could rely on one static timeout that did not scale with transfer length, bus speed or stretching.
+- **New behavior:** i2c_update_timeout() calculates a budget from message size, bus frequency, a driver safety multiplier and a minimum floor. The GENI driver applies this to FIFO, SE-DMA and GPI paths.
+- **Motivation/evidence:** the core helper and GENI commits explicitly address transfer-dependent timing and stretch/fault tolerance.
+- **Call path:** client i2c_transfer()/SMBus helper → core computes/uses adapter timeout → controller waits for FIFO/DMA/IRQ completion.
+- **Hardware impact:** long transfers and slow buses receive a larger budget; short transfers need not wait for an unnecessarily large fixed timeout.
+- **Compatibility/backport:** helper is conditional on CONFIG_I2C_DYNAMIC_TIMEOUT; disabled config is a no-op. User-configured I2C_TIMEOUT takes precedence. Backport the helper and controller caller together where dependencies require it.
+- **Regression risks/validation:** zero bus frequency, integer overflow, overly permissive floor, stuck SCL and false timeout. Test byte-count/frequency matrix, arbitration retry, stretch and a real stuck-bus fault.
+
+#### Per-channel DMA mapping device
+
+- **Old behavior:** a controller could map through the provider device even when a DMAengine channel has its own device/IOMMU domain.
+- **New behavior:** i.MX LPI2C uses dmaengine_get_dma_device(chan) for DMA mapping.
+- **Call path:** I2C adapter selects DMA channel → obtains channel DMA device → maps safe message buffer → starts DMA → terminates/synchronizes → unmaps/copies back.
+- **Hardware impact:** IOVA now belongs to the actual channel domain. Mapping through the wrong device can cause IOMMU faults or inaccessible addresses.
+- **Compatibility/backport:** check API availability and channel device semantics in the target stable tree; do not copy v7.4 code blindly to older kernels.
+- **Regression risks/validation:** mismatch of map/unmap device, DMA not terminated on transfer error, buffer freed before completion. Test IOMMU on/off, DMA threshold boundary, RX/TX, timeout and remove.
+
+#### Qualcomm CCI stretching
+
+- **Old behavior:** the controller did not always honor remote-target stretch while a GMSL path forwarded the transaction.
+- **New behavior:** CCI enables SCL stretching for the documented topology.
+- **Call path:** camera client register transfer → CCI adapter → serializer/deserializer → remote sensor; the bridge can hold SCL while the remote side completes.
+- **Hardware impact:** prevents corrupted reads/dropped writes in the named configuration.
+- **Compatibility/backport:** not a universal setting for all CCI revisions; verify controller revision, clock map and actual board topology.
+- **Regression risks/validation:** a too-large stretch timeout can hide a stuck bus; too-small timeout causes false failures. Validate with logic analyzer and sensor read/write stress.
+
+#### Proposed adapter teardown and PM cleanup
+
+- **Old behavior described by the R-Car/IMG-SCB submissions:** late failures after adapter publication may leave lazily acquired DMA channels or runtime-PM/clock state unbalanced.
+- **Proposed behavior:** release channels after client removal and force a consistent suspended/clock state if adapter registration fails.
+- **Status:** proposed/review only. R-Car review explicitly questions whether the stated pre-Gen3 configuration can use DMA; no accepted patch or hardware result is claimed.
+- **Call path:** controller probe → adapter registration → child client probe/transfer → later registration failure → adapter deletion → DMA/PM/clock cleanup.
+- **Impact/risk:** publication makes clients live before controller probe returns. Resource cleanup must account for reentrant transfers and runtime-PM timers.
+- **Validation:** inject failure after adapter registration and after first client transfer; inspect DMA channel refs, PM usage, clock state, adapter list and repeated bind/unbind.
+
+### Evidence-backed trend observations
+
+1. **Transfer-aware timeout policy — high confidence:** core helper and GENI integration both use byte count/frequency plus safety/floor, rather than a single arbitrary timeout.
+2. **I2C DMA follows the per-channel DMA/IOMMU model — high confidence:** merged i.MX LPI2C change and R-Car lifetime review both show that channel identity and lifetime matter.
+3. **Electrical bridge behavior affects software correctness — high confidence:** CCI stretching fix plus clock-map tolerance work show remote latency and divider rounding can corrupt sensor transactions.
+4. **Adapter publication is a resource-lifetime boundary — medium/high confidence:** ACPI reference cleanup, sh_mobile IRQ/MMIO ordering and IMG-SCB/R-Car review all concern resources spanning registration, client probe and failure cleanup.
+5. **Rust I2C type safety is active but still a narrow signal — medium confidence:** one merged conversion fix is concrete evidence; do not infer a broad migration trend.
+
+### Source archaeology and validation limitations
+
+- **Documented facts:** NXP UM10204 defines electrical/timing/address protocol; Linux v7.4-rc5 docs define adapter/client and SMBus APIs.
+- **Observed code:** v7.4-rc5 core locks adapter transfers, checks suspended/quirk state, invokes adapter algorithm and retries arbitration loss within configured budget; SMBus core can use native callback or emulate using I2C messages.
+- **Interpretation:** a successful probe/ACK does not prove repeated START, stretching, recovery or teardown correctness.
+- Connected GitHub actions did not expose line-level git blame. Pull messages, exact commits/diffs, pinned source and review threads were inspected.
+- No new mainline delta after 00:14. No individual linux-next change is claimed because browse returned HTTP 403. No new AI-assisted kernel-engineering trend was established in this interval.
+
+### Next checkpoint
+
+Compare the next official kernel.org release/RC and linux-next tag, then inspect Linus mainline merges after 693c2e04e3f1. Continue with **Lesson 22 — SPI Controller and Peripheral Drivers, SPI-MEM, Transfers, DMA, Chip Select, Modes and Runtime PM**.
