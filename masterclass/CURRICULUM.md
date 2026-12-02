@@ -330,3 +330,14 @@ Completed [Lesson 22 — SPI Controller and Peripheral Drivers, SPI-MEM, Transfe
 The lab includes a C11 transfer/message planner, a compile-only SPI client module and a read-only sysfs observer. GCC 14.2.0 strict-warning build passed; ten assertions and six additional consecutive executions passed; ASan/UBSan passed. The example module compiled with Kbuild W=1, MODPOST and link against 6.12.107+deb13-amd64 headers, and modinfo/readelf inspection passed. The running host was 6.18.64, so the module was not loaded. No SPI sysfs bus was exposed, and no physical SPI, DMA/IOMMU, flash, audio, PM, DT schema or arm64 test is claimed.
 
 Six learning paths and the dedicated driver lifecycle/capstone track remain intact. The next bus topic is I3C.
+
+
+## Lesson 23 completion — I3C architecture and bus-management drivers
+
+Completed [Lesson 23 — I3C Architecture, CCCs, Dynamic Address Assignment, IBI, Hot-Join, HDR and Linux Controller/Target Drivers](lessons/00-foundations/lesson-23-i3c-architecture-daa-ccc-ibi-hotjoin-hdr-controller-target-drivers.md) against Linux v7.4-rc5. The lesson traces controller registration and bus initialization, mixed I2C/I3C bus-mode selection, PID/BCR/DCR discovery, address-slot ownership, RSTDAA/SETDASA/ENTDAA, CCCs, IBI slot/callback lifetime, Hot-Join work, HDR capability intersection, DesignWare and MIPI HCI controller paths, hub virtual buses, DMA/IOMMU short-read handling, suspend ring ordering and target-mode API status.
+
+The companion C11 state model covers address allocation, PID uniqueness/order, maintenance exclusion, CCC errors, IBI slot exhaustion/drain, Hot-Join, HDR capability intersection and shutdown. GCC 14.2.0 strict-warning build passed; 28 checks, six additional executions, ASan/UBSan and GCC -fanalyzer passed. The read-only observer passed shell syntax but the container exposed no I3C sysfs bus. No kernel module, full kernel build, dt-schema, physical I3C, DAA/IBI/HDR, hub, DMA/IOMMU or PM hardware validation is claimed.
+
+The six learning paths and dedicated driver lifecycle/capstone track remain intact. I3C controller Target mode is explicitly separated from an I3C peripheral/client driver: the former is not present in the v7.4-rc5 mainline baseline.
+
+**Next sequential lesson:** **Lesson 24 — ALSA PCM and ASoC audio pipeline: PCM lifecycle, DAI links, DMAengine PCM, DAPM, clocking, XRUNs, tracing and teardown.**
