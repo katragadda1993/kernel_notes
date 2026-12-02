@@ -710,3 +710,21 @@ For a PCM-capable SoC audio path, extend the generic driver lifecycle checklist 
 9. **Validation:** include playback and capture, channel mapping, S16/S24/S32, TDM, repeated start/stop, concurrent streams, suspend/resume, DSP reset, XRUN recovery, KASAN/KCSAN/lockdep and real pin-level clock/data capture where hardware is available.
 
 Capstone additions: implement or review a DMAengine PCM client; prove cyclic period and residue behavior; inspect DAPM graph transitions; reproduce a repeated-hw_params ownership failure; and write a source-backed root-cause report for an audio XRUN or silent-path issue.
+
+## SoundWire controller/Peripheral and audio lifecycle integration — Lesson 25
+
+Add these requirements to the SoC audio driver lifecycle capstone:
+
+1. **Topology and identity:** document controller ID, link ID, Peripheral 48-bit DEVID, firmware match data, assigned device number, Master/Peripheral port numbers and channel masks. Verify enumeration separately from driver binding.
+2. **Capabilities:** record Master-supported clock frequencies/gears, default row/column/frame rate, dynamic frame/clock-scaling support, Peripheral port capabilities, data-port numbers, lane maps and multi-link support. Do not infer support from another revision or a marketing name.
+3. **Stream ownership:** allocate one stream runtime and define which ASoC DAI owns the Master and Peripheral runtimes. Track CONFIGURED/PREPARED/ENABLED/DISABLED/DEPREPARED/RELEASED transitions; make repeated hw_params/hw_free and partial failure idempotent.
+4. **Bandwidth:** calculate raw payload per stream, then inspect generic allocator row/column, per-rate grouping, hwidth, control-column reservation, lane selection, HSTART/HSTOP and transport parameters. Preserve aggregate bandwidth for already-running streams.
+5. **Bank switching:** program the inactive bank, preserve existing active ports, run pre/post callbacks, wait for completion and coordinate all links. If a later link fails, restore every software bandwidth/lane snapshot but do not blindly rewind bank state already changed in hardware.
+6. **Multi-link locking:** write an explicit lock order for bus_lock, msg_lock, controller SHIM lock, Peripheral sdw_dev_lock and DSP IPC locks. Test shared-SHIM SYNC arm/SYNCGO and avoid sleeping/firmware waits while holding a lock needed by callbacks.
+7. **DSP/PCM data path:** distinguish SoundWire control messages from audio transport. Document PDI/ALH/SHIM/DSP ownership, firmware stream parameters, PCM DMA/FIFO path (if present), IOMMU mapping device and clock/interconnect dependencies.
+8. **Runtime PM and clock stop:** prove the ClockStopNow completion, threaded IRQ/status clearing, frame-generator stop, hclk gating and wake/resume sequence. A completed command interrupt is not proof that every subsequent status access has finished or the frame generator has stopped.
+9. **Failure unwind and removal:** stop new triggers, disable/deprepare ports, synchronize bank state, drain IRQ/work/deferred messages, remove runtimes, release DSP/PDI resources and only then gate clocks/free Master or Peripheral state.
+10. **Validation matrix:** test one and multiple streams, 44.1/48/96 kHz, S16/S24/S32, playback/capture, all active channel masks, multi-link aggregation, second-link failure, repeated prepare/deprepare, DSP restart, clock-stop/resume, parity/bus-clash, bank-switch timeout and repeated bind/unbind. Require physical frame/control capture and real PCM measurements where hardware is available.
+
+Senior capstone: inject a failure after link 0 has switched banks but before link 1 completes prepare. Produce a source-backed proof that software bandwidth reservations and lane assignments roll back, bank state remains consistent with hardware, active streams are preserved, and no DSP/IRQ callback can access freed state.
+
