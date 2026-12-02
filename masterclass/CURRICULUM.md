@@ -312,3 +312,12 @@ Completed **Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts,
 The lab includes a userspace URB/ring state model, a read-only USB observer and a compile-only USB interface-driver module. The recorded host/model/module validation and hardware limitations are in the lesson and lab validation log. Six learning paths and the dedicated driver lifecycle/capstone track remain unchanged.
 
 **Next sequential lesson:** Lesson 21 — I2C/SMBus Controller, Adapter and Client Drivers, Repeated-Start Transfers, Fault Handling and Runtime PM.
+
+
+## Lesson 21 completion — I2C/SMBus adapter and client drivers
+
+Completed [Lesson 21 — I2C/SMBus: Adapter and Client Drivers, Transfers, DMA, Recovery and Lifetime](lessons/00-foundations/lesson-21-i2c-smbus-adapter-client-controller-dma-recovery.md) against Linux v7.4-rc5 source. The lesson covers open-drain electrical behavior, 7-bit addressing, START/repeated START/STOP, arbitration and clock stretching, adapter/client enumeration, Device Tree, muxes, raw I2C versus SMBus, functionality and adapter quirks, transfer call paths, timeout/error policy, DMA-safe buffers, per-channel IOMMU mapping, bus recovery, runtime PM and teardown.
+
+The companion C model validates two-message register reads, short positive message counts, NACK/arbitration/timeout errno, 10-bit capability and adapter message-count quirks. GCC 14.2.0 strict-warning build passed; seven checks, six additional runs and ASan/UBSan passed. It is a userspace model only; no physical I2C, DMA, IOMMU or power test is claimed.
+
+**Next sequential lesson:** Lesson 22 — SPI Controller and Peripheral Drivers, SPI-MEM, Transfers, DMA, Chip Select, Modes and Runtime PM.
