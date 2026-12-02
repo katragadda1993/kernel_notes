@@ -1424,3 +1424,86 @@ The repository-scoped merge-message scan found the newest visible merge before t
 - [95c201c4d3b7](https://github.com/torvalds/linux/commit/95c201c4d3b78d2a1f273f40b13106a566de6272) — virtio/vhost lifetime and ring validation fixes.
 
 The scheduler, perf, x86 and EDAC urgent merges were also dated 2026-11-29 UTC and predate the previous checkpoint. These are **merged mainline baseline changes**, not new changes in the 14:11–15:16 IST interval. Latest visible mainline HEAD remains 693c2e04e3f1 (2026-12-01 16:59:52 UTC), after those merges and before this checkpoint. No post-checkpoint merge was found.
+
+
+## 2026-12-02 18:10 IST — Lesson 24 ALSA PCM/ASoC checkpoint
+
+**Compared with:** 2026-12-02 15:16 IST (Lesson 23 I3C checkpoint).  
+**Result:** **no material upstream delta after the previous checkpoint.** Continue the curriculum; do not infer a new trend from the absence of merges.
+
+### Release and integration status
+
+Official [kernel.org release index](https://www.kernel.org/) checked at 18:10 IST:
+
+- Mainline pre-release: **7.4-rc5** (2026-11-29).
+- Latest stable: **7.3.7** (2026-11-30).
+- LTS: **6.18.66** and **6.12.120** (2026-11-30); **6.6.163** and **6.1.193** (2026-11-23).
+- EOL lines shown: **5.15.227** and **5.10.276** (2026-12-01).
+- Latest listed linux-next: **next-20261201** (2026-12-01).
+
+The latest repository-scoped Linus mainline commit scan still reports [693c2e04e3f1](https://github.com/torvalds/linux/commit/693c2e04e3f1d4c59af236e1211b7b8cb165a790), committed 2026-12-01 16:59:52 UTC. No newer mainline commit/merge was identified after the previous 15:16 IST checkpoint. The latest head is an MM/kvmalloc IRQ-context fix, not a sound change.
+
+The linux-next tag is confirmed on kernel.org, but its browse endpoint is inaccessible to the inspected web source (HTTP 403). Individual next-20261201 commits and sound-subsystem integration are **unverified**; no linux-next change is presented as merged or released.
+
+### Relevant merged mainline baseline — not new post-checkpoint merges
+
+The sound fixes pull for v7.4-rc5 is already merged into mainline:
+
+- [Linus merge 16a4afe366a2](https://github.com/torvalds/linux/commit/16a4afe366a22507ccb7b3302f956e6404aeb4b6).
+- [Takashi Iwai pull request and maintainer summary](https://lkml.iu.edu/2611.3/11873.html).
+- Sound-tree tag and top commit: [sound-7.4-rc5 / e79163b531ec](https://linux.googlesource.com/linux/kernel/git/tiwai/sound/%2B/refs/tags/sound-7.4-rc5).
+
+The pull contains 48 commits and describes ALSA-core race/deadlock fixes, HD-audio probe/unbind fixes, USB-audio URB lifecycle fixes, FireWire bus-reset cleanup, ASoC memory-safety fixes, SOF control validation and Tegra268 ADMAIF support. The following are selected engineering changes:
+
+1. **Merged mainline — linked PCM lock ordering:** [bedefcbb8a08](https://github.com/torvalds/linux/commit/bedefcbb8a0827e2758d6fc4a0601756eba7c248) fixes an ABBA deadlock in snd_pcm_action_nonatomic(). The old path could lock substream A then B on one CPU and B then A on another. The new group traversal takes each buffer mutex in a consistent order while the link-group read lock stabilizes membership. Hardware impact is indirect but serious: concurrent PREPARE/trigger operations on linked PCMs could hang streams. Backport only with the associated ALSA-core context and tests for linked streams; the commit itself does not prove all driver-level lock ordering is correct.
+
+2. **Merged mainline — PCM buffer-access serialization:** [943f1b0dff8a](https://github.com/torvalds/linux/commit/943f1b0dff8afb8e88dae7cd011e3f0fa765675a) gates read/write and related operations against hw_params/hw_free changes. Previously a runtime channel/layout update could race a buffer operation still using the previous channel metadata, potentially indexing an allocation with a mismatched channel count. The change is in the ALSA core buffer-access path, not a DMA-controller workaround. Validate concurrent read/write/ioctl with repeated hw_params/hw_free and malformed channel layouts; do not backport only part of the lifetime protocol.
+
+3. **Merged mainline — ASRC FIFO bounds:** [6b3f779dcac4](https://github.com/torvalds/linux/commit/6b3f779dcac4ea16e232019b68650395ad55f5a2) corrects fsl_asrc_m2m FIFO-drain sizing. The old check compared FIFO frames to bytes and failed to include frames drained in earlier retry iterations; with large output buffers and multichannel S24_LE, the drain could write beyond the output buffer. The fix accounts for all drained frames in bytes. The hardware path is ASRC memory-to-memory output drain; validate maximum channels/formats, near-limit buffer lengths and repeated drain loops.
+
+4. **Merged mainline — ASRC/EASRC ownership and repeated hw_params:** [FSL series merge/commit 1c22a4053995](https://github.com/torvalds/linux/commit/1c22a4053995fa8786540a934f2191fa517ac1e5); [v2 maintainer discussion](https://lore-kernel.gnuweeb.org/linux-sound/20261116093751.138455-1-stefan.ghetu%40nxp.com/T/). Repeated hw_params could allocate another ASRC pair/context without releasing the previous one; failed hw_params followed by hw_free could release another stream's pair; DMA channels could leak or be released twice. The changes make ownership explicit and bound FIFO output. The cover letter reports validation on i.MX8MP and i.MX8QM; that is submitter-reported hardware validation. Backport the ordered series together where dependencies require it; test repeated hw_params, failed BE setup, concurrent streams and close/reopen.
+
+5. **Merged mainline — SOF control boundary validation:** [3092b9e481fe](https://github.com/torvalds/linux/commit/3092b9e481fedc413bf7acda9edc04b0bd8cb28a); [review thread](https://lkml.iu.edu/hypermail/linux/kernel/2611.2/08773.html). snd_sof_enum_put() previously forwarded userspace enum indexes to IPC3/IPC4 without checking the upper bound. The fix rejects indexes beyond the advertised items before sending the DSP command. This protects firmware control paths from invalid values; validate with mixer selftests and malformed enum writes.
+
+6. **Merged mainline — Tegra268 ADMAIF support:** [commit 57accdaa5028](https://github.com/torvalds/linux/commit/57accdaa50285b6cf185a74e821cc813a72009e7). Adds binding and SoC data for five RX and five TX interfaces using the Tegra264 ADMAIF register layout, with Tegra268-specific FIFO defaults and DAI/control tables. This is new SoC support, not evidence that every Tegra268 audio path has been tested on every board. Validate binding, channel count, FIFO defaults, DAI constraints and board clocks on target hardware.
+
+7. **Merged mainline — USB-audio playback URB list race:** [commit 5a6fcabe156e](https://github.com/torvalds/linux/commit/5a6fcabe156e91c6ef2435a74f2d16e6dd39f7c7). A second endpoint-running check prevents a completion callback from queueing a playback URB after stop has raced with the earlier state check. This is relevant to Lesson 20's USB packet feeder and ALSA stream lifecycle. Stress concurrent start/stop/restart and verify the ready-list ownership.
+
+8. **Merged mainline — TAS2781 SPI unbind lifetime:** [commit d1458f8c2282](https://github.com/torvalds/linux/commit/d1458f8c2282975f2bd7467cd3c3cf4c0c58c1ca). The shared I2C/SPI HDA helper used tas_hda->dev during remove/runtime-PM operations, but the SPI probe had not initialized it. Repeated unbind could dereference NULL. The fix assigns the device in the SPI probe; validate bind/unbind/failure paths and runtime-PM references.
+
+### Trend observations — evidence-backed interpretation
+
+1. **PCM synchronization and lifetime are recurring correctness boundaries.** The linked-substream ABBA fix, buffer-access gate, USB-audio ready-list race and TAS2781 unbind fix affect different layers but repeatedly show that stream state and object lifetime must be serialized across concurrent users, callbacks and teardown. This is a trend interpretation supported by multiple commits, not one isolated bug.
+
+2. **ASoC resource ownership must survive repeated configuration and partial failure.** The FSL ASRC/EASRC series covers stale pair/context references, DMA leaks/double releases and FIFO bounds. The practical review rule is to track ownership per substream and make hw_free safe after every failed hw_params stage.
+
+3. **DSP-facing controls are an input-validation boundary.** SOF enum bounds and ASRC buffer limits show that userspace-visible PCM/compress controls can influence firmware commands and memory movement. Validate counts, enum ranges, channel/format combinations and all computed byte lengths before IPC or DMA.
+
+4. **Board-specific DAI topology remains a significant integration surface.** Tegra268 ADMAIF data, AMD ACP DMI overrides and codec-specific quirks demonstrate that common controller code still needs precise board/SoC description. A single DAI register-layout similarity does not prove identical FIFO, clock or channel capability.
+
+5. **AI-assisted contribution is visible but not itself a new trend from this checkpoint.** [AMD ACP70 DMI quirk f8c9e089](https://github.com/torvalds/linux/commit/f8c9e089ed5c8daf78ca92ff0229ea696a29bcbd) includes an Assisted-by attribution. This is one merged example; it does not justify a general claim about AI-generated sound-driver changes. Normal maintainer review and hardware validation remain decisive.
+
+### Compatibility, backport and validation notes
+
+- The ALSA core locking/buffer-gate changes affect shared PCM paths; do not cherry-pick one half of a synchronization protocol without reviewing the exact target stable branch.
+- FSL ASRC/EASRC fixes touch resource ownership and error unwinding; apply the dependent series in order and test repeated hw_params plus partial-failure cleanup.
+- SOF enum validation changes userspace-invalid-input behavior from forwarding an out-of-range value to returning an error; this is the intended hardening behavior.
+- Tegra268 support is additive but still depends on correct DT/board clock and pin configuration.
+- USB-audio and TAS2781 fixes are device/driver-specific; do not generalize their state checks to every transport without inspecting its callback model.
+- No full v7.4-rc5 build, arm64 build, KUnit, KASAN/KCSAN, lockdep or physical sound-card validation was run for this lesson.
+
+### AI-assisted engineering status
+
+The sound pull contains one DMI quirk with an Assisted-by attribution, but no newly verified post-15:16 AI-related merge or maintainer policy change was found. Treat this as a single disclosed contribution, not a broad trend. AI-assisted findings still require a minimal reproducer, source-level proof, test coverage, maintainer review and human accountability.
+
+### Source archaeology and access limits
+
+Lesson 24 inspected the exact v7.4-rc5 source files for PCM native state handling, PCM buffer/period logic, DMAengine PCM, ASoC PCM orchestration, DAPM, generic DMAengine PCM and simple-card. GitHub commit messages/diffs, the sound pull message and lore review threads were used to reconstruct motivations and call paths. The GitHub connector does not expose line-level blame in this workflow, so line-level git blame was not claimed. No proprietary hardware history is inferred.
+
+### Lesson 24 lab validation
+
+The C11 userspace PCM accounting model built with GCC 14.2.0 on Linux 6.18.64 x86-64 using -Wall -Wextra -Werror. It passed 15 checks, six additional executions, ASan/UBSan with leak detection and GCC -fanalyzer. This validates only arithmetic/state-model behavior. No kernel module, ALSA device, codec, DSP, DMAengine, I2S/TDM, SoundWire/HDA, audio loopback, runtime PM or physical hardware was tested.
+
+### Next checkpoint
+
+Recheck kernel.org release and linux-next status, scan Linus merges after 693c2e04e3f1, and inspect new sound/ASoC/DSP/firmware pull requests and lore threads. Continue with **Lesson 25 — SoundWire architecture, bus enumeration, manager/slave drivers, stream configuration, bandwidth allocation, bank switching, interrupts and audio integration**.
