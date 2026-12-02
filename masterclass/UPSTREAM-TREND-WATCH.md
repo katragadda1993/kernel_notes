@@ -1407,7 +1407,7 @@ No new trend conclusion is added for this short interval. The I3C baseline does 
 
 The Lesson 23 source archaeology records the merge message, exact diffs, controller/core call paths and the historical target-mode lore series. The GitHub connector exposed commit history/diffs and pinned source files but did not expose line-level blame. No proprietary hardware history is inferred.
 
-The Lesson 23 userspace model passed 28 checks, six additional executions, ASan/UBSan and GCC -fanalyzer. The observer script passed shell syntax but no I3C sysfs bus was exposed. No physical controller, target, bus waveform, DAA, CCC, IBI, Hot-Join, HDR, hub, DMA/IOMMU or PM hardware test is claimed.
+The Lesson 23 userspace model passed 29 checks, six additional executions, ASan/UBSan and GCC -fanalyzer. The observer script passed shell syntax but no I3C sysfs bus was exposed. No physical controller, target, bus waveform, DAA, CCC, IBI, Hot-Join, HDR, hub, DMA/IOMMU or PM hardware test is claimed.
 
 ### Next checkpoint
 
