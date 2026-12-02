@@ -899,3 +899,42 @@ The [I3C target-mode v9 series dated 2024-03-08](https://lkml.iu.edu/2403.1/0077
 - Controller removal is a multi-owner lifetime problem: bus work, IBI callbacks, IRQs, HCI rings, DMA and runtime PM must be synchronized before memory or power resources disappear.
 - The companion userspace model passed 28 checks, six repeated runs, ASan/UBSan and GCC -fanalyzer. It is not a wire-level model or kernel/hardware validation.
 - GitHub connector exposed source files, commit history and diffs but not a line-level git-blame action. Merge messages, exact commit diffs, pinned v7.4-rc5 source and the target-mode lore thread were inspected. No proprietary controller history is inferred.
+
+
+## Current case study: ALSA PCM concurrency, ASoC resource ownership and DSP input validation
+
+### Linked-substream lock ordering — merged mainline
+
+[bedefcbb8a082](https://github.com/torvalds/linux/commit/bedefcbb8a0827e2758d6fc4a0601756eba7c248) documents an ABBA deadlock in snd_pcm_action_nonatomic(): CPU0 could hold A's buffer mutex and then request B's while CPU1 held B and requested A. The fix changes group processing so each member's buffer mutex is acquired in a consistent traversal while the link-group read semaphore stabilizes membership.
+
+- **Documented fact:** the commit message gives the two-CPU lock interleaving and the new acquisition strategy.
+- **Observed code:** v7.4-rc5 pcm_native.c uses the group read semaphore and per-member buffer-access locking.
+- **Engineering interpretation:** a group operation needs one global lock order even when each individual substream path is correct.
+
+### PCM buffer-access gate — merged mainline
+
+[943f1b0dff8a](https://github.com/torvalds/linux/commit/943f1b0dff8afb8e88dae7cd011e3f0fa765675a) explains how a concurrent hw_params could change runtime channel metadata while a read/write ioctl still uses the previous layout.
+
+- **Documented fact:** the commit identifies a possible out-of-bounds access due to inconsistent runtime channel metadata.
+- **Observed code:** the v7.4-rc5 PCM native path acquires the buffer-access gate around the affected buffer operations.
+- **Engineering interpretation:** hw_params/hw_free are object-layout transitions and must be serialized against every reader of that layout, not only the obvious PCM copy path.
+
+### ASRC/EASRC ownership and bounds — merged mainline
+
+[6b3f779dcac4](https://github.com/torvalds/linux/commit/6b3f779dcac4ea16e232019b68650395ad55f5a2) fixes FIFO-drain byte accounting. [f50dfefe6d4d](https://github.com/torvalds/linux/commit/f50dfefe6d4dd8cf5e826353de21228b9f073e68) makes EASRC context ownership safe across repeated hw_params. The full [FSL review thread](https://lore-kernel.gnuweeb.org/linux-sound/20261116093751.138455-1-stefan.ghetu%40nxp.com/T/) describes stale pair entries, cross-stream release, DMA leaks/double releases and reported i.MX8MP/i.MX8QM validation.
+
+- **Documented fact:** repeated hw_params and failed hw_params followed by hw_free are explicit reproducer conditions in the patch series.
+- **Observed code:** the fixes release/update owned contexts and bound output FIFO writes using byte counts for all frames drained.
+- **Engineering interpretation:** resource ownership should be attached to a PCM substream/runtime, and cleanup should be idempotent for every partial-failure edge.
+
+### SOF enum validation — merged mainline
+
+[3092b9e481fe](https://github.com/torvalds/linux/commit/3092b9e481fedc413bf7acda9edc04b0bd8cb28a) rejects enum indexes beyond the advertised item count before forwarding the control to DSP IPC. The [review thread](https://lkml.iu.edu/hypermail/linux/kernel/2611.2/08773.html) records the mixer-test invalid-write scenario.
+
+- **Documented fact:** userspace could send an enum value beyond the final item and the IPC operation previously forwarded it.
+- **Observed code:** the v7.4-rc5 SOF control path checks the upper bound.
+- **Engineering interpretation:** firmware IPC is a trust boundary; validate every control value and buffer length before sending a command.
+
+### Evidence classification
+
+These are merged mainline baseline fixes in the v7.4-rc5 sound pull, not new changes discovered after the 2026-12-02 15:16 IST checkpoint. The pull is [16a4afe366a2](https://github.com/torvalds/linux/commit/16a4afe366a22507ccb7b3302f956e6404aeb4b6), with Takashi Iwai's [maintainer pull request](https://lkml.iu.edu/2611.3/11873.html). Do not describe the proposed or historical target changes from other subsystems as part of this merged baseline.
