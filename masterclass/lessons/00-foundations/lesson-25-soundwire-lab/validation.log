@@ -1,0 +1,27 @@
+Validation date: 2026-12-02
+Environment: container Linux x86-64, GCC 14.2.0, C11
+
+Commands executed:
+  make clean all check
+  make sanitize
+  gcc -O0 -Wall -Wextra -Werror -pedantic -std=c11 -fanalyzer \
+      -c soundwire_model.c -o soundwire_model.analyzer.o
+  for i in 1 2 3 4 5 6; do ./soundwire_model >/dev/null || exit 1; done
+
+Results:
+  Strict-warning build: PASS
+  Model assertions: 14 passed, 0 failed
+  ASan/UBSan with leak detection: PASS
+  GCC -fanalyzer compile: PASS, no diagnostics
+  Six additional consecutive executions: PASS
+
+Final model output:
+  SUMMARY: 14 checks, 0 failure(s)
+
+Limitations:
+  - Userspace state model only; not a kernel module or SoundWire controller emulator.
+  - No physical Master/Peripheral, bus waveform, frame timing, parity/CRC, clock-stop,
+    IRQ, DSP, DMAengine, IOMMU or runtime-PM hardware test.
+  - Synthetic lane capacities are used; the model does not reproduce the full
+    v7.4-rc5 row/column and per-port transport allocator.
+  - No full kernel build, KUnit, kselftest, KASAN kernel run or arm64 build.
