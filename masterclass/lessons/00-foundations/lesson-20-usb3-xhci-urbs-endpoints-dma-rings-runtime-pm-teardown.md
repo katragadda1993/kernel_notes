@@ -451,7 +451,7 @@ See [Lesson 20 lab README](lesson-20-usb-lab/README.md).
 cd masterclass/lessons/00-foundations/lesson-20-usb-lab
 make clean all check
 make KDIR=/path/to/kernel/headers module
-./usb-observe.sh
+sh usb-observe.sh
 ~~~
 
 The userspace model covers:
