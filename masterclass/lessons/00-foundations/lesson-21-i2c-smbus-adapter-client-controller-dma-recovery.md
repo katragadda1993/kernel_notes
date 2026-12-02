@@ -232,7 +232,7 @@ Peripheral driver
 Pinned source:
 - [i2c_transfer() and __i2c_transfer(), v7.4-rc5](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/i2c/i2c-core-base.c#L2300) and [i2c_transfer() wrapper](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/i2c/i2c-core-base.c#L2372)
 - [i2c_algorithm and adapter structures](https://github.com/torvalds/linux/blob/v7.4-rc5/include/linux/i2c.h#L530)
-- [i.MX LPI2C controller implementation](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/i2c/busses/i2c-imx-lpi2c.c#L1047)
+- [i.MX LPI2C controller implementation](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/i2c/busses/i2c-imx-lpi2c.c#L783)
 
 ### 5.2 SMBus transfer
 
@@ -441,7 +441,7 @@ Qualcomm GENI uses a 10x safety margin and a 300 ms floor for stretching and fau
 Sources:
 - [Core helper commit 6d49edd9](https://github.com/torvalds/linux/commit/6d49edd9a348b2d6549dac420152d30aeb970953)
 - [Qualcomm GENI dynamic timeout commit 02d9f7b8](https://github.com/torvalds/linux/commit/02d9f7b8324d3a09b01c9a4c0ab0e6846e6691dc)
-- [v7.4-rc5 core implementation](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/i2c/i2c-core-base.c#L2014)
+- [v7.4-rc5 core implementation](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/i2c/i2c-core-base.c#L2016)
 
 ### 9.3 Stuck-bus recovery
 
@@ -639,7 +639,7 @@ Design camera-control I2C adapter for a SoC with DMA-capable controller, IOMMU-b
 
 ### Specifications and development evidence
 
-- [NXP UM10204 I2C-bus specification](https://community.nxp.com/pwmxy87654/attachments/pwmxy87654/other/19118/1/UM10204.pdf)
+- [NXP UM10204 I2C-bus specification](https://www.nxp.com/docs/en/user-guide/UM10204.pdf)
 - [I2C v7.4 part 1 pull](https://lkml.iu.edu/2610.2/12065.html)
 - [I2C v7.4 part 2 pull](https://lists.openwall.net/linux-kernel/2026/10/25/895)
 - [Rockchip atomic polling review](https://lore-kernel.gnuweeb.org/linux-i2c/20261127-rk3x-atomic-transfer-fix-v1-1-076c94c07241%40collabora.com/)
