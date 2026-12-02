@@ -675,3 +675,21 @@ The I2C track is part of the six-path curriculum and feeds the driver lifecycle 
 8. For audio SoCs, keep codec register control (SPI) separate from sample transport (I2S/TDM/SoundWire); include DSP firmware and power sequencing where applicable.
 
 The SPI capstone is part of the six learning paths and dedicated driver lifecycle track; it does not replace I3C, USB, I2C, PCIe, audio, firmware IPC or the SoC integration exercises.
+
+
+## I3C controller/client/hub capstone acceptance criteria
+
+1. Register a controller with complete ops and prove bus_init() publishes controller identity/capabilities through i3c_master_set_info().
+2. Validate a mixed I2C/I3C bus using each legacy Target's LVR; document 7-bit address ownership, reserved slots, static addresses and firmware assigned-address requests. Reject collisions; do not assume 10-bit I2C children are represented by the I3C DT binding.
+3. Exercise RSTDAA, static-address assignment and ENTDAA. Record PID/BCR/DCR and assigned dynamic address before and after reset/re-enumeration.
+4. Verify CCC support and distinguish broadcast/direct CCCs from Target-private transfers.
+5. Request IBI slots, enable IBI, inject bursts up to and beyond pool capacity, disable and drain callbacks, then free. Prove payload/callback lifetime and PM behavior on all failures.
+6. Trigger Hot-Join from an unaddressed Target; prove the IRQ path queues work and DAA runs under the bus maintenance lock, not in hard IRQ context.
+7. Verify HDR modes using the controller/bus/Target intersection; include pure, mixed-fast and mixed-limited cases.
+8. For MIPI HCI, test short read lengths 1–9 with IOMMU on/off, use safe bounce-buffer handling for controller DWORD writes, and validate mapping/copy-back/unmap failure paths.
+9. Suspend with active transfer and pending IBI; prove ring RUN/STOP clear, RING_STATUS_RUNNING poll, IRQ synchronization, IBI drain and ring ENABLE ordering.
+10. For an I3C hub, reserve downstream assigned-address slots in the parent bus, prove parent/virtual-bus lock order and IBI forwarding, and test child/controller removal.
+11. Keep controller Target-mode support separate from peripheral/client drivers. Linux v7.4-rc5 has the latter; the historical target-mode v9 proposal is not a mainline API.
+12. Integrate the SoC control plane: I3C for sensor/PMIC/DSP configuration and events; mailbox/RPMsg for DSP IPC; shared memory/DMA or a higher-bandwidth interface for firmware/data; I2S/TDM/SoundWire/HDA for audio samples. Validate clocks, resets, regulators, interconnect votes, runtime PM and wakeup.
+
+Do not sign off from the userspace model alone. Require physical bus captures, target/controller revision, firmware schema validation, IRQ/PM traces, IOMMU evidence and repeated bind/unbind/suspend tests.
