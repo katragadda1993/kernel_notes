@@ -709,3 +709,69 @@ The [PCI v7.4 pull request](https://lkml.iu.edu/2610.2/14881.html) was merged by
 ### Provenance limits
 
 The PCI pull request, selected commit messages and diffs, v7.4-rc5 PCI source and AER documentation were inspected. The connected GitHub actions did not expose line-level git blame; this archaeology uses merge messages, commit history, source and diffs. No proprietary hardware history is inferred.
+
+
+---
+
+## Lesson 20 — USB/xHCI disconnect, ring and power-lifetime archaeology
+
+Source baseline for this lesson: Linux v7.4-rc5. The selected changes below are merged mainline and already part of the lesson baseline; they are not new merges after the 2026-12-02 00:14 IST checkpoint.
+
+### xHCI disconnected TD giveback and EP0 cleanup
+
+[6895dbdc19d9](https://github.com/torvalds/linux/commit/6895dbdc19d927a2872bd4f111e1911874d5dce4).
+
+- **Documented fact:** the commit message describes HID devices that briefly disconnect while usbcore is still probing another interface. usbcore can resuscitate the same usb_device and EP0, so assuming every endpoint/URB disappears at disconnect is incorrect.
+- **Observed code:** xHCI cancels/gives back TDs on disconnected endpoints, cleans EP0 for reuse and prevents new URBs on endpoints marked for drop.
+- **Engineering interpretation:** controller-side endpoint state and usbcore device/interface lifetime are not identical. A port disconnect may be transient during enumeration; TD ownership must be resolved even when endpoint recovery is skipped.
+- **Validation direction:** test root-port and hub-attached disconnect, multi-interface probe, EP0 reuse, repeated enumeration and callback giveback.
+
+### Port status polling keeps internal link state synchronized
+
+[bb261776d1a2](https://github.com/torvalds/linux/commit/bb261776d1a29768b8fd84eb4f42d99dafa29c93).
+
+- **Documented fact:** the commit explains that multiple port changes can happen before the hub clears earlier change bits, while the hub driver still learns the current state by polling.
+- **Observed code:** xhci_get_port_status() refreshes link_inactive/connected from PORTSC during polling when the port is not in reset.
+- **Engineering interpretation:** interrupt delivery is not the only source of truth for a controller's software shadow state; polling must also maintain the state used by later endpoint-recovery decisions.
+- **Validation direction:** force poll-only observation after reset/reconnect, then induce a STALL and check that a recovered port is not left in EP_DROP_PENDING.
+
+### Endpoint resource accounting rollback
+
+[3149e8b3237f](https://github.com/torvalds/linux/commit/3149e8b3237f58d4dd440fc64c45c93404c4b064).
+
+- **Documented fact:** controllers with XHCI_EP_LIMIT_QUIRK reserve the default control endpoint before virtual-device allocation. Allocation failure can leave no virtual device for later cleanup.
+- **Observed code:** the failure path decrements num_active_eps under xhci->lock before Disable Slot cleanup.
+- **Engineering interpretation:** hardware slot cleanup and software resource-accounting rollback are separate obligations. A failed allocation must undo reservations made before the object existed.
+- **Validation direction:** fault-inject virtual-device allocation failure and verify endpoint accounting returns to baseline.
+
+### S4 bandwidth-state cleanup
+
+[d1ec1859f3b8](https://github.com/torvalds/linux/commit/d1ec1859f3b8641e3e5c5953cc7dd8e63b54339f).
+
+- **Documented fact:** an optimized S4 resume path retained root-hub periodic bandwidth tables while virtual devices and transaction-translator data were recreated.
+- **Observed code:** xhci_rh_bw_cleanup() clears per-root-port and TT interval data; resume resets active endpoint accounting.
+- **Engineering interpretation:** preserving selected software state across hibernation is safe only if every retained table is consistent with the recreated hardware/virtual-device state.
+- **Validation direction:** repeated S4 with interrupt/isochronous endpoints and hubs/TTs; compare bandwidth admission and stream start.
+
+### DWC3 ZynqMP reset/PHY/clock teardown order
+
+[6c6508e742b4](https://github.com/torvalds/linux/commit/6c6508e742b47539224eb18cb23f7ed5d401dcb6).
+
+- **Documented fact:** devres-only teardown would run after clocks were gated, while the reset/PHY cleanup requires the clocks to remain available; device_shutdown() does not perform devres_release_all().
+- **Observed code:** a devm action is registered after initialization and explicitly released before clock disable on probe error/remove/shutdown; the reset sequence is guarded by the PHY-initialization condition.
+- **Engineering interpretation:** devres guarantees cleanup invocation and reverse acquisition order, but hardware dependencies may require explicit early release. Managed cleanup is not a substitute for a power-sequencing design.
+- **Validation direction:** inject failures after PHY/reset setup, exercise remove and shutdown, and verify reset assertion occurs before clock gating on the named SoC.
+
+### Proposed xHCI command-timeout handling
+
+[November 4, 2026 review thread](https://lore-kernel.gnuweeb.org/linux-usb/20261104105003.3ca4a3ac.michal.pecio@gmail.com/T/).
+
+- **Documented fact:** the proposal describes command-ring abort converting timed-out commands into No-Op TRBs. Reset Endpoint and Set TR Dequeue timeouts could leave cancelled TDs unreturned, blocking usb_kill_urb() during unbind.
+- **Review evidence:** maintainer discussion considered a broader controller-halt policy for most command timeouts, while noting that the narrow patch was not urgent and might be handled for 7.5. The author agreed to drop the narrow patch in favor of a broader approach.
+- **Classification:** proposed/review, not merged in v7.4-rc5. A QEMU/KVM fault-injection reproducer is submitter-reported; a separate USB Audio disconnect hang was not proven to follow the same command-timeout path.
+- **Engineering interpretation:** URB cancellation is only complete when the HCD can prove TD/endpoint/controller ownership has been resolved. Do not free driver buffers because a disconnect callback merely started.
+- **Validation direction:** inject Stop/Reset Endpoint and Set TR Dequeue timeouts, capture command/event ring tracepoints, task stacks and URB giveback, then test controller recovery and repeated unbind.
+
+### Provenance and validation limits
+
+The USB/Thunderbolt pull message, selected merged commit messages/diffs, v7.4-rc5 usbcore/HCD/hub/xHCI source and the xHCI timeout review thread were inspected. The connected GitHub actions did not expose line-level git blame, so this archaeology uses merge messages, source and diffs. Lesson 20's local model and compile-only module do not validate a physical USB controller, usbmon path, USB Audio stream, runtime PM or S4.
