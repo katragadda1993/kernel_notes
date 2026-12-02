@@ -1,10 +1,10 @@
 # Masterclass Progress
 
-Last updated: 2026-12-02 13:18 IST
+Last updated: 2026-12-02 14:11 IST
 
 ## Overall status
 
-The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/Kbuild fundamentals, source-tree/configuration/build workflow, module runtime/logging/teardown, allocation/GFP context, object lifetime, synchronization, task/process/scheduler, virtual memory/page faults, page cache/reclaim/swap/memory pressure/OOM, page allocator/PCP/SLUB/compaction, NUMA policy, memory hotplug, CMA and device DMA constraints, DMA API address domains, coherent/streaming ownership, SG mapping, IOMMU/SWIOTLB, DMAengine provider descriptors, virt-dma, cyclic audio residue and callback/termination lifetime, platform-device enumeration, OF/ACPI matching, MMIO resource mapping, supplier deferral and safe platform-driver unbind, IRQ-domain mapping, generic flow handlers, threaded IRQs, MSI/MSI-X, affinity, interrupt tracing and synchronized IRQ teardown, plus CCF clocks, regulator/reset ownership, runtime-PM usage/autosuspend, system sleep/wakeup, genpd and device-link ordering, PCI/PCIe Root Complex and endpoint roles, BDF/configuration space, BAR/resource assignment, MSI/MSI-X, MPS/MRRS, DMA/IOMMU/P2PDMA, AER/DPC and reset/recovery, USB 3.x/xHCI/URB and DMA-ring lifetime, and I2C/SMBus adapter/client transfers, repeated START, quirks, DMA-safe buffers, timeout and bus recovery. A lesson is marked content-complete only when its source walkthrough, lab, debugging exercise, exercises, knowledge check and references are present. Lab validation is reported separately from content completeness.
+The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/Kbuild fundamentals, source-tree/configuration/build workflow, module runtime/logging/teardown, allocation/GFP context, object lifetime, synchronization, task/process/scheduler, virtual memory/page faults, page cache/reclaim/swap/memory pressure/OOM, page allocator/PCP/SLUB/compaction, NUMA policy, memory hotplug, CMA and device DMA constraints, DMA API address domains, coherent/streaming ownership, SG mapping, IOMMU/SWIOTLB, DMAengine provider descriptors, virt-dma, cyclic audio residue and callback/termination lifetime, platform-device enumeration, OF/ACPI matching, MMIO resource mapping, supplier deferral and safe platform-driver unbind, IRQ-domain mapping, generic flow handlers, threaded IRQs, MSI/MSI-X, affinity, interrupt tracing and synchronized IRQ teardown, plus CCF clocks, regulator/reset ownership, runtime-PM usage/autosuspend, system sleep/wakeup, genpd and device-link ordering, PCI/PCIe Root Complex and endpoint roles, BDF/configuration space, BAR/resource assignment, MSI/MSI-X, MPS/MRRS, DMA/IOMMU/P2PDMA, AER/DPC and reset/recovery, USB 3.x/xHCI/URB and DMA-ring lifetime, and I2C/SMBus adapter/client transfers, repeated START, quirks, DMA-safe buffers, timeout and bus recovery, plus SPI controller/peripheral separation, CPOL/CPHA, CS/message semantics, controller callbacks, PIO/DMA, SPI-MEM, sub-byte packing and runtime-PM/teardown. A lesson is marked content-complete only when its source walkthrough, lab, debugging exercise, exercises, knowledge check and references are present. Lab validation is reported separately from content completeness.
 
 ## Lesson ledger
 
@@ -34,6 +34,7 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 | [19 — PCI/PCIe architecture, enumeration, configuration space, BARs, AER and recovery](lessons/00-foundations/lesson-19-pci-pcie-architecture-enumeration-config-bars-aer-recovery.md) | 6 | Host bridge/Root Complex, BDF/configuration space, bus scanning, BAR/resource assignment, MSI/MSI-X, MPS/MRRS, DMA/IOMMU/P2PDMA, AER/DPC, reset and link recovery | Complete | GCC 14.2.0 C model and read-only sysfs observer built with -Wall -Wextra -Werror; six consecutive runs passed; ASan/UBSan model run and GCC -fanalyzer observer build passed. Host exposed four PCI sysfs entries but only 64-byte config reads, no PCIe/AER extended capabilities or link attributes. No physical PCIe, AER, reset, DMA, IOMMU or hardware test | v7.4-rc5 |
 | [20 — USB 3.x, xHCI, URBs, endpoints, DMA rings and teardown](lessons/00-foundations/lesson-20-usb3-xhci-urbs-endpoints-dma-rings-runtime-pm-teardown.md) | 6 | USB enumeration/interface binding, descriptors, URB lifecycle/anchors, xHCI command/transfer/event rings, TRB cycle bits, DMA, isochronous audio, runtime PM and disconnect teardown | Complete | GCC 14.2.0 userspace URB/ring model: six tests and six additional runs passed; ASan/UBSan passed. External module compiled with W=1 against 6.12.107 headers but was not loaded on 6.18.64 host. No physical USB/xHCI/audio or suspend/resume hardware test | v7.4-rc5 |
 | [21 — I2C/SMBus adapter/client drivers, transfers, DMA and recovery](lessons/00-foundations/lesson-21-i2c-smbus-adapter-client-controller-dma-recovery.md) | 6 | I2C electrical/protocol model, adapter/client enumeration, raw combined transfers, SMBus emulation, quirks, timeout/retry, bus recovery, DMA-safe buffers, IOMMU mapping device and PM/lifetime | Complete | GCC 14.2.0 userspace model: seven checks, six additional runs and ASan/UBSan passed. No kernel module, physical I2C adapter, bus waveform, DMA/IOMMU, recovery or PM hardware test | v7.4-rc5 |
+| [22 — SPI controller/peripheral, SPI-MEM, DMA, CS, modes and runtime PM](lessons/00-foundations/lesson-22-spi-controller-peripheral-spi-mem-dma-chip-select-modes-runtime-pm.md) | 7 | Controller/client model, CPOL/CPHA, message atomicity, transfer callbacks, FIFO/PIO/DMA, per-channel IOMMU mapping, sub-byte words, SPI-MEM/SPI-NOR, runtime PM and teardown | Complete | GCC 14.2.0 C11 model: ten assertions and six additional consecutive runs passed; ASan/UBSan passed. External SPI client module compiled with Kbuild W=1, MODPOST/link, modinfo and readelf against 6.12.107+deb13-amd64 headers; not loaded on 6.18.64 host. No SPI sysfs bus or physical controller/target was exposed; no waveform, DMA/IOMMU, flash/audio, PM, DT schema, arm64 or full v7.4-rc5 build | v7.4-rc5 |
 
 ## Coverage notes
 
@@ -252,6 +253,24 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 
 
 
+
+## Lesson 22 — SPI controller/peripheral, SPI-MEM, DMA and teardown
+
+**Status:** content-complete and committed directly to main on 2026-12-02.  
+**Lesson:** [lesson-22-spi-controller-peripheral-spi-mem-dma-chip-select-modes-runtime-pm.md](lessons/00-foundations/lesson-22-spi-controller-peripheral-spi-mem-dma-chip-select-modes-runtime-pm.md)  
+**Lab:** [lesson-22-spi-lab](lessons/00-foundations/lesson-22-spi-lab/README.md)
+
+- Source baseline: Linux v7.4-rc5. Inspected SPI public structures, message core, generic transfer_one_message path, core DMA map/unmap, SPI-MEM native/fallback execution, DesignWare/i.MX/GENI/Cadence controllers, SPI-NOR and controller Device Tree binding.
+- Coverage: SPI electrical signals, CPOL/CPHA, CS setup/hold and cs_change, controller/client split, DT enumeration, spi_sync/spi_async lifetime, transfer_one completion, PIO/DMA policy, per-channel DMA/IOMMU device, sub-byte word storage, SPI-MEM/SPI-NOR, runtime-PM accounting, timeout recovery and controller/client unregister ordering.
+- Interview bank: added questions 337–346 (four fundamentals, three API/implementation, two debugging and one senior/staff architecture scenario).
+- Userspace C model: GCC 14.2.0, -O2 -g -Wall -Wextra -Werror -std=c11; ten assertions passed and six additional consecutive runs exited successfully.
+- Sanitizers: ASan/UBSan run passed with leak detection enabled; SUMMARY: 0 failure(s).
+- External module: compile-only SPI client built with Kbuild W=1, MODPOST and link against 6.12.107+deb13-amd64 headers. modinfo confirmed OF and SPI aliases; readelf confirmed ELF64 x86-64 relocatable object.
+- Observer: sh -n passed. Runtime reported SPI sysfs bus unavailable; no controller/target was visible.
+- Limitations: module not loaded because running host is 6.18.64 and build headers are 6.12.107. No physical SPI target, SCK/CS/MOSI/MISO waveform, FIFO, DMA/IOMMU, SPI-NOR, audio codec/ADC, runtime PM, suspend/resume, controller unbind, dtc/dt-schema, Sparse, KUnit, arm64 or full v7.4-rc5 build was performed.
+- Upstream checkpoint 2026-12-02 14:11 IST: kernel.org lists mainline 7.4-rc5, stable 7.3.7, LTS 6.18.66/6.12.120/6.6.163/6.1.193 and linux-next next-20261201. Latest visible Linus mainline commit remains 693c2e04e3f1 (2026-12-01 16:59:52 UTC); no newer merge after the 13:18 IST checkpoint. linux-next tag confirmed, but object browse returned HTTP 403, so individual linux-next changes are unverified. SPI v7.4, rc1/rc3/rc4 fixes and DMA API changes are merged mainline baseline, not new post-checkpoint merges.
+
+
 ## Current next sequential lesson
 
-**Lesson 22 — SPI Controller and Peripheral Drivers, SPI-MEM, Transfers, DMA, Chip Select, Modes and Runtime PM.**
+**Lesson 23 — I3C Architecture, CCCs, Dynamic Address Assignment, IBI, Hot-Join, HDR and Linux I3C Controller/Target Drivers.**
