@@ -540,3 +540,53 @@ A PCIe capstone must include:
 - a failure-unwind matrix and remove ordering;
 - a validation plan for link-down, reset, suspend/resume, DMA completion ordering and repeated bind/unbind;
 - a clear separation between userspace/sysfs/model evidence and physical-hardware results.
+
+
+---
+
+## USB interface-driver lifecycle and xHCI capstone
+
+Use Lesson 20 as the USB track entry point. Keep USB function-driver ownership separate from HCD/xHCI hardware ownership.
+
+### Probe and enumeration contract
+
+- Match a usb_interface using a USB ID table; do not claim the entire usb_device for a single function unless the device architecture requires it.
+- Read the active configuration/interface/alternate setting and validate endpoint descriptors before allocating URBs.
+- Treat EP0 as the default control endpoint; do not assume a product has a fixed endpoint layout across revisions/alternate settings.
+- Claim interfaces/alternate settings through USB core APIs. Do not write xHCI registers from a function driver.
+
+### URB and DMA ownership
+
+- Allocate URBs with usb_alloc_urb(); allocate transfer buffers using an appropriate USB/DMA API.
+- If using usb_alloc_coherent(), preserve the DMA handle and use URB_NO_TRANSFER_DMA_MAP correctly.
+- Anchor every asynchronous request that must be drained during disconnect.
+- Check usb_submit_urb() return immediately; on failure unanchor and unwind only resources that are not in flight.
+- Completion callbacks do not sleep. Inspect URB and per-iso-packet status, actual_length and shutdown errors.
+- If resubmitting from completion, use an atomic-safe allocation flag and serialize the requeue gate with disconnect.
+- Do not release the buffer, URB context or private object until all completions and deferred work have stopped.
+
+### Disconnect, suspend and error recovery
+
+- Mark the interface disconnected before accepting any new I/O.
+- Prevent completion-time resubmission, then kill/poison anchored URBs from sleepable context.
+- Remember usb_unlink_urb() is asynchronous; wait for completion before freeing callback state.
+- Keep usb_kill_urb()/usb_poison_urb() out of hard IRQ/atomic context.
+- Balance usb_autopm_get_interface()/put_interface() references around sleepable I/O.
+- For USB Audio, stop ALSA/ASoC streaming and firmware/DSP consumption before freeing URB/DMA buffers.
+- On S4 resume, revalidate endpoint/alternate-setting and bandwidth state; do not assume software accounting survived controller context loss.
+- For SoC DWC3, assert resets and power down PHY while required clocks are still enabled; shutdown may not execute ordinary devres release.
+
+### USB capstone acceptance criteria
+
+A senior-level USB capstone must include:
+
+1. USB topology and descriptor inventory for each supported configuration/interface/alternate setting.
+2. Endpoint table with address, direction, transfer type, max packet size, interval and bandwidth assumptions.
+3. URB state diagram covering allocate → anchor → submit → completion/requeue → unlink/kill/poison → free.
+4. xHCI/HCD data-flow diagram separating command, transfer and event rings, IRQ, DMA and usbcore giveback.
+5. Buffer/DMA ownership table distinguishing CPU pointer, DMA handle, mapping lifetime and callback owner.
+6. Disconnect race proof: no completion path can submit after final drain; all callbacks/work are synchronized before private state is freed.
+7. Runtime-PM/system-sleep graph covering interface usage references, PHY/clock/reset, wakeup and S4 reinitialization.
+8. Fault-injection plan for submit failure, endpoint STALL, disconnect during probe, disconnect during completion, controller command timeout, suspend/resume and repeated bind/unbind.
+9. USB Audio variant: per-iso-packet accounting, queued URB depth, ALSA period cadence, XRUN handling and DSP/mailbox stop acknowledgement.
+10. Evidence table separating userspace model, module compile, usbmon/trace data, emulation and physical hardware results.
