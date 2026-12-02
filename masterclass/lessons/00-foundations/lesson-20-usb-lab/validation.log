@@ -1,0 +1,45 @@
+Lesson 20 validation record
+Date: 2026-12-02
+Host: Linux 6.18.64 x86-64
+Compiler: GCC 14.2.0
+Available kernel headers: 6.12.107+deb13-amd64
+
+Userspace model:
+  make clean all check
+  -O2 -g -Wall -Wextra -Werror -std=c11
+  Six tests passed:
+    normal completion releases HCD and anchor references
+    unlink is asynchronous until completion giveback
+    kill waits and blocks completion-time resubmit
+    poison rejects resubmit until explicit unpoison
+    transfer ring wraps and toggles cycle ownership
+    isochronous packet errors remain per-packet
+  SUMMARY: 0 failure(s)
+  Six additional consecutive executions passed.
+
+Sanitizers:
+  gcc -O1 -g -Wall -Wextra -Werror -std=c11
+      -fsanitize=address,undefined -fno-omit-frame-pointer
+  ASAN_OPTIONS=detect_leaks=1 ./usb_model_san
+  All six model tests passed; no sanitizer diagnostic was emitted.
+
+External module:
+  make KDIR=/usr/src/linux-headers-6.12.107+deb13-amd64 module
+  Kbuild W=1 compile, MODPOST and link passed.
+  modinfo reported:
+    license: GPL
+    description: Lesson 20 compile-only USB interface driver skeleton
+    alias: usb:vFFFFp0020...
+    vermagic: 6.12.107+deb13-amd64 ...
+  readelf reported ELF64, ET_REL, x86-64.
+  Module was NOT loaded: build headers 6.12.107 do not match running kernel 6.18.64.
+
+Observer:
+  sh -n usb-observe.sh passed.
+  Runtime output:
+    /sys/bus/usb/devices is unavailable.
+    debugfs usbmon is not mounted/exposed.
+    xHCI trace event directory unavailable.
+
+Not performed:
+  No physical USB device, USB transfer, xHCI controller, usbmon capture, USB Audio stream, disconnect fault injection, runtime PM, S4, arm64, full v7.4-rc5 kernel build or hardware validation.
