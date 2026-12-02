@@ -191,7 +191,7 @@ Use SMBus helpers only when the peripheral protocol is SMBus:
 
 SMBus defines command protocols and a maximum 32-byte block. I2C block and SMBus block operations are not interchangeable. An emulated block read is valid only for a device that documents a linear register region.
 
-Check adapter capability with i2c_check_functionality(). For raw I2C, check I2C_FUNC_I2C.
+Check adapter capability with i2c_check_functionality(). For raw I2C, check I2C_FUNC_I2C. If a client uses 10-bit addressing, also require I2C_FUNC_10BIT_ADDR; a controller supporting raw I2C does not automatically support 10-bit address cycles.
 
 Return conventions:
 - i2c_transfer() returns message count or negative errno.
@@ -407,6 +407,7 @@ Pinned sources:
 - **PMIC:** I2C controls rails, power sequencing and shutdown/restart. A late shutdown path may need explicitly supported atomic transfer; this does not make ordinary I2C calls safe in a hard IRQ.
 - **DSP firmware:** I2C may configure a DSP or codec, but high-throughput shared memory/IPC belongs to DMA, mailbox, RPMsg or another data path.
 - **PCIe/FPGA management:** an I2C controller may sit behind a PCIe bridge or be exposed by an FPGA. Reset/removal must quiesce transfers before BAR/MMIO or DMA resources disappear.
+- **Interconnect/NoC:** if the controller binding exposes an interconnect path, a platform driver may need a bandwidth/clock vote around DMA or FIFO bursts. I2C register traffic is usually low bandwidth, so do not add a vote without platform evidence; when one exists, balance it with runtime PM and transfer teardown.
 
 ## 9. Timeouts, errors and recovery
 
