@@ -941,3 +941,38 @@ Answer checkpoint: Record TX/RX channel identity and dmaengine_get_dma_device(ch
 Answer checkpoint: Define per-target CS/mode/speed/word size and timing; keep codec register messages short and atomic; use measured FIFO/PIO/DMA thresholds for sustained ADC transfers; map full-duplex TX/RX with the correct per-channel DMA device; specify queue latency/fairness and CS continuity; implement SPI-MEM native exec_op/dirmap only where hardware supports the exact flash protocol; coordinate clock/interconnect/runtime PM; and prove timeout, DMA partial failure, flash page boundary, reset and unregister behavior. Compare latency, throughput, power and complexity with reproducible measurements.
 
 Cross-link: [Lesson 22 — SPI controller/peripheral and SPI-MEM](lessons/00-foundations/lesson-22-spi-controller-peripheral-spi-mem-dma-chip-select-modes-runtime-pm.md); [Lessons 14–21](README.md).
+
+
+## Lesson 23 — I3C architecture, DAA, CCCs, IBI, Hot-Join and HDR (Questions 347–356)
+
+**347. [Beginner | Fundamentals] What is the difference between a PID and an I3C dynamic address?**  
+Answer checkpoint: PID is the Target's 48-bit Provisioned ID used during discovery/arbitration and to identify the device. The dynamic address is a 7-bit bus address assigned by the active Controller and can change after RSTDAA, reset, re-enumeration or DAA. Never persist a dynamic address as immutable device identity.
+
+**348. [Beginner | Fundamentals] What is a Common Command Code, and how do broadcast and direct CCCs differ?**  
+Answer checkpoint: CCCs occupy a protocol-defined namespace separate from the Target's private register protocol. Broadcast CCCs use the broadcast address and affect all applicable Targets (for example RSTDAA, ENTDAA, ENEC, DISEC); direct CCCs address one Target. A client register read is not automatically a CCC.
+
+**349. [Intermediate | Fundamentals] Outline DAA and explain why Linux tracks address-slot ownership.**  
+Answer checkpoint: Establish bus mode/timing, reset stale dynamic addresses as required, disable events during setup, reserve firmware-requested addresses, use a known static address for SETDASA where possible, then ENTDAA remaining Targets through PID arbitration. Linux must avoid reserved addresses and addresses occupied by legacy I2C or other I3C devices; duplicate PID and assigned-address conflicts must be reported rather than silently aliased.
+
+**350. [Intermediate | Fundamentals] How do IBI and Hot-Join differ?**  
+Answer checkpoint: IBI is an event request from an already-addressed Target that advertises IBI capability in BCR and may provide an MDB/payload. Hot-Join is a special request from a Target without a dynamic address; it causes the Controller to queue DAA work. Neither should run a full sleepable bus-management sequence in hard IRQ context.
+
+**351. [Intermediate | Source/API] Trace i3c_master_register() through initial bus setup. Why must bus_init() call i3c_master_set_info()?**  
+Answer checkpoint: Core validates controller ops, parses firmware nodes and I2C LVRs, derives bus mode, allocates work, runs i3c_master_bus_init(), invokes controller bus_init(), performs reset/event/address setup and DAA, then registers I3C children and the I2C adapter. The core rejects a controller that fails to publish its own device/capability information because identity and capability state would be incomplete.
+
+**352. [Advanced | Source/API] Explain the IBI request/enable/disable/free lifecycle and the purpose of preallocated slots.**  
+Answer checkpoint: request_ibi() allocates bounded slots/payloads and asks the controller to reserve hardware resources; enable_ibi() enables protocol/controller event delivery under PM/locking; IRQ/ring code queues a slot to the core workqueue; the client handler consumes payload; disable_ibi() disables new events and waits for pending callbacks; free_ibi() releases software/hardware state only when no callback or controller lookup can reference it. Preallocation avoids unbounded sleeping allocation in IRQ context.
+
+**353. [Advanced | Source/API] Why must HDR support be the intersection of controller, bus and Target capabilities?**  
+Answer checkpoint: Controller hdr_cap alone is insufficient. The bus mode can prohibit HDR (notably mixed-slow/limited buses with legacy I2C devices lacking the required spike filter), and the Target must advertise HDR capability in BCR and GETHDRCAP. v7.4-rc5 uses the same intersection for reported supported modes and transfer validation.
+
+**354. [Advanced | Debugging] An I3C Target does not appear after boot on a mixed I2C/I3C bus. What do you inspect?**  
+Answer checkpoint: Verify controller probe/resources/IRQ and bus_init/i3c_master_set_info; inspect I2C LVR and selected bus mode; confirm RSTDAA/DISEC/ENTDAA completion; check PID uniqueness, static address, assigned-address collisions and I2C address slots; inspect BCR/DCR/PID response, controller DAT/ring state and core device-registration work. Capture SDA/SCL and validate the Device Tree binding on hardware.
+
+**355. [Staff | Debugging] MIPI I3C HCI corrupts a short read only for lengths not divisible by four, and the issue reproduces with the IOMMU disabled. What is the likely cause and validation plan?**  
+Answer checkpoint: The controller writes full DWORDs, so a 1–3-byte tail can overwrite beyond the requested destination. This is a controller transfer-width issue, not an IOMMU issue. Use a bounce buffer for all such reads, copy back only requested bytes, and test lengths 1–9 with IOMMU on/off, SLUB redzones/KASAN, mapping/unmapping and failure injection. Also test suspend with pending IBI: stop RUN/STOP, poll RING_STATUS_RUNNING, synchronize IRQ, drain IBI ring, then disable ring.
+
+**356. [Staff | Architecture/design trade-off] Design an SoC I3C subsystem for sensors, a PMIC, an I3C hub and DSP management. What belongs on I3C and what belongs on other links?**  
+Answer checkpoint: Use I3C for discovery, configuration, low/medium-rate control/status and wake events where Target BCR/IBI support allows. Keep bulk firmware transfer on shared memory/DMA or an appropriate high-bandwidth transport; use mailbox/RPMsg for DSP command/response; keep audio sample data on I2S/TDM/SoundWire/HDA/USB rather than treating I3C as an audio streaming bus. Define mixed-bus LVR/electrical constraints, PID/address allocation, CCC support, IBI slot budgets, Hot-Join policy, hub parent/child lock/address ownership, HDR intersection, DMA/IOMMU mapping, runtime-PM/wakeup, recovery and teardown. Validate with bus captures, stress, suspend/resume, IBI bursts, hub removal and fault injection.
+
+Cross-link: [Lesson 23 — I3C architecture and controller/client drivers](lessons/00-foundations/lesson-23-i3c-architecture-daa-ccc-ibi-hotjoin-hdr-controller-target-drivers.md); [Lessons 14–22](README.md).
