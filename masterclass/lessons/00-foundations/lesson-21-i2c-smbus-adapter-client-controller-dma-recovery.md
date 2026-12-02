@@ -194,7 +194,7 @@ Check adapter capability with i2c_check_functionality(). For raw I2C, check I2C_
 
 Return conventions:
 - i2c_transfer() returns message count or negative errno.
-- i2c_smbus_xfer() returns zero or negative errno.
+- i2c_smbus_xfer() returns zero or negative errno. Read-byte/word helpers return the data value or negative errno; write helpers return zero or negative errno.
 - Read-block helpers commonly return byte count or negative errno.
 
 Linux v7.4 includes a safer SMBus block-read API transition that accepts the destination buffer length and returns -EMSGSIZE if the target reports more data than the buffer can hold. Never allocate a short buffer and assume the target will behave.
@@ -397,7 +397,7 @@ The v7.4 i.MX LPI2C driver checks message length and I2C_M_DMA_SAFE, and maps th
 Pinned sources:
 - [i.MX LPI2C DMA mapping change](https://github.com/torvalds/linux/commit/4906001042f89cc98f3b310254ab48a16132b17e)
 - [DMA-safe I2C message helpers](https://github.com/torvalds/linux/blob/v7.4-rc5/include/linux/i2c.h#L990)
-- [i.MX transfer/DMA selection](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/i2c/i2c-imx.c#L1680)
+- [i.MX transfer/DMA selection](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/i2c/busses/i2c-imx.c#L1680)
 
 ### 8.1 Practical SoC examples
 
@@ -415,6 +415,7 @@ Pinned sources:
 |---|---|
 | -EAGAIN | Arbitration lost; core may retry |
 | -ENXIO | Address phase did not receive ACK |
+| -EREMOTEIO | Data phase was not acknowledged on controllers that distinguish it |
 | -ETIMEDOUT | Controller/transfer exceeded timeout |
 | -EBUSY | Bus remained busy beyond allowed limit |
 | -EOPNOTSUPP | Requested operation/flags unsupported |
