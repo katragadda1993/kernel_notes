@@ -1,0 +1,25 @@
+Lesson 24 lab validation record
+Date: 2026-12-02
+Host: Linux 6.18.64 x86-64
+Compiler: GCC 14.2.0 (Debian 14.2.0-19)
+Language: C11
+
+Commands executed:
+  make clean all check
+  make sanitize
+  for i in 1 2 3 4 5 6; do ./pcm_model; done
+  gcc -O2 -g -Wall -Wextra -Werror -std=c11 -fanalyzer -c pcm_model.c -o /tmp/lesson24-pcm_model.o
+
+Results:
+- Strict-warning build: passed.
+- Deterministic model: 15 checks, 0 failures.
+- Six additional consecutive executions: 6/6 passed.
+- AddressSanitizer + UndefinedBehaviorSanitizer with leak detection: passed; no diagnostic emitted.
+- GCC -fanalyzer compilation: passed; no diagnostic emitted.
+
+Scope and limitations:
+- This is a userspace accounting model, not Linux ALSA/ASoC kernel code.
+- No kernel module was built or loaded.
+- No ALSA card/PCM device, codec, CPU DAI, DSP, DMAengine controller, IOMMU, I2S/TDM bus, SoundWire or HDA hardware was exercised.
+- No audio loopback, acoustic measurement, XRUN on hardware, suspend/resume, KASAN/KCSAN, lockdep, KUnit, kselftest, arm64 build or full v7.4-rc5 kernel build was performed.
+- BCLK and byte-rate values are arithmetic for the stated channel/slot/format assumptions, not measured clock or bus behavior.
