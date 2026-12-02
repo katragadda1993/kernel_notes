@@ -52,8 +52,6 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 - Sparse is not installed. No full v7.4-rc4 build, arm64 cross-build, QEMU boot or hardware validation is claimed.
 - Lesson 08 lab build: make -C /tmp/lesson08 KDIR=/usr/src/linux-headers-6.12.107+deb13-amd64 W=1. Kbuild compile, MODPOST and link passed; modinfo/readelf inspection passed. Running host is 6.18.57, so module insertion was not attempted. The lab does not register a real IRQ; hard-IRQ and PREEMPT_RT behavior are source/theory only.
 
-
-
 ## Lesson 17 lab validation detail
 
 - Build command: `make clean all check` with `KDIR=/usr/src/linux-headers-6.12.107+deb13-amd64`.
@@ -64,10 +62,6 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 - The read-only IRQ observer passed `sh -n` and ran on Linux 6.18.64, reading /proc/interrupts, /proc/softirqs and IRQ affinity lists. The observed PCI-MSIX lines belonged to host virtio devices, not the lab module.
 - No actual IRQ delivery, irqdomain allocation, irqchip, MSI/MSI-X, affinity change, PREEMPT_RT, arm64, full v7.4-rc5 build or hardware test was performed.
 
-## Next sequential lesson
-
-**Lesson 18 — Clocks, Resets, Regulators, Runtime PM, System Sleep and Device Power Sequencing.**
-
 ## Definition of done
 
 - Lesson and code are committed to main.
@@ -77,14 +71,12 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 - At least 10 non-duplicate interview questions are added for every full lesson.
 - Upstream status and trend checkpoints are dated and distinguish merged code from proposals.
 
-
 ## Lesson 05 runtime validation detail
 
 - Build command: make KDIR=/usr/src/linux-headers-6.12.107+deb13-amd64 clean all.
 - Result: Kbuild compile, modpost and link succeeded. modinfo confirmed lesson05_runtime, version 1.0, parameter descriptions and vermagic 6.12.107+deb13-amd64.
 - readelf -S confirmed .init.text, .exit.text, .modinfo and __param sections.
 - The host kernel is 6.18.57, so the module was not loaded. No runtime log, dynamic-debug, workqueue cancellation or injected-init-failure result is claimed.
-
 
 ## Lesson 06 allocation validation detail
 
@@ -95,7 +87,6 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 - memory-observe.sh passed shell syntax validation and ran on the 6.18.57 host, reading memory/buddy/slab snapshots.
 - Module insertion was not attempted because the host is 6.18.57 while the module was built against 6.12.107 headers. No runtime allocation, GFP context, timer/workqueue, pressure, failure-injection, Sparse, v7.4-rc4, arm64 or hardware test is claimed.
 
-
 ## Lesson 07 lab validation detail
 
 - Build command: `make -C /tmp/lesson07 KDIR=/usr/src/linux-headers-6.12.107+deb13-amd64 clean all`.
@@ -105,7 +96,6 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 - Running host is 6.18.57. Module insertion was deliberately not attempted because the module was built against 6.12.107 headers.
 - No runtime callback/cancellation, failed-init injection, refcount underflow/use-after-free, KASAN/KCSAN, lockdep, Sparse, arm64 or hardware result is claimed.
 
-
 ## Lesson 08 lab validation detail
 
 - Build command: make -C /tmp/lesson08 KDIR=/usr/src/linux-headers-6.12.107+deb13-amd64 W=1.
@@ -114,7 +104,6 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 - readelf -h identified an ELF64 little-endian x86-64 relocatable module.
 - Running host is 6.18.57. The module was not loaded because the build headers do not match the running kernel.
 - No runtime wakeup/cancellation, lockdep, KASAN/KCSAN, Sparse, PREEMPT_RT, arm64 or hardware result is claimed.
-
 
 ## Lesson 09 lab validation detail
 
@@ -126,7 +115,6 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 - Host kernel: 6.18.57, x86-64.
 - perf, trace-cmd, bpftrace, strace and mounted scheduler tracefs events were unavailable; no kernel scheduler trace or wake-to-run measurement is claimed.
 - This is a userspace semantic lab; no kernel module, full v7.4-rc4 build, arm64 test or hardware scheduler test was performed.
-
 
 ## Lesson 10 lab validation detail
 
@@ -141,7 +129,6 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 - mincore() reports residency, not exact PTE contents or PFNs. getrusage() is process fault accounting and can vary across systems.
 - No kernel page-table walk, major file-backed fault, swap-in, THP, arm64, full v7.4-rc4 build or hardware test was performed.
 
-
 ## Lesson 11 lab validation detail
 
 - Build command: make clean all in the Lesson 11 lab directory.
@@ -154,7 +141,6 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 - The container had no swap and /proc/pressure/memory was unavailable. No intentional global memory pressure, swap-out/in, memcg OOM, PSI stall, kernel reclaim trace, KASAN/lockdep, arm64 or hardware validation was performed.
 - The lab reads cgroup v2 files when available but does not modify cgroup limits or VM sysctls.
 
-
 ## Lesson 12 lab validation detail
 
 - Build: gcc -O2 -g -Wall -Wextra -Werror -std=c11 -o buddy_model buddy_model.c.
@@ -164,7 +150,6 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 - /proc/pagetypeinfo and /proc/zoneinfo were available; /proc/allocinfo and page-owner debugfs stacks were unavailable.
 - The C model is educational only; it does not implement Linux's buddy allocator. The observer is a non-atomic read-only snapshot.
 - No real high-order kernel allocation under pressure, compaction, SLUB debugging, page-owner instrumentation, CMA, NUMA hardware, DMA hardware, arm64 or full v7.4-rc4 build was performed.
-
 
 ## Lesson 13 lab validation detail
 
@@ -204,7 +189,6 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 
 Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM and Teardown.
 
-
 ## Lesson 16 lab validation detail
 
 - Build command: `make -C /usr/src/linux-headers-6.12.107+deb13-amd64 M=/tmp/lesson16 W=1 modules`.
@@ -220,7 +204,6 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 
 **Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM and Teardown.** Lesson 18 is complete; the next deep dive connects PCI core enumeration and configuration space with the DMA, IRQ and power-management foundations already covered.
 
-
 ## Lesson 18 lab validation detail
 
 - Build command: make KDIR=/usr/src/linux-headers-6.12.107+deb13-amd64 all check.
@@ -231,7 +214,6 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 - runtime_pm_observer.sh passed sh -n. It was not run against a selected device.
 - The module was not loaded because build headers do not match the running 6.18.64 kernel. The compatible string/register semantics are fictional.
 - No real PM callback, clock, regulator, reset controller, genpd, system sleep, wake IRQ, DMA, firmware IPC, audio, PCIe, arm64, Sparse, lockdep, KASAN/KCSAN or full v7.4-rc5 build was performed.
-
 
 ## Lesson 19 lab validation detail
 
@@ -246,7 +228,6 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 ## Current next sequential lesson
 
 **Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM and Teardown.**
-
 
 ## Lesson 20 — USB 3.x, xHCI, URBs, DMA rings, runtime PM and teardown
 
@@ -267,7 +248,6 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 
 **Lesson 21 — I2C/SMBus Controller, Adapter and Client Drivers, Repeated-Start Transfers, Fault Handling and Runtime PM.**
 
-
 ## Lesson 21 — I2C/SMBus adapter/client drivers, transfers, DMA and recovery
 
 **Status:** content-complete and committed directly to main on 2026-12-02.  
@@ -281,6 +261,10 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 - Sanitizers: ASan/UBSan run passed with no diagnostic.
 - Limitations: no kernel module build/load, physical adapter/target, SDA/SCL waveform, logic-analyzer capture, clock-stretching, multi-master, bus recovery, DMA/IOMMU, runtime PM, suspend/resume, arm64 or full v7.4-rc5 build was performed.
 - Upstream checkpoint 2026-12-02 13:18 IST: mainline head remained 693c2e04e3f1; no new merge after the 00:14 checkpoint. v7.4 I2C part 1/2 changes are merged baseline. linux-next next-20261201 tag confirmed but contents could not be inspected because the browse endpoint returned HTTP 403. Recent Rockchip atomic polling, R-Car DMA cleanup and IMG-SCB PM cleanup threads remain proposals/review, not released functionality.
+
+## Current next sequential lesson
+
+**Lesson 22 — SPI Controller and Peripheral Drivers, SPI-MEM, Transfers, DMA, Chip Select, Modes and Runtime PM.**
 
 
 ## Current next sequential lesson
