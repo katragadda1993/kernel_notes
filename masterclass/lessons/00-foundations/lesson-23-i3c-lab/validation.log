@@ -12,7 +12,7 @@ Commands actually run:
 
 Results:
   Strict-warning GCC build: PASS
-  Deterministic C model: 28 checks, 0 failure(s)
+  Deterministic C model: 29 checks, 0 failure(s)
   Six additional consecutive executions: 6/6 PASS
   AddressSanitizer + UndefinedBehaviorSanitizer with leak detection: PASS; no diagnostic
   GCC -fanalyzer compile: PASS; no diagnostic
