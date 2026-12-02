@@ -1130,3 +1130,99 @@ The [PCI core Live Update roadmap RFC](https://lkml.iu.edu/hypermail/linux/kerne
 ### Next checkpoint
 
 Compare against the next official kernel.org release/RC and linux-next tag, then inspect Linus mainline merges after 693c2e04e3f1. Continue with **Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM and Teardown**.
+
+
+---
+
+## Checkpoint 2026-12-02 12:16 IST — Lesson 20 USB/xHCI run
+
+### Release and integration-tree status
+
+Official [kernel.org release index](https://www.kernel.org/) at this checkpoint lists:
+
+- Mainline: **7.4-rc5** (2026-11-29)
+- Latest stable: **7.3.7** (2026-11-30)
+- LTS: **6.18.66** and **6.12.120** (2026-11-30); **6.6.163** and **6.1.193** (2026-11-23)
+- **5.15.227** and **5.10.276** are marked EOL (2026-12-01)
+- Latest listed linux-next: **next-20261201** (2026-12-01)
+
+The official index is [here](https://www.kernel.org/). Its linux-next browse link returned HTTP 403 during this run. The public Gitiles mirror still showed next-20261127 as its newest visible tag, so that mirror is stale relative to the official index. **The next-20261201 tag/date is confirmed; its individual tree contents and USB patch integration are not independently verified.**
+
+### Linus mainline scan
+
+The latest visible commit from a fresh GitHub commit query for torvalds/linux is **693c2e04e3f1** — [mm: kvmalloc: Bail if called with soft or hard IRQs disabled](https://github.com/torvalds/linux/commit/693c2e04e3f1d4c59af236e1211b7b8cb165a790), committer timestamp 2026-12-01 16:59:52 UTC (22:29 IST).
+
+The previous repository checkpoint (2026-12-02 00:14 IST) already recorded the same mainline head. **No new Linus mainline merge after that checkpoint was identified. No material mainline delta for this run.** Do not relabel the earlier PM-domain, LSM, SELinux or kvmalloc changes as new.
+
+### USB subsystem baseline selected for Lesson 20 — merged mainline, not a new delta
+
+The [USB/Thunderbolt fixes pull request for v7.4-rc4](https://lkml.iu.edu/hypermail/linux/kernel/2611.2/00991.html) was merged by [f11fe7603df07fbb9fa02b0d385c1696c87a6dab](https://github.com/torvalds/linux/commit/f11fe7603df07fbb9fa02b0d385c1696c87a6dab). The pull contains 45 commits, including xHCI, DWC3, USB serial, Type-C and gadget fixes. The following selected changes are already in the v7.4-rc5 source baseline and predate the 00:14 IST checkpoint.
+
+1. **xHCI giveback/EP0 cleanup after disconnect — [6895dbdc19d9](https://github.com/torvalds/linux/commit/6895dbdc19d927a2872bd4f111e1911874d5dce4), merged mainline.**
+   - **Old:** endpoint recovery was skipped after root-port disconnect and the code assumed all URBs/endpoints would be discarded. Some HID devices briefly disconnect during multi-interface enumeration but usbcore can resuscitate the same usb_device/xHCI virtual device/EP0. Halted TDs could remain unreturned; class-driver probe then waited through control-transfer timeouts.
+   - **New:** cancel/give back TDs on disconnected endpoints, clean EP0 for reuse after brief disconnect, and reject new URBs on endpoints marked for drop.
+   - **Call path:** xHCI transfer-event/halted-endpoint path → cancelled-TD processing/giveback → usbcore completion; xhci_urb_enqueue() rejects new work for dropped/inactive endpoints.
+   - **Impact/backport:** HID enumeration, root-port hotplug and repeated bind/unbind. The commit carries stable tags and names the two earlier disconnect/recovery changes it fixes. Backport the related endpoint-state logic together; do not cherry-pick only a flag check without the TD/EP0 cleanup contract.
+   - **Regression risk/validation:** test root-port and hub-attached disconnects, short disconnect during interface probe, EP0 reuse, re-enumeration and callback giveback. The commit message reports a PFU HHKB keyboard reproducer and tester results; this repository did not run that hardware test.
+
+2. **Update xHCI port flags while polling — [bb261776d1a2](https://github.com/torvalds/linux/commit/bb261776d1a29768b8fd84eb4f42d99dafa29c93), merged mainline.**
+   - **Old:** link_inactive/connected state was primarily updated on port-change events. If several changes occurred before the hub cleared previous change bits, the hub could observe the new state by polling while the xHCI private flags remained stale.
+   - **New:** xhci_get_port_status() also updates the flags from current PORTSC when the hub polls, outside the port-reset state.
+   - **Call path:** xhci_hub_control() → xhci_get_port_status() → internal port state update.
+   - **Impact/backport:** avoids treating a recovered port as disconnected/inactive and incorrectly setting EP_DROP_PENDING on a later endpoint STALL. Keep the reset guard and PORTSC semantics with the change.
+   - **Validation:** test event-driven and poll-only status, reset completion, reconnect to U0, then force an endpoint STALL and verify the endpoint is not permanently marked for drop.
+
+3. **Endpoint budget accounting on allocation failure — [3149e8b3237f](https://github.com/torvalds/linux/commit/3149e8b3237f58d4dd440fc64c45c93404c4b064), merged mainline.**
+   - **Old:** with XHCI_EP_LIMIT_QUIRK, the default control endpoint reservation was incremented before xhci_alloc_virt_device(). On allocation failure, Disable Slot cleanup had no installed virtual device from which to release the reservation.
+   - **New:** decrement the reservation under xhci->lock on the allocation-failure path.
+   - **Call path:** xhci_alloc_dev() → reserve default endpoint → xhci_alloc_virt_device() failure → rollback accounting → Disable Slot.
+   - **Impact/backport:** repeated enumeration/allocation failure no longer leaks software endpoint capacity. Backport with the matching quirk/accounting code.
+   - **Validation:** fault-inject virtual-device allocation failure on a controller with the quirk; repeat until failure and success alternate; verify num_active_eps returns to baseline.
+
+4. **Clear stale periodic bandwidth after S4 — [d1ec1859f3b8](https://github.com/torvalds/linux/commit/d1ec1859f3b8641e3e5c5953cc7dd8e63b54339f), merged mainline.**
+   - **Old:** optimized hibernation resume recreated virtual devices/TT data while root-hub bandwidth tables survived, leaving stale periodic endpoint accounting.
+   - **New:** xhci_rh_bw_cleanup() clears root-hub/TT interval data and resume resets active endpoint accounting.
+   - **Call path:** xHCI S4 resume → virtual-device teardown/recreation → root-hub bandwidth cleanup → new endpoint bandwidth admission.
+   - **Impact/backport:** USB interrupt/isochronous endpoint allocation and USB Audio after S4. Backport with the matching resume optimization and bandwidth structures.
+   - **Validation:** repeated S4 with periodic endpoints behind root hubs and transaction translators; compare bandwidth admission and isochronous stream start before/after resume.
+
+5. **DWC3 Xilinx ZynqMP cleanup ordering — [6c6508e742b4](https://github.com/torvalds/linux/commit/6c6508e742b47539224eb18cb23f7ed5d401dcb6), merged mainline.**
+   - **Old:** ZynqMP init could leave PHY powered and resets deasserted on later probe failure/remove. Devres-only cleanup would run after clock disable; device_shutdown() does not call devres_release_all().
+   - **New:** register teardown with devm_add_action_or_reset(), explicitly release it before clock gating on error/remove/shutdown, and guard reset assertions according to whether the PHY path was actually initialized.
+   - **Call path:** dwc3_xlnx_init_zynqmp() → register action → error/remove/shutdown → explicit action release → clocks gated.
+   - **Impact/backport:** Xilinx DWC3 PHY/reset/clock ordering. The reset action must execute while its required clocks are still running; do not copy the sequence to another SoC without checking its reset/PHY contract.
+   - **Validation:** inject failures after PHY/reset init, exercise remove and shutdown, and verify reset assertion occurs before clock gating. No ZynqMP hardware test was performed in this repository run.
+
+The pull request says many small USB fixes were found by Anthropic scans. This is evidence of AI-assisted bug finding in this particular pull; it is not evidence that patches bypassed maintainer review or that a broad AI adoption rate can be inferred.
+
+### Proposed/review — xHCI command timeout and URB teardown hang
+
+[November 4, 2026 thread: Tear down host on Reset Endpoint and Set TR Dequeue timeout](https://lore-kernel.gnuweeb.org/linux-usb/20261104105003.3ca4a3ac.michal.pecio@gmail.com/T/).
+
+**Classification: proposed/review, not merged in v7.4-rc5.**
+
+- **Old behavior described by the patch:** xhci_handle_command_timeout() aborts the command ring and converts the timed-out command to a No-Op TRB, so the original command handler does not run. Stop Endpoint timeout already halts/tears down the host, but Reset Endpoint and Set TR Dequeue timeout can leave endpoint state/cancelled TDs stuck. A driver waiting in usb_kill_urb() during unbind may then wait indefinitely.
+- **Proposed behavior:** handle those endpoint-command timeouts like Stop Endpoint failure: halt the controller and give back outstanding URBs via xhci_hc_died().
+- **Call path:** command-ring timeout work → command type check → host halt/HC-died path → URB giveback → usbcore completion/unbind.
+- **Maintainer evidence/status:** Michal Pecio questioned urgency and suggested a broader policy of halting the controller on most command timeouts other than Address Device; he mentioned a possible 7.5 follow-up. The author agreed the narrow patch could be dropped in favor of the broader approach and should not carry Fixes/Cc: stable. No matching merged commit was found in the v7.4-rc5 baseline.
+- **Reported testing and uncertainty:** the submitter reproduced a hang in QEMU/KVM by suppressing a Set TR Dequeue doorbell on a passed-through AMD xHCI controller. He also reported a separate Focusrite Scarlett Solo disconnect hang, but the thread did not establish that it followed the same command-timeout path. Keep the fault-injection result distinct from confirmed real-hardware root cause.
+- **Impact/risk/validation:** if a command timeout leaves HCD/endpoint ownership unknowable, a driver cannot safely release buffers just because disconnect started. A controller-wide teardown can recover but is disruptive to every port; test timeout classes, normal cancellation, controller reset, multiple endpoints and hotplug before adopting any policy.
+
+### Evidence-backed observations (USB topic interpretation, not a new post-checkpoint delta)
+
+1. **URB/TD giveback and endpoint state are a repeated disconnect correctness boundary — high confidence.** The merged EP0/TD fix 6895dbdc, the polled port-state fix bb261776 and the command-timeout review all address different ways an endpoint can remain stuck or appear disconnected after link/port state changes. This supports a subsystem-level lesson: link-down, endpoint recovery, TD ownership and usbcore completion must be one state machine. It does not justify a generic workaround for every HCD/device.
+2. **xHCI software accounting must be rebuilt with hardware state across failure and S4 — high confidence.** The allocation rollback 3149e8b3 and stale S4 bandwidth cleanup d1ec1859 both correct software resource accounting when hardware/virtual-device state is recreated or an allocation fails.
+3. **SoC USB teardown ordering is not automatically solved by devres — high confidence.** The ZynqMP DWC3 fix 6c6508e7 explicitly runs reset/PHY teardown before clock gating and covers shutdown, which does not execute normal devres release. Resource cleanup order is part of the hardware contract.
+4. **AI-assisted USB bug discovery is visible but adoption/trend confidence is limited.** Greg's pull notes Anthropic scans found multiple small USB fixes; one DWC3 commit also carries an Assisted-by attribution. This is evidence of tooling in this pull, not proof of a subsystem-wide trend or reduced maintainer review.
+
+### Lesson 20 validation and archaeology limits
+
+- v7.4-rc5 usbcore URB, HCD mapping/giveback, hub enumeration, xHCI core/ring/memory/PCI and USB host-side documentation were inspected through the torvalds/linux GitHub mirror.
+- The USB fixes pull request and selected merged commit messages/diffs were inspected; the xHCI timeout patch thread and maintainer replies were inspected.
+- The connected GitHub actions did not provide line-level git blame. Merge messages, commit history, source and diffs were used instead.
+- The local userspace URB/ring model passed six tests and six consecutive executions; ASan/UBSan passed. The compile-only USB interface module built with W=1 against 6.12.107 headers, but was not loaded because the running kernel is 6.18.64.
+- USB sysfs, debugfs usbmon and xHCI tracepoints were unavailable. No real USB/xHCI/audio, disconnect, runtime-PM, S4, arm64 or full v7.4-rc5 kernel build was performed.
+
+### Next checkpoint
+
+Compare the next official kernel.org release/RC and linux-next tag, then inspect Linus mainline merges after 693c2e04e3f1. Continue with **Lesson 21 — I2C/SMBus Controller, Adapter and Client Drivers, Repeated-Start Transfers, Fault Handling and Runtime PM**.
