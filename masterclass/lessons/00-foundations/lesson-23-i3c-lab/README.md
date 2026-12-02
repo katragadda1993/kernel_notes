@@ -19,7 +19,7 @@ make sanitize
 Expected final line:
 
 ```text
-SUMMARY: 28 checks, 0 failure(s)
+SUMMARY: 29 checks, 0 failure(s)
 ```
 
 ## What is modeled
