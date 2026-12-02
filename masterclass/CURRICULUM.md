@@ -320,4 +320,13 @@ Completed [Lesson 21 — I2C/SMBus: Adapter and Client Drivers, Transfers, DMA, 
 
 The companion C model validates two-message register reads, short positive message counts, NACK/arbitration/timeout errno, 10-bit capability and adapter message-count quirks. GCC 14.2.0 strict-warning build passed; seven checks, six additional runs and ASan/UBSan passed. It is a userspace model only; no physical I2C, DMA, IOMMU or power test is claimed.
 
-**Next sequential lesson:** Lesson 22 — SPI Controller and Peripheral Drivers, SPI-MEM, Transfers, DMA, Chip Select, Modes and Runtime PM.
+**Next sequential lesson:** Lesson 23 — I3C Architecture, CCCs, Dynamic Address Assignment, IBI, Hot-Join, HDR and Linux I3C Controller/Target Drivers.
+
+
+## Lesson 22 completion — SPI controller, peripheral and SPI-MEM engineering
+
+Completed [Lesson 22 — SPI Controller and Peripheral Drivers, SPI-MEM, Transfers, DMA, Chip Select, Modes and Runtime PM](lessons/00-foundations/lesson-22-spi-controller-peripheral-spi-mem-dma-chip-select-modes-runtime-pm.md) against Linux v7.4-rc5 source. Coverage includes CPOL/CPHA, CS timing, message atomicity, Device Tree target enumeration, controller/client APIs, synchronous/asynchronous lifetime, transfer_one/transfer_one_message completion, FIFO and PIO/DMA policy, per-channel DMA/IOMMU mapping, sub-byte word storage, SPI-MEM/SPI-NOR, runtime-PM accounting, failure recovery and controller deregistration.
+
+The lab includes a C11 transfer/message planner, a compile-only SPI client module and a read-only sysfs observer. GCC 14.2.0 strict-warning build passed; ten assertions and six additional consecutive executions passed; ASan/UBSan passed. The example module compiled with Kbuild W=1, MODPOST and link against 6.12.107+deb13-amd64 headers, and modinfo/readelf inspection passed. The running host was 6.18.64, so the module was not loaded. No SPI sysfs bus was exposed, and no physical SPI, DMA/IOMMU, flash, audio, PM, DT schema or arm64 test is claimed.
+
+Six learning paths and the dedicated driver lifecycle/capstone track remain intact. The next bus topic is I3C.
