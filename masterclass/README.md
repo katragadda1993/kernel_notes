@@ -113,3 +113,12 @@ The lesson traces raw combined I2C and SMBus calls through the adapter algorithm
 The lesson covers CPOL/CPHA, CS timing and message atomicity, controller/client separation, spi_sync/spi_async lifetime, transfer_one completion, PIO/DMA selection, per-channel IOMMU mapping, sub-byte word packing, SPI-MEM/SPI-NOR, runtime-PM balance and safe controller deregistration. The companion C11 model passed ten assertions, six additional runs and ASan/UBSan. The illustrative SPI client module compiled with Kbuild W=1 against 6.12.107 headers; it was not loaded on the 6.18.64 host. No physical SPI bus or hardware validation is claimed. See [lab files](lessons/00-foundations/lesson-22-spi-lab/README.md) and [PROGRESS.md](PROGRESS.md).
 
 **Next:** Lesson 23 — I3C Architecture, CCCs, Dynamic Address Assignment, IBI, Hot-Join, HDR and Linux I3C Controller/Target Drivers.
+
+
+## Latest completed lesson — Lesson 23
+
+**[I3C Architecture, CCCs, Dynamic Address Assignment, IBI, Hot-Join, HDR and Linux Controller/Target Drivers](lessons/00-foundations/lesson-23-i3c-architecture-daa-ccc-ibi-hotjoin-hdr-controller-target-drivers.md)**
+
+The lesson covers mixed I2C/I3C buses, PID/BCR/DCR discovery, address-slot ownership, DAA, CCCs, IBI slot/callback lifetime, Hot-Join, HDR capability intersection, DesignWare and MIPI HCI controller paths, hub virtual buses, DMA/IOMMU short-read safety, suspend ordering and the distinction between peripheral/client drivers and controller Target mode. The userspace model passed 28 checks, six repeated runs, ASan/UBSan and GCC -fanalyzer. No physical I3C or kernel-module validation is claimed; see the [lab validation log](lessons/00-foundations/lesson-23-i3c-lab/validation.log).
+
+**Next:** Lesson 24 — ALSA PCM and ASoC audio pipeline: PCM lifecycle, DAI links, DMAengine PCM, DAPM, clocking, XRUNs, tracing and teardown.
