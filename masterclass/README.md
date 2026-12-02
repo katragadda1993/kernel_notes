@@ -39,6 +39,7 @@ Lessons 01–19 are content-complete. The syscall and ELF labs ran on x86-64; th
 24. [Driver engineering track](DRIVER-ENGINEERING-TRACK.md) — end-to-end hardware-driver lifecycle and capstone projects.
 25. [Kernel source archaeology](SOURCE-ARCHAEOLOGY.md) — learn why designs exist through commits, reviews and mailing-list history.
 26. [Lesson 19: PCI/PCIe architecture, enumeration, BARs, AER and recovery](lessons/00-foundations/lesson-19-pci-pcie-architecture-enumeration-config-bars-aer-recovery.md) — Root Complex/endpoint roles, config space, resource windows, DMA/IOMMU, MSI-X, link recovery and P2PDMA. [Lab files](lessons/00-foundations/lesson-19-pci-pcie-lab/README.md).
+27. [Lesson 20: USB 3.x, xHCI, URBs, endpoints, DMA rings, runtime PM and teardown](lessons/00-foundations/lesson-20-usb3-xhci-urbs-endpoints-dma-rings-runtime-pm-teardown.md) — USB descriptors and interface binding, four transfer types, URB lifecycle, xHCI command/transfer/event rings, cycle-bit ownership, DMA mapping, isochronous audio, runtime PM and disconnect safety. [Lab files](lessons/00-foundations/lesson-20-usb-lab/README.md).
 
 ## Curriculum map
 | Stage | Focus |
@@ -89,8 +90,8 @@ The repository's existing top-level license governs contributions unless a file 
 
 ## Latest completed lesson
 
-**[Lesson 19 — PCI/PCIe Architecture, Enumeration, Configuration Space, BARs, AER, Reset and Recovery](lessons/00-foundations/lesson-19-pci-pcie-architecture-enumeration-config-bars-aer-recovery.md)**
+**[Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM and Teardown](lessons/00-foundations/lesson-20-usb3-xhci-urbs-endpoints-dma-rings-runtime-pm-teardown.md)**
 
-The lesson follows PCI enumeration from a SoC Root Complex through **pci_host_probe()** and function-driver binding, then covers BAR/resource ownership, DMA/IOMMU, MSI/MSI-X, MPS/MRRS, AER/DPC, reset and link recovery. The lab is read-only against sysfs plus a deterministic userspace model; it does not claim physical PCIe validation.
+The lesson follows USB enumeration through usbcore/HCD/xHCI, explains interface binding, URB submission/completion/cancellation, transfer-ring and event-ring ownership, DMA direction, USB Audio isochronous traffic, runtime PM and disconnect teardown. The userspace lifecycle/ring model passed six tests and six consecutive runs; a compile-only interface module built against 6.12.107 headers. No physical USB/xHCI hardware validation is claimed.
 
-**Next:** Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM and Teardown.
+**Next:** Lesson 21 — I2C/SMBus Controller, Adapter and Client Drivers, Repeated-Start Transfers, Fault Handling and Runtime PM.
