@@ -865,3 +865,37 @@ The USB/Thunderbolt pull message, selected merged commit messages/diffs, v7.4-rc
 - **Maintainer evidence:** v7.4 SPI pull, rc1/rc3/rc4 fixes and review threads above.
 - **Engineering interpretation:** one successful spi_sync() does not prove target electrical timing, application-level status, DMA coherency or safe controller teardown.
 - **Limitations:** line-level git blame was not exposed by the connected GitHub action. Commit diffs, merge messages, source at v7.4-rc5 and review discussions were inspected; no proprietary controller history is inferred.
+
+
+## I3C DAA, IBI, HCI and hub source archaeology
+
+### I3C v7.4 pull and maintainer rationale
+
+- **Merge:** [I3C v7.4 merge 3ad1536d](https://github.com/torvalds/linux/commit/3ad1536d831a104b4134924d418b072b3f175e81). Alexandre Belloni's merge message says the pull adds I3C hub core APIs, restricts HDR modes to the bus and Target capabilities, fixes ACPI target enumeration on multi-instance controllers, allocates the IBI workqueue with WQ_HIGHPRI, adds Synaptics SL2610 DesignWare support and adds HDR-DDR support/cleanup in MIPI I3C HCI. This is a merged mainline baseline in v7.4-rc5, not a post-2026-12-02 14:11 merge.
+- **Hub API:** [9d60a0ea](https://github.com/torvalds/linux/commit/9d60a0eafae188d2189f03501681f7c8f9503404). Documented motivation: a hub must reserve/query parent address slots, forward CCCs/private transfers, register virtual controllers using each downstream port's firmware node and serialize virtual/parent bus operations. The patch exports bus normal-use and maintenance lock helpers, CCC helpers, address-slot helpers and fwnode-aware master registration.
+- **HDR intersection:** [b968be9e](https://github.com/torvalds/linux/commit/b968be9e719302c6d74beb16224e9d956d26433d). Documented motivation: controller hdr_cap alone can advertise HDR on a mixed-slow/limited bus or for a Target that does not support the mode. The fix intersects controller capability, bus-mode allowance and Target GETHDRCAP/BCR capability and uses the same helper for reporting and transfer validation.
+- **HCI suspend:** [9796ccba](https://github.com/torvalds/linux/commit/9796ccba1254f6bd3b7e6b650ad28ffc56daf6e9). Documented rationale: HCI v1.1 section 6.1.2 requires RUN/STOP to clear and the ring to actually stop before ENABLE is cleared. The old code changed ring registers without the HCI lock and synchronized IRQ only after teardown. The fix locks, clears RUN/STOP, polls RING_STATUS_RUNNING, synchronizes IRQ, drains remaining IBI ring entries, then disables interrupt signals and ring ENABLE.
+- **HCI short read:** [b1a25e8e](https://github.com/torvalds/linux/commit/b1a25e8e143ef880450e6399fb0733b66a1c29f0). Documented hardware behavior: the controller writes full DWORDs; a read length not divisible by four can overwrite up to three bytes beyond the destination. The old bounce-buffer condition depended on IOMMU presence even though the overrun is a controller property. The fix applies bounce handling regardless of IOMMU and includes a stable tag.
+- **IBI free/PM:** [1570265b](https://github.com/torvalds/linux/commit/1570265b225757e3684a7c13c36915823f62675d). Documented lifetime issue: free_ibi() may be called without a preceding successful disable_ibi() and without runtime PM resumed (including resume failure/re-enumeration paths). The fix removes the device from the IBI lookup table under the controller lock rather than touching powered-off hardware.
+- **MCTP lock error path:** [750eb5ab](https://github.com/torvalds/linux/commit/750eb5ab457e62e221a9c8521e2274f14c85b387). Documented analyzer finding: netdev_alloc_skb() can fail before mi->lock is acquired, so a shared error label must not unconditionally unlock it. The fix returns -ENOMEM directly; the commit credits Clang thread-safety analysis.
+
+### Observed code behavior in Linux v7.4-rc5
+
+- drivers/i3c/master.c parses firmware-described devices/LVRs, selects bus mode, creates Hot-Join/device-registration work, initializes the controller, resets stale dynamic addresses, disables relevant events, reserves/preassigns addresses, invokes DAA and registers I3C children plus the I2C adapter.
+- i3c_master_do_daa_ext() obtains runtime PM, takes the bus maintenance lock, checks shutdown, invokes the controller do_daa callback, reconciles address slots and queues registration work.
+- i3c_device_request_ibi()/enable_ibi()/disable_ibi()/free_ibi() manage a bounded slot pool and per-device IBI state; pending IBI work is part of the lifetime contract.
+- MIPI I3C HCI uses command/response and transfer rings plus IBI status/data rings. The ring suspend path must coordinate the HCI lock, RUNNING status, IRQ state and pending IBI entries.
+- drivers/i3c/hub.c represents downstream ports as virtual controllers. The parent bus address space and parent/child lock nesting are explicit; generic hub core support does not prove every vendor hub has a complete in-tree device driver.
+
+### Target mode: proposal versus mainline
+
+The [I3C target-mode v9 series dated 2024-03-08](https://lkml.iu.edu/2403.1/00775.html) proposed target-controller and target-function libraries, configfs binding and TTY-over-I3C. The series adds include/linux/i3c/target.h in its patch set, but that header is absent from the pinned v7.4-rc5 tree. The mainline peripheral/client API (struct i3c_driver/struct i3c_device) is not the same as a local controller operating in Target mode.
+
+### Engineering interpretation and validation
+
+- A dynamic address is bus state, not immutable identity. PID is the persistent discovery identifier; drivers must tolerate reset/re-enumeration and address changes.
+- IBI slots are bounded resources. Callback time, slot count, maximum payload and suspend/wakeup behavior must be designed together.
+- Controller DMA transfer-width quirks remain relevant with IOMMU disabled. A bounce buffer can be required for memory-safety reasons unrelated to translation.
+- Controller removal is a multi-owner lifetime problem: bus work, IBI callbacks, IRQs, HCI rings, DMA and runtime PM must be synchronized before memory or power resources disappear.
+- The companion userspace model passed 28 checks, six repeated runs, ASan/UBSan and GCC -fanalyzer. It is not a wire-level model or kernel/hardware validation.
+- GitHub connector exposed source files, commit history and diffs but not a line-level git-blame action. Merge messages, exact commit diffs, pinned v7.4-rc5 source and the target-mode lore thread were inspected. No proprietary controller history is inferred.
