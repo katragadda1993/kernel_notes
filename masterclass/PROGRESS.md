@@ -1,10 +1,10 @@
 # Masterclass Progress
 
-Last updated: 2026-12-02 00:14 IST
+Last updated: 2026-12-02 13:18 IST
 
 ## Overall status
 
-The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/Kbuild fundamentals, source-tree/configuration/build workflow, module runtime/logging/teardown, allocation/GFP context, object lifetime, synchronization, task/process/scheduler, virtual memory/page faults, page cache/reclaim/swap/memory pressure/OOM, page allocator/PCP/SLUB/compaction, NUMA policy, memory hotplug, CMA and device DMA constraints, DMA API address domains, coherent/streaming ownership, SG mapping, IOMMU/SWIOTLB, DMAengine provider descriptors, virt-dma, cyclic audio residue and callback/termination lifetime, platform-device enumeration, OF/ACPI matching, MMIO resource mapping, supplier deferral and safe platform-driver unbind, IRQ-domain mapping, generic flow handlers, threaded IRQs, MSI/MSI-X, affinity, interrupt tracing and synchronized IRQ teardown, plus CCF clocks, regulator/reset ownership, runtime-PM usage/autosuspend, system sleep/wakeup, genpd and device-link ordering, PCI/PCIe Root Complex and endpoint roles, BDF/configuration space, BAR/resource assignment, MSI/MSI-X, MPS/MRRS, DMA/IOMMU/P2PDMA, AER/DPC and reset/recovery. A lesson is marked content-complete only when its source walkthrough, lab, debugging exercise, exercises, knowledge check and references are present. Lab validation is reported separately from content completeness.
+The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/Kbuild fundamentals, source-tree/configuration/build workflow, module runtime/logging/teardown, allocation/GFP context, object lifetime, synchronization, task/process/scheduler, virtual memory/page faults, page cache/reclaim/swap/memory pressure/OOM, page allocator/PCP/SLUB/compaction, NUMA policy, memory hotplug, CMA and device DMA constraints, DMA API address domains, coherent/streaming ownership, SG mapping, IOMMU/SWIOTLB, DMAengine provider descriptors, virt-dma, cyclic audio residue and callback/termination lifetime, platform-device enumeration, OF/ACPI matching, MMIO resource mapping, supplier deferral and safe platform-driver unbind, IRQ-domain mapping, generic flow handlers, threaded IRQs, MSI/MSI-X, affinity, interrupt tracing and synchronized IRQ teardown, plus CCF clocks, regulator/reset ownership, runtime-PM usage/autosuspend, system sleep/wakeup, genpd and device-link ordering, PCI/PCIe Root Complex and endpoint roles, BDF/configuration space, BAR/resource assignment, MSI/MSI-X, MPS/MRRS, DMA/IOMMU/P2PDMA, AER/DPC and reset/recovery, USB 3.x/xHCI/URB and DMA-ring lifetime, and I2C/SMBus adapter/client transfers, repeated START, quirks, DMA-safe buffers, timeout and bus recovery. A lesson is marked content-complete only when its source walkthrough, lab, debugging exercise, exercises, knowledge check and references are present. Lab validation is reported separately from content completeness.
 
 ## Lesson ledger
 
@@ -32,6 +32,8 @@ The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/
 | [18 — Clocks, resets, regulators, runtime PM and system sleep](lessons/00-foundations/lesson-18-clocks-resets-regulators-runtime-pm-system-sleep-power-sequencing.md) | 8/driver lifecycle | CCF prepare/enable and rate changes, regulator constraints/shared rails, reset ownership, genpd/device links, runtime-PM usage/autosuspend, system sleep/wakeup and SoC power sequencing | Complete | GCC 14.2.0 userspace power-sequence model passed 17 assertions and six additional consecutive runs. External platform module compiled with W=1 against 6.12.107+deb13-amd64 headers; MODPOST/link, modinfo and readelf passed. Module not loaded on Linux 6.18.64 because headers differ. Observer passed sh -n but was not run against a selected device. No runtime callbacks, clock/regulator/reset/genpd, system-sleep, wake IRQ, DMA, audio, PCIe, arm64, Sparse, lockdep or hardware test | v7.4-rc5 |
 
 | [19 — PCI/PCIe architecture, enumeration, configuration space, BARs, AER and recovery](lessons/00-foundations/lesson-19-pci-pcie-architecture-enumeration-config-bars-aer-recovery.md) | 6 | Host bridge/Root Complex, BDF/configuration space, bus scanning, BAR/resource assignment, MSI/MSI-X, MPS/MRRS, DMA/IOMMU/P2PDMA, AER/DPC, reset and link recovery | Complete | GCC 14.2.0 C model and read-only sysfs observer built with -Wall -Wextra -Werror; six consecutive runs passed; ASan/UBSan model run and GCC -fanalyzer observer build passed. Host exposed four PCI sysfs entries but only 64-byte config reads, no PCIe/AER extended capabilities or link attributes. No physical PCIe, AER, reset, DMA, IOMMU or hardware test | v7.4-rc5 |
+| [20 — USB 3.x, xHCI, URBs, endpoints, DMA rings and teardown](lessons/00-foundations/lesson-20-usb3-xhci-urbs-endpoints-dma-rings-runtime-pm-teardown.md) | 6 | USB enumeration/interface binding, descriptors, URB lifecycle/anchors, xHCI command/transfer/event rings, TRB cycle bits, DMA, isochronous audio, runtime PM and disconnect teardown | Complete | GCC 14.2.0 userspace URB/ring model: six tests and six additional runs passed; ASan/UBSan passed. External module compiled with W=1 against 6.12.107 headers but was not loaded on 6.18.64 host. No physical USB/xHCI/audio or suspend/resume hardware test | v7.4-rc5 |
+| [21 — I2C/SMBus adapter/client drivers, transfers, DMA and recovery](lessons/00-foundations/lesson-21-i2c-smbus-adapter-client-controller-dma-recovery.md) | 6 | I2C electrical/protocol model, adapter/client enumeration, raw combined transfers, SMBus emulation, quirks, timeout/retry, bus recovery, DMA-safe buffers, IOMMU mapping device and PM/lifetime | Complete | GCC 14.2.0 userspace model: seven checks, six additional runs and ASan/UBSan passed. No kernel module, physical I2C adapter, bus waveform, DMA/IOMMU, recovery or PM hardware test | v7.4-rc5 |
 
 ## Coverage notes
 
@@ -264,3 +266,23 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 ## Current next sequential lesson
 
 **Lesson 21 — I2C/SMBus Controller, Adapter and Client Drivers, Repeated-Start Transfers, Fault Handling and Runtime PM.**
+
+
+## Lesson 21 — I2C/SMBus adapter/client drivers, transfers, DMA and recovery
+
+**Status:** content-complete and committed directly to main on 2026-12-02.  
+**Lesson:** [lesson-21-i2c-smbus-adapter-client-controller-dma-recovery.md](lessons/00-foundations/lesson-21-i2c-smbus-adapter-client-controller-dma-recovery.md)  
+**Lab:** [lesson-21-i2c-lab](lessons/00-foundations/lesson-21-i2c-lab/README.md)
+
+- Source baseline: Linux v7.4-rc5. Inspected I2C public structures, core transfer/registration/recovery, SMBus emulation, i.MX and DesignWare controller paths, fault-code documentation and I2C v7.4 pull messages.
+- Coverage: open-drain electrical model, START/repeated START/STOP/ACK/NACK, arbitration and stretching, 7-bit/10-bit addressing, adapter/client split, DT enumeration, muxes, raw I2C versus SMBus, functionality/quirks, transfer return semantics, dynamic timeout, DMA-safe buffers, per-channel IOMMU device, bus recovery, runtime PM and teardown.
+- Interview bank: added questions 327–336 (four fundamentals, three API/implementation, two debugging and one senior/staff architecture scenario).
+- Userspace C model: GCC 14.2.0, -O2 -g -Wall -Wextra -Werror -std=c11; seven checks passed and six additional consecutive runs passed.
+- Sanitizers: ASan/UBSan run passed with no diagnostic.
+- Limitations: no kernel module build/load, physical adapter/target, SDA/SCL waveform, logic-analyzer capture, clock-stretching, multi-master, bus recovery, DMA/IOMMU, runtime PM, suspend/resume, arm64 or full v7.4-rc5 build was performed.
+- Upstream checkpoint 2026-12-02 13:18 IST: mainline head remained 693c2e04e3f1; no new merge after the 00:14 checkpoint. v7.4 I2C part 1/2 changes are merged baseline. linux-next next-20261201 tag confirmed but contents could not be inspected because the browse endpoint returned HTTP 403. Recent Rockchip atomic polling, R-Car DMA cleanup and IMG-SCB PM cleanup threads remain proposals/review, not released functionality.
+
+
+## Current next sequential lesson
+
+**Lesson 22 — SPI Controller and Peripheral Drivers, SPI-MEM, Transfers, DMA, Chip Select, Modes and Runtime PM.**
