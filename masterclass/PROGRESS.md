@@ -1,6 +1,6 @@
 # Masterclass Progress
 
-Last updated: 2026-12-02 18:10 IST
+Last updated: 2026-12-02 22:16 IST
 
 ## Overall status
 
@@ -290,7 +290,7 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 
 ## Current next sequential lesson
 
-**Lesson 25 — SoundWire architecture, bus enumeration, manager/slave drivers, stream configuration, bandwidth allocation, bank switching, interrupts and audio integration.**
+**Lesson 26 — HDA architecture, Intel HD Audio controller, codec verbs, CORB/RIRB, BDL, DMA, stream tags, interrupts and power management.**
 
 
 ## Lesson 24 — ALSA PCM and ASoC audio pipeline
@@ -310,4 +310,24 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 
 ## Current next sequential lesson
 
-**Lesson 25 — SoundWire architecture, bus enumeration, manager/slave drivers, stream configuration, bandwidth allocation, bank switching, interrupts and audio integration.**
+**Lesson 26 — HDA architecture, Intel HD Audio controller, codec verbs, CORB/RIRB, BDL, DMA, stream tags, interrupts and power management.**
+
+## Lesson 25 — SoundWire architecture, enumeration, streams, bandwidth allocation, bank switching and audio integration
+
+**Status:** content-complete and committed directly to main on 2026-12-02.  
+**Lesson:** [lesson-25-soundwire-architecture-enumeration-streams-bandwidth-bank-switching-audio.md](lessons/00-foundations/lesson-25-soundwire-architecture-enumeration-streams-bandwidth-bank-switching-audio.md)  
+**Lab:** [lesson-25-soundwire-lab](lessons/00-foundations/lesson-25-soundwire-lab/README.md)
+
+- Source baseline: Linux v7.4-rc5. Inspected SoundWire summary/stream/locking/error documentation, public sdw.h structures/APIs, bus enumeration, stream state and bank-switch code, generic bandwidth allocator, Cadence Master, Intel Master/ASoC DAI and controller synchronization.
+- Coverage: two-wire multi-drop architecture, Manager/Master/Peripheral/Slave roles, 48-bit DEVID and device-number assignment, bus status/enumeration, Master/Peripheral port runtimes, stream states and APIs, frame row/column, clock gear, lane mapping, per-rate grouping, HSTART/HSTOP, banked register programming, multi-link synchronized BankSwitch, ASoC/DSP/PDI/ALH integration, locks, runtime PM, clock-stop/IRQ ordering and safe teardown.
+- Interview bank: added questions 367–376 (four fundamentals, three source/API, two debugging and one staff-level multi-link audio architecture trade-off).
+- Userspace C model: GCC 14.2.0, C11, -O2 -g -Wall -Wextra -Werror -pedantic; 14 checks passed, six additional consecutive executions passed.
+- Sanitizers/static analysis: ASan/UBSan with leak detection passed; GCC -fanalyzer compile passed without diagnostics.
+- Limitations: userspace state model only; no kernel module, full v7.4-rc5 build, arm64, KUnit/kselftest, physical SoundWire Manager/Peripheral, waveform/frame capture, enumeration, clock-stop, IRQ, bank switch, DSP, DMAengine, IOMMU or runtime-PM hardware validation. The model does not implement the complete row/column/port allocator.
+- Upstream checkpoint 2026-12-02 22:16 IST: kernel.org lists mainline 7.4-rc5, stable 7.3.7, LTS 6.18.66/6.12.120/6.6.163/6.1.193, EOL 5.15.227/5.10.276 and linux-next next-20261202. Latest visible Linus mainline head remains 693c2e04e3f1 (2026-12-01 16:59:52 UTC); no new merge after the 18:10 IST checkpoint. linux-next tag is new, but its object browse returned HTTP 403, so individual next-20261202 changes remain unverified. The Qualcomm IRQ-before-clock-gating fix 6c067677 is merged mainline baseline; multi-link bandwidth rollback and asynchronous PM series remain proposed/review; SDCA port constraints are in sound.git for-7.5, not confirmed in mainline.
+- Source archaeology: pinned v7.4-rc5 source, GitHub commit history/search, merge message and lore review were used. The connector does not expose line-level git blame in this workflow; no line-level blame run is claimed.
+
+## Current next sequential lesson
+
+**Lesson 26 — HDA architecture, Intel HD Audio controller, codec verbs, CORB/RIRB, BDL, DMA, stream tags, interrupts and power management.**
+
