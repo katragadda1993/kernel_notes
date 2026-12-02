@@ -311,7 +311,7 @@ Completed **Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts,
 
 The lab includes a userspace URB/ring state model, a read-only USB observer and a compile-only USB interface-driver module. The recorded host/model/module validation and hardware limitations are in the lesson and lab validation log. Six learning paths and the dedicated driver lifecycle/capstone track remain unchanged.
 
-**Next sequential lesson:** Lesson 21 — I2C/SMBus Controller, Adapter and Client Drivers, Repeated-Start Transfers, Fault Handling and Runtime PM.
+**Completed in this update:** Lesson 21 — I2C/SMBus Controller, Adapter and Client Drivers, Repeated-Start Transfers, Fault Handling and Runtime PM. See the completion section below.
 
 
 ## Lesson 21 completion — I2C/SMBus adapter and client drivers
