@@ -282,7 +282,7 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 - Source baseline: Linux v7.4-rc5. Inspected drivers/i3c/master.c, include/linux/i3c/master.h, include/linux/i3c/device.h, drivers/i3c/device.c, DesignWare I3C, MIPI I3C HCI core/DMA, I3C hub core, generic/DesignWare Device Tree bindings and I3C API documentation.
 - Coverage: I2C/I3C mixed bus, PID/BCR/DCR, static/dynamic addresses, address-slot ownership, RSTDAA/SETDASA/ENTDAA, broadcast/direct CCCs, controller/client split, IBI request/enable/disable/free, Hot-Join work, HDR capability intersection, HCI DMA/rings, I3C hubs, target-mode mainline status, runtime PM, locking, error paths and teardown.
 - Interview bank: added questions 347–356 (four fundamentals, three source/API, two debugging and one senior/staff architecture/design scenario).
-- Userspace C model: GCC 14.2.0, -O2 -g -Wall -Wextra -Werror -pedantic -std=c11; 28 checks passed, six additional consecutive executions passed.
+- Userspace C model: GCC 14.2.0, -O2 -g -Wall -Wextra -Werror -pedantic -std=c11; 29 checks passed, six additional consecutive executions passed.
 - Sanitizers/static analysis: ASan/UBSan with leak detection passed; GCC -fanalyzer compile passed; no diagnostics.
 - Observer: shell syntax passed; runtime reported that I3C sysfs is not exposed in this container.
 - Limitations: no kernel module build/load, full v7.4-rc5 build, arm64 cross-build, KUnit/kselftest, dtc/dt-schema, physical I3C controller/target, SDA/SCL capture, DAA/CCC/IBI/Hot-Join/HDR, mixed I2C/I3C, hub, DMA/IOMMU, runtime PM or suspend/resume test was performed. The C lab is a state model, not a wire-level or controller emulator.
