@@ -834,3 +834,40 @@ Answer checkpoint: Check whether the completion queue entry is visible when the 
 Answer checkpoint: The host-controller provider owns PHY/power/reset and link state; PCI core owns enumeration/resource/standard recovery; each function driver owns DMA queues and device quiescence. Serialize link-down containment with Root Port reset, prevent downstream accesses while link is down, stop DMA before freeing buffers, restore MPS/BAR/MSI-X/device state after reset, coordinate IOMMU/ACS and validate both endpoints across hot reset, suspend/resume and error injection. Cross-function/shared-domain ownership must be explicit.
 
 Cross-link: [Lesson 19 — PCI/PCIe](lessons/00-foundations/lesson-19-pci-pcie-architecture-enumeration-config-bars-aer-recovery.md); [Lessons 14–18](README.md).
+
+
+---
+
+## Lesson 20 — USB 3.x, xHCI, URBs, DMA rings and teardown
+
+**317. [Beginner | Fundamentals] Why do USB interface drivers normally bind to a usb_interface instead of owning the entire usb_device?**  
+Answer checkpoint: A physical USB device can be composite and expose several independently managed functions/interfaces. The USB core owns device/configuration enumeration; interface drivers claim one interface and inspect its active alternate setting/endpoints. This permits different class/function drivers to bind to the same physical device.
+
+**318. [Beginner | Fundamentals] Compare control, bulk, interrupt and isochronous USB transfers.**  
+Answer checkpoint: Control is for setup/status and device management; bulk uses available bandwidth with retry/error handling; interrupt is periodically polled by the host for bounded-latency small data; isochronous is periodically scheduled for time-sensitive data and does not retry lost packets like bulk. An interrupt endpoint is not a direct CPU IRQ.
+
+**319. [Intermediate | Fundamentals] What are the xHCI command, transfer and event rings, and what is a Link TRB?**  
+Answer checkpoint: Command ring carries host commands, transfer rings carry endpoint TD work, and event rings carry controller-to-host completions/port events. A Link TRB connects transfer-ring segments and participates in wrap/cycle-state handling. One URB can map to multiple TRBs/TDs.
+
+**320. [Intermediate | Fundamentals] What does the xHCI cycle bit protect against?**  
+Answer checkpoint: It distinguishes entries owned by the current producer/consumer lap from stale entries left by a previous lap. The producer publishes payload fields before the ownership/control field; the consumer accepts only entries whose cycle state matches its current expected cycle.
+
+**321. [Advanced | Source/API] Trace usb_submit_urb() through the HCD and xHCI completion path.**  
+Answer checkpoint: usb_submit_urb() validates the URB/pipe and enters usb_hcd_submit_urb(); the HCD maps the transfer buffer if needed and invokes urb_enqueue(); xhci_urb_enqueue() builds TD/TRB state and rings the endpoint doorbell. The controller writes a Transfer Event TRB; xhci_irq()/event processing dispatches handle_tx_event(), resolves the TD and gives the URB back through usb_hcd_giveback_urb() to the driver's completion callback.
+
+**322. [Advanced | Source/API] Compare usb_unlink_urb(), usb_kill_urb(), usb_poison_urb() and anchored-URB helpers.**  
+Answer checkpoint: unlink requests asynchronous cancellation and completion still follows; kill waits for the callback to finish and temporarily blocks resubmission; poison kills and continues rejecting until unpoisoned. Anchors hold references and group URBs so a driver can drain/poison outstanding work. Kill/poison may sleep and cannot be called in hard IRQ context.
+
+**323. [Advanced | Source/API] Why does usb_alloc_coherent() require the driver to retain both the CPU buffer and DMA handle, and what must be set in the URB?**  
+Answer checkpoint: The CPU pointer and device-visible DMA address are different domains. Preserve the returned DMA handle, set urb->transfer_dma and URB_NO_TRANSFER_DMA_MAP when using the pre-mapped coherent buffer, and release with usb_free_coherent() using the same device/size/handle only after the URB and callback are idle. Do not derive DMA addresses from CPU pointers.
+
+**324. [Advanced | Debugging] A USB interface disconnects while an URB completion callback is about to resubmit. Unbind hangs in usb_kill_urb(). What do you inspect and how do you prove teardown is safe?**  
+Answer checkpoint: Inspect task stacks, URB status/anchor state, xHCI command/transfer traces, Stop/Reset Endpoint and Set TR Dequeue timeouts, endpoint state flags and controller liveness. Serialize the disconnected/resubmit gate, stop new I/O, drain/poison anchored URBs from sleepable context, wait for callbacks/work, and only then free transfer buffers/context. Do not assume unlink return means completion has finished.
+
+**325. [Staff | Debugging] USB Audio works after cold boot but crackles after S4; xHCI reports periodic endpoint bandwidth errors. How do you isolate the issue?**  
+Answer checkpoint: Inspect each isochronous packet status/actual_length, URB queue depth and completion latency, active alternate setting, endpoint interval/packet geometry, ALSA period/XRUN timing and xHCI resume state. Check whether root-hub/TT bandwidth accounting was cleared/rebuilt after S4; correlate with the xHCI bandwidth cleanup fix. Also inspect runtime-PM, PHY/clock and firmware state. Do not label every packet miss a bulk retry or assume one ALSA period equals one USB packet.
+
+**326. [Staff | Architecture/design trade-off] Design a low-latency USB Audio/DSP stream with multiple isochronous URBs, ALSA periods, runtime PM and firmware IPC. How do you choose queue depth and teardown ownership?**  
+Answer checkpoint: Derive packet size/interval from the active endpoint descriptor and sample format; queue enough URBs to cover scheduling and completion jitter without adding excessive latency. Keep per-packet accounting separate from ALSA period accounting. The USB interface driver owns URB/context lifetime, HCD owns xHCI rings, DMA API owns mapping/coherency, and DSP firmware owns only buffers explicitly shared/handshaken. Stop new submissions, stop/ack firmware DMA, drain URBs/callbacks, synchronize deferred work, then free buffers and release PM/clock/PHY references. Validate disconnect, suspend/resume, XRUN, endpoint halt and repeated bind/unbind.
+
+Cross-link: [Lesson 20 — USB 3.x, xHCI and URB lifecycle](lessons/00-foundations/lesson-20-usb3-xhci-urbs-endpoints-dma-rings-runtime-pm-teardown.md); [Lessons 14–19](README.md).
