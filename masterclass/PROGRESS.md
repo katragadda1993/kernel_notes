@@ -200,10 +200,6 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 - The example DTS is schematic and was not compiled or schema-validated because dtc/dt-schema were unavailable. Sparse was unavailable.
 - No runtime probe, resource mapping, MMIO read, clock/reset, IRQ, PM, DMA, arm64, v7.4-rc5 full build or hardware test is claimed.
 
-## Current next sequential lesson
-
-**Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM and Teardown.** Lesson 18 is complete; the next deep dive connects PCI core enumeration and configuration space with the DMA, IRQ and power-management foundations already covered.
-
 ## Lesson 18 lab validation detail
 
 - Build command: make KDIR=/usr/src/linux-headers-6.12.107+deb13-amd64 all check.
@@ -225,10 +221,6 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 - The observer inspected four host PCI entries. The environment exposed virtio-pci functions and only 64-byte configuration reads; PCIe/AER capabilities and link speed/width attributes were unavailable. This is an environment limitation, not a physical-link result.
 - No config writes, BAR sizing writes, BAR mappings, resets, link retraining, AER injection, physical PCIe/NVMe/DSP/FPGA, DMA, IOMMU or P2PDMA test was performed. No full v7.4-rc5 build or arm64 build was performed.
 
-## Current next sequential lesson
-
-**Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM and Teardown.**
-
 ## Lesson 20 — USB 3.x, xHCI, URBs, DMA rings, runtime PM and teardown
 
 **Status:** completed and committed directly to main on 2026-12-02.  
@@ -244,10 +236,6 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 - Observer: shell syntax passed and runtime observer ran; USB sysfs, debugfs usbmon and xHCI tracepoints were unavailable.
 - No physical USB transfer, xHCI hardware, USB Audio stream, disconnect fault injection, runtime PM/S4, arm64 or full v7.4-rc5 kernel build was performed.
 
-## Current next sequential lesson
-
-**Lesson 21 — I2C/SMBus Controller, Adapter and Client Drivers, Repeated-Start Transfers, Fault Handling and Runtime PM.**
-
 ## Lesson 21 — I2C/SMBus adapter/client drivers, transfers, DMA and recovery
 
 **Status:** content-complete and committed directly to main on 2026-12-02.  
@@ -262,9 +250,6 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 - Limitations: no kernel module build/load, physical adapter/target, SDA/SCL waveform, logic-analyzer capture, clock-stretching, multi-master, bus recovery, DMA/IOMMU, runtime PM, suspend/resume, arm64 or full v7.4-rc5 build was performed.
 - Upstream checkpoint 2026-12-02 13:18 IST: mainline head remained 693c2e04e3f1; no new merge after the 00:14 checkpoint. v7.4 I2C part 1/2 changes are merged baseline. linux-next next-20261201 tag confirmed but contents could not be inspected because the browse endpoint returned HTTP 403. Recent Rockchip atomic polling, R-Car DMA cleanup and IMG-SCB PM cleanup threads remain proposals/review, not released functionality.
 
-## Current next sequential lesson
-
-**Lesson 22 — SPI Controller and Peripheral Drivers, SPI-MEM, Transfers, DMA, Chip Select, Modes and Runtime PM.**
 
 
 ## Current next sequential lesson
