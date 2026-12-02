@@ -976,3 +976,38 @@ Answer checkpoint: The controller writes full DWORDs, so a 1–3-byte tail can o
 Answer checkpoint: Use I3C for discovery, configuration, low/medium-rate control/status and wake events where Target BCR/IBI support allows. Keep bulk firmware transfer on shared memory/DMA or an appropriate high-bandwidth transport; use mailbox/RPMsg for DSP command/response; keep audio sample data on I2S/TDM/SoundWire/HDA/USB rather than treating I3C as an audio streaming bus. Define mixed-bus LVR/electrical constraints, PID/address allocation, CCC support, IBI slot budgets, Hot-Join policy, hub parent/child lock/address ownership, HDR intersection, DMA/IOMMU mapping, runtime-PM/wakeup, recovery and teardown. Validate with bus captures, stress, suspend/resume, IBI bursts, hub removal and fault injection.
 
 Cross-link: [Lesson 23 — I3C architecture and controller/client drivers](lessons/00-foundations/lesson-23-i3c-architecture-daa-ccc-ibi-hotjoin-hdr-controller-target-drivers.md); [Lessons 14–22](README.md).
+
+
+## Lesson 24 — ALSA PCM and ASoC audio pipeline (Questions 357–366)
+
+**357. [Beginner | Fundamentals] What is the difference between a PCM sample, frame, period and buffer?**  
+Answer checkpoint: A sample is one channel's value at one instant; a frame contains one sample for each active channel; a period is a group of frames after which the PCM core is notified; the buffer is the ring containing one or more periods. ALSA PCM period and buffer parameters are expressed in frames, with helper APIs converting to bytes.
+
+**358. [Beginner | Fundamentals] What responsibilities belong to the CPU DAI, codec DAI, machine driver and PCM platform component?**  
+Answer checkpoint: CPU DAI configures the SoC digital audio port; codec DAI configures the codec digital interface; the machine/card driver connects board-specific CPU/codec components and describes clocks/routes; the PCM/platform component moves samples between system memory and a peripheral FIFO, often using DMAengine. A DSP may add FE/BE routing and firmware IPC.
+
+**359. [Intermediate | Fundamentals] Why are ALSA period size and total buffer size different latency controls?**  
+Answer checkpoint: Period duration is period_frames / sample_rate and determines the nominal notification granularity. Buffer duration is buffer_frames / sample_rate and bounds queued/available audio. Smaller periods can reduce notification granularity but increase interrupt/callback load; a larger buffer can absorb scheduling jitter but increases buffering latency. Neither value alone guarantees end-to-end acoustic latency.
+
+**360. [Intermediate | Fundamentals] Why can a PCM stream be RUNNING while the speaker remains silent?**  
+Answer checkpoint: PCM state proves the ALSA stream state, not the complete analog path. Check DAPM widget/route activation, codec mute and mixer controls, supplies, PLL/MCLK, CPU/codec DAI format, BCLK/LRCLK, DSP route/firmware and board amplifier enable.
+
+**361. [Intermediate | Source/API] Trace the generic DMAengine PCM START-to-period-completion path.**  
+Answer checkpoint: hw_params derives DMA slave configuration from PCM format and DAI DMA data; START prepares a cyclic descriptor over runtime DMA buffer/period bytes, installs callback, submits and issues pending. The callback advances the period position and calls snd_pcm_period_elapsed(). The PCM core updates runtime state and wakes userspace. The pointer callback may query dmaengine_tx_status() and residue.
+
+**362. [Advanced | Source/API] How do physical sample width, frame bytes, BCLK and DMA bus width relate?**  
+Answer checkpoint: Frame bytes equal channels times physical storage bytes per sample. BCLK is sample_rate times TDM slot count times slot width, not necessarily channels times significant bits. DMA bus width must match the FIFO/register access contract and controller packing; S24_LE commonly uses a 32-bit container while S24_3LE is packed to 3 bytes.
+
+**363. [Advanced | Source/API] Why does ALSA need a buffer-access gate around read/write and hw_params/hw_free?**  
+Answer checkpoint: hw_params/hw_free can replace runtime buffer/channel metadata. A concurrent read/write or ioctl using the old channel count against a newly allocated layout can cause inconsistent access or out-of-bounds indexing. The gate serializes buffer users with parameter/lifetime changes; linked substreams also require consistent lock ordering.
+
+**364. [Advanced | Debugging] Playback works in S16_LE but produces noise or an XRUN in S24_LE. What is your debug sequence?**  
+Answer checkpoint: Compare significant versus physical width, interleaved frame bytes, TDM slot width/count, DAI format and masks, FIFO packing, DMA source/destination width, maxburst, alignment and residue. Capture BCLK/LRCLK/SDATA, compare PIO and DMA if supported, inspect PCM hw_params/status and determine whether the error is data packing, clocking, FIFO starvation or pointer accounting.
+
+**365. [Staff | Debugging] ASoC repeated hw_params followed by failed BE setup causes an ASRC context leak; a later close leaves a stale pointer. How do you prove and fix ownership?**  
+Answer checkpoint: Enumerate every allocation/acquisition point and every failure edge. Associate the ASRC pair/context and DMA channels with one stream owner; release an old owned context before reacquisition or make repeated configuration idempotent; ensure failed hw_params followed by hw_free only releases resources actually owned; clear pointers after release; synchronize DMA callbacks before freeing. Test repeated hw_params, every partial failure, concurrent streams, close/reopen and runtime resume under KASAN/lockdep where available.
+
+**366. [Staff | Architecture/design trade-off] Design a SoC audio path with stereo headset, eight-channel TDM amplifier, DMIC capture and DSP front-end PCMs. How do you partition the drivers and validate reliability?**  
+Answer checkpoint: Use CPU DAI drivers for I2S/TDM/PDM ports, codec drivers for codec DAIs/controls/DAPM, a machine/card driver for board wiring/clock mastership, DMAengine PCM for memory/FIFO movement and DSP/ASoC FE-BE topology for processing/routing. Specify per-link rate/slot/channel constraints, DMA channels and IOMMU mapping device, period/buffer geometry, BCLK/MCLK, interconnect bandwidth and power dependencies. Validate DAPM paths, DMA residue, period cadence, XRUN recovery, suspend/resume, repeated hw_params, firmware restart, channel mapping, concurrent streams and teardown races. Compare latency, CPU/IRQ cost, power and throughput using measurements rather than assumed values.
+
+Cross-link: [Lesson 24 — ALSA PCM and ASoC audio pipeline](lessons/00-foundations/lesson-24-alsa-pcm-asoc-dmaengine-dapm-xrun-tracing-teardown.md); [Lessons 14–18 and 20–23](README.md).
