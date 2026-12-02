@@ -938,3 +938,60 @@ The [I3C target-mode v9 series dated 2024-03-08](https://lkml.iu.edu/2403.1/0077
 ### Evidence classification
 
 These are merged mainline baseline fixes in the v7.4-rc5 sound pull, not new changes discovered after the 2026-12-02 15:16 IST checkpoint. The pull is [16a4afe366a2](https://github.com/torvalds/linux/commit/16a4afe366a22507ccb7b3302f956e6404aeb4b6), with Takashi Iwai's [maintainer pull request](https://lkml.iu.edu/2611.3/11873.html). Do not describe the proposed or historical target changes from other subsystems as part of this merged baseline.
+
+## Lesson 25 source archaeology — SoundWire enumeration, bandwidth, bank switching and PM (2026-12-02)
+
+### Pinned implementation baseline
+
+Lesson 25 inspected Linux v7.4-rc5:
+- [SoundWire summary](https://github.com/torvalds/linux/blob/v7.4-rc5/Documentation/driver-api/soundwire/summary.rst)
+- [Stream lifecycle](https://github.com/torvalds/linux/blob/v7.4-rc5/Documentation/driver-api/soundwire/stream.rst)
+- [Locking/error handling](https://github.com/torvalds/linux/blob/v7.4-rc5/Documentation/driver-api/soundwire/locking.rst) and [error_handling.rst](https://github.com/torvalds/linux/blob/v7.4-rc5/Documentation/driver-api/soundwire/error_handling.rst)
+- [bus.c](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/soundwire/bus.c), [stream.c](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/soundwire/stream.c), [generic_bandwidth_allocation.c](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/soundwire/generic_bandwidth_allocation.c), [intel.c](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/soundwire/intel.c) and [cadence_master.c](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/soundwire/cadence_master.c).
+
+### Merged mainline: Qualcomm IRQ/clock-gating ordering
+
+[Commit 6c067677](https://github.com/torvalds/linux/commit/6c067677192f054bbfa815caf04f536bb8dcdee2), included by [merge 81403a0a](https://github.com/torvalds/linux/commit/81403a0a7d70893ca5073aad48ae0c8508ac6c1a), disables the Qualcomm SoundWire controller IRQ before hclk is gated and re-enables it after the clock is restored.
+
+- **Documented fact:** the ClockStopNow broadcast completion can be signaled before the threaded IRQ has finished clearing/re-reading status. On affected x1e80100/glymur designs, hclk is also the SoundWire clock. The next clock-stop exit could show bus clash, parity or AUTO_ENUM_FAILED and leave one speaker side detached.
+- **Observed code change:** disable_irq() is ordered before clk_disable_unprepare(); enable_irq() is after clk_prepare_enable().
+- **Engineering interpretation:** interrupt completion and register-access completion are distinct lifetime/ordering events. A clock gate must not invalidate registers still touched by the threaded handler.
+- **Compatibility/backport:** the patch has a Fixes tag for runtime-PM support; check stable branch status independently before claiming a stable backport.
+- **Validation evidence:** maintainer merge message and commit record are available in the [v7.4 SoundWire fixes pull](https://lkml.iu.edu/hypermail/linux/kernel/2611.3/13224.html).
+
+### Proposed/review: multi-link bandwidth rollback
+
+[November 12 v3 series](https://lore-kernel.gnuweeb.org/lkml/20261112141905.1372770-1-yung-chuan.liao@linux.intel.com/T/) is not part of the v7.4-rc5 baseline.
+
+- **Documented fact:** the series describes bandwidth leakage when multi-link aggregation fails, lane accounting stored outside the bus-parameter snapshot, allocator selection against an already-running runtime, and re-prepare of a DEPREPARED stream being omitted from grouping.
+- **Observed proposed changes:** move lane_used_bandwidth into sdw_bus_params; pass prepare/deprepare context to compute_params; select the runtime for the stream being prepared; include the current stream on re-prepare; snapshot each link; restore software state and clear stale lane assignments on rollback; preserve curr_bank/next_bank if a bank may already have switched.
+- **Call path:** sdw_prepare_stream() -> _sdw_prepare_stream() -> compute_params() -> sdw_compute_bus_params()/lane selection -> port transport calculation -> sdw_program_params() -> do_bank_switch().
+- **Hardware impact:** a failed second-link prepare can otherwise leave the first link's software lane/bandwidth state inconsistent, causing later unrelated streams to fail admission or port computation.
+- **Compatibility/backport:** the series changes internal callback signatures and structure fields and carries Fixes/Cc stable tags. It must be applied/tested as a coherent series; do not cherry-pick only the final rollback patch.
+- **Review/test evidence:** the thread includes Reviewed-by tags and a Tested-by for 40 multi-link start/stop cycles plus pcm-test 24 pass/0 fail on one Dell Latitude 9420, but the exact aggregation-failure path was not hit. This is author/reporter test evidence, not mainline CI.
+
+### Proposed/review: asynchronous SoundWire system PM
+
+[November 27 asynchronous suspend/resume series](https://lore-kernel.gnuweeb.org/linux-sound/20261127150101.48880-1-pmenzel@molgen.mpg.de/) reports a reduction in one Intel laptop's measured resume callback span from 28.9 ms to 17.1 ms across five s2idle measurements.
+
+- **Documented fact:** manager/link and Peripheral callbacks were marked for asynchronous PM; the report includes 50 s2idle cycles with playback/capture on one Dell XPS 9315, but AMD/Qualcomm and other codec drivers were not tested.
+- **Review concern:** SoundWire control messages remain serialized by msg_lock, and BPT firmware transfers may not benefit from parallel Peripheral resume. Richard Fitzgerald's review identifies a possible cross-link SYNC arm/SYNCGO race in the Intel SHIM sequence; Pierre-Louis Bossart recommends protecting the arm-to-CONFIG_UPDATE sequence with a shared lock or otherwise proving the hardware ordering.
+- **Regression path:** an unarmed CONFIG_UPDATE may prevent an Intel link from starting during resume, leaving runtime PM disabled and codecs on that link timing out until rebind.
+- **Engineering interpretation:** asynchronous PM only improves the critical path if device dependencies, shared-register synchronization and serial bus operations are modeled correctly. Measure the full resume path and stress multiple links/Peripherals on the same link.
+
+### Proposed/review: Qualcomm frame-generator stop before clock gating
+
+[November 29 proposal](https://lkml.iu.edu/2611.3/15065.html) is based on the merged IRQ-gating fix, but addresses a different race on a reported ThinkPad T14s Gen 7 with a v3.1.0 controller and two WSA884x amplifiers.
+
+- **Documented fact:** the submitter reports the frame generator still enabled when sdw_bus_clk_stop() returned in 13 of 40 runtime suspends. The proposal adds a short delay and polls frame-generator-disabled status before hclk is gated. It reports 34/120 silent starts before and none after on that platform; a different Gen 6 controller did not reproduce the same failure.
+- **Classification:** proposed/review, not merged. The author notes multi-master mode and several controller versions were not tested.
+- **Engineering interpretation:** the earlier IRQ race fix does not prove the physical frame generator has stopped. Completion, IRQ draining and hardware quiescence are separate conditions.
+
+### Maintainer tree queue: SDCA port constraints
+
+Mark Brown [applied the SDCA port-constraint series to sound.git for-7.5](https://lkml.iu.edu/hypermail/linux/kernel/2611.1/08899.html). The change intersects SDCA Input/Output Terminal constraints with the selected SoundWire port capabilities so the DAI does not advertise configurations the port cannot carry. This is maintainer-tree queue status, not mainline v7.4-rc5 functionality; Mark's message said linux-next integration would normally follow later and could still be dropped/reverted.
+
+### Provenance and access limits
+
+The connected GitHub interface provided pinned source files, commit searches, commit messages and merge metadata; lore provided the review threads. It does not expose line-level git blame in this workflow, and direct linux-next object browsing returned HTTP 403. Therefore no local git log/blame execution or individual next-20261202 commit inspection is claimed. No proprietary hardware history is inferred.
+
