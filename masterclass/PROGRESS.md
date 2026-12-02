@@ -271,6 +271,23 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 - Upstream checkpoint 2026-12-02 14:11 IST: kernel.org lists mainline 7.4-rc5, stable 7.3.7, LTS 6.18.66/6.12.120/6.6.163/6.1.193 and linux-next next-20261201. Latest visible Linus mainline commit remains 693c2e04e3f1 (2026-12-01 16:59:52 UTC); no newer merge after the 13:18 IST checkpoint. linux-next tag confirmed, but object browse returned HTTP 403, so individual linux-next changes are unverified. SPI v7.4, rc1/rc3/rc4 fixes and DMA API changes are merged mainline baseline, not new post-checkpoint merges.
 
 
+
+
+## Lesson 23 — I3C architecture, DAA, CCCs, IBI, Hot-Join, HDR, hubs and controller/client drivers
+
+**Status:** content-complete and committed directly to main on 2026-12-02.  
+**Lesson:** [lesson-23-i3c-architecture-daa-ccc-ibi-hotjoin-hdr-controller-target-drivers.md](lessons/00-foundations/lesson-23-i3c-architecture-daa-ccc-ibi-hotjoin-hdr-controller-target-drivers.md)  
+**Lab:** [lesson-23-i3c-lab](lessons/00-foundations/lesson-23-i3c-lab/README.md)
+
+- Source baseline: Linux v7.4-rc5. Inspected drivers/i3c/master.c, include/linux/i3c/master.h, include/linux/i3c/device.h, drivers/i3c/device.c, DesignWare I3C, MIPI I3C HCI core/DMA, I3C hub core, generic/DesignWare Device Tree bindings and I3C API documentation.
+- Coverage: I2C/I3C mixed bus, PID/BCR/DCR, static/dynamic addresses, address-slot ownership, RSTDAA/SETDASA/ENTDAA, broadcast/direct CCCs, controller/client split, IBI request/enable/disable/free, Hot-Join work, HDR capability intersection, HCI DMA/rings, I3C hubs, target-mode mainline status, runtime PM, locking, error paths and teardown.
+- Interview bank: added questions 347–356 (four fundamentals, three source/API, two debugging and one senior/staff architecture/design scenario).
+- Userspace C model: GCC 14.2.0, -O2 -g -Wall -Wextra -Werror -pedantic -std=c11; 28 checks passed, six additional consecutive executions passed.
+- Sanitizers/static analysis: ASan/UBSan with leak detection passed; GCC -fanalyzer compile passed; no diagnostics.
+- Observer: shell syntax passed; runtime reported that I3C sysfs is not exposed in this container.
+- Limitations: no kernel module build/load, full v7.4-rc5 build, arm64 cross-build, KUnit/kselftest, dtc/dt-schema, physical I3C controller/target, SDA/SCL capture, DAA/CCC/IBI/Hot-Join/HDR, mixed I2C/I3C, hub, DMA/IOMMU, runtime PM or suspend/resume test was performed. The C lab is a state model, not a wire-level or controller emulator.
+- Upstream checkpoint 2026-12-02 15:16 IST: kernel.org lists mainline 7.4-rc5, stable 7.3.7, LTS 6.18.66/6.12.120/6.6.163/6.1.193, EOL 5.15.227/5.10.276 and linux-next next-20261201. Latest visible Linus mainline head remains 693c2e04e3f1 (2026-12-01 16:59:52 UTC); no new merge after the 14:11 IST checkpoint. linux-next tag confirmed, but object browse returned HTTP 403, so individual linux-next changes remain unverified. The I3C v7.4 pull and related HCI fixes are merged baseline, not new post-checkpoint merges. I3C target-mode v9 (March 2024) remains a historical proposal and its target API is absent from v7.4-rc5.
+
 ## Current next sequential lesson
 
-**Lesson 23 — I3C Architecture, CCCs, Dynamic Address Assignment, IBI, Hot-Join, HDR and Linux I3C Controller/Target Drivers.**
+**Lesson 24 — ALSA PCM and ASoC audio pipeline: PCM lifecycle, DAI links, DMAengine PCM, DAPM, clocking, XRUNs, tracing and teardown.**
