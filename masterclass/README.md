@@ -15,7 +15,7 @@ Lessons 01–24 are content-complete. The syscall and ELF labs ran on x86-64; th
 ## Start here
 1. [Complete curriculum](CURRICULUM.md)
 2. [Lesson format and engineering standards](LESSON-STANDARD.md)
-3. [Linux kernel and driver interview question bank](INTERVIEW-QUESTION-BANK.md) — 366 interview questions, continuously expanding.
+3. [Linux kernel and driver interview question bank](INTERVIEW-QUESTION-BANK.md) — 376 interview questions, continuously expanding.
 4. [Progress ledger](PROGRESS.md) — lesson completion and validation status.
 5. [Lesson 01: User/kernel boundary](lessons/00-foundations/lesson-01-user-kernel-boundary.md) — privilege, syscalls, exceptions and IRQs.
 6. [Lesson 02: Linux boot and early initialization](lessons/00-foundations/lesson-02-linux-boot-and-early-init.md) — x86/arm64 entry, initcalls, initramfs and PID 1.
@@ -131,3 +131,12 @@ The lesson covers mixed I2C/I3C buses, PID/BCR/DCR discovery, address-slot owner
 The lesson traces PCM open/hw_params/prepare/trigger/period/pointer/XRUN/close, ASoC card/DAI/component/machine-driver roles, DAI clock and TDM slot configuration, generic DMAengine cyclic PCM, residue-based pointers, DAPM graph power, DPCM/DSP routing, concurrency and safe teardown. The companion C11 userspace accounting model passed 15 checks, six additional consecutive executions, ASan/UBSan and GCC -fanalyzer. It is not a kernel driver or hardware emulator; no physical ALSA/codec/DSP/DMA/I2S/TDM/SoundWire/HDA test is claimed. See [lab README](lessons/00-foundations/lesson-24-alsa-pcm-lab/README.md), [validation log](lessons/00-foundations/lesson-24-alsa-pcm-lab/validation.log) and [PROGRESS.md](PROGRESS.md).
 
 **Next:** Lesson 25 — SoundWire architecture, bus enumeration, manager/slave drivers, stream configuration, bandwidth allocation, bank switching, interrupts and audio integration.
+
+## Latest completed lesson — Lesson 25
+
+**[SoundWire Architecture, Enumeration, Streams, Bandwidth Allocation, Bank Switching and Audio Integration](lessons/00-foundations/lesson-25-soundwire-architecture-enumeration-streams-bandwidth-bank-switching-audio.md)**
+
+The lesson traces SoundWire Manager/Master and Peripheral enumeration, 48-bit Device IDs, device-number assignment, Master/Peripheral port runtimes, stream states, frame/clock/lane allocation, inactive-bank programming, synchronized multi-link bank switching, ASoC/DSP/PDI/ALH integration, runtime PM, clock-stop/IRQ races and safe teardown. The companion C11 model passed 14 checks, six additional executions, ASan/UBSan and GCC -fanalyzer. It is a userspace state model, not a controller emulator; no physical SoundWire, codec, DSP, DMA, IOMMU or power-management hardware validation is claimed. See the [lab README](lessons/00-foundations/lesson-25-soundwire-lab/README.md), [validation log](lessons/00-foundations/lesson-25-soundwire-lab/validation.log) and [PROGRESS.md](PROGRESS.md).
+
+**Next:** Lesson 26 — HDA architecture, Intel HD Audio controller, codec verbs, CORB/RIRB, BDL, DMA, stream tags, interrupts and power management.
+
