@@ -563,7 +563,7 @@ make sanitize
 Expected final line:
 
 ```text
-SUMMARY: 28 checks, 0 failure(s)
+SUMMARY: 29 checks, 0 failure(s)
 ```
 
 The model uses a deterministic PID sort as a simplified arbitration result. It does not emulate SDA/SCL electrical behavior, real CCC framing, parity/T-bit, CRC, timing, controller registers, DMA, IOMMU, runtime PM or hardware IRQs. See the lab README and validation log for exact scope and tested environment.
