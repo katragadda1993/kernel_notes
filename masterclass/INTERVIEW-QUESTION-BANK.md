@@ -906,3 +906,38 @@ Answer checkpoint: Confirm DMA mapping uses dmaengine_get_dma_device(chan), not 
 Answer checkpoint: Define adapter/mux topology and lock hierarchy; 7/10-bit capabilities and combined-message quirks; SCL stretch/timing and timeout budget; PIO/DMA threshold and per-channel mapping device; bus-recovery ownership and multi-master assumptions; runtime-PM/reset ordering; error/retry policy; and probe-failure/remove sequence. Validate sensor init, remote link loss, repeated START, clock stretching, DMA timeout, suspend/resume and repeated bind/unbind.
 
 Cross-link: [Lesson 21 — I2C/SMBus adapter/client drivers](lessons/00-foundations/lesson-21-i2c-smbus-adapter-client-controller-dma-recovery.md); [Lessons 14–20](README.md).
+
+
+## Lesson 22 — SPI controller/peripheral, SPI-MEM, DMA and lifetime (Questions 337–346)
+
+**337. [Beginner | Fundamentals] What are the four basic SPI signals, and why is SPI commonly described as full duplex?**  
+Answer checkpoint: SCK is the controller clock, MOSI is controller-to-target data, MISO is target-to-controller data and CS selects a target. Both shift directions operate on clock edges; a protocol may ignore one direction, but the electrical shift is commonly full duplex. Unlike I2C, SPI has no universal address/ACK phase.
+
+**338. [Beginner | Fundamentals] Explain CPOL and CPHA and derive the sampling edge for all four SPI modes.**  
+Answer checkpoint: CPOL selects idle clock level; CPHA selects leading versus trailing sampling edge. Mode 0 samples rising, mode 1 falling, mode 2 falling and mode 3 rising. The leading edge is the first transition away from idle. Confirm first-bit setup relative to CS.
+
+**339. [Intermediate | Fundamentals] What is the difference between an SPI message and an SPI transfer?**  
+Answer checkpoint: A message is an atomic sequence of transfers that cannot be interleaved by another bus message. Each transfer describes one segment's buffers, byte length, speed, word size, lane width and delay/CS behavior. Multiple transfers allow command/address/data phases to retain CS continuity.
+
+**340. [Intermediate | Fundamentals] How many Linux buffer bytes represent five 4-bit SPI words? Why?**  
+Answer checkpoint: Five bytes. Linux SPI buffers store each sub-byte word in a separate byte; the controller packs those words into its FIFO/register format. A 12-bit word occupies two storage bytes. Do not conflate protocol width, storage bytes, FIFO packing and DMA length.
+
+**341. [Intermediate | Source/API] Trace spi_sync() from a peripheral driver to controller completion.**  
+Answer checkpoint: The core validates the message, takes the bus lock for synchronous operation, uses a fast path or queues the message, the controller message pump obtains runtime PM/prepares hardware and maps DMA if needed, then invokes transfer_one()/transfer_one_message. Completion updates status/actual_length, invokes the message callback/wakes the synchronous waiter and releases resources/PM according to the core lifecycle.
+
+**342. [Advanced | Source/API] What must a controller do when transfer_one() returns 1?**  
+Answer checkpoint: It has started asynchronous work. The IRQ/DMA completion path must report errors in the transfer state and call spi_finalize_current_transfer() exactly once after the hardware transfer is complete. The generic core then proceeds to the next segment and eventually finalizes the message. A custom transfer_one_message() instead owns whole-message sequencing and must finalize the message itself.
+
+**343. [Advanced | Source/API] How does spi_mem_exec_op() select a controller-native operation versus generic SPI transfers?**  
+Answer checkpoint: It validates the operation and controller/target capabilities, tries mem_ops->exec_op when present and applicable, and otherwise constructs a generic spi_message containing command, address, dummy and data transfers. adjust_op_size bounds the operation to controller/FIFO/message limits. SPI-NOR uses this abstraction to share flash protocol logic across controllers.
+
+**344. [Advanced | Debugging] A Qualcomm GENI controller times out on short 4-bit transfers but works at 8 bits. What source-level quantities do you compare?**  
+Answer checkpoint: Compare bits_per_word, spi_bpw_to_bytes(), transfer.len, protocol word count, FIFO packing vectors, FIFO words per entry, residual accounting and DMA selection. Linux stores each 4-bit word in one byte; do not count two protocol words per buffer byte. Reproduce with a known loopback target and compare PIO/DMA, then inspect the controller packing registers and CS state.
+
+**345. [Staff | Debugging] SPI DMA works with an identity-mapped channel but faults when per-channel IOMMU domains are enabled, sometimes only during failed-message cleanup. How do you debug it?**  
+Answer checkpoint: Record TX/RX channel identity and dmaengine_get_dma_device(chan); prove map and unmap use the same device, direction and scatterlist state. Inject failure after TX map but before RX map; verify only successful mappings unwind. Ensure DMA completion/termination/synchronization precedes unmap/free, inspect IOVA/stream ID and check no direct chan->device->dev assumption remains.
+
+**346. [Staff | Architecture/design trade-off] Design one SPI controller for a high-rate ADC, an audio codec control port and a boot SPI-NOR flash. How do you choose PIO/DMA, queue policy and SPI-MEM support?**  
+Answer checkpoint: Define per-target CS/mode/speed/word size and timing; keep codec register messages short and atomic; use measured FIFO/PIO/DMA thresholds for sustained ADC transfers; map full-duplex TX/RX with the correct per-channel DMA device; specify queue latency/fairness and CS continuity; implement SPI-MEM native exec_op/dirmap only where hardware supports the exact flash protocol; coordinate clock/interconnect/runtime PM; and prove timeout, DMA partial failure, flash page boundary, reset and unregister behavior. Compare latency, throughput, power and complexity with reproducible measurements.
+
+Cross-link: [Lesson 22 — SPI controller/peripheral and SPI-MEM](lessons/00-foundations/lesson-22-spi-controller-peripheral-spi-mem-dma-chip-select-modes-runtime-pm.md); [Lessons 14–21](README.md).
