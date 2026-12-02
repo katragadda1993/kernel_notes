@@ -340,7 +340,7 @@ The companion C11 state model covers address allocation, PID uniqueness/order, m
 
 The six learning paths and dedicated driver lifecycle/capstone track remain intact. I3C controller Target mode is explicitly separated from an I3C peripheral/client driver: the former is not present in the v7.4-rc5 mainline baseline.
 
-**Next sequential lesson:** **Lesson 24 — ALSA PCM and ASoC audio pipeline: PCM lifecycle, DAI links, DMAengine PCM, DAPM, clocking, XRUNs, tracing and teardown.**
+**Next sequential lesson:** Lesson 25 — SoundWire architecture, manager/slave drivers, enumeration, stream configuration, bandwidth allocation, bank switching, interrupts and audio integration.
 
 
 ## Lesson 24 completion — ALSA PCM and ASoC audio pipeline
