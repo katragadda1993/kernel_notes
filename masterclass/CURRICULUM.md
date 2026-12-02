@@ -303,3 +303,12 @@ The curriculum is a stable foundation, not a frozen syllabus. Each run must insp
 **Completed lesson:** [Lesson 19 — PCI/PCIe Architecture, Enumeration, Configuration Space, BARs, AER, Reset and Recovery](lessons/00-foundations/lesson-19-pci-pcie-architecture-enumeration-config-bars-aer-recovery.md). Covers Root Complex/Root Port/switch/endpoint topology, BDF and config space, host bridge scanning/resource assignment, BARs, address translation, MSI/MSI-X, MPS/MRRS, DMA/IOMMU/P2PDMA, AER/DPC, reset and recovery. Its read-only sysfs observer and deterministic userspace model passed the recorded checks; no physical PCIe hardware test is claimed.
 
 **Next sequential lesson:** Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM and Teardown.
+
+
+## Lesson 20 completion — USB host stack and xHCI
+
+Completed **Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM and Teardown** using Linux v7.4-rc5 source links. Topics include USB enumeration and interface matching, Chapter 9 descriptors, control/bulk/interrupt/isochronous transfers, URB lifetime and anchors, xHCI command/transfer/event rings, cycle-bit ownership, HCD DMA mapping, USB Audio packet handling, runtime PM and disconnect recovery.
+
+The lab includes a userspace URB/ring state model, a read-only USB observer and a compile-only USB interface-driver module. The recorded host/model/module validation and hardware limitations are in the lesson and lab validation log. Six learning paths and the dedicated driver lifecycle/capstone track remain unchanged.
+
+**Next sequential lesson:** Lesson 21 — I2C/SMBus Controller, Adapter and Client Drivers, Repeated-Start Transfers, Fault Handling and Runtime PM.
