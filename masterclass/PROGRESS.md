@@ -244,3 +244,23 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 ## Current next sequential lesson
 
 **Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM and Teardown.**
+
+
+## Lesson 20 — USB 3.x, xHCI, URBs, DMA rings, runtime PM and teardown
+
+**Status:** completed and committed directly to main on 2026-12-02.  
+**Lesson:** [lesson-20-usb3-xhci-urbs-endpoints-dma-rings-runtime-pm-teardown.md](lessons/00-foundations/lesson-20-usb3-xhci-urbs-endpoints-dma-rings-runtime-pm-teardown.md)  
+**Lab:** [lesson-20-usb-lab](lessons/00-foundations/lesson-20-usb-lab/README.md)
+
+- Source baseline: Linux v7.4-rc5. Inspected usbcore URB submission/cancel/giveback, hub enumeration, xHCI PCI probe/PM, xHCI run/stop, transfer enqueue/dequeue, ring allocation, event dispatch and TRB publication ordering.
+- Coverage: USB topology and descriptors, interface-driver binding, control/bulk/interrupt/isochronous transfers, URB ownership and anchors, xHCI command/transfer/event rings, Link TRBs/cycle bits, DMA/cache ownership, runtime PM, USB Audio/DSP integration, disconnect and teardown.
+- Interview bank: added questions 317–326 (four fundamentals, three source/API, two debugging and one staff-level architecture/design scenario).
+- Userspace model: GCC 14.2.0, -O2 -g -Wall -Wextra -Werror -std=c11; six tests passed and six additional consecutive executions passed.
+- Sanitizers: ASan/UBSan run passed with leak detection enabled.
+- External USB interface module: Kbuild W=1 compile, MODPOST and link passed against 6.12.107 headers. It was not loaded because the running host kernel is 6.18.64.
+- Observer: shell syntax passed and runtime observer ran; USB sysfs, debugfs usbmon and xHCI tracepoints were unavailable.
+- No physical USB transfer, xHCI hardware, USB Audio stream, disconnect fault injection, runtime PM/S4, arm64 or full v7.4-rc5 kernel build was performed.
+
+## Current next sequential lesson
+
+**Lesson 21 — I2C/SMBus Controller, Adapter and Client Drivers, Repeated-Start Transfers, Fault Handling and Runtime PM.**
