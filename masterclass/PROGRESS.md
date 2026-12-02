@@ -1,10 +1,10 @@
 # Masterclass Progress
 
-Last updated: 2026-12-02 14:11 IST
+Last updated: 2026-12-02 18:10 IST
 
 ## Overall status
 
-The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/Kbuild fundamentals, source-tree/configuration/build workflow, module runtime/logging/teardown, allocation/GFP context, object lifetime, synchronization, task/process/scheduler, virtual memory/page faults, page cache/reclaim/swap/memory pressure/OOM, page allocator/PCP/SLUB/compaction, NUMA policy, memory hotplug, CMA and device DMA constraints, DMA API address domains, coherent/streaming ownership, SG mapping, IOMMU/SWIOTLB, DMAengine provider descriptors, virt-dma, cyclic audio residue and callback/termination lifetime, platform-device enumeration, OF/ACPI matching, MMIO resource mapping, supplier deferral and safe platform-driver unbind, IRQ-domain mapping, generic flow handlers, threaded IRQs, MSI/MSI-X, affinity, interrupt tracing and synchronized IRQ teardown, plus CCF clocks, regulator/reset ownership, runtime-PM usage/autosuspend, system sleep/wakeup, genpd and device-link ordering, PCI/PCIe Root Complex and endpoint roles, BDF/configuration space, BAR/resource assignment, MSI/MSI-X, MPS/MRRS, DMA/IOMMU/P2PDMA, AER/DPC and reset/recovery, USB 3.x/xHCI/URB and DMA-ring lifetime, and I2C/SMBus adapter/client transfers, repeated START, quirks, DMA-safe buffers, timeout and bus recovery, plus SPI controller/peripheral separation, CPOL/CPHA, CS/message semantics, controller callbacks, PIO/DMA, SPI-MEM, sub-byte packing and runtime-PM/teardown. A lesson is marked content-complete only when its source walkthrough, lab, debugging exercise, exercises, knowledge check and references are present. Lab validation is reported separately from content completeness.
+The foundation lessons now cover privilege/syscall entry, boot/initramfs, C/ELF/Kbuild fundamentals, source-tree/configuration/build workflow, module runtime/logging/teardown, allocation/GFP context, object lifetime, synchronization, task/process/scheduler, virtual memory/page faults, page cache/reclaim/swap/memory pressure/OOM, page allocator/PCP/SLUB/compaction, NUMA policy, memory hotplug, CMA and device DMA constraints, DMA API address domains, coherent/streaming ownership, SG mapping, IOMMU/SWIOTLB, DMAengine provider descriptors, virt-dma, cyclic audio residue and callback/termination lifetime, platform-device enumeration, OF/ACPI matching, MMIO resource mapping, supplier deferral and safe platform-driver unbind, IRQ-domain mapping, generic flow handlers, threaded IRQs, MSI/MSI-X, affinity, interrupt tracing and synchronized IRQ teardown, plus CCF clocks, regulator/reset ownership, runtime-PM usage/autosuspend, system sleep/wakeup, genpd and device-link ordering, PCI/PCIe Root Complex and endpoint roles, BDF/configuration space, BAR/resource assignment, MSI/MSI-X, MPS/MRRS, DMA/IOMMU/P2PDMA, AER/DPC and reset/recovery, USB 3.x/xHCI/URB and DMA-ring lifetime, and I2C/SMBus adapter/client transfers, repeated START, quirks, DMA-safe buffers, timeout and bus recovery, plus SPI controller/peripheral separation, CPOL/CPHA, CS/message semantics, controller callbacks, PIO/DMA, SPI-MEM, sub-byte packing and runtime-PM/teardown, plus I3C DAA/CCC/IBI/Hot-Join/HDR and ALSA PCM/ASoC DAI links, DMAengine cyclic PCM, DAPM, DPCM/DSP routing, clocking, XRUNs and audio teardown. A lesson is marked content-complete only when its source walkthrough, lab, debugging exercise, exercises, knowledge check and references are present. Lab validation is reported separately from content completeness.
 
 ## Lesson ledger
 
@@ -291,3 +291,23 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 ## Current next sequential lesson
 
 **Lesson 24 — ALSA PCM and ASoC audio pipeline: PCM lifecycle, DAI links, DMAengine PCM, DAPM, clocking, XRUNs, tracing and teardown.**
+
+
+## Lesson 24 — ALSA PCM and ASoC audio pipeline
+
+**Status:** content-complete and committed directly to main on 2026-12-02.  
+**Lesson:** [lesson-24-alsa-pcm-asoc-dmaengine-dapm-xrun-tracing-teardown.md](lessons/00-foundations/lesson-24-alsa-pcm-asoc-dmaengine-dapm-xrun-tracing-teardown.md)  
+**Lab:** [lesson-24-alsa-pcm-lab](lessons/00-foundations/lesson-24-alsa-pcm-lab/README.md)
+
+- Source baseline: Linux v7.4-rc5. Inspected PCM native state/ioctl path, PCM buffer/period logic, PCM DMAengine helpers, ASoC PCM/DAI orchestration, DAPM, generic DMAengine PCM component, simple-card and public PCM/ASoC structures.
+- Coverage: ALSA PCM states, frames/samples/periods/buffers, hw_params/prepare/trigger/period/pointer/XRUN/stop, ASoC card/component/CPU DAI/codec DAI/machine driver, DAI format/sysclk/TDM slots, generic DMAengine cyclic descriptors, residue granularity, DAPM widgets/routes, DPCM/DSP front-end/back-end, clock calculations, runtime and teardown lifetime.
+- Interview bank: added questions 357–366 (four fundamentals, three source/API, two debugging and one senior/staff audio architecture question).
+- Userspace C model: GCC 14.2.0, -O2 -g -Wall -Wextra -Werror -std=c11; 15 checks passed, six additional consecutive runs passed.
+- Sanitizers/static analysis: ASan/UBSan with leak detection passed; GCC -fanalyzer compile passed; no diagnostic emitted.
+- Limitations: model only; no kernel module, ALSA device, physical codec/CPU DAI/DSP, DMAengine/IOMMU, I2S/TDM clock, SoundWire/HDA, audio loopback, acoustic measurement, runtime PM, KUnit/kselftest, arm64 or full v7.4-rc5 build was performed.
+- Upstream checkpoint 2026-12-02 18:10 IST: kernel.org lists mainline 7.4-rc5, stable 7.3.7, LTS 6.18.66/6.12.120/6.6.163/6.1.193, EOL 5.15.227/5.10.276 and linux-next next-20261201. Latest visible Linus mainline head remains 693c2e04e3f1 (2026-12-01 16:59:52 UTC); no new merge after the 15:16 IST checkpoint. linux-next tag confirmed but browse endpoint inaccessible (HTTP 403), so individual snapshot changes remain unverified. The sound-7.4-rc5 pull and its ALSA/ASoC fixes are merged baseline, not new post-checkpoint merges.
+- Next sequential lesson: Lesson 25 — SoundWire architecture, manager/slave drivers, enumeration, stream configuration, bandwidth allocation, bank switching, interrupts and audio integration.
+
+## Current next sequential lesson
+
+**Lesson 25 — SoundWire architecture, bus enumeration, manager/slave drivers, stream configuration, bandwidth allocation, bank switching, interrupts and audio integration.**
