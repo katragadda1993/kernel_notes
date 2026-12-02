@@ -1,0 +1,37 @@
+Lesson 21 validation record
+Date: 2026-12-02
+Environment: container-backed Linux userspace build
+Compiler: GCC 14.2.0
+
+Build:
+  make clean all
+  cc -O2 -g -Wall -Wextra -Werror -std=c11 -o i2c_model i2c_model.c
+  PASS
+
+Functional run:
+  make check
+  PASS: register read uses two messages and repeated START
+  PASS: address NACK maps to -ENXIO
+  PASS: arbitration loss maps to -EAGAIN (core may retry)
+  PASS: controller timeout maps to -ETIMEDOUT
+  PASS: short positive message count is rejected as -EIO by client helper
+  PASS: unsupported 10-bit addressing rejected before I/O
+  PASS: adapter message-count quirk enforced
+  SUMMARY: 0 failure(s)
+
+Repeatability:
+  Six additional consecutive executions completed successfully.
+  Last run: SUMMARY: 0 failure(s)
+
+Sanitizers:
+  gcc -O1 -g -Wall -Wextra -Werror -std=c11 \
+      -fsanitize=address,undefined -fno-omit-frame-pointer \
+      -o i2c_model_san i2c_model.c
+  ./i2c_model_san
+  All seven model tests passed; no ASan/UBSan diagnostic was emitted.
+
+Not performed:
+  No kernel module was built or loaded.
+  No physical I2C adapter, target, PMIC, codec, camera sensor or logic analyzer was available to this lab.
+  No SDA/SCL electrical waveform, bus recovery, clock stretching, multi-master arbitration, DMA, IOMMU, runtime PM or suspend/resume hardware test was performed.
+  No full Linux v7.4-rc5 build or arm64 cross-build was performed.
