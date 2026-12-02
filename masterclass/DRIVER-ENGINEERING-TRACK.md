@@ -590,3 +590,36 @@ A senior-level USB capstone must include:
 8. Fault-injection plan for submit failure, endpoint STALL, disconnect during probe, disconnect during completion, controller command timeout, suspend/resume and repeated bind/unbind.
 9. USB Audio variant: per-iso-packet accounting, queued URB depth, ALSA period cadence, XRUN handling and DSP/mailbox stop acknowledgement.
 10. Evidence table separating userspace model, module compile, usbmon/trace data, emulation and physical hardware results.
+
+
+## I2C adapter/client lifecycle and capstone requirements
+
+### Adapter-controller checklist
+
+- Describe controller register map, clock source/divider, pinctrl, reset, IRQ, FIFO, DMA channels, IOMMU device, bus recovery GPIO/pinctrl and runtime-PM dependency.
+- Register the adapter only after its transfer state, IRQ/completion and PM state are usable; remember client enumeration/probe can run during adapter registration.
+- Advertise only supported I2C_FUNC_* capabilities and set adapter quirks for message count/length, combined transfers and repeated START.
+- Implement exact return semantics: xfer returns completed message count or negative errno; never return zero for a successful non-empty transfer.
+- Keep timeout policy aware of transfer length, bus frequency, stretching, user override and controller-specific safety margin.
+- Ensure normal client transfer APIs are never called from hard IRQ context.
+
+### Client-peripheral checklist
+
+- Store unshifted 7-bit address from firmware; validate required adapter functionality.
+- Use one combined i2c_transfer() when target requires register write plus repeated START read.
+- Use SMBus helpers only when the peripheral's documented protocol matches SMBus semantics; bound block-read buffers.
+- Prefer regmap for conventional register maps; use ASoC/IIO/hwmon/input/PM subsystem interfaces rather than private ABI.
+- Coordinate client runtime PM, regulator/reset and IRQ lifecycle with adapter availability.
+
+### I2C DMA and teardown acceptance criteria
+
+1. Show PIO/DMA threshold and justify it with transfer size/latency measurements.
+2. Prove I2C_M_DMA_SAFE and bounce-buffer handling; map/unmap using the exact DMA device associated with the channel.
+3. Separate DMA completion from controller transaction completion (final byte, NACK, STOP and bus idle).
+4. On timeout, terminate/synchronize DMA before unmapping or freeing the message buffer.
+5. On adapter removal, stop new transfers, unregister adapter/clients, synchronize callbacks/IRQ, terminate DMA and only then release channels/MMIO/PM/clock state.
+6. Include stuck-SDA/SCL recovery with explicit controller-versus-GPIO ownership and multi-master assumptions.
+7. Include tests for NACK, arbitration loss, stretching, partial transfer, timeout, DMA mapping fault, late client-probe failure, suspend/resume and repeated bind/unbind.
+8. For GMSL camera or codec systems, correlate logic-analyzer waveforms with I2C tracepoints and target reset/power sequencing.
+
+The I2C track is part of the six-path curriculum and feeds the driver lifecycle capstone; it does not replace PCIe, USB, SPI, I3C or the audio/firmware integration tracks.
