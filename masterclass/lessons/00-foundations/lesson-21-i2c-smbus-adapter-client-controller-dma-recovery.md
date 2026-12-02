@@ -229,9 +229,9 @@ Peripheral driver
 ~~~
 
 Pinned source:
-- [i2c_transfer() and __i2c_transfer(), v7.4-rc5](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/i2c/i2c-core-base.c#L2289)
+- [i2c_transfer() and __i2c_transfer(), v7.4-rc5](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/i2c/i2c-core-base.c#L2300) and [i2c_transfer() wrapper](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/i2c/i2c-core-base.c#L2372)
 - [i2c_algorithm and adapter structures](https://github.com/torvalds/linux/blob/v7.4-rc5/include/linux/i2c.h#L530)
-- [i.MX controller transfer implementation](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/i2c/busses/i2c-imx.c#L1600)
+- [i.MX LPI2C controller implementation](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/i2c/busses/i2c-imx-lpi2c.c#L1047)
 
 ### 5.2 SMBus transfer
 
@@ -396,8 +396,8 @@ The v7.4 i.MX LPI2C driver checks message length and I2C_M_DMA_SAFE, and maps th
 
 Pinned sources:
 - [i.MX LPI2C DMA mapping change](https://github.com/torvalds/linux/commit/4906001042f89cc98f3b310254ab48a16132b17e)
-- [DMA-safe I2C message helpers](https://github.com/torvalds/linux/blob/v7.4-rc5/include/linux/i2c.h#L990)
-- [i.MX transfer/DMA selection](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/i2c/busses/i2c-imx.c#L1680)
+- [DMA-safe I2C message helpers](https://github.com/torvalds/linux/blob/v7.4-rc5/include/linux/i2c.h#L996)
+- [i.MX LPI2C transfer/DMA selection](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/i2c/busses/i2c-imx-lpi2c.c#L1047)
 
 ### 8.1 Practical SoC examples
 
@@ -415,6 +415,7 @@ Pinned sources:
 |---|---|
 | -EAGAIN | Arbitration lost; core may retry |
 | -ENXIO | Address phase did not receive ACK |
+| -EREMOTEIO | Data phase was not acknowledged on controllers that distinguish it |
 | -EREMOTEIO | Data phase was not acknowledged on controllers that distinguish it |
 | -ETIMEDOUT | Controller/transfer exceeded timeout |
 | -EBUSY | Bus remained busy beyond allowed limit |
@@ -630,6 +631,7 @@ Design camera-control I2C adapter for a SoC with DMA-capable controller, IOMMU-b
 - [SMBus helpers and emulation](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/i2c/i2c-core-smbus.c)
 - [i2c-dev userspace ioctl](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/i2c/i2c-dev.c)
 - [i.MX I2C controller](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/i2c/busses/i2c-imx.c)
+- [i.MX LPI2C DMA controller](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/i2c/busses/i2c-imx-lpi2c.c)
 - [DesignWare I2C master](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/i2c/busses/i2c-designware-master.c)
 - [I2C fault codes](https://github.com/torvalds/linux/blob/v7.4-rc5/Documentation/i2c/fault-codes.rst)
 - [I2C subsystem docs](https://github.com/torvalds/linux/blob/v7.4-rc5/Documentation/driver-api/i2c.rst)
