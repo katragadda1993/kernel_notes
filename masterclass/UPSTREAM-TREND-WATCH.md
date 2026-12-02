@@ -1412,3 +1412,15 @@ The Lesson 23 userspace model passed 29 checks, six additional executions, ASan/
 ### Next checkpoint
 
 Recheck kernel.org releases and linux-next, scan Linus merges after 693c2e04e3f1, and inspect new subsystem pull requests/review threads. Continue with Lesson 24: ALSA PCM and ASoC audio pipeline, DMAengine PCM, DAPM, clocks, XRUNs, tracing and teardown.
+
+
+### Linus mainline merge-scan confirmation
+
+The repository-scoped merge-message scan found the newest visible merge before this checkpoint was [1ec0c4729b0d](https://github.com/torvalds/linux/commit/1ec0c4729b0d5827e0f1049295333cd07d8bf968), the pmdomain v7.4-rc2 pull (2026-12-01 16:41:43 UTC). Other visible merges before the previous 14:11 IST checkpoint included:
+
+- [6f459d73d653](https://github.com/torvalds/linux/commit/6f459d73d653ad8c9dd2051be19a4b8b0c279886) — LSM copy-up credential cleanup.
+- [f3d1ce2b6ac3](https://github.com/torvalds/linux/commit/f3d1ce2b6ac3398b0fb33a58402f1ab20a95e0a9) — SELinux XFRM context bounds and audit port initialization.
+- [19cc08c1a6a6](https://github.com/torvalds/linux/commit/19cc08c1a6a650f8e54c0461ff198be6448f425d) — clock/power-domain fixes including Exynos AudioSubsystem deferred probe and Qualcomm PCIe/USB collapse voting.
+- [95c201c4d3b7](https://github.com/torvalds/linux/commit/95c201c4d3b78d2a1f273f40b13106a566de6272) — virtio/vhost lifetime and ring validation fixes.
+
+The scheduler, perf, x86 and EDAC urgent merges were also dated 2026-11-29 UTC and predate the previous checkpoint. These are **merged mainline baseline changes**, not new changes in the 14:11–15:16 IST interval. Latest visible mainline HEAD remains 693c2e04e3f1 (2026-12-01 16:59:52 UTC), after those merges and before this checkpoint. No post-checkpoint merge was found.
