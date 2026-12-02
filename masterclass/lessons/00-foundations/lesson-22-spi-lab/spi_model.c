@@ -157,7 +157,7 @@ int main(void)
     struct spi_segment message[] = {
         { .len = 1U, .cs_change = false },
         { .len = 4U, .cs_change = true },
-        { .len = 8U, .cs_change = false },
+        { .len = 8U, .cs_change = true },
     };
     size_t toggles = 0, adjusted = 0;
     bool keep_cs = false;
@@ -191,7 +191,7 @@ int main(void)
 
     ret = plan_message(message, ARRAY_SIZE(message), &keep_cs, &toggles);
     CHECK("message keeps CS across ordinary segments, toggles once, and honors final keep-CS",
-          ret == 0 && toggles == 1U && !keep_cs);
+          ret == 0 && toggles == 1U && keep_cs);
 
     ret = adjust_mem_data(5U, 4096U, 2048U, 1024U, &adjusted);
     CHECK("SPI-MEM data length is bounded by transfer and message header limits",
