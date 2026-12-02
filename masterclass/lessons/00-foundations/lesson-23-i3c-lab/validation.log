@@ -1,0 +1,28 @@
+Lesson 23 lab validation record
+Date: 2026-12-02 (Asia/Kolkata)
+Environment: container-backed Linux userspace; GCC 14.2.0; x86-64; C11
+
+Commands actually run:
+  make clean all test
+  make sanitize
+  for i in 1 2 3 4 5 6; do ./i3c_model > /tmp/i3c-run-$i.log || exit 1; done
+  gcc -std=c11 -O0 -Wall -Wextra -Werror -pedantic -fanalyzer -c i3c_model.c -o /tmp/i3c_model_analyzer.o
+  sh -n i3c_observe.sh
+  ./i3c_observe.sh
+
+Results:
+  Strict-warning GCC build: PASS
+  Deterministic C model: 28 checks, 0 failure(s)
+  Six additional consecutive executions: 6/6 PASS
+  AddressSanitizer + UndefinedBehaviorSanitizer with leak detection: PASS; no diagnostic
+  GCC -fanalyzer compile: PASS; no diagnostic
+  Observer shell syntax: PASS
+  Observer execution: I3C sysfs bus is not exposed on this system.
+
+Not performed:
+  No kernel module was built or loaded.
+  No full Linux v7.4-rc5 build, arm64 cross-build, KUnit or kselftest was run.
+  No physical I3C controller/target, bus waveform, DAA arbitration, CCC, IBI, Hot-Join, HDR-DDR, I2C coexistence, I3C hub, DMA/IOMMU, runtime PM, suspend/resume or target-mode test was performed.
+  No dtc/dt-schema validation was claimed.
+
+Interpretation: these results validate only the userspace state model, C memory safety under the selected sanitizers, and shell syntax. They do not establish Linux kernel or hardware correctness.
