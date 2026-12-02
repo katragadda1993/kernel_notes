@@ -352,3 +352,14 @@ The companion C11 model passed 15 checks, six additional executions, ASan/UBSan 
 The six learning paths and dedicated driver lifecycle/capstone track remain in place.
 
 **Next sequential lesson:** Lesson 25 — SoundWire architecture, manager/slave drivers, enumeration, stream configuration, bandwidth allocation, bank switching, interrupts and audio integration.
+
+## Lesson 25 completion — SoundWire architecture and stream engineering
+
+Completed [Lesson 25 — SoundWire Architecture, Enumeration, Streams, Bandwidth Allocation, Bank Switching and Audio Integration](lessons/00-foundations/lesson-25-soundwire-architecture-enumeration-streams-bandwidth-bank-switching-audio.md) against Linux v7.4-rc5. Coverage includes Manager/Master/Peripheral/Slave roles, 48-bit DEVID enumeration, device-number assignment, Master/Peripheral port runtimes, stream state transitions, generic bandwidth allocation, frame shape and lanes, inactive-bank programming, synchronized multi-link BankSwitch, ASoC/DSP/PDI/ALH integration, lock ordering, clock-stop/IRQ races and teardown.
+
+The companion C11 model passed 14 checks, six additional consecutive executions, ASan/UBSan with leak detection and GCC -fanalyzer. It validates selected bandwidth/lane/rollback/bank-state invariants only. No kernel module, full kernel build, KUnit/kselftest, physical SoundWire, DSP, DMA, IOMMU, clock-stop or runtime-PM hardware test is claimed. See the [lab README](lessons/00-foundations/lesson-25-soundwire-lab/README.md) and [validation log](lessons/00-foundations/lesson-25-soundwire-lab/validation.log).
+
+The six learning paths and dedicated driver lifecycle/capstone track remain intact. The next audio bus/controller topic is HDA.
+
+**Next sequential lesson:** Lesson 26 — HDA architecture, Intel HD Audio controller, codec verbs, CORB/RIRB, BDL, DMA, stream tags, interrupts and power management.
+
