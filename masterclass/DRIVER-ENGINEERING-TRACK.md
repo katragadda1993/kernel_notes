@@ -623,3 +623,55 @@ A senior-level USB capstone must include:
 8. For GMSL camera or codec systems, correlate logic-analyzer waveforms with I2C tracepoints and target reset/power sequencing.
 
 The I2C track is part of the six-path curriculum and feeds the driver lifecycle capstone; it does not replace PCIe, USB, SPI, I3C or the audio/firmware integration tracks.
+
+
+## SPI controller/peripheral lifecycle and capstone requirements (Lesson 22)
+
+### Controller/provider probe
+
+- Allocate the controller with the managed/non-managed SPI controller API appropriate to the driver lifetime; set controller data and document every private resource.
+- Describe CS count and polarity, mode_bits, bits_per_word_mask, speed/transfer/message limits, lane/DTR/DQS capability and native SPI-MEM operations only when the hardware supports them.
+- Acquire MMIO, IRQ, clocks, resets, regulators, pinctrl, power-domain/interconnect dependencies and optional TX/RX DMA channels before publishing the controller.
+- Register the controller only after hardware is initialized and its error paths can safely unwind.
+
+### Peripheral/client contract
+
+- Use firmware child nodes with the correct compatible, CS index, maximum SCK, CPOL/CPHA, lane widths and CS GPIO/timing properties.
+- Validate spi_setup() and reject unsupported modes/word sizes rather than silently changing target protocol behavior.
+- Use spi_sync()/spi_async() and one atomic spi_message for CS-contiguous command/address/data phases. Async messages, transfers, buffers and callback context must outlive completion.
+- Prefer the correct kernel subsystem (MTD/SPI-NOR, IIO, hwmon, input, DRM, ASoC) rather than exposing a private spidev ABI for a production device.
+
+### Transfer and DMA ownership
+
+- Define the PIO/DMA threshold from FIFO depth, controller setup overhead and measured transfer sizes; record the benchmark method.
+- For full duplex, specify TX/RX channel pairing, descriptor order, peripheral config, callback context, residue/error handling and which event means the bus is truly idle.
+- Map TX as DMA_TO_DEVICE and RX as DMA_FROM_DEVICE; use dmaengine_get_dma_device(chan) for channel-specific mapping and the same device/direction for unmap.
+- On partial TX/RX map or descriptor failure, unwind only acquired mappings/descriptors. Do not leave stale mapped flags.
+- Terminate and synchronize DMA before unmapping/freeing buffers or allowing the next message to reuse controller state.
+- Distinguish transfer byte length, bytes per word, protocol word count, FIFO packing count, DMA burst width and descriptor length.
+
+### SPI-MEM/flash acceptance
+
+- Document command/address/dummy/data phases, bus widths, SDR/DTR, DQS, address width, maximum operation size and page/erase boundaries.
+- Implement native mem_ops only for supported operations; ensure generic message fallback remains correct for unsupported operations.
+- Validate SFDP-derived read/program/erase protocols, operation-size adjustment, CS continuity, DMA mapping, status polling and power-failure behavior.
+
+### Runtime PM, remove and recovery
+
+- Draw PM get/put ownership for queue-idle, preparation failure, mapping failure, transfer timeout and normal completion. Prove no usage-count underflow or leaked reference.
+- Keep clocks/reset/interconnect/PM-domain access available while children unregister and may issue shutdown commands.
+- Stop new messages, drain queued/in-flight work, terminate/synchronize DMA, synchronize IRQ/work/callbacks, unregister controller/children, then release clocks/resets/IRQs/MMIO in hardware-safe order.
+- On timeout/reset, restore CS inactive, clear FIFO/IRQ state, reinitialize controller and report one message completion exactly once.
+
+### SPI capstone acceptance criteria
+
+1. Show logic-analyzer evidence for all required modes, bit order, CS setup/hold and command/read continuity on a documented target.
+2. Validate 4-bit and 12-bit word storage/packing separately from FIFO width; include final partial-word handling.
+3. Compare PIO and DMA across transfer sizes; justify the threshold using throughput, latency and CPU cost.
+4. Exercise full-duplex ADC capture with independent TX/RX DMA channels and per-channel IOMMU mapping.
+5. Exercise SPI-NOR native SPI-MEM and generic fallback, including page boundary, erase boundary, dummy cycles and maximum operation size.
+6. Inject DMA map/descriptor failure, timeout, FIFO overflow and controller reset; prove exact unwind and one completion.
+7. Test runtime suspend/resume, active-message protection, late client-probe failure, concurrent client unbind and controller removal.
+8. For audio SoCs, keep codec register control (SPI) separate from sample transport (I2S/TDM/SoundWire); include DSP firmware and power sequencing where applicable.
+
+The SPI capstone is part of the six learning paths and dedicated driver lifecycle track; it does not replace I3C, USB, I2C, PCIe, audio, firmware IPC or the SoC integration exercises.
