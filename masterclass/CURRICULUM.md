@@ -341,3 +341,14 @@ The companion C11 state model covers address allocation, PID uniqueness/order, m
 The six learning paths and dedicated driver lifecycle/capstone track remain intact. I3C controller Target mode is explicitly separated from an I3C peripheral/client driver: the former is not present in the v7.4-rc5 mainline baseline.
 
 **Next sequential lesson:** **Lesson 24 — ALSA PCM and ASoC audio pipeline: PCM lifecycle, DAI links, DMAengine PCM, DAPM, clocking, XRUNs, tracing and teardown.**
+
+
+## Lesson 24 completion — ALSA PCM and ASoC audio pipeline
+
+Completed [Lesson 24 — ALSA PCM and ASoC Audio Pipeline](lessons/00-foundations/lesson-24-alsa-pcm-asoc-dmaengine-dapm-xrun-tracing-teardown.md) against Linux v7.4-rc5 source. Coverage includes PCM state and userspace path, frames/periods/buffer geometry, DAI links, CPU/codec DAIs, machine/card registration, DMAengine cyclic descriptors, period callbacks, residue-based pointers, DAPM, DPCM/DSP routing, BCLK/TDM slot calculations, XRUNs, tracing, lock ordering, repeated hw_params and teardown.
+
+The companion C11 model passed 15 checks, six additional executions, ASan/UBSan and GCC -fanalyzer. It validates arithmetic and selected ring/state accounting only. No ALSA kernel module, physical audio, codec, DSP, DMA, I2S/TDM, SoundWire/HDA, runtime PM, KUnit or full kernel build is claimed.
+
+The six learning paths and dedicated driver lifecycle/capstone track remain in place.
+
+**Next sequential lesson:** Lesson 25 — SoundWire architecture, manager/slave drivers, enumeration, stream configuration, bandwidth allocation, bank switching, interrupts and audio integration.
