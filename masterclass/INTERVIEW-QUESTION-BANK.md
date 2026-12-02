@@ -871,3 +871,38 @@ Answer checkpoint: Inspect each isochronous packet status/actual_length, URB que
 Answer checkpoint: Derive packet size/interval from the active endpoint descriptor and sample format; queue enough URBs to cover scheduling and completion jitter without adding excessive latency. Keep per-packet accounting separate from ALSA period accounting. The USB interface driver owns URB/context lifetime, HCD owns xHCI rings, DMA API owns mapping/coherency, and DSP firmware owns only buffers explicitly shared/handshaken. Stop new submissions, stop/ack firmware DMA, drain URBs/callbacks, synchronize deferred work, then free buffers and release PM/clock/PHY references. Validate disconnect, suspend/resume, XRUN, endpoint halt and repeated bind/unbind.
 
 Cross-link: [Lesson 20 — USB 3.x, xHCI and URB lifecycle](lessons/00-foundations/lesson-20-usb3-xhci-urbs-endpoints-dma-rings-runtime-pm-teardown.md); [Lessons 14–19](README.md).
+
+
+## I2C/SMBus adapter and client drivers (Lessons 21)
+
+**327. [Beginner | Fundamentals] Why are SDA and SCL open-drain, and what determines their rise time?**  
+Answer checkpoint: Devices pull low or release the line; pull-ups create the high level. Pull-up resistance and total bus capacitance determine rise time. Check sink-current limits, voltage domains, level shifting and timing before changing pull-ups.
+
+**328. [Beginner | Fundamentals] What is the difference between STOP and repeated START, and why does a register read commonly need a repeated START?**  
+Answer checkpoint: STOP releases the bus; repeated START begins another address phase without releasing it. A register-index write followed by a read is commonly one combined transfer so the target retains its internal register pointer and other masters do not interleave between calls.
+
+**329. [Beginner | Fundamentals] Why does Linux store a 7-bit I2C address such as 0x1a rather than the on-wire bytes 0x34/0x35?**  
+Answer checkpoint: The R/W bit is transferred separately as the eighth bit after the seven address bits. Linux APIs and Device Tree use the unshifted 7-bit address; 0x34/0x35 are the write/read address bytes on the wire.
+
+**330. [Intermediate | Fundamentals] Explain the difference between an I2C adapter driver and an I2C client driver.**  
+Answer checkpoint: Adapter driver controls the controller, registers struct i2c_adapter and implements algorithm/capability/quirks. Client driver binds to a peripheral struct i2c_client and uses raw I2C/SMBus/regmap APIs. DT/ACPI enumerates both controller and child peripheral; a mux may create child adapters.
+
+**331. [Intermediate | Source/API] What does i2c_transfer() return, and how must a client handle a positive short count?**  
+Answer checkpoint: Negative errno indicates failure; non-negative return is the number of messages completed. For a two-message combined read, success requires exactly 2. A positive 1 is incomplete and should be converted to an appropriate error such as -EIO by the client helper.
+
+**332. [Advanced | Source/API] Why must an adapter's functionality mask and i2c_adapter_quirks match the actual controller?**  
+Answer checkpoint: The core uses I2C_FUNC_* to decide which protocol calls are legal and quirks to reject unsupported message counts, lengths, combined transfers or repeated-START patterns. Over-advertising causes unsupported operations to reach hardware; under-advertising blocks valid clients. Never silently rewrite a transaction.
+
+**333. [Advanced | Source/API] Trace an SMBus byte-data read when the adapter has no native SMBus callback.**  
+Answer checkpoint: i2c_smbus_read_byte_data() enters SMBus core, which validates and locks the adapter, then emulates the defined SMBus protocol using I2C messages and the adapter xfer callback. Native smbus_xfer is used when provided. Return convention differs from i2c_transfer(): SMBus helper returns value/zero/negative errno according to operation.
+
+**334. [Advanced | Debugging] A codec at 7-bit address 0x1a returns -ENXIO even though a logic analyzer shows activity. What do you inspect?**  
+Answer checkpoint: Verify the actual address byte and ACK phase, do not shift the DT reg value; inspect target rails/reset, pinmux, pull-up rail, level shifter, adapter/segment/mux selection, SCL timing and clock/power state. Distinguish address NACK from data NACK and do not infer a target ACK from START alone.
+
+**335. [Staff | Debugging] An I2C adapter uses DMAengine and a per-channel IOMMU domain. Reads intermittently fault during unbind. How do you isolate it?**  
+Answer checkpoint: Confirm DMA mapping uses dmaengine_get_dma_device(chan), not the provider device by assumption. Check I2C_M_DMA_SAFE/bounce buffer ownership, map/unmap device and direction, DMA termination/synchronization, controller STOP completion, callback lifetime, channel release after adapter/client removal, and IOMMU fault IOVA/stream ID. Inject timeout after DMA start and late probe failure; prove no unmap/free occurs before DMA is idle.
+
+**336. [Staff | Architecture/design trade-off] Design a camera-control I2C adapter for a SoC with a DMA-capable controller, IOMMU-backed DMAengine channels, an I2C mux and GMSL remote sensors. What must the architecture specify?**  
+Answer checkpoint: Define adapter/mux topology and lock hierarchy; 7/10-bit capabilities and combined-message quirks; SCL stretch/timing and timeout budget; PIO/DMA threshold and per-channel mapping device; bus-recovery ownership and multi-master assumptions; runtime-PM/reset ordering; error/retry policy; and probe-failure/remove sequence. Validate sensor init, remote link loss, repeated START, clock stretching, DMA timeout, suspend/resume and repeated bind/unbind.
+
+Cross-link: [Lesson 21 — I2C/SMBus adapter/client drivers](lessons/00-foundations/lesson-21-i2c-smbus-adapter-client-controller-dma-recovery.md); [Lessons 14–20](README.md).
