@@ -290,7 +290,7 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 
 ## Current next sequential lesson
 
-**Lesson 24 — ALSA PCM and ASoC audio pipeline: PCM lifecycle, DAI links, DMAengine PCM, DAPM, clocking, XRUNs, tracing and teardown.**
+**Lesson 25 — SoundWire architecture, bus enumeration, manager/slave drivers, stream configuration, bandwidth allocation, bank switching, interrupts and audio integration.**
 
 
 ## Lesson 24 — ALSA PCM and ASoC audio pipeline
