@@ -13,7 +13,7 @@ You should be able to distinguish controller/adapter and peripheral/client drive
 
 I2C is a two-wire, open-drain serial bus for inter-IC control. SDA carries data and SCL carries clock. Multiple devices share the wires, reducing pin count and board routing. Pull-ups establish the high level; devices actively pull a line low.
 
-The NXP UM10204 specification records the original I2C specification release in **1982**. Later revisions added faster modes and clarified electrical/timing requirements. Reference: [NXP UM10204, I2C-bus specification and user manual](https://community.nxp.com/pwmxy87654/attachments/pwmxy87654/other/19118/1/UM10204.pdf).
+The NXP UM10204 specification records the original I2C specification release in **1982**. Later revisions added faster modes and clarified electrical/timing requirements. Reference: [NXP UM10204, I2C-bus specification and user manual](https://www.nxp.com/docs/en/user-guide/UM10204.pdf).
 
 Linux separates two responsibilities:
 
@@ -67,6 +67,7 @@ A target may hold SCL low while completing internal work. The controller must ho
 | Fast-mode | 400 kbit/s |
 | Fast-mode Plus | 1 Mbit/s |
 | High-speed mode | 3.4 Mbit/s |
+| Ultra Fast-mode | 5 Mbit/s (unidirectional) |
 
 A declared bus frequency is not proof that timing is met. Controller clock source, divider rounding, SCL high/low counts, SDA hold, rise/fall time, filters, pull-ups and stretching all matter.
 
