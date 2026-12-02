@@ -483,7 +483,7 @@ A second endpoint-state check prevents an URB from being added to the ready list
 - [ASoC overview](https://docs.kernel.org/sound/soc/overview.html)
 - [ASoC DAPM documentation](https://docs.kernel.org/sound/soc/dapm.html)
 - [DMAengine API](https://docs.kernel.org/driver-api/dmaengine/client.html)
-- [ALSA project utilities](https://www.alsa-project.org/wiki/ ALSA_Utilities) 
+- [ALSA project utilities](https://www.alsa-project.org/wiki/ALSA_Utilities) 
 - [Kernel sound mailing list](https://lore.kernel.org/linux-sound/)
 
 ## 15. Lab
