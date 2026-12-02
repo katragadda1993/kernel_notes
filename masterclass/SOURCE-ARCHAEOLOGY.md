@@ -815,3 +815,53 @@ The USB/Thunderbolt pull message, selected merged commit messages/diffs, v7.4-rc
 - **Maintainer/commit evidence:** v7.4 I2C pull descriptions, commit messages/diffs and the cited mailing-list reviews.
 - **Engineering interpretation:** a successful client probe or one ACK does not prove repeated-START, stretch, recovery, DMA ownership or remove correctness.
 - **Limitation:** connected GitHub actions did not expose line-level git blame. Commit history, merge messages, source and review threads were used; no proprietary controller history is inferred.
+
+
+## SPI source archaeology case studies (Lesson 22)
+
+### SPI public DMAengine API and per-channel IOMMU mapping
+
+- **Commits:** [public DMAengine wrapper 2d57d6fd](https://github.com/torvalds/linux/commit/2d57d6fd1f569d350ab8c7fcae05dd455d9ae535), [SPI mapping-device conversion 853de617](https://github.com/torvalds/linux/commit/853de617c4a6), [SPI core mapping selection cb5a159](https://github.com/torvalds/linux/commit/cb5a15943d7d9c78cc5bef86ee080010c1029c70).
+- **Documented rationale:** DMA consumers should call public wrappers rather than provider-private device ops. A DMA channel may have a per-channel IOMMU DMA device; chan->device->dev is not necessarily the mapping device.
+- **Observed code:** v7.4-rc5 SPI core chooses dmaengine_get_dma_device(chan) for TX/RX channels, records both devices before attempting mapping, and unwinds successful maps with the same devices. SPI-MEM has matching controller-side map/unmap helpers.
+- **Engineering interpretation:** DMA channel identity is part of the mapping contract. A correct IOVA is tied to the correct channel/device/domain, not just to the provider IP block.
+- **Validation:** TX-only, RX-only, full-duplex, chan_dma_dev enabled, partial TX/RX mapping failure, map/unmap counts and IOMMU fault injection.
+
+### Runtime-PM error accounting
+
+- **Merge:** [SPI v7.4-rc3 fixes fdcd45bc](https://github.com/torvalds/linux/commit/fdcd45bc9cfee488b92efc4b7f43d6865ec82770); core fix [bb5caf7a](https://github.com/torvalds/linux/commit/bb5caf7a2e0b2dae8e8905d32fc376703eabcfc4).
+- **Documented rationale:** the maintainer pull says transfer failure could cause a runtime-PM usage-count imbalance observed on actual systems.
+- **Observed code:** the SPI message pump obtains PM before preparing hardware/message and has multiple failure exits. The fix makes the queue/caller own the matching put rather than double-decrementing on one error path.
+- **Engineering interpretation:** PM accounting must be reviewed across the whole message state machine, not locally in one controller callback.
+- **Validation:** inject failure at PM-get, prepare-transfer, prepare-message, DMA-map and transfer completion; assert usage count and clock state return to baseline.
+
+### Qualcomm GENI sub-byte transfer packing
+
+- **Commit:** [5bb070e3f968](https://github.com/torvalds/linux/commit/5bb070e3f968b58901b5899b6a8970042ecf2882); merged by [SPI rc4 pull 946d9ed1](https://github.com/torvalds/linux/commit/946d9ed1aa021d572467a1cdcdc2991f89b788a1).
+- **Documented rationale:** the commit records an IQ-9075 EVK four-bit loopback timeout reproduced with spidev_test. The driver counted two 4-bit protocol words per byte although Linux SPI buffer storage uses one byte per sub-byte word.
+- **Observed code:** packing-vector count, FIFO accounting, DMA selection and transfer length are derived from byte-sized storage slots for sub-byte words; the last RX word's padding and leftover FIFO entries are handled.
+- **Engineering interpretation:** protocol bits, memory bytes, FIFO packing and DMA length are four separate units and must be converted explicitly.
+- **Validation:** 4/5/7-bit words, odd/even transfer lengths, PIO/DMA, FIFO tail, loopback and CS waveform.
+
+### Cadence QSPI completion/start race and SPI v7.4 performance
+
+- **Fix:** [Cadence QSPI DMA completion/start race](https://github.com/torvalds/linux/commit/059518f775baecc9803fc97787bd0b17558f8047), included in [SPI rc1 merge c1c70a8431be](https://github.com/torvalds/linux/commit/c1c70a8431be6df4ada55ed4930ea9bac9baab48).
+- **Documented rationale:** the maintainer pull describes the need to avoid a new transfer racing the completion of the prior DMA operation.
+- **Observed code/history:** the rc1 fixes also address zero-length SG entries on 64-KiB-page systems and descriptor-ring exhaustion; the v7.4 main pull records interrupt-efficiency work in DesignWare and Tegra210 QSPI.
+- **Engineering interpretation:** performance changes in queue/IRQ handling must preserve descriptor completion and CS/message order.
+- **Validation:** stress back-to-back transfers, inject delayed DMA completion, ring wrap/exhaustion, test 64-KiB pages and compare throughput/latency with waveform captures.
+
+### Controller deregistration and resource lifetime
+
+- **Review history:** [Johan Hovold's SPI controller deregistration series](https://lkml.iu.edu/hypermail/linux/kernel/2604.1/02833.html).
+- **Documented rationale:** clocks, DMA and IRQs must not be disabled while the controller and its child devices are still registered; children may need to perform I/O during remove/shutdown.
+- **Engineering interpretation:** devres simplifies release ownership but does not automatically make the order of child unregister, queue drain, DMA termination and clock-off safe.
+- **Validation:** repeated bind/unbind, child shutdown command, active async message, timeout during remove and late probe failure.
+
+### Evidence classification and limits
+
+- **Documented fact:** Linux v7.4-rc5 SPI API/docs define message atomicity, controller/client roles and SPI-MEM.
+- **Observed code:** drivers/spi/spi.c handles message CS/delay sequencing and DMA mapping; drivers/spi/spi-mem.c attempts native mem_ops then generic-message fallback.
+- **Maintainer evidence:** v7.4 SPI pull, rc1/rc3/rc4 fixes and review threads above.
+- **Engineering interpretation:** one successful spi_sync() does not prove target electrical timing, application-level status, DMA coherency or safe controller teardown.
+- **Limitations:** line-level git blame was not exposed by the connected GitHub action. Commit diffs, merge messages, source at v7.4-rc5 and review discussions were inspected; no proprietary controller history is inferred.
