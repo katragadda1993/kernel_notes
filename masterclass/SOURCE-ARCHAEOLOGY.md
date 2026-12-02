@@ -775,3 +775,43 @@ Source baseline for this lesson: Linux v7.4-rc5. The selected changes below are 
 ### Provenance and validation limits
 
 The USB/Thunderbolt pull message, selected merged commit messages/diffs, v7.4-rc5 usbcore/HCD/hub/xHCI source and the xHCI timeout review thread were inspected. The connected GitHub actions did not expose line-level git blame, so this archaeology uses merge messages, source and diffs. Lesson 20's local model and compile-only module do not validate a physical USB controller, usbmon path, USB Audio stream, runtime PM or S4.
+
+
+## I2C source archaeology case studies (Lesson 21)
+
+### Dynamic transfer timeout: core helper and Qualcomm GENI use
+
+- **Commits:** [core helper 6d49edd9](https://github.com/torvalds/linux/commit/6d49edd9a348b2d6549dac420152d30aeb970953), [GENI integration 02d9f7b8](https://github.com/torvalds/linux/commit/02d9f7b8324d3a09b01c9a4c0ab0e6846e6691dc).
+- **Documented/commit evidence:** transfer time depends on message bytes and bus frequency; the controller adds a safety factor and minimum floor for stretching/faulty targets.
+- **Observed code:** the helper updates adapter timeout when CONFIG_I2C_DYNAMIC_TIMEOUT is enabled; GENI calls it for FIFO, SE-DMA and GPI paths.
+- **Engineering interpretation:** a timeout is part of the hardware/protocol contract, not merely a global constant. User-configured timeout and config-disabled behavior must be preserved.
+- **Validation:** test short/long transfers, low bus frequency, stretching, arbitration retry, zero frequency and stuck-SCL injection.
+
+### Per-channel DMA mapping device: i.MX LPI2C
+
+- **Commit:** [4906001042f8](https://github.com/torvalds/linux/commit/4906001042f89cc98f3b310254ab48a16132b17e).
+- **Observed code change:** map/unmap uses dmaengine_get_dma_device(chan), preserving a per-channel DMA/IOMMU device rather than assuming the provider's device is the mapping device.
+- **Engineering interpretation:** channel identity, IOMMU domain and DMA mapping lifetime are one contract. A mapping through the wrong device can produce an IOVA that the channel cannot translate.
+- **Validation:** inspect stream ID/domain, map/unmap pairing, IOMMU on/off, RX/TX, transfer timeout and channel teardown.
+
+### Clock stretching: Qualcomm CCI and GMSL remote camera path
+
+- **Commit:** [0265dfc5d2a8](https://github.com/torvalds/linux/commit/0265dfc5d2a8de303561ced996c46b38f95cb4ef).
+- **Documented rationale:** a serializer/deserializer can ACK locally and hold SCL while a remote sensor transaction completes.
+- **Observed code:** CCI enables clock stretching for the documented controller path.
+- **Engineering interpretation:** remote-bridge latency is visible at the I2C electrical interface. A controller's timing/timeout must reflect actual topology.
+- **Validation:** correlate controller trace and logic analyzer at both local and remote sides; test reads/writes, link loss and timeout recovery.
+
+### Proposed resource-lifetime reviews
+
+- **Rockchip polling shutdown:** [review thread](https://lore-kernel.gnuweeb.org/linux-i2c/20261127-rk3x-atomic-transfer-fix-v1-1-076c94c07241%40collabora.com/). Proposed disable_irq_nosync() avoids waiting for another CPU in a shutdown polling path. Reviewed-by is visible, but this is not merged. Do not reuse in ordinary remove without synchronizing in-flight handlers.
+- **R-Car DMA cleanup:** [review thread](https://lore-kernel.gnuweeb.org/linux-i2c/rc-b1-20261110-vc-182-eee62ef398fd%40gmail.com/). Late adapter-registration failure can expose lazy DMA-channel lifetime, but the reviewer questions whether the described pre-Gen3 case supports DMA. Keep the scenario unresolved pending hardware/DT evidence.
+- **IMG-SCB runtime-PM cleanup:** [proposal](https://lore-kernel.gnuweeb.org/linux-i2c/20261126140522.3991135-1-congnt264%40gmail.com/). Proposal addresses a clock left enabled if adapter registration fails after autosuspend reference release. Not merged in the inspected baseline.
+
+### Evidence classification
+
+- **Documented fact:** NXP UM10204 electrical/timing rules and Linux v7.4-rc5 I2C documentation.
+- **Observed code:** v7.4-rc5 i2c-core transfer lock/quirk/suspend/retry path, SMBus native-or-emulated dispatch and controller callbacks.
+- **Maintainer/commit evidence:** v7.4 I2C pull descriptions, commit messages/diffs and the cited mailing-list reviews.
+- **Engineering interpretation:** a successful client probe or one ACK does not prove repeated-START, stretch, recovery, DMA ownership or remove correctness.
+- **Limitation:** connected GitHub actions did not expose line-level git blame. Commit history, merge messages, source and review threads were used; no proprietary controller history is inferred.
