@@ -331,3 +331,19 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 
 **Lesson 26 — HDA architecture, Intel HD Audio controller, codec verbs, CORB/RIRB, BDL, DMA, stream tags, interrupts and power management.**
 
+
+
+## Lesson 26 — Intel HDA controller, codec verbs, CORB/RIRB, BDL, DMA and power
+
+**Status:** content-complete; lesson and companion lab committed directly to main on 2026-12-03.  
+**Lesson:** [lesson-26-hda-architecture-controller-codec-verbs-corb-rirb-bdl-dma.md](lessons/00-foundations/lesson-26-hda-architecture-controller-codec-verbs-corb-rirb-bdl-dma.md)  
+**Lab:** [lesson-26-hda-lab](lessons/00-foundations/lesson-26-hda-lab/README.md)
+
+- Source baseline: Linux v7.4-rc5. Pinned source walkthrough covers include/sound/hdaudio.h, sound/hda/hdac_bus.c, hdac_controller.c, hdac_stream.c and sound/pci/hda/hda_intel.c.
+- Coverage: HDA link/controller/codec topology, CAD/NID, codec verbs, CORB/RIRB, solicited and unsolicited responses, stream descriptors/tags, SDnFMT, BDL, DMA address/alignment/ownership, LPIB/position, ALSA PCM, XRUNs, runtime PM, context loss and safe teardown.
+- Interview bank: added questions 377–386 (four fundamentals, three source/API, two debugging and one staff-level architecture question).
+- Userspace C model: GCC 14.2.0; strict C11 build with -Wall -Wextra -Werror -pedantic passed. Seven named PASS checks and summary of eight checks; ASan/UBSan with leak detection passed.
+- Limitations: model only. No HDA kernel module/Kbuild, full kernel build, PCI HDA controller, codec, CORB/RIRB hardware, BDL DMA, IRQ, ALSA PCM, DSP, physical audio, runtime PM, suspend/resume, arm64 or board test.
+- Upstream checkpoint 2026-12-03 10:13 IST: kernel.org search/index reports mainline 7.4-rc5 (2026-11-29), stable 7.3.7 (2026-11-30), LTS 6.18.66 and 6.12.120 (2026-11-30); older LTS versions remain listed in the release index. Repository's last confirmed linux-next tag is next-20261202; kernel.org's accessible page/index is lagging and the next tree browse endpoint returned HTTP 403, so no newer snapshot contents are claimed. GitHub repository-scoped mainline commit search found new merges after prior head 693c2e04e3f1, including vhost d06ce6f1, UML fixes 0810bd27, MMC fixes 0df89587, media fixes 3f963696, keys fixes 305f5f74 and DRM RCU fix a4e3ddc. These are merged mainline development commits, not a claim that 7.4-rc6 is a published release. No new HDA-specific merge was identified in the inspected latest commit window.
+- Source archaeology: pinned v7.4-rc5 source files and merge/commit messages reviewed. GitHub connector exposes repository commit search and file fetch but not local git blame; no line-level git blame run is claimed.
+- Next sequential lesson: Lesson 27 — DSP firmware and IPC: remoteproc, RPMsg, mailbox, shared memory, SCMI and audio offload lifecycle.
