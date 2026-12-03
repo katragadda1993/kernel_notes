@@ -762,3 +762,13 @@ Senior capstone: demonstrate that a codec unsolicited-response worker and PCM cl
 11. **Validation:** firmware version/resource-table audit, malformed messages, ring exhaustion, delayed/lost/duplicate responses, DSP reset during DMA, IOMMU fault, repeated boot/shutdown, suspend/resume, concurrent PCM streams and physical clock/data capture where available.
 
 Senior capstone: construct a lock/lifetime graph proving that PCM close, RPMsg RX, DSP crash notification and remoteproc remove cannot deadlock or use freed state. Demonstrate epoch-based stale-response rejection and exact rollback after each partial acquisition.
+
+
+## Lesson 28 integration — network-device lifecycle capstone
+- Define netdev private-state ownership, registration publication and ndo_open partial-init flags.
+- TX: SKB ownership on OK/BUSY, head/fragment DMA mapping, partial-failure unwind, descriptor barriers, completion and BQL.
+- RX: buffer refill, descriptor ownership, NAPI budget, XDP action, GRO handoff and replenishment.
+- PHY/PCS/phylink: interface mode, link transitions, reset/clock dependencies and MDIO management.
+- Recovery: stop submissions, mask/synchronize IRQ, drain NAPI/work/timers, prove DMA idle, unmap/reclaim rings, then release netdev.
+- Validation: queue exhaustion, mapping failure, IOMMU fault, RX burst, link flap, suspend/resume, AER/reset, XDP redirect and unbind under traffic.
+- Evidence gate: userspace model does not substitute for physical DMA/NAPI/PHY/XDP testing.
