@@ -1,6 +1,6 @@
 # Lesson 26 HDA lab
 
-A C11 userspace model for selected HDA ownership invariants. It models bounded CORB/RIRB producer-consumer rings and simplified BDL address/length checks. It is not an HDA controller emulator and does not access PCI/MMIO/DMA hardware.
+A C11 userspace model for selected HDA ownership invariants. It models bounded CORB/RIRB producer-consumer rings and simplified BDL table-base alignment plus buffer address/length range checks. It is not an HDA controller emulator and does not access PCI/MMIO/DMA hardware.
 
 ## Build and run
 
