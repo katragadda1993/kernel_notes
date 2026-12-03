@@ -379,3 +379,21 @@ The companion C11 model passed eight ring/BDL checks with GCC 14.2.0 strict warn
 Completed [Lesson 27 — DSP Firmware and IPC: remoteproc, RPMsg, Mailbox, Shared Memory, SCMI and Audio Offload](lessons/00-foundations/lesson-27-dsp-firmware-remoteproc-rpmsg-mailbox-shared-memory-scmi-audio-offload.md). It covers AMP architecture, remoteproc firmware/resource tables and carveouts, virtio/RPMsg endpoints, mailbox notifications, shared-memory cache/order contracts, IOMMU isolation, DSP audio control/data separation, SCMI, crash epochs, recovery and teardown. The C11 userspace model passed ten strict-warning checks and ASan/UBSan; this is not a hardware or kernel-framework test.
 
 **Next sequential lesson:** Lesson 28 — Linux networking foundations: net_device, NAPI, SKB lifecycle, DMA rings, ethtool, PHY/phylink, RSS and XDP.
+
+
+## Stage 14 — Networking and packet processing
+1. net_device registration and ndo lifecycle
+2. SKB layout, headroom, fragments and ownership
+3. NAPI scheduling, poll budget and interrupt moderation
+4. TX/RX descriptor rings, DMA API, barriers and BQL
+5. MAC/PCS/PHY, MDIO and phylink
+6. Multiqueue, RSS, IRQ affinity and scaling
+7. GRO/GSO/TSO and checksum/VLAN offloads
+8. Native/generic XDP, redirect and AF_XDP
+9. Runtime PM, reset recovery and safe unregister
+Lab: inspect a NIC with ip/ethtool/interrupt and NAPI tracing; run the Lesson 28 userspace ring ownership model. Physical NIC testing is a separate validation requirement.
+
+**Completed lesson:** [Lesson 28 — Linux networking: net_device, NAPI, SKB lifecycle, DMA rings, PHY/phylink, RSS and XDP](lessons/00-foundations/lesson-28-linux-networking-net-device-napi-skb-dma-rings-phy-phylink-rss-xdp.md). The C11 userspace ownership model passed 18 checks in normal and ASan/UBSan runs. No kernel or physical NIC test is claimed.
+
+## Next sequential lesson
+**Lesson 29 — VFS and filesystem fundamentals: inode/dentry/path, file operations, page cache, writeback, mount namespaces and filesystem driver lifecycle.**
