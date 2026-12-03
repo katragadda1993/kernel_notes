@@ -397,3 +397,21 @@ Lab: inspect a NIC with ip/ethtool/interrupt and NAPI tracing; run the Lesson 28
 
 ## Next sequential lesson
 **Lesson 29 — VFS and filesystem fundamentals: inode/dentry/path, file operations, page cache, writeback, mount namespaces and filesystem driver lifecycle.**
+
+## Stage 15 — VFS and filesystem engineering
+
+1. VFS object model: superblock, inode, dentry, mount, path and open file.
+2. Pathname lookup, dcache, negative dentries, RCU-walk and ref-walk.
+3. file_operations, inode_operations, dentry_operations and super_operations.
+4. Buffered read/write, direct I/O and mmap fault paths.
+5. Page cache, folios, dirty tracking, readahead and invalidation.
+6. Writeback, fsync/fdatasync, directory durability and error propagation.
+7. Mount namespaces, propagation, bind mounts and unmount lifetime.
+8. Filesystem registration, probe/mount failure unwind and teardown.
+9. Filesystem/block/NVMe boundary, hot removal and crash consistency.
+Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only mount/descriptor inspection. No real filesystem or durability validation is claimed.
+
+**Completed lesson:** [Lesson 29 — VFS and Filesystem Engineering](lessons/00-foundations/lesson-29-vfs-filesystem-inode-dentry-page-cache-writeback-mount-namespaces.md). The C11 userspace model passed 18 strict-warning assertions and 18 ASan/UBSan assertions. It is not a VFS emulator or filesystem durability test.
+
+## Next sequential lesson
+**Lesson 30 — Block layer and blk-mq: bio/request lifecycle, queue limits, schedulers, DMA mapping, flush/FUA, timeouts and NVMe host drivers.**
