@@ -156,3 +156,11 @@ The lesson traces SoundWire Manager/Master and Peripheral enumeration, 48-bit De
 [Lesson 27 — remoteproc, RPMsg, mailbox, shared memory, SCMI and audio offload](lessons/00-foundations/lesson-27-dsp-firmware-remoteproc-rpmsg-mailbox-shared-memory-scmi-audio-offload.md) introduces heterogeneous AMP SoCs, remote firmware lifecycle, ELF/resource-table/carveout validation, virtio vrings, RPMsg endpoint/message ownership, mailbox notification, DMA/cache/IOMMU contracts, DSP-backed ASoC integration, SCMI separation, crash recovery and teardown. The accompanying host-side C11 model and ASan/UBSan run passed; no DSP hardware validation is claimed.
 
 **Next:** Lesson 28 — networking foundations, net_device, NAPI, SKB lifecycle, DMA rings, PHY/phylink, RSS and XDP.
+
+
+## Latest lesson
+**Lesson 28 — [Linux networking: net_device, NAPI, SKB lifecycle, DMA rings, PHY/phylink, RSS and XDP](lessons/00-foundations/lesson-28-linux-networking-net-device-napi-skb-dma-rings-phy-phylink-rss-xdp.md)**
+
+Lab: [lesson-28-networking-lab](lessons/00-foundations/lesson-28-networking-lab/README.md). The C11 model passed 18 checks in normal and ASan/UBSan runs. It is not NIC or kernel validation.
+
+Next: **Lesson 29 — VFS and filesystem fundamentals**.
