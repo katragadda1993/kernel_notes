@@ -363,3 +363,12 @@ The six learning paths and dedicated driver lifecycle/capstone track remain inta
 
 **Next sequential lesson:** Lesson 26 — HDA architecture, Intel HD Audio controller, codec verbs, CORB/RIRB, BDL, DMA, stream tags, interrupts and power management.
 
+
+
+## Lesson 26 completion — Intel HDA controller and codec internals
+
+Completed [Lesson 26 — Intel HDA Architecture, Codec Verbs, CORB/RIRB, BDL, DMA and Power](lessons/00-foundations/lesson-26-hda-architecture-controller-codec-verbs-corb-rirb-bdl-dma.md) against Linux v7.4-rc5 source. Coverage includes controller/codec separation, CAD/NID, verb command/response, CORB/RIRB rings, solicited/unsolicited responses, stream descriptors/tags, SDnFMT, BDL DMA, LPIB/position, PCM/XRUN, runtime PM and safe teardown.
+
+The companion C11 model passed eight ring/BDL checks with GCC 14.2.0 strict warnings and ASan/UBSan. This is a userspace model only; no kernel module, HDA hardware, codec, DMA, IRQ, ALSA PCM or power test is claimed. See the [lab README](lessons/00-foundations/lesson-26-hda-lab/README.md) and [validation log](lessons/00-foundations/lesson-26-hda-lab/validation.log).
+
+**Next sequential lesson:** Lesson 27 — DSP firmware and IPC: remoteproc, RPMsg, mailbox, shared memory, SCMI and audio offload lifecycle.
