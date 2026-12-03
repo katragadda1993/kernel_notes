@@ -772,3 +772,15 @@ Senior capstone: construct a lock/lifetime graph proving that PCM close, RPMsg R
 - Recovery: stop submissions, mask/synchronize IRQ, drain NAPI/work/timers, prove DMA idle, unmap/reclaim rings, then release netdev.
 - Validation: queue exhaustion, mapping failure, IOMMU fault, RX burst, link flap, suspend/resume, AER/reset, XDP redirect and unbind under traffic.
 - Evidence gate: userspace model does not substitute for physical DMA/NAPI/PHY/XDP testing.
+
+## Lesson 29 capstone integration — filesystem and storage lifetime
+
+Add these checks to the driver lifecycle/capstone review:
+- Distinguish page-cache folio ownership from block bio/request and DMA-mapped SG ownership.
+- Verify fsync/fdatasync error propagation and directory durability after namespace changes.
+- Exercise filesystem writeback while a PCIe/NVMe controller resets or is removed.
+- Drain filesystem workers, outstanding I/O, callbacks and references before releasing device-private state.
+- Test mount namespace, bind-mount, open-file and mmap/GUP-pin lifetimes during unmount.
+- Do not claim a userspace page-cache model validates VFS locking, filesystem crash consistency or hardware durability.
+
+Next integration milestone: Lesson 30 block/blk-mq/NVMe request lifecycle and DMA ownership.
