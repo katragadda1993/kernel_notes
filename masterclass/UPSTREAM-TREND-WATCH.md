@@ -1636,3 +1636,35 @@ Lesson 27 uses v7.4-rc5 remoteproc/RPMsg/mailbox/SCMI source and framework docs.
 ### Next checkpoint
 
 Recheck kernel.org stable/LTS and linux-next; inspect Linus merges after d06ce6f1; verify remoteproc topics and AMD mailbox/RPMsg series status; inspect any new sound/DSP/SCMI pulls. Continue with **Lesson 28 — networking foundations: net_device, NAPI, SKB lifecycle, DMA rings, ethtool, PHY/phylink, RSS and XDP**.
+
+
+## Checkpoint 2026-12-03 23:19 IST — Lesson 28 networking and current upstream scan
+
+### Release and tree status
+- kernel.org index: mainline **7.4-rc5** (2026-11-29), stable **7.3.7** (2026-11-30), LTS **6.18.66 / 6.12.120** (2026-11-30), **6.6.163 / 6.1.193** (2026-11-23); 5.15.227 and 5.10.276 are marked EOL (2026-12-01). Latest confirmed linux-next tag remains **next-20261202**; no next-20261203 tag was visible in the inspected kernel.org index.
+- Previous checkpoint: 2026-12-03 22:15 IST, latest recorded Linus merge d06ce6f1. Fresh Git mirror results still show vhost merge d06ce6f1 and related vhost commit 700737df as recent head activity; no newer distinct Linus merge was established in the inspected results.
+- linux-next individual objects remain unverified; kernel.org documents linux-next as a holding tree for next merge-window patches, not released mainline functionality.
+
+### Briefing — 3–8 selected items
+1. **Merged mainline — vhost used-ring capacity:** [merge d06ce6f1](https://github.com/torvalds/linux/commit/d06ce6f1eb5eeffd4ebcfde345dc34a98131d106), [guard 700737df](https://github.com/torvalds/linux/commit/700737df3b825a1b9d0724acfc62b177f1e723df), [revert 9842e945](https://github.com/torvalds/linux/commit/9842e945a0991c81993ce50926cc5a277ec1e5ba). Reject batches larger than virtqueue capacity in the relevant used-ring paths; the prior wrap-only approach missed in-order dirty-log replay. Driver impact: validate producer/consumer wrap and ring capacity; backport the complete revert+guard sequence rather than the incomplete intermediate fix.
+2. **Merged mainline — UML NAPI initialization-aware cleanup:** [merge 0810bd27](https://github.com/torvalds/linux/commit/0810bd27d7bbccb4f579f1fbb1afc98687c4c7c3), [fix 1d7d3e31](https://github.com/torvalds/linux/commit/1d7d3e3129ac959233b7832f9374140752afa551). Avoid disabling/deleting NAPI that failed before successful setup. This directly reinforces net_device open/stop failure unwind; test every partial-open stage and repeated open/close.
+3. **Merged mainline — virtio device OF-node lifetime:** [commit b31ad78](https://github.com/torvalds/linux/commit/b31ad78) releases the OF node when unregistering the virtio device. Device-tree reference lifetime matters in virtual and physical device enumeration.
+4. **Merged mainline — vhost worker teardown:** [commit 803b45f](https://github.com/torvalds/linux/commit/803b45f) synchronizes worker freeing during vhost-net teardown. Queue workers and network-device removal must not race freed queue state.
+5. **Merged mainline — AMT relay tunnel validation/lifetime:** [merge 3438691](https://github.com/torvalds/linux/commit/3438691) includes authenticated-update gating and a use-after-free fix when membership update re-arms a freed tunnel. Network control-plane inputs need validation and asynchronous tunnel lifetime protection.
+6. **Merged mainline — BPF/XDP verifier and memory safety fixes:** examples in the BPF fixes history include [2fc7a17](https://github.com/torvalds/linux/commit/2fc7a1733992e28d4c89f57e2c237b85b236d83c) (reject slices beyond XDP packet end), [766907c](https://github.com/torvalds/linux/commit/766907c) (fail loads from an unset network header), and [401fce9](https://github.com/torvalds/linux/commit/401fce9) (clear bytes added by bpf_msg_push_data). These are verifier/helper correctness fixes, not new XDP API claims.
+7. **Networking subsystem review watch:** [netdev tree activity](https://linux.googlesource.com/linux/kernel/git/torvalds/linux/) includes Intel i40e/iavf lifetime and cleanup fixes in the netdev merge history, including ASQ command buffer leak on init failure and TX ring cleanup after RX allocation failure. Treat individual commits as merged only when their Linus merge is visible; do not infer a fresh net-next feature from a subsystem branch listing.
+
+### Evidence-backed trend observations
+- **Partial initialization must be represented explicitly:** UML NAPI and i40e/iavf allocation cleanup show why ndo_open error paths must track successful acquisition, not jump through unconditional teardown.
+- **Queue bounds and completion ownership are cross-layer contracts:** vhost ring capacity, NIC TX/RX rings and XDP packet bounds require strict bounds and ownership checks.
+- **Asynchronous teardown is a recurring network reliability theme:** vhost worker synchronization, AMT tunnel UAF and NIC ring cleanup show unregistering an object is not enough while workers/callbacks may still reference it.
+- **BPF/XDP safety relies on verifier and helper invariants:** packet-bound, header-state and data-initialization fixes demonstrate that driver XDP integration must preserve metadata/data bounds and correct helper semantics.
+
+### Source and evidence limits
+- Release status from kernel.org index; Linus merge history from the Google Git mirror; exact commit links above.
+- Search results do not establish a new net-next release or prove absence of every subsystem proposal. The latest visible linux-next tag is next-20261202; object-level snapshot scan was not available.
+- No line-level git blame/local checkout is claimed. Source archaeology uses pinned source, merge messages and exact commit changes.
+- Lesson 28 lab is a userspace model; no hardware/network benchmark or kernel module validation is claimed.
+
+### Next checkpoint
+Recheck kernel.org releases and linux-next; scan Linus merges and netdev/bpf pulls; inspect NAPI, XDP and netdev mailing-list review status. Continue with **Lesson 29 — VFS and filesystem fundamentals: inode/dentry/path, file operations, page cache, writeback, mount namespaces and filesystem driver lifecycle**.
