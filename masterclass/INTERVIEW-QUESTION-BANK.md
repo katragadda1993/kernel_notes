@@ -1151,3 +1151,38 @@ Answer checkpoint: Stop new submissions; mask/synchronize IRQ; disable/drain NAP
 Answer checkpoint: Balance queue count, CPU/IRQ affinity, RSS table, ring depth, NAPI budget/coalescing and latency. Define page/buffer ownership, DMA/IOMMU mapping, offload feature truth, AF_XDP zero-copy prerequisites, MAC/PCS/PHY clocks, interconnect votes, reset epochs and safe teardown. Validate ring exhaustion, memory pressure, link flap, IOMMU fault, suspend and active-traffic removal.
 
 Cross-link: [Lesson 28 — Linux networking](lessons/00-foundations/lesson-28-linux-networking-net-device-napi-skb-dma-rings-phy-phylink-rss-xdp.md); Lessons 14, 17–20 and 27.
+
+
+## Lesson 29 — VFS and filesystem engineering (Questions 407–416)
+
+**407. [Beginner | Fundamentals] Distinguish inode, dentry, path and struct file.**  
+Answer checkpoint: inode represents filesystem object metadata; dentry caches a name-to-inode relationship; path combines mount+dentry; struct file is an open file description with operations/position/private state. An inode is not a pathname.
+
+**408. [Beginner | Fundamentals] What is a negative dentry and why is it useful?**  
+Answer checkpoint: a cached name lookup that found no inode. It avoids repeated filesystem lookup for absent names; filesystem revalidation/invalidation rules still apply.
+
+**409. [Intermediate | Fundamentals] What is the page cache and what does a folio represent?**  
+Answer checkpoint: shared cached file data indexed through an inode address_space. A folio is a page-cache unit that may cover one or more base pages; do not assume one folio always equals PAGE_SIZE.
+
+**410. [Intermediate | Fundamentals] Why does successful write() not necessarily mean durable storage?**  
+Answer checkpoint: buffered write may only dirty page-cache folios. fsync/fdatasync and filesystem/device flush/FUA semantics are needed for persistence; namespace durability after create/rename may require directory fsync.
+
+**411. [Advanced | Source/API] Trace openat() through VFS to filesystem operations.**  
+Answer checkpoint: syscall openat/openat2 → do_sys_openat2/do_filp_open → path_openat/namei lookup → permission/mount/symlink handling → filesystem lookup/create and dentry/inode acquisition → file allocation/f_op->open → fd installation. Exact helper factoring is release-dependent.
+
+**412. [Advanced | Source/API] Explain buffered read_iter versus direct I/O and mmap fault paths.**  
+Answer checkpoint: buffered read commonly uses page-cache/filemap helpers and read_folio/readahead on miss; direct I/O uses filesystem/block direct-I/O paths and alignment constraints; mmap faults resolve file-backed VMAs through address_space and may populate PTEs. They are not interchangeable cache paths.
+
+**413. [Advanced | Source/API] What must a filesystem implement or preserve when using address_space_operations and writeback?**  
+Answer checkpoint: correct folio indexing/locking, dirty accounting, writepages mapping, redirty handling, writeback completion/error propagation and invalidation rules. Never clear a newer dirty event when completing older I/O.
+
+**414. [Advanced | Debugging] An application reads back its buffered write correctly, but data disappears after power loss. What do you inspect?**  
+Answer checkpoint: write vs fsync/fdatasync result, directory fsync after create/rename, filesystem journal/ordering, block flush/FUA propagation, volatile device write cache and power-loss guarantees. Cache visibility is not persistence.
+
+**415. [Staff | Debugging] Unmount of a filesystem backed by a hot-removable PCIe NVMe device hangs or races device removal. How do you debug safely?**  
+Answer checkpoint: inspect mount namespace references, cwd/root/open files, bind mounts, active writers, freeze and writeback, filesystem workers, outstanding bios/requests and NVMe reset/removal ordering. Stop new I/O, fail/complete outstanding requests correctly, preserve writeback errors, drain callbacks/work and release private state only after references and I/O are quiesced. Never force-free live inode/mapping/request state.
+
+**416. [Staff | Architecture/design] Design a crash-consistent filesystem/storage stack for a removable NVMe device with buffered I/O, mmap, direct I/O and suspend.**  
+Answer checkpoint: define inode/dentry/mount/file lifetimes, page-cache/direct-I/O coherency, write ordering and journal/CoW transaction boundaries, fsync and directory durability, block flush/FUA propagation, queue timeout/reset behavior, runtime/system PM, surprise removal and error reporting. Validate power-cut points, delayed writeback errors, dirty folios, GUP pins, concurrent rename/unlink, namespace references and device removal with fault injection.
+
+Cross-link: [Lesson 29 — VFS and filesystem engineering](lessons/00-foundations/lesson-29-vfs-filesystem-inode-dentry-page-cache-writeback-mount-namespaces.md); [Lesson 30 — Block layer and blk-mq](lessons/00-foundations/lesson-30-block-layer-blk-mq-bio-request-nvme-dma-flush-fua.md).
