@@ -1,0 +1,11 @@
+Lesson 29 validation log
+Environment: container Linux x86-64; GCC 14.2.0.
+Commands:
+  gcc -O2 -g -Wall -Wextra -Werror -pedantic -std=c11 vfs_model.c -o vfs_model
+  ./vfs_model
+  gcc -O1 -g -Wall -Wextra -Werror -pedantic -std=c11 -fsanitize=address,undefined -fno-omit-frame-pointer vfs_model.c -o vfs_model_san
+  ASAN_OPTIONS=detect_leaks=1 ./vfs_model_san
+
+Observed: all 18 assertions passed in normal execution; all 18 passed under ASan/UBSan with leak detection; both executions ended SUMMARY: 0 failure(s). No sanitizer diagnostic was emitted.
+
+Scope limitation: userspace model only. No kernel build/module, KUnit/kselftest, mount namespace, real filesystem, page cache, writeback, block layer, NVMe, DMA/IOMMU, crash consistency, fsync durability or hardware test was run.
