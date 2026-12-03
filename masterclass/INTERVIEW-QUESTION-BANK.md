@@ -1116,3 +1116,38 @@ Answer checkpoint: stop new submissions, advance a boot/session epoch, fail outs
 Answer checkpoint: separate lifecycle, control, notification and sample-data planes. Use remoteproc for firmware/power lifecycle, RPMsg for bounded versioned control/events, mailbox for notification, shared/DMA memory for explicitly owned buffers, IOMMU/firewall for isolation and SCMI/CCF/genpd for standardized system resources. Specify sequence/epoch, idempotency, timeouts, cache maintenance, lock order, crash policy, PCM recovery and teardown. Validate firmware/resource tables, ring exhaustion, delayed/lost notifications, reset during active DMA, suspend/resume and malformed remote messages.
 
 Cross-link: [Lesson 27 — DSP firmware and IPC](lessons/00-foundations/lesson-27-dsp-firmware-remoteproc-rpmsg-mailbox-shared-memory-scmi-audio-offload.md); [Lessons 14–26](README.md).
+
+
+## Lesson 28 — Networking, net_device, NAPI, SKB, DMA rings, PHY/phylink and XDP (Questions 397–406)
+
+**397. [Beginner | Fundamentals] What is the role of struct net_device?**  
+Answer checkpoint: Interface identity, operations, features, queues and state exposed to networking core; private hardware rings live in driver-private storage.
+
+**398. [Beginner | Fundamentals] Why does Linux use NAPI?**  
+Answer checkpoint: Interrupt notification plus bounded polling avoids interrupt-per-packet overhead and prevents unbounded hard-IRQ packet processing.
+
+**399. [Intermediate | Fundamentals] Explain SKB linear data, headroom and fragments.**  
+Answer checkpoint: Linear area holds initial headers/data; headroom permits prepend; fragments carry non-linear payload. Map every DMA segment correctly.
+
+**400. [Intermediate | Fundamentals] Distinguish MAC, PCS, PHY and MDIO.**  
+Answer checkpoint: MAC frame datapath; PCS coding/sub-layer; PHY line-side/link negotiation; MDIO management access, not packet transport.
+
+**401. [Advanced | Source/API] What must ndo_start_xmit guarantee for NETDEV_TX_OK and NETDEV_TX_BUSY?**  
+Answer checkpoint: OK means driver consumed/owns SKB; BUSY means it did not consume or partially publish it and stack retains ownership.
+
+**402. [Advanced | Source/API] Explain NAPI budget and returning budget.**  
+Answer checkpoint: Process no more than budget RX work units. Return budget when work may remain; complete NAPI only when drained, then re-enable interrupts using a race-safe device sequence.
+
+**403. [Advanced | Source/API] Explain TX descriptor DMA publication ordering.**  
+Answer checkpoint: Map with correct DMA device/direction; fill fields; use required ordering (commonly dma_wmb before ownership bit); ring doorbell. Completion establishes visibility before CPU consumes status/data.
+
+**404. [Advanced | Debugging] RX counters rise but packets never reach tcpdump/application. What do you inspect?**  
+Answer checkpoint: RX ownership and indices, DMA/IOMMU faults, NAPI schedule/poll, length/checksum validation, XDP action/redirect, GRO and stack drop counters.
+
+**405. [Staff | Debugging] PCIe NIC hangs during AER recovery with NAPI and TX completion active. Prevent UAF and DMA-after-unmap.**  
+Answer checkpoint: Stop new submissions; mask/synchronize IRQ; disable/drain NAPI; quiesce/reset DMA and prove idle; reclaim/unmap descriptors; drain work/timers; only then free rings. Reinitialize vectors and IOMMU mappings after recovery.
+
+**406. [Staff | Architecture/design] Design a multiqueue 25-GbE SoC NIC with RSS, native XDP, optional AF_XDP, IOMMU and runtime PM.**  
+Answer checkpoint: Balance queue count, CPU/IRQ affinity, RSS table, ring depth, NAPI budget/coalescing and latency. Define page/buffer ownership, DMA/IOMMU mapping, offload feature truth, AF_XDP zero-copy prerequisites, MAC/PCS/PHY clocks, interconnect votes, reset epochs and safe teardown. Validate ring exhaustion, memory pressure, link flap, IOMMU fault, suspend and active-traffic removal.
+
+Cross-link: [Lesson 28 — Linux networking](lessons/00-foundations/lesson-28-linux-networking-net-device-napi-skb-dma-rings-phy-phylink-rss-xdp.md); Lessons 14, 17–20 and 27.
