@@ -149,3 +149,10 @@ The lesson traces SoundWire Manager/Master and Peripheral enumeration, 48-bit De
 [Lesson 26 lab](lessons/00-foundations/lesson-26-hda-lab/README.md) · [Progress ledger](PROGRESS.md) · [Upstream checkpoint](UPSTREAM-TREND-WATCH.md)
 
 **Next sequential lesson:** Lesson 27 — DSP firmware and IPC: remoteproc, RPMsg, mailbox, shared memory, SCMI and audio offload lifecycle.
+
+
+## Completed lesson — Lesson 27: DSP firmware and IPC
+
+[Lesson 27 — remoteproc, RPMsg, mailbox, shared memory, SCMI and audio offload](lessons/00-foundations/lesson-27-dsp-firmware-remoteproc-rpmsg-mailbox-shared-memory-scmi-audio-offload.md) introduces heterogeneous AMP SoCs, remote firmware lifecycle, ELF/resource-table/carveout validation, virtio vrings, RPMsg endpoint/message ownership, mailbox notification, DMA/cache/IOMMU contracts, DSP-backed ASoC integration, SCMI separation, crash recovery and teardown. The accompanying host-side C11 model and ASan/UBSan run passed; no DSP hardware validation is claimed.
+
+**Next:** Lesson 28 — networking foundations, net_device, NAPI, SKB lifecycle, DMA rings, PHY/phylink, RSS and XDP.
