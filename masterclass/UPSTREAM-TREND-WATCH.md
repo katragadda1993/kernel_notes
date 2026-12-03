@@ -1602,3 +1602,37 @@ Lesson 26 is the next curriculum step after ALSA/ASoC and SoundWire. It teaches 
 ### Next checkpoint
 
 Recheck kernel.org and linux-next; scan Linus mainline after d06ce6f1; verify follow-up vhost fixes and any new sound/HDA pull; inspect relevant lore threads. Continue with **Lesson 27 — DSP firmware and IPC: remoteproc, RPMsg, mailbox, shared memory, SCMI and audio offload lifecycle**.
+
+
+## Checkpoint 2026-12-03 22:15 IST — remoteproc/DSP IPC lesson; mainline and subsystem reliability scan
+
+### Release and tree status
+
+- [kernel.org active releases](https://www.kernel.org/) reports mainline **7.4-rc5** (2026-11-29), stable **7.3.7** (2026-11-30), LTS **6.18.66** and **6.12.120** (2026-11-30), **6.6.163** and **6.1.193** (2026-11-23), and **5.15.227 / 5.10.276 [EOL]** (2026-12-01). The latest indexed linux-next snapshot remains **next-20261202** (2026-12-02). Sources: [kernel.org index](https://www.kernel.org/) and [active release definitions](https://www.kernel.org/releases.html).
+- Previous repository checkpoint: 2026-12-03 10:13 IST, mainline head then recorded as d06ce6f1 after the Dec 2/3 scan. A fresh GitHub commit search for torvalds/linux returned d06ce6f1 as the newest merge at 2026-12-03 01:16:28 UTC; no later mainline merge was returned in the inspected result set.
+- linux-next tag next-20261202 is confirmed by kernel.org; its individual object browse was not successfully inspected. Do not infer that no linux-next changes exist.
+
+### Briefing — merged mainline since the previous checkpoint
+
+1. **vhost used-ring capacity guard and revert — merged mainline:** [merge d06ce6f1](https://github.com/torvalds/linux/commit/d06ce6f1eb5eeffd4ebcfde345dc34a98131d106), [guard 700737df](https://github.com/torvalds/linux/commit/700737df3b825a1b9d0724acfc62b177f1e723df), [revert 9842e945](https://github.com/torvalds/linux/commit/9842e945a0991c81993ce50926cc5a277ec1e5ba). The previous wrap-only adjustment missed in-order dirty-log replay. New checks reject used batches larger than queue capacity in both helpers. Impact: virtio/vhost completion must preserve ring bounds across wrap and dirty logging. Backport the coherent revert+guard, not the reverted partial fix; validate both in-order/out-of-order and wrap cases.
+2. **UML lifecycle cleanup — merged mainline:** [merge 0810bd27](https://github.com/torvalds/linux/commit/0810bd27d7bbccb4f579f1fbb1afc98687c4c7c3), [NAPI state fix 1d7d3e31](https://github.com/torvalds/linux/commit/1d7d3e3129ac959233b7832f9374140752afa551), [FD initialization 52231818](https://github.com/torvalds/linux/commit/5223181839096ad60d55b98d98497e939247bd0c). Failure cleanup previously disabled/deleted NAPI before it had been initialized; optional received FDs were also used without proving they arrived. Track successful acquisition/initialization explicitly. Validate every probe/open failure label and repeated open/close.
+3. **MMC DMA/scatterlist and remove fixes — merged mainline:** [merge 0df89587](https://github.com/torvalds/linux/commit/0df89587a56e0f0392a9d5380334fb87ec4f2690). Includes restoring the BCM2835 scatterlist after DMA setup failure, marking truncated SG ends, dw_mmc remove-race fixes and correct CRC-error completion semantics. Impact extends to audio/PCIe/storage DMA clients: validate SG mutation, retry and partial completion as one ownership contract.
+4. **Media buffer publication and stream-start locking — merged mainline:** [merge 3f963696](https://github.com/torvalds/linux/commit/3f963696da4447986959d4a25c2ed69433ca3665). vb2 buffer publication/removal is synchronized with mmap locking; ISP stream-start buffer-list and self-deadlock fixes protect concurrent capture setup. Relevance: audio/video buffer visibility and firmware/stream teardown require explicit lock and lifetime rules.
+5. **Keyring SRCU/RCU module lifetime — merged mainline:** [merge 305f5f74](https://github.com/torvalds/linux/commit/305f5f74b6933d33fdefc217c4b9a8021098b515). Type removal is synchronized with instantiation/rejection; module exit waits for deferred RCU callbacks. General lesson: unregistering an object is not sufficient if callbacks can still execute module code.
+6. **i915 VMA RCU free — merged mainline:** [merge a4e3ddc](https://github.com/torvalds/linux/commit/a4e3ddc683aed1e464b607defe73a0b4c69ec531), [change 4cd3c5bd](https://github.com/torvalds/linux/commit/4cd3c5bdf16789fc8c8736ed1a1a645b8cecb3b6). RCU lookup raced with immediate free; kfree_rcu defers reclamation through a grace period. Apply RCU reclamation only when reader protocol truly uses RCU; explicit references remain necessary for longer-lived ownership.
+7. **DSP/remoteproc review watch — proposal/review, not merged status:** the [AMD MBV BRAM RPMsg patch series](https://lists.openwall.net/linux-kernel/2026/10/14/2629) describes reserved-memory carveouts, resource-table exposure, mailbox notification, process-context RX dispatch, write-combined vring ordering and mailbox/clock sequencing. It is evidence of design discussion, not proof of merge. The [remoteproc mailing-list topic index](https://lore-kernel.gnuweeb.org/linux-remoteproc/topics_new.html) shows late-November threads on Qualcomm crash recovery, GLINK wakeup/channel teardown and K3 remoteproc changes; each must be individually checked before assigning merged status.
+
+### Evidence-backed trend observations
+
+- **Initialization-aware cleanup:** NAPI and FD fixes, plus the previous MMC/PM/audio examples, repeatedly show that a shared error label must know which resources were actually acquired or enabled.
+- **Queue/DMA ownership is a cross-subsystem reliability theme:** vhost ring bounds, MMC SG restoration and media buffer publication all require explicit producer/consumer and lifetime contracts.
+- **Asynchronous readers outlive unlink:** RCU/SRCU callback fixes demonstrate why object removal must be followed by grace-period/callback draining before module or object memory release.
+- **Heterogeneous IPC has layered ownership:** remoteproc firmware/carveouts, virtio vrings, RPMsg endpoints, mailbox notifications and audio DMA buffers each have distinct lifetime/coherency contracts. The AMD review series illustrates clock ordering and write-combined vring notification concerns; it is not evidence of universal platform behavior.
+
+### Lesson 27 source archaeology
+
+Lesson 27 uses v7.4-rc5 remoteproc/RPMsg/mailbox/SCMI source and framework docs. The kernel documentation describes AMP remote processors and virtio-based RPMsg channels; the NXP i.MX DSP User Guide is included as a vendor-specific architecture example, not as a generic SoC claim. The AMD MBV BRAM series is used only as a review/design example. GitHub connector access supports repository file fetch and commit search, not a local checkout or line-level git blame; no local git log/blame is claimed.
+
+### Next checkpoint
+
+Recheck kernel.org stable/LTS and linux-next; inspect Linus merges after d06ce6f1; verify remoteproc topics and AMD mailbox/RPMsg series status; inspect any new sound/DSP/SCMI pulls. Continue with **Lesson 28 — networking foundations: net_device, NAPI, SKB lifecycle, DMA rings, ethtool, PHY/phylink, RSS and XDP**.
