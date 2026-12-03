@@ -728,3 +728,20 @@ Add these requirements to the SoC audio driver lifecycle capstone:
 
 Senior capstone: inject a failure after link 0 has switched banks but before link 1 completes prepare. Produce a source-backed proof that software bandwidth reservations and lane assignments roll back, bank state remains consistent with hardware, active streams are preserved, and no DSP/IRQ callback can access freed state.
 
+
+
+## HDA controller/codec/PCM lifecycle capstone — Lesson 26
+
+1. **Controller ownership:** document PCI/platform resources, BAR/MMIO, DMA mask, CORB/RIRB allocation, stream descriptors, IRQs and reset/PM dependencies.
+2. **Codec identity and topology:** record CAD, vendor/device/revision, NIDs, function groups, pin defaults, converter capabilities and board-specific routing. Keep CAD/NID/tag/substream namespaces separate.
+3. **Verb path:** prove command serialization, CORB producer/consumer ownership, RIRB drain and solicited-response matching. Test timeout, codec absent, ring full/overrun and unsolicited event bursts.
+4. **PCM stream:** validate stream descriptor allocation, stream tag, SDnFMT, converter format/stream ID, channel count and supported rate/format constraints.
+5. **BDL/DMA:** validate 128-byte BDL base alignment, DMA mask, address+length overflow, entry length, IOC cadence, buffer lifetime and architecture-appropriate DMA ordering. Distinguish BDL entries from ALSA periods.
+6. **Position/XRUN:** compare LPIB/position-buffer movement, IRQ cadence, PCM pointer units and residue granularity. Reproduce underrun/overrun without assuming position is byte-accurate.
+7. **Signal route:** prove DAPM/widget power, selector, pin control, amp mute, external supply and physical link data. A RUNNING PCM is not proof of sound.
+8. **Unsolicited events:** prove event enable, RIRB dispatch, workqueue lifetime, codec reference and jack-wakeup policy.
+9. **PM/reset:** test active stream stop, verb drain, IRQ/work synchronization, ring context restore/reinit, codec re-sync, jack wake and clock/power sequencing.
+10. **Teardown:** block new verbs/triggers, stop stream hardware and wait idle, synchronize IRQ/work, release tags, BDL and PCM memory, then unregister codec/controller. Inject failure after every acquisition.
+11. **Validation:** run playback/capture, S16/S24/S32, multiple streams, repeated hw_params, XRUN recovery, codec event bursts, suspend/resume and repeated bind/unbind. Use ALSA status, kernel logs, tracepoints and physical pin capture where available.
+
+Senior capstone: demonstrate that a codec unsolicited-response worker and PCM close cannot race controller removal into a freed codec, BDL or MMIO mapping. Provide a source-backed lock/lifetime graph and fault-injection matrix.
