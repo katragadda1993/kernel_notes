@@ -1,0 +1,4 @@
+Lesson 28 validation record
+Commands: make clean all check; gcc -O1 -g -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer net_model.c -o net_model_san; ASAN_OPTIONS=detect_leaks=1 ./net_model_san
+Observed: normal build completed without diagnostics; normal and ASan/UBSan runs each printed 18 PASS lines and SUMMARY: 18 checks passed (userspace ownership model only). No sanitizer diagnostic observed.
+Not performed: kernel module build/load, full kernel build, KUnit/kselftest, real NIC, DMA, IOMMU, NAPI scheduler, IRQ, PHY/PCS, XDP verifier, AF_XDP, throughput/latency benchmark or SoC hardware test.
