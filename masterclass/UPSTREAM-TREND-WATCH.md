@@ -1560,3 +1560,45 @@ Lesson 25 used exact v7.4-rc5 source links for SoundWire bus enumeration, stream
 
 Recheck kernel.org releases and linux-next, scan Linus mainline merges after 693c2e04e3f1, verify whether the SoundWire multi-link/async-PM/Qualcomm frame-generator proposals were merged, dropped or revised, and inspect the sound.git for-7.5 queue. Continue with **Lesson 26 — HDA architecture, Intel HD Audio controller, codec verbs, CORB/RIRB, BDL, DMA, stream tags, interrupts and power management**.
 
+
+
+## Checkpoint 2026-12-03 10:13 IST — mainline merges advanced; HDA curriculum completed
+
+### Release and tree status
+
+- [kernel.org](https://www.kernel.org/) search/index reports mainline **7.4-rc5** dated 2026-11-29, stable **7.3.7** dated 2026-11-30, and LTS **6.18.66** and **6.12.120** dated 2026-11-30. Other LTS lines remain listed in the release index. These are release tags, not inferred from Linus development merges. Evidence: [kernel.org release index](https://www.kernel.org/).
+- The repository's last confirmed linux-next snapshot is **next-20261202**. The accessible kernel.org page is lagging and the linux-next object-browse endpoint returned HTTP 403 in the previous inspection. No newer linux-next snapshot or its contents are claimed.
+- Previous mainline head recorded in the repository: **693c2e04e3f1**. GitHub repository-scoped commit search found subsequent mainline merges on Dec 2–3. The latest returned merge is **d06ce6f1eb5eeffd4ebcfde345dc34a98131d106** (2026-12-03 01:16:28 UTC). Development merges do not by themselves establish a published 7.4-rc6 release.
+
+### Upstream briefing — meaningful merged mainline changes since 2026-12-02 22:16 IST
+
+1. **Merged mainline — vhost used-ring bounds and incomplete fix reverted:** [merge d06ce6f1](https://github.com/torvalds/linux/commit/d06ce6f1eb5eeffd4ebcfde345dc34a98131d106), containing [bounds check 700737df](https://github.com/torvalds/linux/commit/700737df3b825a1b9d0724acfc62b177f1e723df) and [revert 9842e945](https://github.com/torvalds/linux/commit/9842e945a0991c81993ce50926cc5a277ec1e5ba). A prior out-of-order-only wrap fix missed in-order dirty-log replay. The new guard rejects a used batch larger than the virtqueue size in both relevant helpers. Call path: vhost used-ring batching -> vhost_add_used_n()/vhost_add_used_n_in_order(). Hardware/driver relevance: virtio queue completion must never advance beyond ring capacity; validate wrap, dirty logging, in-order/out-of-order paths and adversarial batch counts. Stable Cc is present; backport the coherent revert+guard sequence, not the reverted partial fix.
+2. **Merged mainline — UML NAPI lifecycle and Rust module loading:** [merge 0810bd27](https://github.com/torvalds/linux/commit/0810bd27d7bbccb4f579f1fbb1afc98687c4c7c3). [NAPI init-state fix 1d7d3e31](https://github.com/torvalds/linux/commit/1d7d3e3129ac959233b7832f9374140752afa551) records whether NAPI was enabled before disable/delete during a failed open; the commit message includes a panic stack and says static analysis found the path. [UML FD initialization fix 52231818](https://github.com/torvalds/linux/commit/5223181839096ad60d55b98d98497e939247bd0c) initializes optional received FDs to -1 and uses only actually received descriptors. Merge also contains a Rust module-loading fix. Driver lesson: cleanup must be conditional on successful acquisition/initialization, not just entry into a shared close label. Validate every failure point and repeated open/close.
+3. **Merged mainline — MMC DMA/SG and remove lifetime fixes:** [merge 0df89587](https://github.com/torvalds/linux/commit/0df89587a56e0f0392a9d5380334fb87ec4f2690). The pull includes restoring the BCM2835 scatterlist after DMA setup failure, marking the end of truncated SG lists, dw_mmc remove races, and not treating a data CRC error as a completed transfer. Call path: MMC request -> SG preparation -> DMA setup/failure unwind -> completion/remove. SoC relevance: the same SG mutation/ownership and partial-transfer accounting issues occur in audio/PCIe/storage DMA clients. Validate DMA setup failure, retries, truncated SG, CRC error and remove with an active request.
+4. **Merged mainline — media buffer lifetime and stream-start locking:** [merge 3f963696](https://github.com/torvalds/linux/commit/3f963696da4447986959d4a25c2ed69433ca3665). Includes videobuf2 publishing prepared buffers under mmap_lock and finishing prepared buffers during remove-bufs, plus AMD ISP4 stream-start buffer-list locking/self-deadlock fixes and IPU6 firmware/close ordering. Call path: vb2 buffer prepare/mmap/dequeue/remove and camera stream start/stop. Engineering relevance: buffer visibility, lock order and firmware-running checks apply to capture/audio pipelines. Backport dependencies must include the associated lifetime/locking fixes.
+5. **Merged mainline — keyring/RCU teardown:** [merge 305f5f74](https://github.com/torvalds/linux/commit/305f5f74b6933d33fdefc217c4b9a8021098b515). Includes synchronization of key instantiation/rejection against type removal, direct return of user-session keyring where credentials must not be mutated, and rcu_barrier() before module unload for deferred callbacks. Driver lesson: a module cannot be unloaded while its RCU callbacks can still execute code in that module.
+6. **Merged mainline — i915 VMA RCU free:** [merge a4e3ddc](https://github.com/torvalds/linux/commit/a4e3ddc683aed1e464b607defe73a0b4c69ec531), containing [4cd3c5bd](https://github.com/torvalds/linux/commit/4cd3c5bdf16789fc8c8736ed1a1a645b8cecb3b6). A lookup under RCU raced object close/free because the free path did not wait for a grace period. kfree_rcu() now protects readers. This is a general lifetime pattern for lockless lookups, not a recommendation to replace explicit references indiscriminately.
+7. **Merged mainline — security and device initialization:** the keys merge above also addresses credential mutation and RCU callback lifetime. No additional HDA-specific mainline merge was identified in the inspected latest commit window; HDA Lesson 26 therefore uses the existing v7.4-rc5 source baseline rather than inventing a new HDA trend.
+
+### Evidence-backed trend observations
+
+- **Cleanup state must reflect completed initialization.** UML NAPI and FD fixes both distinguish “resource requested/open attempted” from “resource actually initialized/received.” This is repeated across independent resources and is directly applicable to probe/remove labels in drivers.
+- **DMA/queue bounds and partial completion are correctness contracts.** vhost rejects batches exceeding ring capacity; MMC fixes SG restoration and CRC completion semantics. Validate producer/consumer wrap, ring capacity, SG mutation and completion status together.
+- **Asynchronous callback lifetime extends beyond object unlink/free.** keyring RCU callbacks, i915 VMA readers and prior io_uring teardown fixes reinforce the need for grace periods/barriers or explicit draining before module/object memory is reclaimed.
+- **Media and audio share buffer/firmware/lock-order failure patterns.** vb2 changes demonstrate that buffer publication and stream-start locking are part of correctness, not merely performance.
+
+### Lesson connection and HDA checkpoint
+
+Lesson 26 is the next curriculum step after ALSA/ASoC and SoundWire. It teaches the distinct HDA codec-control rings (CORB/RIRB) versus PCM BDL sample path, stream tags, SDnFMT, LPIB/position and safe DMA/IRQ/PM teardown. Pinned source baseline is v7.4-rc5; no new HDA-specific merge was found in this inspection window.
+
+### Source access and verification limits
+
+- Mainline commit evidence came from GitHub repository-scoped commit search, including exact commit messages and dates.
+- kernel.org release status came from the release index search; its accessible page snapshot may lag the newest search-index content.
+- linux-next next-20261202 is the last confirmed tag in the repository; individual snapshot objects could not be inspected because browse returned HTTP 403.
+- Lore threads/subsystem PRs were not newly found for the HDA-specific window in this run; no unverified review patch is classified as merged.
+- The GitHub connector supports file fetch and commit search, not local checkout/git blame; no line-level blame or local git log is claimed.
+
+### Next checkpoint
+
+Recheck kernel.org and linux-next; scan Linus mainline after d06ce6f1; verify follow-up vhost fixes and any new sound/HDA pull; inspect relevant lore threads. Continue with **Lesson 27 — DSP firmware and IPC: remoteproc, RPMsg, mailbox, shared memory, SCMI and audio offload lifecycle**.
