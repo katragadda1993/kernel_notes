@@ -1046,3 +1046,38 @@ Answer checkpoint: Define link/Peripheral identity, DAI/port/channel topology, s
 
 Cross-link: [Lesson 25 — SoundWire architecture, enumeration, bandwidth, bank switching and audio integration](lessons/00-foundations/lesson-25-soundwire-architecture-enumeration-streams-bandwidth-bank-switching-audio.md); [Lessons 14–18 and 24](README.md).
 
+
+
+## Lesson 26 — Intel HDA controller, codec verbs, CORB/RIRB, BDL and DMA (Questions 377–386)
+
+**377. [Beginner | Fundamentals] What is the difference between CORB, RIRB and BDL?**  
+Answer checkpoint: CORB is the controller-consumed codec command ring; RIRB is the controller-produced codec response ring; BDL is the table of DMA segments for one PCM stream. CORB/RIRB are control-plane rings; BDL describes sample data movement.
+
+**378. [Beginner | Fundamentals] Distinguish codec address (CAD), node ID (NID), stream tag and ALSA substream number.**  
+Answer checkpoint: CAD identifies a codec on the link; NID identifies a node inside that codec; stream tag associates a controller stream with a codec converter; ALSA substream is a software PCM instance. They are separate namespaces and must not be substituted.
+
+**379. [Intermediate | Fundamentals] Why can the codec enumerate and answer verbs while playback remains silent?**  
+Answer checkpoint: Codec control connectivity does not prove PCM DMA or routing. Check stream RUN, BDL, LPIB/position, stream tag, converter format/stream ID, DAPM/pin route, mute/amplifier and external power.
+
+**380. [Intermediate | Fundamentals] Why must significant sample bits be distinguished from physical storage width?**  
+Answer checkpoint: S24_LE generally uses a 32-bit container while S24_3LE uses packed 3-byte samples. Frame bytes and DMA memory layout use physical storage width; HDA link format/converter encoding follows the supported HDA sample-size/rate/channel rules. Validate controller packing and codec format together.
+
+**381. [Intermediate | Source/API] Trace a synchronous codec verb from the bus API through CORB to its RIRB response.**  
+Answer checkpoint: The caller builds a command for CAD/NID/verb/payload; bus serialization protects command submission; the controller writes the CORB entry and advances its producer pointer; hardware consumes it; RIRB interrupt/poll handling drains response entries, distinguishes unsolicited responses, matches the solicited result and wakes the waiter. Timeout and ring/codec errors must propagate.
+
+**382. [Advanced | Source/API] What must a driver prove before freeing a BDL and PCM DMA buffer?**  
+Answer checkpoint: Stop the stream descriptor using the controller-defined sequence; wait for the hardware idle/stop condition; mask/ack relevant interrupt sources; synchronize IRQ and deferred work/callbacks; ensure no further DMA fetch or period callback can reference the memory; then release tag, BDL and PCM buffer in ownership order. Clearing RUN alone is not proof of quiescence.
+
+**383. [Advanced | Source/API] Explain how stream tag and SDnFMT connect the controller descriptor to the codec converter.**  
+Answer checkpoint: Allocate a valid nonzero tag, program it in the controller stream descriptor and codec converter stream/channel field, and program matching stream format. SDnFMT encodes HDA-defined rate base/multiplier/divisor, sample-size code and channel count; use pinned HDA definitions/helpers rather than shifting ALSA enums.
+
+**384. [Advanced | Debugging] A codec responds to verbs and LPIB advances, but playback is silent. What is your evidence-driven sequence?**  
+Answer checkpoint: Confirm controller RUN and BDL base/length/IOC; inspect LPIB/position movement and DMA address/mask; verify tag and SDnFMT; read codec converter stream ID/format; trace widget power, selectors, pin control, amp mute and board amplifier supply. Capture link clocks/data where available. Do not infer an analog-path fault from PCM state alone.
+
+**385. [Staff | Debugging] A controller removal hangs intermittently after a codec unsolicited response races with PCM close. How do you root-cause it?**  
+Answer checkpoint: Build a lifetime graph for codec, bus, unsolicited worker, RIRB IRQ, PCM substream, stream descriptor, BDL and controller. Stop new verbs/PCM triggers; disable event sources; synchronize IRQ; cancel/flush work; stop hardware streams and wait idle; release codec references and stream resources only after all asynchronous users are drained. Use lockdep/KASAN/KCSAN and fault-inject each teardown boundary; verify lock order between verb, PCM, controller and PM paths.
+
+**386. [Staff | Architecture/design trade-off] Design an HDA controller integration for playback/capture, jack wake, DSP offload and runtime PM. What state belongs in the controller, codec and machine layers?**  
+Answer checkpoint: Controller owns BAR/registers, CORB/RIRB, stream descriptors, BDL/DMA, IRQ and controller PM/context; codec driver owns CAD/NID topology, verbs, converter, pin/amp controls, unsolicited events and codec power; board/machine policy owns routing/quirks and external amplifier/clock dependencies; DSP offload owns firmware/IPC and its buffers separately. Define tag/descriptor allocation, DMA masks, period/residue semantics, wake policy, context loss and resume re-sync. Validate simultaneous streams, codec event bursts, XRUN, suspend with jack wake, DSP restart, partial probe failure and repeated unbind under sanitizers/lockdep and physical pin capture.
+
+Cross-link: [Lesson 26 — HDA controller, codec verbs, CORB/RIRB, BDL and DMA](lessons/00-foundations/lesson-26-hda-architecture-controller-codec-verbs-corb-rirb-bdl-dma.md); [Lessons 14–25](README.md).
