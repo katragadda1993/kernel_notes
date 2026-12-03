@@ -210,9 +210,9 @@ Expected output:
     PASS: CORB full ring rejects overwrite
     PASS: CORB producer/consumer wrap and drain
     PASS: RIRB response consumption
-    PASS: aligned BDL entries within DMA mask
-    PASS: misaligned BDL address rejected
-    PASS: BDL address-length overflow rejected
+    PASS: aligned BDL table base accepted
+    PASS: misaligned BDL table base rejected
+    PASS: BDL buffer address-length overflow rejected
     PASS: zero-length BDL entry rejected
     SUMMARY: 8 checks passed (educational model only)
 
