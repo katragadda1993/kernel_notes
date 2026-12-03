@@ -366,3 +366,17 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 ## Current next sequential lesson
 
 **Lesson 28 — Linux networking foundations: net_device, NAPI, SKB lifecycle, DMA rings, ethtool, PHY/phylink, RSS and XDP**.
+
+
+## Lesson 28 — Linux networking: net_device, NAPI, SKB, DMA rings, PHY/phylink, RSS and XDP
+
+**Status:** content-complete; lesson and lab committed directly to main on 2026-12-03.
+**Lesson:** [lesson-28-linux-networking-net-device-napi-skb-dma-rings-phy-phylink-rss-xdp.md](lessons/00-foundations/lesson-28-linux-networking-net-device-napi-skb-dma-rings-phy-phylink-rss-xdp.md)
+**Lab:** [lesson-28-networking-lab](lessons/00-foundations/lesson-28-networking-lab/README.md)
+
+- Source baseline: Linux v7.4-rc5; pinned walkthrough covers net_device lifecycle, NAPI core/API, SKB, DMA API, PHY/phylink, XDP/AF_XDP, RSS/scaling and offloads.
+- Coverage: registration/open/stop/unregister, ndo_start_xmit ownership, SKB linear/fragments/headroom, NAPI IRQ/poll/complete, TX/RX DMA rings and barriers, BQL, MAC/PCS/PHY/MDIO/phylink, RSS/IRQ affinity, GRO/GSO/TSO, native/generic XDP, AF_XDP prerequisites, PM and teardown.
+- Interview bank: questions 397–406 added (four fundamentals, three API/implementation, two debugging and one staff-level multiqueue SoC NIC design).
+- Userspace C11 model: GCC strict-warning build and run completed; 18 checks passed. ASan/UBSan with leak detection completed; 18 checks passed with no sanitizer diagnostic.
+- Limitations: userspace model only. No kernel module/Kbuild, full kernel build, KUnit/kselftest, real NIC, DMA/IOMMU, IRQ/NAPI, PHY/PCS, XDP verifier, AF_XDP, throughput benchmark or SoC hardware test.
+- Next sequential lesson: Lesson 29 — VFS and filesystem fundamentals: inode/dentry/path, file operations, page cache, writeback, mount namespaces and filesystem driver lifecycle.
