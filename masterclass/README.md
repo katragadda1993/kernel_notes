@@ -164,3 +164,11 @@ The lesson traces SoundWire Manager/Master and Peripheral enumeration, 48-bit De
 Lab: [lesson-28-networking-lab](lessons/00-foundations/lesson-28-networking-lab/README.md). The C11 model passed 18 checks in normal and ASan/UBSan runs. It is not NIC or kernel validation.
 
 Next: **Lesson 29 — VFS and filesystem fundamentals**.
+
+## Latest completed lesson — Lesson 29
+
+**[VFS and Filesystem Engineering: inode, dentry, path lookup, file operations, page cache, folios, writeback and mount namespaces](lessons/00-foundations/lesson-29-vfs-filesystem-inode-dentry-page-cache-writeback-mount-namespaces.md)**
+
+The lesson traces openat/read/write/mmap/fsync through VFS and filesystem operations, distinguishes superblock/inode/dentry/mount/path/file lifetimes, explains RCU-walk/ref-walk, folio-aware page cache, dirty/writeback state, durability, mount namespaces and unmount/device-removal ordering. The companion C11 userspace model passed 18 strict-warning checks and 18 ASan/UBSan checks. It is not a VFS emulator; no kernel, filesystem, fsync durability, block/NVMe or hardware test is claimed. See the [lab README](lessons/00-foundations/lesson-29-vfs-lab/README.md), [validation log](lessons/00-foundations/lesson-29-vfs-lab/validation.log) and [progress ledger](PROGRESS.md).
+
+**Next:** Lesson 30 — Block layer and blk-mq: bio/request lifecycle, queue limits, schedulers, DMA mapping, flush/FUA, timeouts and NVMe host drivers.
