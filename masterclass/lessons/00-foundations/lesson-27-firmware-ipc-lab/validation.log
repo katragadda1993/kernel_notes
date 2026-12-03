@@ -1,0 +1,33 @@
+# Lesson 27 validation log
+
+Date: 2026-12-03 (automation run)
+Environment: container userspace, GCC C11 toolchain.
+
+## Commands executed
+
+```sh
+cc -O2 -g -Wall -Wextra -Werror -pedantic -std=c11 ipc_model.c -o ipc_model
+./ipc_model
+cc -O1 -g -Wall -Wextra -Werror -pedantic -std=c11 -fsanitize=address,undefined -fno-omit-frame-pointer ipc_model.c -o ipc_model_san
+ASAN_OPTIONS=detect_leaks=1 ./ipc_model_san
+```
+
+## Results
+
+Both executions completed with exit status 0. The model printed PASS for:
+- valid versioned message;
+- truncated header rejected;
+- unknown protocol version rejected;
+- oversized payload rejected;
+- matching response accepted;
+- duplicate response rejected;
+- stale pre-restart epoch rejected;
+- response rejected while remote stopped;
+- additional boot user increments power reference;
+- balanced shutdown returns power reference to zero.
+
+Both runs ended with `SUMMARY: 0 failure(s)`. ASan/UBSan emitted no diagnostic in this execution.
+
+## Scope and limitations
+
+This validates only the committed userspace C protocol/lifecycle model. It does not validate kernel remoteproc, RPMsg, virtio, mailbox, cache coherency, IOMMU, firmware ELF/resource-table parsing, DSP boot/crash recovery, SCMI transport, ALSA/ASoC or physical audio. No kernel module or full kernel build was run. No hardware behavior is claimed.
