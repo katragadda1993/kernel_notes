@@ -380,3 +380,23 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 - Userspace C11 model: GCC strict-warning build and run completed; 18 checks passed. ASan/UBSan with leak detection completed; 18 checks passed with no sanitizer diagnostic.
 - Limitations: userspace model only. No kernel module/Kbuild, full kernel build, KUnit/kselftest, real NIC, DMA/IOMMU, IRQ/NAPI, PHY/PCS, XDP verifier, AF_XDP, throughput benchmark or SoC hardware test.
 - Next sequential lesson: Lesson 29 — VFS and filesystem fundamentals: inode/dentry/path, file operations, page cache, writeback, mount namespaces and filesystem driver lifecycle.
+
+## Lesson 29 — VFS and filesystem engineering
+
+**Status:** lesson and lab committed directly to main on 2026-12-04; host-side C model executed in this run.  
+**Lesson:** [Lesson 29](lessons/00-foundations/lesson-29-vfs-filesystem-inode-dentry-page-cache-writeback-mount-namespaces.md)  
+**Lab:** [lesson-29-vfs-lab](lessons/00-foundations/lesson-29-vfs-lab/README.md)
+
+- Source baseline: Linux v7.4-rc5. Pinned walkthrough covers VFS documentation, path lookup, fs/namei.c, fs/open.c, fs/read_write.c, mm/filemap.c, fs/super.c, mount namespaces and blk-mq documentation.
+- Coverage: superblock/inode/dentry/mount/path/file distinctions, RCU-walk/ref-walk, openat/read/write/mmap/fsync call paths, filesystem operation tables, page-cache folios, dirty/writeback, durability, direct-I/O distinctions, namespace/mount references, locking, unmount and storage-device removal.
+- Interview bank: questions 407–416 added (four fundamentals, three source/API, two debugging and one staff-level filesystem/NVMe removal architecture scenario).
+- Userspace C11 model: GCC 14.2.0 strict-warning build and execution passed 18 assertions; ASan/UBSan with leak detection passed all 18, both runs SUMMARY: 0 failure(s).
+- Build note: first strict optimized compile exposed GCC's array-bounds warning for a constant invalid test index. The test was changed to pass a volatile runtime index, then both strict and sanitizer builds passed. This initial compile failure is recorded rather than hidden.
+- Limitations: userspace state model only. No kernel module/Kbuild, full kernel build, KUnit/kselftest, real VFS, mount namespace, filesystem image, ext4/XFS/Btrfs/FUSE, page-cache instrumentation, writeback I/O, fsync crash-consistency, block/NVMe, DMA/IOMMU or physical storage test.
+- Upstream checkpoint 2026-12-04 05:15 IST: kernel.org still lists mainline 7.4-rc5 (2026-11-29), stable 7.3.7 (2026-11-30), LTS 6.18.66/6.12.120 (2026-11-30), 6.6.163/6.1.193 (2026-11-23), EOL 5.15.227/5.10.276 (2026-12-01); latest indexed linux-next is next-20261202. New mainline activity since the previous repository checkpoint includes pmdomain merge 1ec0c472 (device-link/genpd lifetime and provider cleanup; MediaTek mt8183 audio-domain initialization), LSM merge 6f459d7 (release copy-up credentials when a later hook fails), clock merge 19cc08c (Qualcomm shared PCIe power-domain voting, USB retention and Exynos audio clock deferred-probe/runtime-PM ordering), and filesystem changes including XFS fixes merge f802b65 and dcache alias fix a522dd8. These are merged mainline development commits, not assertions that they are in the v7.4-rc5 tag. linux-next next-20261202 is confirmed; no next-20261203 snapshot was visible and individual linux-next objects were not fully inspected.
+- Source archaeology: v7.4-rc5 VFS/path lookup/filemap/superblock source and exact XFS/dcache/LSM/pmdomain/clock commit diffs were inspected. GitHub connector does not provide a local checkout or line-level git blame; no local git log/blame is claimed.
+- Next sequential lesson: Lesson 30 — Block layer and blk-mq: bio/request lifecycle, queue limits, schedulers, DMA mapping, flush/FUA, timeouts and NVMe host drivers.
+
+## Current next sequential lesson
+
+**Lesson 30 — Block layer and blk-mq: bio/request lifecycle, queue limits, schedulers, DMA mapping, flush/FUA, timeouts and NVMe host drivers.**
