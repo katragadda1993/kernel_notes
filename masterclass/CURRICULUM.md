@@ -372,3 +372,10 @@ Completed [Lesson 26 — Intel HDA Architecture, Codec Verbs, CORB/RIRB, BDL, DM
 The companion C11 model passed eight ring/BDL checks with GCC 14.2.0 strict warnings and ASan/UBSan. This is a userspace model only; no kernel module, HDA hardware, codec, DMA, IRQ, ALSA PCM or power test is claimed. See the [lab README](lessons/00-foundations/lesson-26-hda-lab/README.md) and [validation log](lessons/00-foundations/lesson-26-hda-lab/validation.log).
 
 **Next sequential lesson:** Lesson 27 — DSP firmware and IPC: remoteproc, RPMsg, mailbox, shared memory, SCMI and audio offload lifecycle.
+
+
+## Lesson 27 completion — DSP firmware and IPC
+
+Completed [Lesson 27 — DSP Firmware and IPC: remoteproc, RPMsg, Mailbox, Shared Memory, SCMI and Audio Offload](lessons/00-foundations/lesson-27-dsp-firmware-remoteproc-rpmsg-mailbox-shared-memory-scmi-audio-offload.md). It covers AMP architecture, remoteproc firmware/resource tables and carveouts, virtio/RPMsg endpoints, mailbox notifications, shared-memory cache/order contracts, IOMMU isolation, DSP audio control/data separation, SCMI, crash epochs, recovery and teardown. The C11 userspace model passed ten strict-warning checks and ASan/UBSan; this is not a hardware or kernel-framework test.
+
+**Next sequential lesson:** Lesson 28 — Linux networking foundations: net_device, NAPI, SKB lifecycle, DMA rings, ethtool, PHY/phylink, RSS and XDP.
