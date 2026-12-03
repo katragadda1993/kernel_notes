@@ -745,3 +745,20 @@ Senior capstone: inject a failure after link 0 has switched banks but before lin
 11. **Validation:** run playback/capture, S16/S24/S32, multiple streams, repeated hw_params, XRUN recovery, codec event bursts, suspend/resume and repeated bind/unbind. Use ALSA status, kernel logs, tracepoints and physical pin capture where available.
 
 Senior capstone: demonstrate that a codec unsolicited-response worker and PCM close cannot race controller removal into a freed codec, BDL or MMIO mapping. Provide a source-backed lock/lifetime graph and fault-injection matrix.
+
+
+## DSP firmware / IPC / audio-offload lifecycle capstone — Lesson 27
+
+1. **Remoteproc ownership:** record rproc object references separately from boot/power references; balance every successful boot with shutdown and every get with put.
+2. **Firmware/resource table:** verify ELF class/machine/entry, segment DA ranges, resource-table bounds/version, carveout alignment/overlap, vring size/alignment/notify IDs and trace-buffer policy. Reject integer overflow and out-of-window addresses.
+3. **Addressing/security:** document DSP DA, Linux PA, CPU VA and DMA/IOVA translations. Prove IOMMU/firewall isolation and restrict DSP access to explicitly assigned regions; treat remote-originated data as untrusted.
+4. **RPMsg protocol:** define magic/version/length/type, endianness, sequence, boot epoch, capability negotiation, error namespace, timeout, cancellation and idempotency. Validate every inbound field before dispatch; keep RX callbacks bounded and avoid blocking send in IRQ context.
+5. **Mailbox/virtqueue:** distinguish notification from payload. Prove descriptor/payload visibility before kick, completion visibility before consume, mailbox TX payload lifetime through completion and safe ring shutdown/IRQ drain.
+6. **Cache/DMA ownership:** identify coherent/non-coherent regions and exact cache/DMA sync APIs; do not treat CPU barriers or mailbox interrupts as cache maintenance. Use the correct DMA mapping device and direction.
+7. **Audio integration:** keep FE/BE, DSP control IPC, PCM sample DMA/shared buffers, DAI clocks/slots and codec routing distinct. A DSP START acknowledgement is not proof of DMA periods or physical audio.
+8. **Crash recovery:** inject remote crash with outstanding request and active PCM. Advance boot epoch, reject stale responses, fail transactions, stop/quiesce DMA/DAI, preserve crash evidence, reload firmware, re-enumerate channels and re-negotiate before restart.
+9. **Power/system integration:** document clock/reset/regulator/genpd/device-link and SCMI provider dependencies. Suspend only under an explicit stream retention/stop policy; ensure mailbox clocks and IRQ wake behavior are valid.
+10. **Teardown:** block new commands, stop streams, drain virtqueues/IRQs/work/callbacks, destroy endpoints and release remote power/memory only after no asynchronous user can access the objects.
+11. **Validation:** firmware version/resource-table audit, malformed messages, ring exhaustion, delayed/lost/duplicate responses, DSP reset during DMA, IOMMU fault, repeated boot/shutdown, suspend/resume, concurrent PCM streams and physical clock/data capture where available.
+
+Senior capstone: construct a lock/lifetime graph proving that PCM close, RPMsg RX, DSP crash notification and remoteproc remove cannot deadlock or use freed state. Demonstrate epoch-based stale-response rejection and exact rollback after each partial acquisition.
