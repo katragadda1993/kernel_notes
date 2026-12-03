@@ -1081,3 +1081,38 @@ Answer checkpoint: Build a lifetime graph for codec, bus, unsolicited worker, RI
 Answer checkpoint: Controller owns BAR/registers, CORB/RIRB, stream descriptors, BDL/DMA, IRQ and controller PM/context; codec driver owns CAD/NID topology, verbs, converter, pin/amp controls, unsolicited events and codec power; board/machine policy owns routing/quirks and external amplifier/clock dependencies; DSP offload owns firmware/IPC and its buffers separately. Define tag/descriptor allocation, DMA masks, period/residue semantics, wake policy, context loss and resume re-sync. Validate simultaneous streams, codec event bursts, XRUN, suspend with jack wake, DSP restart, partial probe failure and repeated unbind under sanitizers/lockdep and physical pin capture.
 
 Cross-link: [Lesson 26 — HDA controller, codec verbs, CORB/RIRB, BDL and DMA](lessons/00-foundations/lesson-26-hda-architecture-controller-codec-verbs-corb-rirb-bdl-dma.md); [Lessons 14–25](README.md).
+
+
+## Lesson 27 — DSP firmware, remoteproc, RPMsg, mailbox, shared memory and SCMI (Questions 387–396)
+
+**387. [Beginner | Fundamentals] What problem does remoteproc solve, and why is a DSP not simply another Linux CPU?**  
+Answer checkpoint: remoteproc standardizes lifecycle operations such as firmware loading, power-on/off and crash handling across platform-specific remote processors. The DSP may run separate firmware/RTOS with its own address map, scheduling, locks and memory ownership; Linux SMP assumptions do not apply.
+
+**388. [Beginner | Fundamentals] Distinguish remoteproc, RPMsg, virtio vrings and mailbox.**  
+Answer checkpoint: remoteproc manages processor lifecycle/resources; RPMsg is a message bus/channel API; virtio vrings carry descriptors/buffers for compatible transports; mailbox/doorbell usually notifies the peer that shared state changed. They are layers, not synonyms.
+
+**389. [Intermediate | Fundamentals] Why is shared memory not automatically coherent or safe?**  
+Answer checkpoint: AP and DSP may have different caches, IOMMU mappings and address views. Explicit ownership transitions, DMA/cache synchronization, barriers, bounds checks and memory isolation are required. A notification interrupt does not flush caches.
+
+**390. [Intermediate | Fundamentals] Why is SCMI not interchangeable with a private DSP RPMsg protocol?**  
+Answer checkpoint: SCMI defines standardized system-control protocols such as clock, power, performance and sensor operations; RPMsg provides a channel-oriented messaging bus. SCMI has its own protocol/transport separation and must be used through the relevant provider/framework.
+
+**391. [Advanced | Source/API] Explain the difference between rproc_boot()/rproc_shutdown() and rproc_get_by_phandle()/rproc_put().**  
+Answer checkpoint: boot/shutdown balance remote power-use references; get/put balance the remoteproc object reference. A handle can remain valid after a power reference is dropped. Do not substitute one pair for the other.
+
+**392. [Advanced | Source/API] Trace an RPMsg request from a client driver to the remote and back.**  
+Answer checkpoint: client endpoint submits through RPMsg core, virtio transport obtains a TX buffer/descriptor, publishes ring state with required ordering and kicks the remote; remote consumes and returns buffers; RX notification causes virtqueue processing and address dispatch to the endpoint callback. Validate length, sequence and epoch before queueing expensive work.
+
+**393. [Advanced | Source/API] What must a remoteproc platform driver validate before exposing firmware resource-table carveouts and vrings?**  
+Answer checkpoint: ELF machine/class/segments/entry point; device-address translation; carveout bounds and alignment; resource-table version/length; vring alignment/count/size/notify IDs; reserved-memory ownership; DMA/IOMMU mapping and cache attributes. Reject overflow, overlap and unauthorized regions.
+
+**394. [Advanced | Debugging] ALSA reports a DSP stream started, but no samples arrive and RPMsg START received an acknowledgement. How do you isolate the failure?**  
+Answer checkpoint: correlate firmware boot epoch and stream state, FE/BE negotiation, DMA descriptors/periods/pointers, shared-buffer ownership and IOMMU faults, DAI/SAI/TDM/SoundWire/HDA clocks/slots, DSP route and codec power. Control acknowledgement alone proves neither DMA progress nor physical output.
+
+**395. [Staff | Debugging] DSP crashes while an RPMsg request is outstanding and PCM playback is active. How do you prevent a stale response from completing a new stream after reboot?**  
+Answer checkpoint: stop new submissions, advance a boot/session epoch, fail outstanding transactions, quiesce PCM/DMA/DAI, drain IRQ/work/callbacks, preserve crash evidence, reset and reload firmware, re-negotiate capabilities/channels, then reinitialize streams. Match responses by both sequence and epoch; do not blindly retry non-idempotent commands.
+
+**396. [Staff | Architecture/design trade-off] Design a secure, recoverable DSP audio architecture using remoteproc, RPMsg, mailbox, shared memory, IOMMU and SCMI.**  
+Answer checkpoint: separate lifecycle, control, notification and sample-data planes. Use remoteproc for firmware/power lifecycle, RPMsg for bounded versioned control/events, mailbox for notification, shared/DMA memory for explicitly owned buffers, IOMMU/firewall for isolation and SCMI/CCF/genpd for standardized system resources. Specify sequence/epoch, idempotency, timeouts, cache maintenance, lock order, crash policy, PCM recovery and teardown. Validate firmware/resource tables, ring exhaustion, delayed/lost notifications, reset during active DMA, suspend/resume and malformed remote messages.
+
+Cross-link: [Lesson 27 — DSP firmware and IPC](lessons/00-foundations/lesson-27-dsp-firmware-remoteproc-rpmsg-mailbox-shared-memory-scmi-audio-offload.md); [Lessons 14–26](README.md).
