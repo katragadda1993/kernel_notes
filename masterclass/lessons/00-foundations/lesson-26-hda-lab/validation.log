@@ -1,0 +1,9 @@
+# Lesson 26 validation record
+
+Date: 2026-12-03.
+
+- GCC 14.2.0; make clean all check succeeded with -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic.
+- Seven named PASS lines and summary of eight checks.
+- ASan/UBSan build with leak detection completed without diagnostics.
+- Scope: userspace model only. No kernel module/Kbuild, full kernel build, HDA PCI function, codec, CORB/RIRB hardware, BDL DMA, IRQ, ALSA PCM, DSP, physical audio, runtime PM, suspend/resume, arm64 or board validation was run.
+- The model validates its own simplified invariants; it is not proof that every controller implements every HDA-spec constraint identically.
