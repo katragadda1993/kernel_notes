@@ -415,3 +415,19 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 
 ## Next sequential lesson
 **Lesson 30 — Block layer and blk-mq: bio/request lifecycle, queue limits, schedulers, DMA mapping, flush/FUA, timeouts and NVMe host drivers.**
+
+
+## Stage 16 — Block layer, blk-mq and storage drivers
+
+1. bio/bio_vec/request ownership and completion.
+2. blk-mq software contexts, hardware contexts, tags, dispatch and schedulers.
+3. Queue limits, splitting/merging, segment boundaries and DMA alignment.
+4. DMA SG mapping, IOMMU translation, NVMe PRP/SGL descriptor geometry.
+5. Flush/FUA, write-cache semantics and filesystem durability.
+6. Timeout, abort, freeze/quiesce, reset, AER and surprise removal.
+7. NVMe admin/I/O SQ/CQ, phase tags, MSI-X and polling.
+8. SCSI/UFS/virtio-blk/device-mapper contrasts.
+
+**Completed:** [Lesson 30 — Block layer and blk-mq](lessons/00-foundations/lesson-30-block-layer-blk-mq-bio-request-nvme-dma-flush-fua.md). Seven strict-warning C11 assertions and seven ASan/UBSan assertions passed. Userspace model only.
+
+**Next:** Lesson 31 — NVMe advanced host/target and fabrics: admin/I/O queues, PRP/SGL, MSI-X, ANA/multipath, NVMe-oF, TLS/authentication, reset/reconnect and performance.
