@@ -400,3 +400,19 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 ## Current next sequential lesson
 
 **Lesson 30 — Block layer and blk-mq: bio/request lifecycle, queue limits, schedulers, DMA mapping, flush/FUA, timeouts and NVMe host drivers.**
+
+
+## Lesson 30 — Block layer and blk-mq
+
+**Status:** lesson and companion lab committed directly to main on 2026-12-04; host-side C model executed.  
+**Lesson:** [Lesson 30](lessons/00-foundations/lesson-30-block-layer-blk-mq-bio-request-nvme-dma-flush-fua.md)  
+**Lab:** [lesson-30-block-lab](lessons/00-foundations/lesson-30-block-lab/README.md)
+
+- Source baseline: Linux v7.4-rc5. Coverage: bio/bio_vec, blk-mq request/tag/hctx lifecycle, queue limits, NVMe PCI queue/PRP/SGL paths, DMA mapping, flush/FUA, timeout/reset and PCIe removal.
+- Interview bank: questions 417–426 added: four fundamentals, three API/implementation, two debugging and one staff-level architecture scenario.
+- Host-side C11 model: GCC strict-warning build passed; seven checks passed. ASan/UBSan with leak detection passed all seven.
+- Checks: bio segment accounting, zero-length rejection, DMA alignment/queue limits, bounded ring backpressure, completion ownership/wrap, LBA range overflow and flush/FUA intent representation.
+- Limitations: userspace model only. No kernel module/Kbuild, full kernel build, KUnit/kselftest, real block device, NVMe/PCIe, DMA/IOMMU, IRQ/poll completion, power-cut durability, filesystem crash consistency, benchmark or hardware test.
+- Upstream checkpoint 2026-12-04 19:15 IST: kernel.org lists mainline 7.4-rc5, stable 7.3.7, LTS 6.18.66/6.12.120/6.6.163/6.1.193, EOL 5.15.227/5.10.276; latest visible linux-next is next-20261203. Selected mainline development changes: blk-mq queue removal takes quiesce_lock (495f22c5) to prevent unquiesce running hctx after namespace removal; mpt3sas PRP cap accounts for chain pointer and unaligned first-page offset (dd6ff53a); NVMe merge a904dcf3 includes TLS callback lifetime, subsystem-lock deadlock, gendisk leak, ANA teardown, queue binding rollback, target range overflow and short-I/O fixes; SCSI merge 4f069ab1 separates RPMB child lifetime from devres and serializes route/teardown; ext4 inode allocation 06954d44 addresses sibling-directory inode-table contention with measured workload evidence. These are mainline development commits, not a claim of a new released 7.4 version. linux-next next-20261203 is identified but object-level changes were not inspected.
+- Source archaeology: exact commit messages/diffs inspected for 495f22c5, dd6ff53a, a904dcf3, 4f069ab1 and 06954d44. GitHub connector has no local checkout/line-level blame; no local git log/blame is claimed.
+- Next: Lesson 31 — NVMe advanced host/target and fabrics: admin/I/O queues, PRP/SGL, MSI-X, ANA/multipath, NVMe-oF, TLS/authentication, reset/reconnect and performance.
