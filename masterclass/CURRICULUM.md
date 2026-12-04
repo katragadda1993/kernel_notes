@@ -414,7 +414,7 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed lesson:** [Lesson 29 — VFS and Filesystem Engineering](lessons/00-foundations/lesson-29-vfs-filesystem-inode-dentry-page-cache-writeback-mount-namespaces.md). The C11 userspace model passed 18 strict-warning assertions and 18 ASan/UBSan assertions. It is not a VFS emulator or filesystem durability test.
 
 ## Next sequential lesson
-**Lesson 30 — Block layer and blk-mq: bio/request lifecycle, queue limits, schedulers, DMA mapping, flush/FUA, timeouts and NVMe host drivers.**
+**Lesson 31 — NVMe advanced host/target and fabrics: admin/I/O queues, PRP/SGL, MSI-X, ANA/multipath, NVMe-oF, TLS/authentication, reset/reconnect and performance.**
 
 
 ## Stage 16 — Block layer, blk-mq and storage drivers
