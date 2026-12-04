@@ -1,0 +1,9 @@
+Lesson 30 host-side validation
+Date: 2026-12-04
+Environment: automation container; GCC; C11 userspace only.
+
+make clean all: PASS; -O2 -g -std=c11 -Wall -Wextra -Werror -pedantic.
+./blk_model: PASS; 7 checks, 0 failures.
+Checks: bio segment/byte accounting; zero-length rejection; DMA alignment and queue-limit validation; ring capacity/backpressure; completion ownership and ring wrap; LBA range overflow; flush/FUA intent representation.
+make sanitize: PASS; ASan/UBSan with leak detection; 7 checks, 0 failures; no sanitizer diagnostic.
+Not run: kernel Kbuild/module, full kernel build, KUnit, kselftest, real block device, NVMe/PCIe, DMA/IOMMU, interrupt/poll completion, flush/FUA power-cut test, filesystem crash consistency, benchmark or physical hardware test.
