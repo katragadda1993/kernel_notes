@@ -784,3 +784,17 @@ Add these checks to the driver lifecycle/capstone review:
 - Do not claim a userspace page-cache model validates VFS locking, filesystem crash consistency or hardware durability.
 
 Next integration milestone: Lesson 30 block/blk-mq/NVMe request lifecycle and DMA ownership.
+
+
+## Block/blk-mq/NVMe lifecycle integration — Lesson 30
+
+1. **Queue limits:** prove logical/physical block size, max sectors/bytes, max segments, segment boundary, DMA alignment and discard/write-zeroes capabilities against actual command/descriptor limits.
+2. **Ownership:** document bio → request → tag/hctx → driver command → completion ownership; prove exactly-once completion across normal IRQ, timeout, abort and reset.
+3. **DMA:** use the correct DMA device/direction; program mapped SG count/lengths, not original input count; retain mappings until completion or proven hardware quiescence.
+4. **PRP/SGL:** calculate first-page offset, PRP1 coverage, data slots and chain-pointer slots. Test aligned and unaligned maximum transfers.
+5. **Queue lifecycle:** define freeze/quiesce/unquiesce lock order; synchronize queue membership with hctx lifetime; do not assume RCU retaining request_queue retains nested queue resources.
+6. **Durability:** trace filesystem preflush/FUA through block and NVMe command; validate volatile cache, power-loss protection and delayed writeback error propagation. Successful write() is not a persistence proof.
+7. **Recovery:** for AER/surprise removal stop submissions, freeze/quiesce, mask/synchronize IRQs/pollers, stop bus mastering, prove DMA idle, complete outstanding requests, unmap/free, then release namespace/controller state.
+8. **Validation:** inject queue exhaustion, mapping failure, timeout, abort race, reset during completion, namespace removal during unquiesce, IOMMU fault, unaligned PRP boundary and repeated reconnect. Use KASAN/KCSAN/lockdep/fault injection where available.
+
+Senior capstone: reproduce the blk-mq queue-removal race described by commit 495f22c5 on PREEMPT_RT or a deterministic model; prove the lock protects list removal and nested hctx lifetime. Separately calculate PRP capacity for nonzero first-page offsets and prove queue limits cannot exceed descriptor capacity.
