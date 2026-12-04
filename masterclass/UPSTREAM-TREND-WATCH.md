@@ -1700,3 +1700,33 @@ Recheck kernel.org releases and linux-next; scan Linus merges and netdev/bpf pul
 
 ### Next checkpoint
 Recheck kernel.org release and linux-next; inspect Linus fs/block/NVMe merges and fsdevel/block discussions; follow XFS/iomap folio fixes and dcache/file-handle follow-ups. Continue with **Lesson 30 — Block layer and blk-mq: bio/request lifecycle, queue limits, schedulers, DMA mapping, flush/FUA, timeouts and NVMe host drivers**.
+
+
+## Checkpoint 2026-12-04 19:15 IST — Lesson 30 block layer / blk-mq / NVMe
+
+### Release and tree status
+- [kernel.org active releases](https://www.kernel.org/) lists mainline **7.4-rc5** (2026-11-29), stable **7.3.7** (2026-11-30), LTS **6.18.66 / 6.12.120** (2026-11-30), **6.6.163 / 6.1.193** (2026-11-23), and **5.15.227 / 5.10.276 [EOL]** (2026-12-01).
+- Latest visible linux-next snapshot is **next-20261203**. Tag confirmed; individual snapshot objects were not reviewed. linux-next is a staging tree, not a release.
+- Linus mainline repository-scoped commit search shows additional commits since 2026-12-04 05:15 IST. These are merged mainline development history, not evidence of a new released 7.4 version.
+
+### Briefing — selected changes
+1. **Merged mainline — blk-mq queue removal synchronization:** [495f22c5](https://github.com/torvalds/linux/commit/495f22c5a99ac38e527294cdc4f3972718b9bee0). Previously tag-set unquiesce walked queues under quiesce_lock/RCU while queue removal unlinked and freed nested hctx state without the same lock. RCU retained request_queue but not hctx. The fix takes quiesce_lock around list removal. Commit documents PREEMPT_RT KASAN UAF in blk_mq_run_hw_queues during NVMe reset versus namespace removal. Stable Cc is present; check actual target stable tree before claiming backport. Validate reset/unquiesce against namespace removal with PREEMPT_RT/KASAN/lockdep.
+2. **Merged mainline — mpt3sas NVMe PRP-list bounds:** [dd6ff53a](https://github.com/torvalds/linux/commit/dd6ff53a2706628cdd08edb202e36153de22fec9). A 4 KiB PRP page has 512 8-byte slots, but the final slot can be a chain pointer, leaving 511 data entries. PRP1 covers a possibly partial first page, so an unaligned O_DIRECT buffer can need an extra PRP. The commit documents an arm64/SMMUv3 KASAN overrun and lowers this driver's limit to 511 NVMe pages. Do not generalize the numeric cap to unrelated controllers; derive descriptor geometry. Validate boundary offsets, KASAN and IOMMU faults.
+3. **Merged mainline — block/NVMe fixes merge:** [a904dcf3](https://github.com/torvalds/linux/commit/a904dcf3fdf29cdac99ea354789bc5c82df0d5ad). Maintainer pull describes NVMe/TCP TLS record and handshake callback lifetime, subsystem-lock deadlock, gendisk leak, stop-AEN-before-ANA teardown, namespace removal, target queue-binding rollback, overflow-safe target-file ranges and short-read/write handling. Validate failed connect, reconnect, TLS records, ANA changes and target short I/O.
+4. **Merged mainline — SCSI/RPMB lifetime:** [4f069ab1](https://github.com/torvalds/linux/commit/4f069ab1ec243e6b60dc438772905855c60774e8). UFS RPMB child-device lifetime is decoupled from devres to avoid UAF; frame routing/teardown is mutex-protected. Validate failed probe, unbind during requests and regulator/M-PHY rollback.
+5. **Merged mainline — ext4 flex_bg inode allocation:** [06954d44](https://github.com/torvalds/linux/commit/06954d44c6d0e8f3c1b0d7961ae217795b734c37). The commit describes sibling-directory inode-table contention and wasted reads under buffer locks. It changes group preference and reports a workload-specific improvement from about 290k to 780k empty files/s for its stated 16-task NVMe test. Not a universal performance claim; reproduce with matching geometry/workload.
+
+### Evidence-backed trends
+- Nested queue lifetime matters: RCU protection of an outer queue does not automatically retain hctx allocations; list membership and release need a shared synchronization contract.
+- Descriptor geometry must include offsets and metadata slots: max transfer depends on first-page offset, chain-pointer reservation and mapped pages, not nominal bytes alone.
+- Asynchronous storage teardown recurs across NVMe TLS callbacks, ANA work, namespace removal and RPMB requests; drain callbacks/work/references before release.
+- Queue/layout tuning is workload-dependent; ext4 evidence must retain filesystem geometry and workload conditions.
+
+### Source archaeology and limits
+- Exact commit messages/diffs inspected: 495f22c5, dd6ff53a, a904dcf3, 4f069ab1 and 06954d44. Commit messages provide the race, KASAN, PRP arithmetic, maintainer rationale and ext4 workload methodology.
+- Kernel.org release index and Linus repository commit search inspected. next-20261203 tag confirmed, but individual linux-next objects not reviewed. See [kernel.org linux-next guidance](https://www.kernel.org/doc/man-pages/linux-next.html).
+- GitHub connector exposes file/commit fetch but no local checkout or line-level git blame; no local git log/blame is claimed.
+- Lesson 30 lab is a userspace C11 model only; no kernel, NVMe, DMA/IOMMU, PCIe, power-cut or physical storage test is claimed.
+
+### Next checkpoint
+Recheck releases/linux-next and Linus block/NVMe/SCSI merges; inspect linux-block/lore discussions; track blk-mq quiesce lifetime, PRP/SGL limits, NVMe fabrics callback teardown, flush/FUA and ext4/XFS folio interactions. Next: **Lesson 31 — NVMe advanced host/target and fabrics: admin/I/O queues, PRP/SGL, MSI-X, ANA/multipath, NVMe-oF, TLS/authentication, reset/reconnect and performance**.
