@@ -172,3 +172,12 @@ Next: **Lesson 29 — VFS and filesystem fundamentals**.
 The lesson traces openat/read/write/mmap/fsync through VFS and filesystem operations, distinguishes superblock/inode/dentry/mount/path/file lifetimes, explains RCU-walk/ref-walk, folio-aware page cache, dirty/writeback state, durability, mount namespaces and unmount/device-removal ordering. The companion C11 userspace model passed 18 strict-warning checks and 18 ASan/UBSan checks. It is not a VFS emulator; no kernel, filesystem, fsync durability, block/NVMe or hardware test is claimed. See the [lab README](lessons/00-foundations/lesson-29-vfs-lab/README.md), [validation log](lessons/00-foundations/lesson-29-vfs-lab/validation.log) and [progress ledger](PROGRESS.md).
 
 **Next:** Lesson 30 — Block layer and blk-mq: bio/request lifecycle, queue limits, schedulers, DMA mapping, flush/FUA, timeouts and NVMe host drivers.
+
+
+## Latest completed lesson — Lesson 30
+
+**[Block layer and blk-mq: bio/request lifecycle, queue limits, DMA, flush/FUA, timeouts and NVMe](lessons/00-foundations/lesson-30-block-layer-blk-mq-bio-request-nvme-dma-flush-fua.md)**
+
+The lesson traces bio → request → blk-mq hctx/tag → driver dispatch → DMA/PRP/SGL → completion. It covers queue limits, flush/FUA, NVMe SQ/CQ, timeout/reset, namespace removal, PCIe AER and source archaeology for queue-removal and PRP-list fixes. The companion C11 userspace model passed seven strict-warning checks and seven ASan/UBSan checks; it is not a blk-mq/NVMe emulator or hardware test. See the [lab README](lessons/00-foundations/lesson-30-block-lab/README.md) and [validation log](lessons/00-foundations/lesson-30-block-lab/validation.log).
+
+**Next:** Lesson 31 — NVMe advanced host/target and fabrics.
