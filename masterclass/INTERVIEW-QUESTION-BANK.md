@@ -1186,3 +1186,28 @@ Answer checkpoint: inspect mount namespace references, cwd/root/open files, bind
 Answer checkpoint: define inode/dentry/mount/file lifetimes, page-cache/direct-I/O coherency, write ordering and journal/CoW transaction boundaries, fsync and directory durability, block flush/FUA propagation, queue timeout/reset behavior, runtime/system PM, surprise removal and error reporting. Validate power-cut points, delayed writeback errors, dirty folios, GUP pins, concurrent rename/unlink, namespace references and device removal with fault injection.
 
 Cross-link: [Lesson 29 — VFS and filesystem engineering](lessons/00-foundations/lesson-29-vfs-filesystem-inode-dentry-page-cache-writeback-mount-namespaces.md); [Lesson 30 — Block layer and blk-mq](lessons/00-foundations/lesson-30-block-layer-blk-mq-bio-request-nvme-dma-flush-fua.md).
+
+
+## Lesson 30 — Block layer and blk-mq (Questions 417–426)
+
+**417. [Beginner | Fundamentals] Distinguish bio, bio_vec and request.** Answer: bio describes block I/O; bio_vec describes a page/folio-backed segment; request is the dispatch/scheduling unit and may aggregate bios.
+
+**418. [Beginner | Fundamentals] What does blk-mq hardware context represent?** Answer: software state representing a hardware dispatch queue with queue mapping/tag state; it is not necessarily the physical ring memory.
+
+**419. [Intermediate | Fundamentals] Why can mapped DMA SG count differ from bio_vec count?** Answer: DMA mapping can merge adjacent segments or split for device/IOMMU constraints; program using the mapped count returned by the DMA API.
+
+**420. [Intermediate | Fundamentals] Explain flush versus FUA.** Answer: flush orders earlier writes to nonvolatile media; FUA requests durability for a particular write where supported. Filesystem ordering and device power-loss guarantees still matter.
+
+**421. [Advanced | Source/API] What is the ownership meaning of BLK_STS_RESOURCE from queue_rq()?** Answer: temporary resource shortage/backpressure, not completed I/O error; return according to blk-mq contract without retaining invalid request ownership.
+
+**422. [Advanced | Source/API] How should a driver build DMA mappings from request payload?** Answer: build SG, map with correct device/direction, program using returned mapped count/lengths, unmap exactly once after completion or proven quiescence.
+
+**423. [Advanced | Source/API] Why must queue limits match PRP/SGL construction capacity?** Answer: upper layers trust max sectors/segments/boundaries; over-advertising can overrun descriptor memory. Account for first-page offset and chain-pointer slots.
+
+**424. [Advanced | Debugging] NVMe reset races namespace removal and KASAN reports UAF in blk_mq_run_hw_queues. What do you inspect?** Answer: tag-set queue membership, quiesce_lock coverage, hctx lifetime, RCU scope, reset/unquiesce and namespace-removal interleaving. RCU retaining request_queue does not retain nested hctx state.
+
+**425. [Staff | Debugging] IOMMU reports an out-of-bounds DMA write near the end of a large request. How do you isolate it?** Answer: compare request size, first DMA/page offset, mapped SG count, PRP1 coverage, PRP-list data slots versus chain pointer, max transfer, DMA mask and IOVA size. Reproduce aligned and unaligned starts.
+
+**426. [Staff | Architecture/design] Design safe PCIe NVMe AER recovery while requests, IRQ completions, reset work and namespace removal race.** Answer: stop submissions; freeze/quiesce; mask/synchronize IRQ/poll; establish single-completion ownership; stop/reset bus mastering and prove DMA idle; complete outstanding requests; unmap/free; remove namespace/tag-set under matching synchronization; release controller last. Validate PREEMPT_RT, IOMMU faults and surprise removal.
+
+Cross-link: Lesson 30 block layer and blk-mq; Lessons 19, 20 and 29.
