@@ -181,3 +181,7 @@ The lesson traces openat/read/write/mmap/fsync through VFS and filesystem operat
 The lesson traces bio → request → blk-mq hctx/tag → driver dispatch → DMA/PRP/SGL → completion. It covers queue limits, flush/FUA, NVMe SQ/CQ, timeout/reset, namespace removal, PCIe AER and source archaeology for queue-removal and PRP-list fixes. The companion C11 userspace model passed seven strict-warning checks and seven ASan/UBSan checks; it is not a blk-mq/NVMe emulator or hardware test. See the [lab README](lessons/00-foundations/lesson-30-block-lab/README.md) and [validation log](lessons/00-foundations/lesson-30-block-lab/validation.log).
 
 **Next:** Lesson 31 — NVMe advanced host/target and fabrics.
+
+
+## Current next lesson
+**Lesson 31 — NVMe advanced host/target and fabrics: admin/I/O queues, PRP/SGL, MSI-X, ANA/multipath, NVMe-oF, TLS/authentication, reset/reconnect and performance.**
