@@ -185,3 +185,12 @@ The lesson traces bio → request → blk-mq hctx/tag → driver dispatch → DM
 
 ## Current next lesson
 **Lesson 31 — NVMe advanced host/target and fabrics: admin/I/O queues, PRP/SGL, MSI-X, ANA/multipath, NVMe-oF, TLS/authentication, reset/reconnect and performance.**
+
+
+## Latest completed lesson — Lesson 31
+
+**[NVMe Advanced Host, Target and Fabrics](lessons/00-foundations/lesson-31-nvme-advanced-host-target-fabrics.md)**
+
+Covers NVMe PCIe host lifecycle, fabrics common/transport split (TCP/RDMA/FC), target subsystem/configfs, namespaces, ANA/multipath, PRP/SGL limits, TLS/DH-HMAC-CHAP, reconnect, queue generation, recovery and performance. The companion C11 userspace model passed seven strict-warning checks and seven ASan/UBSan checks. It is not an NVMe emulator; no kernel build, target interoperability, physical NVMe, fabrics, DMA/IOMMU or performance test is claimed. See [lab README](lessons/00-foundations/lesson-31-nvme-fabrics-lab/README.md) and [validation log](lessons/00-foundations/lesson-31-nvme-fabrics-lab/validation.log).
+
+**Next:** Lesson 32 — DRM/KMS graphics architecture: GEM/TTM, PRIME/dma-buf, atomic modesetting, display pipelines, fences, IRQs and GPU recovery.
