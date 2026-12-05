@@ -416,3 +416,22 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 - Upstream checkpoint 2026-12-04 19:15 IST: kernel.org lists mainline 7.4-rc5, stable 7.3.7, LTS 6.18.66/6.12.120/6.6.163/6.1.193, EOL 5.15.227/5.10.276; latest visible linux-next is next-20261203. Selected mainline development changes: blk-mq queue removal takes quiesce_lock (495f22c5) to prevent unquiesce running hctx after namespace removal; mpt3sas PRP cap accounts for chain pointer and unaligned first-page offset (dd6ff53a); NVMe merge a904dcf3 includes TLS callback lifetime, subsystem-lock deadlock, gendisk leak, ANA teardown, queue binding rollback, target range overflow and short-I/O fixes; SCSI merge 4f069ab1 separates RPMB child lifetime from devres and serializes route/teardown; ext4 inode allocation 06954d44 addresses sibling-directory inode-table contention with measured workload evidence. These are mainline development commits, not a claim of a new released 7.4 version. linux-next next-20261203 is identified but object-level changes were not inspected.
 - Source archaeology: exact commit messages/diffs inspected for 495f22c5, dd6ff53a, a904dcf3, 4f069ab1 and 06954d44. GitHub connector has no local checkout/line-level blame; no local git log/blame is claimed.
 - Next: Lesson 31 — NVMe advanced host/target and fabrics: admin/I/O queues, PRP/SGL, MSI-X, ANA/multipath, NVMe-oF, TLS/authentication, reset/reconnect and performance.
+
+
+## Lesson 31 — NVMe advanced host, target and fabrics
+
+**Status:** lesson and lab committed to main on 2026-12-05; userspace model compiled and executed in this run.  
+**Lesson:** [Lesson 31](lessons/00-foundations/lesson-31-nvme-advanced-host-target-fabrics.md)  
+**Lab:** [lesson-31-nvme-fabrics-lab](lessons/00-foundations/lesson-31-nvme-fabrics-lab/README.md)
+
+- Source baseline: Linux v7.4-rc5. Coverage: PCIe host queues, fabrics common/transport split (TCP/RDMA/FC), target core/configfs, namespace export, ANA/multipath, TLS/DH-HMAC-CHAP, reconnect, queue generation, recovery and performance.
+- Interview bank: questions 427–436 added: four fundamentals, three source/API, two debugging and one staff-level secure multipath/recovery design.
+- Host-side C11 model: GCC 14.2.0 strict-warning build passed; seven checks passed. ASan/UBSan with leak detection passed all seven without diagnostics. An initial compile correctly failed -Werror=misleading-indentation; formatting was corrected and both final builds rerun successfully.
+- Checks: controller state transitions, exactly-once completion, stale epoch rejection, duplicate completion rejection, reset generation invalidation, namespace range overflow/bounds, ANA eligibility model and TLS/authentication reconnect gates.
+- Limitations: userspace model only. No Kbuild/module, full kernel build, KUnit/kselftest, physical/QEMU NVMe, PCIe, DMA/IOMMU, TCP/RDMA/FC target, TLS handshake, DH-HMAC-CHAP, multipath failover or performance benchmark.
+- Upstream checkpoint 2026-12-05 06:11 IST: kernel.org lists mainline 7.4-rc5, stable 7.3.7, LTS 6.18.66/6.12.120/6.6.163/6.1.193, EOL 5.15.227/5.10.276; latest linux-next tag next-20261204. Linus merges inspected: 0d72e70d (IPC permission revocation recheck and OCFS2/JBD2 teardown) and 47cee946 (sound-7.4-rc6 pull: PCM mmap/buffer lifetime, OSS linking, timestamps, ASoC PLL restart and device fixes). These are merged development changes, not released 7.4-rc6 functionality. No new NVMe-specific commit after the previous checkpoint was sufficiently verified.
+- Source archaeology: v7.4-rc5 host/target/fabrics source map pinned in lesson; merge messages reviewed for 0d72e70d and 47cee946. GitHub connector has no local checkout/line-level blame; no local git log/blame is claimed.
+- **Correction:** Lesson 31 was listed as next in earlier docs, but its expected lesson file was absent (404) on main at start of this run. It is now created; no prior Lesson 31 implementation was overwritten.
+
+## Current next sequential lesson
+**Lesson 32 — DRM/KMS graphics architecture: GEM/TTM, PRIME/dma-buf, atomic modesetting, display pipelines, fences, IRQs and GPU recovery.**
