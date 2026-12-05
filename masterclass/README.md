@@ -1,3 +1,5 @@
+> **Current status — 2026-12-05 17:10 IST:** Lessons 01–32 are present in the lesson ledger/repository. Lesson 32 is DRM/KMS Graphics Architecture and GPU Driver Engineering. Interview bank currently contains 446 questions (questions 437–446 added with Lesson 32). Six learning paths and the driver lifecycle/capstone track remain active. See [PROGRESS.md](PROGRESS.md) for validation boundaries and [UPSTREAM-TREND-WATCH.md](UPSTREAM-TREND-WATCH.md) for the latest checkpoint. Older summaries below may describe an earlier repository snapshot; use the dated progress ledger as the source of truth.
+
 # Linux Kernel Programming Masterclass
 
 A practical, source-driven path from foundations to advanced Linux kernel and hardware-driver engineering.
