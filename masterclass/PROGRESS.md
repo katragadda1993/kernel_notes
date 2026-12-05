@@ -1,3 +1,12 @@
+## Checkpoint — 2026-12-05 17:10 IST (repository reconciliation)
+
+- Verified on `main`: Lesson 31 source and its validation log exist; Lesson 32 did not exist before this run. Created Lesson 32 DRM/KMS plus its userspace lab and validation record.
+- The top-level progress summary and some historical “Next lesson” pointers in this file were stale/inconsistent with the actual lesson files and interview bank. Do not treat those older pointers as authoritative. The current sequential next topic is Lesson 33, recorded in the curriculum.
+- Lesson 32 lab: GCC 14.2.0, strict C11 warnings; normal build/run and ASan/UBSan build/run both passed 12 assertions. This is a userspace lifecycle model only.
+- Not performed: full kernel build, KUnit, kselftest, QEMU GPU/display, physical DRM/KMS, DMA/IOMMU, vblank IRQ or scanout validation.
+- Current verified interview bank: 446 questions, 1–446 continuous numbering; questions 437–446 added with Lesson 32.
+- Six learning paths and the dedicated driver lifecycle/capstone track are retained.
+
 # Masterclass Progress
 
 Last updated: 2026-12-03 10:13 IST
