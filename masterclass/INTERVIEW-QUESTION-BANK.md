@@ -1246,3 +1246,38 @@ Answer: Prove old queue/transport is quiesced before reuse, synchronize IRQ/poll
 Answer: Separate controller/path/namespace state; stop submissions and quiesce queues; drain transport callbacks and outstanding requests; refresh ANA; recreate queue/association; re-authenticate without downgrade; enforce host ACLs; protect/rotate secrets; release target backend only after all references/requests drain. Validate loss, duplicate/delayed completions, partial connect, TLS/auth failure, ANA transitions, target removal and reconnect races.
 
 Cross-links: [Lesson 30 — block layer/blk-mq](lessons/00-foundations/lesson-30-block-layer-blk-mq-bio-request-nvme-dma-flush-fua.md), [Lesson 31 — NVMe fabrics](lessons/00-foundations/lesson-31-nvme-advanced-host-target-fabrics.md), [driver lifecycle capstone](DRIVER-ENGINEERING-TRACK.md).
+
+
+## Lesson 32 — DRM/KMS graphics and GPU driver engineering (Questions 437–446)
+
+**437. [Beginner | Fundamentals] Distinguish DRM device, KMS objects and a framebuffer.**  
+Answer: `drm_device` represents the device; planes/CRTCs/connectors describe display pipeline objects; framebuffer describes pixel format/layout and references backing storage rather than allocating it.
+
+**438. [Beginner | Fundamentals] What is the purpose of atomic modesetting TEST_ONLY?**  
+Answer: validate a proposed complete state without programming hardware, exposing impossible format/routing/clock/bandwidth combinations before commit.
+
+**439. [Intermediate | Fundamentals] GEM versus TTM: what problem does each address?**  
+Answer: GEM is common buffer-object infrastructure/handle model; TTM adds placement, resource management and eviction for drivers with complex memory domains. Neither should be confused with framebuffer metadata.
+
+**440. [Intermediate | Fundamentals] What does a dma_fence communicate, and what does it not guarantee by itself?**  
+Answer: asynchronous completion/dependency; it does not itself perform DMA cache maintenance or guarantee compatible mappings across devices.
+
+**441. [Advanced | Source/API] Walk through an atomic commit from ioctl to hardware latch.**  
+Answer: build atomic state, lock/duplicate objects, run driver atomic_check, prepare resources, commit tail modeset/plane/bridge operations, arm/latch hardware, signal completion/event and release old state only after safe fetch completion.
+
+**442. [Advanced | Source/API] Why can importing one dma-buf into GPU and display produce different DMA addresses?**  
+Answer: each attachment maps for a different device and IOMMU domain; SG layout/IOVA can differ. Use the attachment's mapped SG table and obey each device's DMA contract.
+
+**443. [Advanced | Source/API] When is an old framebuffer safe to unpin after a nonblocking commit?**  
+Answer: only after hardware can no longer fetch it and the relevant commit/fence/vblank completion has established that boundary; ioctl return is not proof of scanout completion.
+
+**444. [Advanced | Debugging] Atomic commit succeeds but display is black. What evidence do you collect?**  
+Answer: TEST_ONLY result, connector/bridge state, plane format/modifier/pitch/offset, clock/PLL and interconnect votes, power-domain state, IOMMU faults, register programming and vblank/IRQ activity.
+
+**445. [Staff | Debugging] Camera→GPU→display shows intermittent corruption on a non-coherent SoC. How do you isolate it?**  
+Answer: trace producer and consumer fences, per-device dma-buf attachment mappings, cache synchronization, format/modifier and stride, BO pin lifetime, scanout latch timing, IOMMU faults and runtime-PM transitions. Reproduce with controlled fences and known patterns.
+
+**446. [Staff | Architecture/design] Design atomic modesetting for two CRTCs sharing a PLL and AXI bandwidth budget, including unplug/reset.**  
+Answer: validate cross-CRTC constraints in atomic_check; reserve shared clock/interconnect resources transactionally; order prepare/enable/disable; use nonblocking commit workers without sleeping under inappropriate locks; retain framebuffer/BO references until hardware completion; on unplug stop new commits, quiesce scanout/jobs, synchronize IRQs/work, resolve fences/events and release resources after references drain.
+
+Cross-links: [Lesson 32 — DRM/KMS](lessons/00-foundations/lesson-32-drm-kms-graphics-gpu-driver-engineering.md), [Lesson 14 — DMA/IOMMU](lessons/00-foundations/lesson-14-dma-api-iommu-coherent-streaming-sg-swiotlb-dmaengine.md), [Lesson 18 — Power management](lessons/00-foundations/lesson-18-clocks-resets-regulators-runtime-pm-system-sleep-power-sequencing.md), [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
