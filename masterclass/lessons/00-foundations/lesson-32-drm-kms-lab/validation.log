@@ -1,0 +1,15 @@
+# Validation — Lesson 32 DRM/KMS model
+
+Environment: GCC 14.2.0, Linux x86-64 container.
+
+Commands executed:
+- `make clean check` with `-O2 -g -Wall -Wextra -Werror -pedantic -std=c11` — passed.
+- `make clean check CFLAGS='-O1 -g -Wall -Wextra -Werror -pedantic -std=c11 -fsanitize=address,undefined -fno-omit-frame-pointer'` — passed.
+
+Both runs printed:
+```
+DRM/KMS model: 12 assertions passed
+SUMMARY: 0 failure(s)
+```
+
+No kernel build, KUnit, kselftest, QEMU GPU, physical display, DMA/IOMMU or hardware test was performed.
