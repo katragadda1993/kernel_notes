@@ -1730,3 +1730,38 @@ Recheck kernel.org release and linux-next; inspect Linus fs/block/NVMe merges an
 
 ### Next checkpoint
 Recheck releases/linux-next and Linus block/NVMe/SCSI merges; inspect linux-block/lore discussions; track blk-mq quiesce lifetime, PRP/SGL limits, NVMe fabrics callback teardown, flush/FUA and ext4/XFS folio interactions. Next: **Lesson 31 — NVMe advanced host/target and fabrics: admin/I/O queues, PRP/SGL, MSI-X, ANA/multipath, NVMe-oF, TLS/authentication, reset/reconnect and performance**.
+
+
+## Checkpoint 2026-12-05 06:11 IST — Lesson 31 NVMe host/target/fabrics
+
+### Repository reconciliation
+- Inspected main-branch PROGRESS, curriculum, README, interview bank, upstream watch and driver lifecycle track before starting.
+- The prior docs named Lesson 31 as next, but the expected Lesson 31 lesson and lab files did not exist on main (GitHub contents API returned 404). This run creates Lesson 31 rather than assuming the earlier conversational completion claim was accurate.
+- Existing question bank ended at 426; this lesson adds 427–436. Existing progress ledger recorded 30 completed lessons.
+
+### Release/tree status
+- kernel.org lists mainline **7.4-rc5** (2026-11-29), stable **7.3.7** (2026-11-30), LTS **6.18.66 / 6.12.120** (2026-11-30), **6.6.163 / 6.1.193** (2026-11-23), and **5.15.227 / 5.10.276 [EOL]** (2026-12-01). [kernel.org](https://www.kernel.org/)
+- Latest visible linux-next is **next-20261204** (2026-12-04). Tag presence verified; full object-level review not completed. It is a staging snapshot, not a release.
+- Linus mainline has later development merges than published 7.4-rc5. [0d72e70d](https://linux.googlesource.com/linux/kernel/git/torvalds/linux/+/0d72e70dfd66108a44c9b6a8bb7f04b3e9b07ae1) merges non-MM fixes including IPC receive permission rechecks after IPC_SET revocation and OCFS2/JBD2 teardown ordering. [47cee946](https://linux.googlesource.com/linux/kernel/git/torvalds/linux/+/47cee94623de673b71c27c69a23228c8eaaf6fe4) merges sound-7.4-rc6 fixes: PCM mmap/buffer lifetime, OSS substream linking restrictions, timestamp calculation, ASoC PLL restart and device-specific HDA/USB-audio fixes. These are merged development commits, not evidence of a published 7.4-rc6 release.
+- No new NVMe-specific mainline change after the previous 2026-12-04 19:15 checkpoint was sufficiently verified in this run.
+
+### Brief upstream briefing
+1. **Merged mainline — IPC permission race:** [0d72e70d](https://linux.googlesource.com/linux/kernel/git/torvalds/linux/+/0d72e70dfd66108a44c9b6a8bb7f04b3e9b07ae1) pulls fixes that recheck receive permission when IPC_SET revocation races with a blocked receiver being placed on the wait list. Validate blocked receivers, permission revocation and queue wakeup ordering.
+2. **Merged mainline — ALSA PCM mmap/buffer lifetime:** [47cee946](https://linux.googlesource.com/linux/kernel/git/torvalds/linux/+/47cee94623de673b71c27c69a23228c8eaaf6fe4) merges sound fixes prohibiting PCM buffer allocation/free changes during mmap and rejecting incompatible hw_params changes while mapped. It also blocks PCM linking to/from OSS substreams. Validate mmap users, hw_params error paths, stream linking and close/unmap races.
+3. **Merged mainline — ASoC PLL restart:** the same sound merge includes NAU8822 PLL reprogramming after disable. Validate physical clock configuration across repeated stream start/stop.
+4. **Released/stable — kernel.org release index:** versions above are the currently listed release artifacts; 5.15 and 5.10 are marked EOL.
+5. **linux-next — next-20261204:** snapshot identified only; no individual patch status claimed.
+
+### Evidence-backed trend observations
+- Mapping/object lifetime is explicit across subsystems: previous NVMe/TLS/ANA/queue teardown fixes and current PCM mmap lifetime fixes both require draining asynchronous users before reallocation/free.
+- Authorization must be revalidated at consumption: IPC_SET demonstrates that checking permissions only before sleeping is insufficient when state can change before message consumption.
+- Power-cycle/restart reconfiguration matters: ASoC PLL restart fix shows logical stream state and physical clock state can diverge across power transitions.
+
+### Source archaeology and limits
+- Lesson 31 links are pinned to v7.4-rc5: NVMe host core/PCI/TCP/RDMA/FC/fabrics, target core/configfs/TCP, NVMe docs, block docs and DMA API.
+- Linus merge messages reviewed for 0d72e70d and 47cee946. The sound merge describes PCM buffer/mmap lifetime and codec PLL restart fixes.
+- GitHub connector provides file/commit fetch but no local checkout or line-level blame; no local git log/blame is claimed.
+- linux-next tag confirmed but object-level changes remain unverified. No physical NVMe/fabrics, kernel build or target interoperability result is claimed.
+
+### Next checkpoint
+Recheck kernel.org releases and linux-next; inspect NVMe/block merge messages and linux-nvme/lore review threads; prioritize host/target lifetime, fabrics reconnect, TLS/authentication, ANA and queue-generation correctness. **Next: Lesson 32 — DRM/KMS graphics architecture: GEM/TTM, PRIME/dma-buf, atomic modesetting, display pipelines, fences, IRQs and GPU recovery.**
