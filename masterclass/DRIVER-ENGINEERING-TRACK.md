@@ -814,3 +814,16 @@ Senior capstone: reproduce the blk-mq queue-removal race described by commit 495
 10. **Validation:** inject timeout, duplicate/delayed completion, stale generation, IOMMU fault, PRP boundary, TCP disconnect, RDMA QP error, FC link loss, ANA change, target removal and auth failure. Userspace models do not substitute for transport/hardware testing.
 
 Senior capstone: demonstrate that target namespace removal, NVMe/TCP reconnect, DH-HMAC-CHAP secret rotation and a late command completion cannot leak secrets, double-complete a blk-mq request or access freed queue/backend state.
+
+
+## Graphics/GPU capstone extension — Lesson 32
+
+Add a DRM/KMS pipeline exercise after the storage/NVMe capstones:
+1. Model connector/bridge/encoder/CRTC/plane topology and framebuffer layout.
+2. Implement atomic_check constraints for format, scaling, shared PLL and interconnect bandwidth.
+3. Model nonblocking commit, framebuffer pinning, fence completion and vblank event lifetime.
+4. Exercise prepare/arm failure rollback and prevent old BO release before scanout completion.
+5. Design dma-buf sharing across camera/GPU/display with per-device mappings and explicit producer/consumer fences.
+6. Design unplug/reset: stop new commits/jobs, quiesce DMA/scanout, mask and synchronize IRQs, drain work, resolve fences/events and release BOs only after references are gone.
+
+Validation status for this lesson: userspace lifecycle model only; no DRM ioctl, KUnit/IGT/VKMS/QEMU or physical GPU/display validation is claimed.
