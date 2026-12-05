@@ -1,0 +1,33 @@
+Host validation — 2026-12-05
+Environment: container Linux x86-64; GCC 14.2.0.
+
+Command:
+  make clean all
+  ./nvme_model
+
+Output:
+PASS: controller state transitions
+PASS: command ownership and exactly-once completion
+PASS: stale epoch and duplicate completion rejection
+PASS: reset invalidates outstanding command generation
+PASS: namespace range overflow/bounds checks
+PASS: ANA path eligibility model
+PASS: TLS/authentication reconnect gates
+SUMMARY: 7 checks passed
+
+Command:
+  make sanitize
+
+Output:
+PASS: controller state transitions
+PASS: command ownership and exactly-once completion
+PASS: stale epoch and duplicate completion rejection
+PASS: reset invalidates outstanding command generation
+PASS: namespace range overflow/bounds checks
+PASS: ANA path eligibility model
+PASS: TLS/authentication reconnect gates
+SUMMARY: 7 checks passed
+
+ASan/UBSan with leak detection emitted no diagnostics in this run.
+
+Scope: userspace C11 model only. No Kbuild/module, full kernel build, KUnit/kselftest, physical NVMe, QEMU NVMe, PCIe, DMA/IOMMU, TCP/RDMA/FC target, TLS handshake, DH-HMAC-CHAP, multipath failover, ANA hardware event or performance benchmark was run.
