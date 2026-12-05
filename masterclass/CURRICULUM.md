@@ -447,3 +447,10 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed:** [Lesson 31 — NVMe advanced host, target and fabrics](lessons/00-foundations/lesson-31-nvme-advanced-host-target-fabrics.md). The C11 userspace lifecycle model passed seven strict-warning checks and seven ASan/UBSan checks. It is not an NVMe/fabrics emulator or hardware test.
 
 **Next:** Lesson 32 — DRM/KMS graphics architecture, GEM/TTM, PRIME/dma-buf, atomic modesetting, fences, IRQs and GPU recovery.
+
+
+## Completed graphics lesson
+
+**Lesson 32 — [DRM/KMS Graphics Architecture and GPU Driver Engineering](lessons/00-foundations/lesson-32-drm-kms-graphics-gpu-driver-engineering.md)** covers DRM/KMS objects, atomic state/check/commit, GEM versus TTM, dma-buf/fence synchronization, vblank/page-flip events, GPU/display lifetime, SoC clocks/interconnects/IOMMU and reset/unplug. The userspace lifecycle model passed 12 assertions in normal and ASan/UBSan runs; no kernel or physical graphics hardware test is claimed. See its [lab](lessons/00-foundations/lesson-32-drm-kms-lab/README.md).
+
+**Next sequential lesson — Lesson 33:** Virtualization and device assignment: KVM, virtio/vhost, VFIO/IOMMU groups, SR-IOV, guest DMA, interrupt remapping, reset and migration boundaries.
