@@ -1211,3 +1211,38 @@ Cross-link: [Lesson 29 — VFS and filesystem engineering](lessons/00-foundation
 **426. [Staff | Architecture/design] Design safe PCIe NVMe AER recovery while requests, IRQ completions, reset work and namespace removal race.** Answer: stop submissions; freeze/quiesce; mask/synchronize IRQ/poll; establish single-completion ownership; stop/reset bus mastering and prove DMA idle; complete outstanding requests; unmap/free; remove namespace/tag-set under matching synchronization; release controller last. Validate PREEMPT_RT, IOMMU faults and surprise removal.
 
 Cross-link: Lesson 30 block layer and blk-mq; Lessons 19, 20 and 29.
+
+
+## Lesson 31 — NVMe advanced host, target and fabrics (Questions 427–436)
+
+**427. [Beginner | Fundamentals] What changes between NVMe PCIe and NVMe/TCP?**  
+Answer: NVMe command semantics remain, but transport setup, data movement, completion and recovery differ. TCP is not simply PCIe commands tunneled unchanged.
+
+**428. [Beginner | Fundamentals] Distinguish NVMe host, target and transport.**  
+Answer: Host initiates commands and exposes namespaces; target exports namespaces and services commands; transport carries commands/data/completions (PCIe, TCP, RDMA, FC).
+
+**429. [Intermediate | Fundamentals] What does ANA communicate?**  
+Answer: Asymmetric namespace accessibility/optimization per path. It is distinct from transport connectivity and does not guarantee a path is healthy or usable.
+
+**430. [Intermediate | Fundamentals] Why is Fabrics Connect success insufficient to prove I/O readiness?**  
+Answer: I/O queues must be created, controller identified, namespaces discovered/attached, ANA evaluated and security policy satisfied before block I/O.
+
+**431. [Advanced | Source/API] Trace NVMe host request from blk-mq to completion.**  
+Answer: queue dispatch → command/CID allocation → payload DMA mapping or transport data setup → SQ/capsule submission → doorbell/send → CQE/response → CID/status validation → unmap → blk-mq completion. Exact callbacks vary by transport.
+
+**432. [Advanced | Source/API] How do PRP/SGL descriptor limits affect advertised queue limits?**  
+Answer: Account for initial offset, PRP1 coverage, data entries, chain-pointer slots, list-page allocation, segment boundaries and controller limits. Upper layers must not submit requests the driver cannot describe safely.
+
+**433. [Advanced | Source/API] Distinguish TLS, DH-HMAC-CHAP and target ACLs.**  
+Answer: TLS protects/authenticates transport peers according to certificate policy; DH-HMAC-CHAP authenticates the NVMe host/controller using configured secrets; ACL/host NQN authorization controls subsystem access. None replaces the others.
+
+**434. [Advanced | Debugging] TCP is connected but no namespace appears. What do you inspect?**  
+Answer: Fabrics Connect response, controller state, Identify, namespace attachment/NSID, target subsystem/ACL, ANA state and host scan logs. Separate socket connectivity from NVMe readiness.
+
+**435. [Staff | Debugging] After reset, a late completion arrives with a CID already reused. How do you prevent completing the wrong request?**  
+Answer: Prove old queue/transport is quiesced before reuse, synchronize IRQ/poll/callback paths, drain old completions, maintain queue/controller generation where appropriate and ensure one completion owner. CID alone is not a lifetime proof across queue recreation.
+
+**436. [Staff | Architecture/design] Design secure NVMe-oF multipath recovery across TCP and RDMA with target removal and secret rotation.**  
+Answer: Separate controller/path/namespace state; stop submissions and quiesce queues; drain transport callbacks and outstanding requests; refresh ANA; recreate queue/association; re-authenticate without downgrade; enforce host ACLs; protect/rotate secrets; release target backend only after all references/requests drain. Validate loss, duplicate/delayed completions, partial connect, TLS/auth failure, ANA transitions, target removal and reconnect races.
+
+Cross-links: [Lesson 30 — block layer/blk-mq](lessons/00-foundations/lesson-30-block-layer-blk-mq-bio-request-nvme-dma-flush-fua.md), [Lesson 31 — NVMe fabrics](lessons/00-foundations/lesson-31-nvme-advanced-host-target-fabrics.md), [driver lifecycle capstone](DRIVER-ENGINEERING-TRACK.md).
