@@ -431,3 +431,19 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed:** [Lesson 30 — Block layer and blk-mq](lessons/00-foundations/lesson-30-block-layer-blk-mq-bio-request-nvme-dma-flush-fua.md). Seven strict-warning C11 assertions and seven ASan/UBSan assertions passed. Userspace model only.
 
 **Next:** Lesson 31 — NVMe advanced host/target and fabrics: admin/I/O queues, PRP/SGL, MSI-X, ANA/multipath, NVMe-oF, TLS/authentication, reset/reconnect and performance.
+
+
+## Stage 17 — NVMe advanced host, target and fabrics
+
+1. NVMe command set versus transport; host, target and transport roles.
+2. PCIe admin/I/O queues, SQ/CQ/CID, doorbells, MSI-X and polling.
+3. PRP/SGL geometry, DMA/IOMMU ownership and queue-limit correctness.
+4. NVMe/TCP, RDMA and FC transport setup, data movement and recovery.
+5. Linux NVMe target subsystem, configfs, ports, hosts, namespaces and backend lifetime.
+6. ANA states, multipath policy, namespace identity and path failover.
+7. TLS, DH-HMAC-CHAP, host authorization, secret lifetime and reconnect policy.
+8. Controller reset, queue generation, stale completions, callback/worker teardown and performance characterization.
+
+**Completed:** [Lesson 31 — NVMe advanced host, target and fabrics](lessons/00-foundations/lesson-31-nvme-advanced-host-target-fabrics.md). The C11 userspace lifecycle model passed seven strict-warning checks and seven ASan/UBSan checks. It is not an NVMe/fabrics emulator or hardware test.
+
+**Next:** Lesson 32 — DRM/KMS graphics architecture, GEM/TTM, PRIME/dma-buf, atomic modesetting, fences, IRQs and GPU recovery.
