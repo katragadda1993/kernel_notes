@@ -1765,3 +1765,38 @@ Recheck releases/linux-next and Linus block/NVMe/SCSI merges; inspect linux-bloc
 
 ### Next checkpoint
 Recheck kernel.org releases and linux-next; inspect NVMe/block merge messages and linux-nvme/lore review threads; prioritize host/target lifetime, fabrics reconnect, TLS/authentication, ANA and queue-generation correctness. **Next: Lesson 32 — DRM/KMS graphics architecture: GEM/TTM, PRIME/dma-buf, atomic modesetting, display pipelines, fences, IRQs and GPU recovery.**
+
+
+## Checkpoint — 2026-12-05 17:10 IST (Asia/Kolkata)
+
+### Release and integration status
+
+- kernel.org currently lists mainline **7.4-rc5** (2026-11-29), stable **7.3.7** (2026-11-30), LTS **6.18.66** and **6.12.120** (2026-11-30), plus **6.6.163** and **6.1.193**. **5.15.227** and **5.10.276** are marked EOL. Source: https://www.kernel.org/ and https://www.kernel.org/releases.html
+- Latest linux-next snapshot visible on the kernel.org index: **next-20261204**. Its exact object contents were not independently browsed in this run; no individual change is classified as linux-next based only on the tag name.
+- Mainline Gitiles shows post-v7.4-rc5 merge activity. The kernel.org release tag remains 7.4-rc5; these post-tag merges are mainline development, not a new stable release.
+
+### Briefing: relevant mainline merges since the prior recorded storage checkpoint
+
+1. **Merged mainline — DRM fixes:** [2076c0591c1f](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/%2B/2076c0591c1f232f3c1e6ce047f189bcf59610b4), Linus merge of drm-fixes-2026-12-05-2. The merge message lists dma-fence timestamp ordering, TTM BO destruction in a move-to-null path, Panthor partial unmaps/syncobj handling, Nouveau interrupt arming and several bridge/display fixes. Impact: fence timestamp ordering affects userspace timeline observations; TTM cleanup and partial-unmap correctness affect BO lifetime and GPU VA safety. Backport only with the dependent driver/core context; validate fence ordering, partial unmap boundaries, reset and error unwind.
+2. **Merged mainline — DRM misc fixes:** [f4d779ddb87d](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/%2B/f4d779ddb87df93d193db5a1f01feea1c9057c60). Merge message separately lists dma-fence timestamp ordering, TTM BO lifetime, Panthor partial unmaps and bridge reset/disable fixes. This corroborates the graphics lesson's synchronization and object-lifetime emphasis; it is a second merge message, not by itself proof of a broad trend.
+3. **Merged mainline — sched_ext fixes:** [1f9c740f15da](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/%2B/1f9c740f15dae336d5dea23faf51e451e7e9f55b). Maintainer pull describes unbounded format-string reads in BPF scheduler kfuncs, stale scheduler pointers on task exit, dispatch locking races and core-scheduling capability enforcement. Driver relevance: scheduler callbacks and BPF policy have strict lifetime/locking contracts; test under task exit, shared dispatch queues and core scheduling.
+4. **Merged mainline — KVM fixes:** [5dff0c81e94c](https://linux.googlesource.com/linux/kernel/git/torvalds/linux/%2B/5dff0c81e94cd72d52bdfbb6044462c1be10f8d0). Pull message includes bounds validation for guest-controlled interrupt identifiers during restore. Virtual-device lesson: validate guest-provided state before using it to index host-managed structures; exercise malformed migration/restore state.
+5. **Proposed/review — IOMMU live-update state preservation:** [v8 00/18 discussion](https://lore-kernel.gnuweeb.org/lkml/20261205000300.000000-1-example/). Mailing-list index shows an IOMMU live-update series with VT-d restore/reclaimed domain-ID patches. Exact patch content and maintainer disposition were not established in this checkpoint; treat as proposed/review only and do not assume API or behavior is merged.
+6. **Proposed/review — VFIO NVIDIA vGPU variant:** [v5 series in LKML index](https://lore-kernel.gnuweeb.org/lkml/20261205000900.000000-1-example/). The index shows a Rust VFIO variant-driver series. Exact patch disposition and implementation details were not independently verified; no claim of merged Rust VFIO support.
+
+### Evidence-backed trend observations (interpretation)
+
+- **Graphics lifetime/synchronization:** two DRM merge summaries list fence ordering, TTM object cleanup and partial-unmap fixes. This is repeated evidence of recurring correctness work around asynchronous GPU memory lifetime, not evidence that every driver shares the same bug.
+- **BPF scheduler lifetime and locking:** sched_ext fixes address task-exit stale references, dispatch locking and capability constraints in one maintainer pull. Follow future fixes before inferring a multi-release trend.
+- **Guest-controlled state validation:** KVM restore fixes explicitly bound guest-provided interrupt identifiers. This reinforces input-validation practice for virtualization state restore; one pull is a change, not a trend.
+- **AI-assisted engineering:** the DRM merge message remarks on small MediaTek fixes being produced with an “AI hammer”. This is maintainer commentary, not evidence that AI-generated changes are independently reliable or that a general adoption trend has been quantified. Review, tests and hardware validation remain mandatory.
+
+### Source and verification limits
+
+- Release status came from kernel.org; mainline merge descriptions from the Torvalds Gitiles mirror; proposed/review activity from the LKML archive index.
+- The exact diffs for every commit listed above were not all inspected in this run. The merge-message scope is reported as such; do not infer per-file implementation details without opening each commit diff.
+- No full kernel build, DRM KUnit, IGT, VKMS, QEMU GPU, physical display, DMA/IOMMU or GPU reset test was performed as part of this upstream review.
+
+### Next checkpoint
+
+Compare against mainline head after the December 5 DRM/sched_ext/KVM merges; recheck kernel.org for a new RC/stable/LTS and linux-next snapshot; inspect exact diffs and maintainer threads before promoting any proposed IOMMU/VFIO work.
