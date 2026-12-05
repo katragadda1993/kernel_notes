@@ -798,3 +798,19 @@ Next integration milestone: Lesson 30 block/blk-mq/NVMe request lifecycle and DM
 8. **Validation:** inject queue exhaustion, mapping failure, timeout, abort race, reset during completion, namespace removal during unquiesce, IOMMU fault, unaligned PRP boundary and repeated reconnect. Use KASAN/KCSAN/lockdep/fault injection where available.
 
 Senior capstone: reproduce the blk-mq queue-removal race described by commit 495f22c5 on PREEMPT_RT or a deterministic model; prove the lock protects list removal and nested hctx lifetime. Separately calculate PRP capacity for nonzero first-page offsets and prove queue limits cannot exceed descriptor capacity.
+
+
+## NVMe host/target/fabrics lifecycle integration — Lesson 31
+
+1. **Role separation:** document host controller, target subsystem, namespace, port and transport ownership. Do not conflate TCP socket state with NVMe controller state.
+2. **Queue generation:** prove old completions, pollers, IRQs and transport callbacks cannot act on a newly allocated queue/CID generation.
+3. **DMA/PRP/SGL:** validate first-page offset, PRP1 coverage, chain slots, list-page boundaries, mapped SG count, DMA mask and queue limits. Keep mappings until completion or transport/hardware quiescence.
+4. **Transport differences:** document PCIe BAR/DMA/MSI-X/reset, TCP socket/PDU/reconnect, RDMA QP/MR/CQ, or FC association/link event lifetimes separately.
+5. **ANA/multipath:** validate namespace identity, ANA transitions, policy selection, inaccessible/persistent-loss handling and failover under outstanding I/O.
+6. **Target backend:** stop new commands, drain inflight target requests and transport work, then release namespace/backend references. Configfs removal is not proof all commands completed.
+7. **Security:** separate TLS channel protection, DH-HMAC-CHAP peer authentication and target host authorization. Test malformed credentials, failed handshake, secret rotation, reconnect and no-downgrade policy.
+8. **Recovery:** freeze submissions, quiesce queues, stop transport/hardware, synchronize IRQ/poll/work/callbacks, complete each request exactly once, release DMA/MR resources, recreate queues and refresh Identify/ANA/security before resuming.
+9. **Performance:** characterize p99 latency, queue depth, CPU/NUMA placement, transport CPU cost, reconnect time and failover interruption. Record workload, block size and path state.
+10. **Validation:** inject timeout, duplicate/delayed completion, stale generation, IOMMU fault, PRP boundary, TCP disconnect, RDMA QP error, FC link loss, ANA change, target removal and auth failure. Userspace models do not substitute for transport/hardware testing.
+
+Senior capstone: demonstrate that target namespace removal, NVMe/TCP reconnect, DH-HMAC-CHAP secret rotation and a late command completion cannot leak secrets, double-complete a blk-mq request or access freed queue/backend state.
