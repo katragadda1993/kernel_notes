@@ -1386,3 +1386,38 @@ Answer checkpoint: Driver delegated authority to firmware without validating cal
 Answer checkpoint: Specify open-time versus per-operation checks, target user namespace, object ownership, LSM policy and revocation semantics. Use a narrow delegated handle or broker if appropriate; define behavior for already-running operations and policy changes, then test concurrent close/reset/revoke.
 
 Cross-links: Lesson 35 security architecture; Lessons 5, 7, 14, 16–18, 27, 33–34; driver lifecycle track.
+
+
+## Lesson 36 — eBPF architecture, verifier, BTF, CO-RE and observability (Questions 477–486)
+
+**477. [Beginner | Fundamentals] What is the difference between a BPF program type and an attach type?**  
+Answer checkpoint: Program type defines context and allowed operations/helpers; attach type identifies the hook/attachment contract. Compatibility is constrained by kernel support and target hook.
+
+**478. [Beginner | Fundamentals] What does the eBPF verifier check?**  
+Answer checkpoint: It performs abstract execution/state analysis for pointer types, bounds, stack initialization, control flow, helper arguments and reference lifetimes. It does not prove semantic correctness or policy intent.
+
+**479. [Intermediate | Fundamentals] Explain BTF and CO-RE.**  
+Answer checkpoint: BTF describes types; CO-RE relocation metadata lets a loader adapt field/type accesses to target BTF. It does not make internal fields stable ABI or guarantee semantic compatibility.
+
+**480. [Intermediate | Fundamentals] Compare a per-CPU map with a shared hash map.**  
+Answer checkpoint: Per-CPU maps reduce cross-CPU contention and allow local updates, but consume more memory and require aggregation; shared maps centralize state but need synchronization/atomic update design.
+
+**481. [Advanced | Source/API] Trace an ELF CO-RE object from libbpf open through load and attach.**  
+Answer checkpoint: Open ELF, configure maps, resolve target BTF relocations, create maps/load program via bpf() syscall, verifier/JIT path, then attach and retain link FD/pin. Cleanup links before dependent state is released.
+
+**482. [Advanced | Source/API] Why can a verifier reject a program that appears bounds-checked to a human?**  
+Answer checkpoint: Abstract state may not prove pointer provenance/range across paths, nullability, loop bounds, initialized stack or reference release. Inspect the verifier log and reduce the control-flow/state complexity.
+
+**483. [Advanced | Source/API] When would you choose a tracepoint over fentry or kprobe?**  
+Answer checkpoint: Prefer tracepoint when its named event contract supplies sufficient data and compatibility matters. fentry can reduce overhead with BTF/trampoline support; kprobe is flexible but more coupled to internal symbols and can be fragile.
+
+**484. [Advanced | Debugging] A CO-RE program fails to load on an older distribution kernel. What do you inspect?**  
+Answer checkpoint: Kernel BTF, field/type relocations, program/helper/kfunc availability, attach target, config, libbpf/clang compatibility and verifier log. Add feature probing and a fallback rather than assuming relocation solves all differences.
+
+**485. [Staff | Debugging] Your DMA trace loses the events immediately before a device reset. How do you investigate?**  
+Answer checkpoint: Count ring reservation failures and consumer lag, add per-CPU loss counters and low-volume aggregates, reduce event rate/size, correlate queue generation and reset epoch, and measure instrumentation overhead. Do not infer no event means no completion.
+
+**486. [Staff | Architecture/design] Design production observability for high-rate ALSA/DMA without perturbing timing or exposing PCM data.**  
+Answer checkpoint: Prefer existing tracepoints where adequate, aggregate latency/counters in per-CPU maps, sample detailed anomaly records into a bounded ring buffer, include stable device/queue/epoch IDs, count loss, redact payloads, and A/B measure overhead. Define detach and consumer shutdown lifetime.
+
+Cross-links: [Lesson 36 — eBPF](lessons/00-foundations/lesson-36-ebpf-verifier-btf-core-maps-tracing.md); Lessons 14, 17, 19, 20, 27, 33 and 35; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
