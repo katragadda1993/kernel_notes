@@ -1421,3 +1421,38 @@ Answer checkpoint: Count ring reservation failures and consumer lag, add per-CPU
 Answer checkpoint: Prefer existing tracepoints where adequate, aggregate latency/counters in per-CPU maps, sample detailed anomaly records into a bounded ring buffer, include stable device/queue/epoch IDs, count loss, redact payloads, and A/B measure overhead. Define detach and consumer shutdown lifetime.
 
 Cross-links: [Lesson 36 — eBPF](lessons/00-foundations/lesson-36-ebpf-verifier-btf-core-maps-tracing.md); Lessons 14, 17, 19, 20, 27, 33 and 35; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
+
+
+## Lesson 37 — eBPF networking, XDP, redirect and AF_XDP (Questions 487–496)
+
+**487. [Beginner | Fundamentals] Compare XDP_SKB, XDP_DRV and XDP_HW.**  
+Answer: generic runs after skb creation; native runs in driver RX before skb; offload runs a supported subset in NIC with device-specific constraints.
+
+**488. [Beginner | Fundamentals] What ownership transition does XDP_REDIRECT represent?**  
+Answer: driver hands frame to redirect target; it cannot recycle/reuse until ownership returns.
+
+**489. [Intermediate | Fundamentals] Name the four AF_XDP rings.**  
+Answer: FILL gives frames to kernel for RX; RX publishes received descriptors; TX posts frames; COMPLETION returns transmitted frames.
+
+**490. [Intermediate | Fundamentals] Why are AF_XDP rings SPSC?**  
+Answer: each assumes one producer and consumer; multiple threads need external serialization and each frame has one active owner.
+
+**491. [Advanced | Source/API] Explain redirect sequence and flush point.**  
+Answer: driver invokes xdp_do_redirect() then xdp_do_flush() before napi_complete_done(), completing bulk queues in required NAPI/RCU context.
+
+**492. [Advanced | Source/API] What must driver do on XDP_PASS?**  
+Answer: build skb safely, preserve supported metadata, transfer ownership once and not prematurely recycle buffer.
+
+**493. [Advanced | Source/API] How does XSKMAP constrain AF_XDP redirect?**  
+Answer: socket must match ingress device and queue; populated but incompatible entry is invalid and drops.
+
+**494. [Advanced | Debugging] AF_XDP corruption only with shared UMEM—what inspect?**  
+Answer: duplicate frame publication across FILL/TX or FILL rings, SPSC violations, descriptor bounds/headroom and missing serialization.
+
+**495. [Staff | Debugging] Packets vanish during NIC reset despite normal XDP counters. How investigate?**  
+Answer: correlate queue generation/descriptors/DMA; stop submissions, sync IRQ/NAPI, prove DMA idle, drain ownership and inspect FILL/redirect errors. Trace absence proves nothing about DMA.
+
+**496. [Staff | Architecture/design] Design high-rate capture without zero-copy or multi-buffer.**  
+Answer: compare copy AF_XDP, native XDP+cpumap, RSS/hardware filters and DPDK; quantify p99, CPU, drops, NUMA, operations and fallback.
+
+Cross-links: Lessons 14, 17, 19, 20, 28, 33, 35–36; DRIVER-ENGINEERING-TRACK.md.
