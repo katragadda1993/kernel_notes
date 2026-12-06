@@ -454,3 +454,17 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Lesson 32 — [DRM/KMS Graphics Architecture and GPU Driver Engineering](lessons/00-foundations/lesson-32-drm-kms-graphics-gpu-driver-engineering.md)** covers DRM/KMS objects, atomic state/check/commit, GEM versus TTM, dma-buf/fence synchronization, vblank/page-flip events, GPU/display lifetime, SoC clocks/interconnects/IOMMU and reset/unplug. The userspace lifecycle model passed 12 assertions in normal and ASan/UBSan runs; no kernel or physical graphics hardware test is claimed. See its [lab](lessons/00-foundations/lesson-32-drm-kms-lab/README.md).
 
 **Next sequential lesson — Lesson 33:** Virtualization and device assignment: KVM, virtio/vhost, VFIO/IOMMU groups, SR-IOV, guest DMA, interrupt remapping, reset and migration boundaries.
+
+
+## Stage 19 — Virtualization and device assignment
+
+1. KVM userspace ABI, VM/vCPU lifecycle, exits and architecture-specific execution.
+2. Virtio split/packed rings, descriptor ownership, notification suppression and barriers.
+3. vhost kernel backend, eventfd, memory tables and IOTLB invalidation.
+4. VFIO groups, device cdev, iommufd/IOAS, DMA mappings and interrupt remapping.
+5. SR-IOV PF/VF lifecycle, resource partitioning, reset/error domains and firmware ownership.
+6. Guest DMA, nested translation, migration boundaries and recovery.
+
+**Completed:** [Lesson 33 — Linux Virtualization, Virtio, VFIO, IOMMU Isolation and SR-IOV](lessons/00-foundations/lesson-33-virtualization-kvm-virtio-vfio-iommu-sriov.md). The deterministic C11 userspace lifecycle model passed 10 assertions in normal and ASan/UBSan builds. It is not a KVM/VFIO/IOMMU emulator or hardware test.
+
+**Next:** Lesson 34 — Rust for Linux: ownership, pinning, synchronization, device drivers, bindings and C interoperability.
