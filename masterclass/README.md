@@ -226,3 +226,10 @@ Covers immutable credentials, capability sets and user-namespace scope, namespac
 ## Latest lesson
 
 [Lesson 36 — eBPF Architecture: Verifier, BTF, CO-RE, Maps and Tracing](lessons/00-foundations/lesson-36-ebpf-verifier-btf-core-maps-tracing.md) is the latest sequential lesson. Interview bank: 486 questions expected after the Lesson 36 addition (verify the numbered range in the bank). The lab is a documented environment/tracepoint workflow; no BPF program load or kernel/hardware test is claimed. See [progress](PROGRESS.md) and [upstream trend watch](UPSTREAM-TREND-WATCH.md).
+
+
+## Latest lesson — Lesson 37
+
+[Lesson 37 — eBPF Networking and XDP](lessons/00-foundations/lesson-37-ebpf-networking-xdp-af-xdp-redirect-offload.md) covers generic/native/hardware XDP, packet path, action ownership, redirect maps, AF_XDP UMEM/SPSC rings, copy/zero-copy, metadata, multi-buffer, queue steering, reset and teardown. Its C11 model passed seven strict-warning assertions normally and under ASan/UBSan; it is not kernel/XDP/DMA/NIC validation.
+
+**Next:** Lesson 38 — sched_ext and programmable scheduling.
