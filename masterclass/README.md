@@ -1,4 +1,4 @@
-> **Current status — 2026-12-05 17:10 IST:** Lessons 01–32 are present in the lesson ledger/repository. Lesson 32 is DRM/KMS Graphics Architecture and GPU Driver Engineering. Interview bank currently contains 446 questions (questions 437–446 added with Lesson 32). Six learning paths and the driver lifecycle/capstone track remain active. See [PROGRESS.md](PROGRESS.md) for validation boundaries and [UPSTREAM-TREND-WATCH.md](UPSTREAM-TREND-WATCH.md) for the latest checkpoint. Older summaries below may describe an earlier repository snapshot; use the dated progress ledger as the source of truth.
+> **Current status — 2026-12-06 17:10 IST:** Lessons 01–33 are present in the lesson ledger/repository. Lesson 33 covers KVM, virtio/vhost, VFIO/iommufd, IOMMU isolation, SR-IOV and migration boundaries. Interview bank currently contains 456 questions (447–456 added with Lesson 33). Six learning paths and the driver lifecycle/capstone track remain active. See [PROGRESS.md](PROGRESS.md) and [UPSTREAM-TREND-WATCH.md](UPSTREAM-TREND-WATCH.md).
 
 # Linux Kernel Programming Masterclass
 
@@ -17,7 +17,7 @@ Lessons 01–26 are content-complete. The syscall and ELF labs ran on x86-64; th
 ## Start here
 1. [Complete curriculum](CURRICULUM.md)
 2. [Lesson format and engineering standards](LESSON-STANDARD.md)
-3. [Linux kernel and driver interview question bank](INTERVIEW-QUESTION-BANK.md) — 386 interview questions, continuously expanding.
+3. [Linux kernel and driver interview question bank](INTERVIEW-QUESTION-BANK.md) — 456 interview questions, continuously expanding.
 4. [Progress ledger](PROGRESS.md) — lesson completion and validation status.
 5. [Lesson 01: User/kernel boundary](lessons/00-foundations/lesson-01-user-kernel-boundary.md) — privilege, syscalls, exceptions and IRQs.
 6. [Lesson 02: Linux boot and early initialization](lessons/00-foundations/lesson-02-linux-boot-and-early-init.md) — x86/arm64 entry, initcalls, initramfs and PID 1.
