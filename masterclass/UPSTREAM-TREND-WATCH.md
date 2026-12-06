@@ -1822,3 +1822,25 @@ Compare against mainline head after the December 5 DRM/sched_ext/KVM merges; rec
 
 ### Lesson 33 connection
 The lesson uses Linux v7.4-rc5 as a pinned teaching baseline for KVM, virtio, vhost, VFIO, iommufd and PCI SR-IOV. The lab is a userspace model and does not establish hardware isolation. Proposed or linux-next changes are not promoted to released behavior without a separately verified merge/release reference.
+
+
+## Checkpoint 2026-12-06 18:11 IST — Lesson 34 Rust for Linux
+
+### Release and integration status
+- kernel.org reports mainline **7.4-rc5** (2026-11-29), stable **7.3.8** (2026-12-06), LTS **6.18.67, 6.12.121, 6.6.164 and 6.1.194** (2026-12-06), and linux-next **next-20261204** (2026-12-04). linux-next is integration testing, not a release. [Kernel.org](https://www.kernel.org/) · [release model](https://www.kernel.org/releases.html)
+- Previous checkpoint: 2026-12-06 17:10 IST. Mainline mirror exposes additional 7.4-rc6 fix merges dated Dec 5.
+
+### Selected merged-mainline changes (not stable-release claims)
+1. **BPF fixes — f675d60c148fd68d967d27270c79c75ad665d9c1.** Maintainer summary lists UAF fixes for links to modules still loading and inode storage, RCU-grace-period destruction for inode storage, rejection of raw-tracepoint/kprobe-multi links on modules still loading, skb checksum/transport-header fixes and buildid input validation. Impact: asynchronous module/BPF link publication and unload require lifetime/RCU discipline. Validate load-failure/unload races, RCU readers and skb decapsulation/offload combinations. [Merge](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/%2B/f675d60c148fd68d967d27270c79c75ad665d9c1)
+2. **Block/NVMe fixes — b95a6d4916b4ac6812a0d7b848b04d3bff185d83.** Maintainer summary includes NVMe-FC disconnect UAF and reconnect queue initialization, NVMe-TCP socket/poll lifetime and R2T overflow checks, multipath timer teardown, DMA-BUF size/SG bounds validation and waiting for MMIO after resume. It also bounds Write Zeroes and fabrics parameters. Test disconnect during poll, reconnect with partial queue setup, malformed R2T lengths, SG overrun, suspend/resume MMIO and timer cancellation. [Merge](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/%2B/b95a6d4916b4ac6812a0d7b848b04d3bff185d83)
+3. **FireWire fixes — d14d00a5fea1ee2540be6a2238314b7ba1e41f86.** Maintainer summary describes UAF in build_tree error handling, deferring old ROM assignment until kmemdup succeeds, and retrying bulk page allocation after configuration-specific failure. Lesson: publish new state only after allocation succeeds; error paths need success-path ownership discipline. [Merge](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/%2B/d14d00a5fea1ee2540be6a2238314b7ba1e41f86)
+
+### Rust-for-Linux baseline and trend interpretation
+- v7.4-rc5 Rust docs describe bindings, abstractions and conditional configuration. Kernel crate documentation lists subsystem wrappers; leaf drivers should use abstractions rather than raw bindings. [Rust docs](https://www.kernel.org/doc/html/v7.4-rc5/rust/index.html) · [general information](https://www.kernel.org/doc/html/v7.4-rc5/rust/general-information.html) · [kernel crate](https://rust.docs.kernel.org/kernel/)
+- No new Rust-specific mainline merge or dated Rust mailing-list series was independently verified in this checkpoint. Do not claim an adoption surge from one lesson or general commentary.
+- Engineering observations, not trend claims: safe abstraction coverage is a prerequisite for leaf-driver Rust; pinning does not solve lifetime or DMA quiescence; FFI callback removal needs a defined drain guarantee.
+
+### Verification limits
+- Release data came from kernel.org; merge summaries came from the Torvalds Gitiles mirror and identify maintainer-stated scope. Not every file-level diff in these merge trees was inspected.
+- GitHub connector provides repository contents but no local checkout for git blame/log. No local git blame or full kernel build is claimed.
+- No kernel Rust build, KUnit, module load/unload, hardware DMA, PCIe, NVMe, BPF runtime or FireWire test was run for Lesson 34.
