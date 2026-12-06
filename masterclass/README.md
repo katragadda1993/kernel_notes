@@ -212,3 +212,12 @@ Covers KVM VM/vCPU execution, virtio split/packed queues, vhost, VFIO group and 
 Covers bindings/abstractions/leaf-driver architecture, ownership and borrowing, RAII/error unwinding, pinning and in-place initialization, C interoperability, asynchronous callbacks, execution-context constraints, DMA ownership, mixed C/Rust lifecycle and failure-first design challenges. Source baseline Linux v7.4-rc5. No kernel Rust module build or hardware validation is claimed.
 
 **Next:** Lesson 35 — Linux security architecture: credentials, capabilities, namespaces, LSM, seccomp, BPF LSM and driver attack surfaces.
+
+
+## Latest completed lesson — Lesson 35
+
+**Lesson 35 — Linux Security Architecture: Credentials, Capabilities, Namespaces, LSM, Seccomp and BPF LSM**
+
+Covers immutable credentials, capability sets and user-namespace scope, namespace isolation, LSM hook dispatch, BPF LSM, seccomp limits, driver/ioctl/firmware attack surfaces, failure-first threat modeling and security validation. The companion C11 userspace policy model passed strict-warning compilation and four expected decisions in normal and ASan/UBSan runs. It is not a Linux security subsystem test. See lessons/00-foundations/lesson-35-linux-security-lab/README.md.
+
+**Next:** Lesson 36 — eBPF architecture, verifier, BTF, CO-RE, maps, tracing and security/observability boundaries.
