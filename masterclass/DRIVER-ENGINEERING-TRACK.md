@@ -827,3 +827,17 @@ Add a DRM/KMS pipeline exercise after the storage/NVMe capstones:
 6. Design unplug/reset: stop new commits/jobs, quiesce DMA/scanout, mask and synchronize IRQs, drain work, resolve fences/events and release BOs only after references are gone.
 
 Validation status for this lesson: userspace lifecycle model only; no DRM ioctl, KUnit/IGT/VKMS/QEMU or physical GPU/display validation is claimed.
+
+
+## Rust/C driver lifecycle integration — Lesson 34
+
+1. **Probe ownership:** enumerate each acquired resource and define its owner after every fallible step. Validate partial-probe failure points.
+2. **Address stability:** identify C-retained pointers, intrusive nodes and self-references. Use supported pin-init only when the API requires a stable address.
+3. **Callbacks:** specify execution context, reentrancy, unregister semantics and the barrier that drains in-flight callbacks before state release.
+4. **Synchronization:** map process/IRQ/workqueue contexts; ensure lock and destructor behavior is legal in every context.
+5. **DMA:** distinguish Rust object lifetime from DMA mapping lifetime and hardware ownership. Timeout is not a DMA-idle proof.
+6. **Runtime PM:** coordinate worker lifetime and device power references; a live Rust reference does not imply clocks/power remain enabled.
+7. **FFI boundary:** keep raw bindings/unsafe blocks small, document invariants and expose safe subsystem abstractions to leaf drivers.
+8. **Validation:** test probe fault injection, callback-after-unregister, concurrent remove, suspend/resume, timeout/reset, IOMMU faults and repeated bind/unbind with KASAN/KCSAN/lockdep/DMA API debug where supported.
+
+Senior capstone: design a Rust-facing mailbox or DMA abstraction for a C subsystem. Prove pointer stability, callback drain, error unwind, PM state, mapping lifetime and remove ordering. Rust type checking alone does not prove hardware lifecycle safety.
