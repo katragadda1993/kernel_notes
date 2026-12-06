@@ -1281,3 +1281,38 @@ Answer: trace producer and consumer fences, per-device dma-buf attachment mappin
 Answer: validate cross-CRTC constraints in atomic_check; reserve shared clock/interconnect resources transactionally; order prepare/enable/disable; use nonblocking commit workers without sleeping under inappropriate locks; retain framebuffer/BO references until hardware completion; on unplug stop new commits, quiesce scanout/jobs, synchronize IRQs/work, resolve fences/events and release resources after references drain.
 
 Cross-links: [Lesson 32 — DRM/KMS](lessons/00-foundations/lesson-32-drm-kms-graphics-gpu-driver-engineering.md), [Lesson 14 — DMA/IOMMU](lessons/00-foundations/lesson-14-dma-api-iommu-coherent-streaming-sg-swiotlb-dmaengine.md), [Lesson 18 — Power management](lessons/00-foundations/lesson-18-clocks-resets-regulators-runtime-pm-system-sleep-power-sequencing.md), [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
+
+
+## Lesson 33 — Virtualization, virtio, VFIO, IOMMU and SR-IOV (Questions 447–456)
+
+**447. [Beginner | Fundamentals] Why is KVM not a complete virtual-machine monitor?**  
+Answer checkpoint: KVM provides kernel APIs and hardware-assisted vCPU execution; the VMM constructs the machine, firmware, device models, memory policy, I/O backends and lifecycle.
+
+**448. [Beginner | Fundamentals] Distinguish a virtio descriptor, available ring and used ring.**  
+Answer checkpoint: Descriptor describes a buffer/chain; available ring publishes guest-owned work to backend; used ring returns completed buffers and lengths. Ownership transfers at publication/completion boundaries.
+
+**449. [Intermediate | Fundamentals] What is an IOMMU group and why may it contain multiple PCI functions?**  
+Answer checkpoint: It is the minimum isolation/assignment unit exposed by platform topology and IOMMU/ACS capabilities. Shared upstream paths or functions can prevent independent DMA isolation.
+
+**450. [Intermediate | Fundamentals] Does SR-IOV guarantee that each VF can be reset and migrated independently?**  
+Answer checkpoint: No. VFs may share PF firmware, power, queues, reset domains and internal state. Migration requires device-specific state save/restore and compatible destination support.
+
+**451. [Advanced | Source/API] Trace the essential KVM userspace lifecycle from VM creation to vCPU execution.**  
+Answer checkpoint: Open /dev/kvm, query API/capabilities, KVM_CREATE_VM, register memory, KVM_CREATE_VCPU, mmap kvm_run, configure architecture/interrupt state, loop KVM_RUN and handle exits in VMM. Details are architecture-specific.
+
+**452. [Advanced | Source/API] Explain virtqueue publication ordering and completion reclamation.**  
+Answer checkpoint: Populate descriptors and payload mappings, publish available entry/index using virtio-defined ordering, notify if event suppression requires it, observe used entry with matching barriers, validate ID/length, unmap and reclaim exactly once.
+
+**453. [Advanced | Source/API] What is the difference between legacy VFIO group/container and device-cdev/iommufd models?**  
+Answer checkpoint: Both provide device access with IOMMU-managed DMA; the older interface groups devices and attaches a container, while the newer cdev binds an individual VFIO device to an iommufd-managed IO address space. Do not mix ioctl sequences across interfaces.
+
+**454. [Advanced | Debugging] A guest driver reports DMA timeout after VFIO assignment. What do you inspect?**  
+Answer checkpoint: Device binding/group viability, IOMMU domain and IOVA permissions, guest memory registration, device DMA mask, bus mastering, interrupt remapping/MSI-X, reset state, descriptor publication and IOMMU/AER logs. Correlate guest and host traces.
+
+**455. [Staff | Debugging] During VM shutdown, an IOMMU fault appears after guest memory has been unmapped. How do you find the race?**  
+Answer checkpoint: Prove submissions stopped, synchronize IRQs, stop/reset the device and prove DMA idle, drain vhost/work/completions, then invalidate IOTLB/unmap and release pinned pages. Check stale descriptors, posted writes, reset guarantees and mapping reuse.
+
+**456. [Staff | Architecture/design] Design a safely assignable and recoverable SR-IOV NIC VF for a guest with live migration requirements.**  
+Answer checkpoint: Define PF/VF ownership, isolation/ACS/IOMMU group, queue and interrupt partitioning, reset/error domains, firmware state, migration save/restore, destination compatibility and rollback. If the device cannot export complete state, use virtio/paravirtual fallback rather than promise migration.
+
+Cross-links: [Lesson 33 — Virtualization](lessons/00-foundations/lesson-33-virtualization-kvm-virtio-vfio-iommu-sriov.md); Lessons 14, 17, 19, 20, 30–32; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
