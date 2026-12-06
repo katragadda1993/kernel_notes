@@ -471,7 +471,7 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 
 - Reconciled main: Lesson 34 exists; Lesson 35 did not exist at either expected path. Created the next sequential lesson rather than trusting stale top-level README pointers.
 - Added Lesson 35 covering credential immutability/publication, capability sets and user-namespace scope, namespaces, LSM hook dispatch/stacking, BPF LSM, seccomp, driver/ioctl/firmware attack surfaces, source paths, debugging and five out-of-the-box threat scenarios.
-- Added a C11 userspace layered-policy model and lab README. GCC strict C11 build passed; normal execution produced the four expected decisions. ASan+UBSan build and execution also completed with no diagnostics. This is a teaching model only—not Linux credential, LSM, seccomp or namespace validation.
+- Added a C11 userspace layered-policy model and lab README. GCC strict C11 build passed; normal execution produced the five expected decisions. ASan+UBSan build and execution also completed with no diagnostics. This is a teaching model only—not Linux credential, LSM, seccomp or namespace validation.
 - Interview bank extended with Questions 467–476: four fundamentals, three source/API, two debugging and one staff-level authorization-design scenario. Prior bank ended at 466; current expected range is 1–476, pending final fetch verification.
 - No full kernel build, KUnit, kselftest, namespace/seccomp integration test, LSM policy load, BPF LSM attach, syzkaller run, driver ioctl test or hardware/firmware test was performed.
 - Next: Lesson 36 — eBPF architecture, verifier, BTF, CO-RE, maps, tracing and security/observability boundaries.
