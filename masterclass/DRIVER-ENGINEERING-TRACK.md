@@ -869,3 +869,14 @@ Design rules:
 - Never infer DMA quiescence from an observed event. Driver/hardware synchronization establishes ownership and teardown safety.
 - Do not emit PCM payloads, keys, raw kernel pointers or firmware secrets. Treat maps, pinned links and BPF FDs as privileged resources with explicit lifetime/cleanup.
 - Measure instrumentation overhead and event loss under load. Verifier acceptance proves constrained execution properties, not semantic correctness or complete observability.
+
+
+## Lesson 37 integration — XDP/AF_XDP packet-buffer lifecycle
+
+1. Document owner for each RX frame through DMA, XDP, skb, TX, redirect, AF_XDP and recycle; one owner at a time.
+2. Validate DMA sync direction and non-coherent cache transitions. DMA address is not CPU pointer; UMEM mapping must outlive kernel/device references.
+3. Redirect-capable NAPI must call xdp_do_redirect() then xdp_do_flush() before napi_complete_done().
+4. Validate XSKMAP device/queue match, SPSC serialization, FILL starvation, completion drain, UMEM bounds and no duplicate frame publication.
+5. On reset/remove stop submissions, synchronize IRQ/NAPI, stop bus mastering, drain descriptors and prove DMA idle before freeing pools/UMEM.
+6. Check multi-buffer/metadata features; do not assume checksum/VLAN/hash/timestamp survives every redirect.
+7. Measure per-queue drops, redirect errno, p99, NUMA, NAPI budget and cycles/packet. Generation IDs aid diagnosis but do not replace quiescence.
