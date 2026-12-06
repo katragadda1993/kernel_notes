@@ -484,3 +484,18 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed:** [Lesson 34 — Rust for Linux](lessons/00-foundations/lesson-34-rust-for-linux-ownership-pinning-drivers-ffi.md). Source baseline v7.4-rc5. Labs are documented; no kernel build or Rust module execution is claimed.
 
 **Next:** Lesson 35 — Linux security architecture: credentials, capabilities, namespaces, LSM, seccomp, BPF LSM and driver attack surfaces.
+
+
+## Stage 21 — Linux security architecture (Lesson 35)
+
+1. DAC, task credentials, immutable cred publication and RCU lifetime.
+2. Capability sets, exec transitions and user-namespace-relative authority.
+3. User, mount, PID, network, IPC, UTS, cgroup and time namespaces; isolation versus authorization.
+4. LSM hook sites, security_* wrappers, policy composition, SELinux/AppArmor and BPF LSM.
+5. Seccomp filter model, actions, syscall ABI/architecture checks and pointer-validation limits.
+6. Driver attack surfaces: ioctl parsing, compat ABI, mmap, debugfs, firmware mailbox, DMA/IOMMU and reset/teardown.
+7. Threat modeling, audit/debug, KUnit, kselftest, syzkaller and security regression validation.
+
+**Completed:** Lesson 35 — Linux Security Architecture. Companion C11 userspace policy model passed strict-warning compilation and four expected policy decisions in normal and ASan/UBSan runs. No kernel security integration or hardware test is claimed.
+
+**Next:** Lesson 36 — eBPF architecture, verifier, BTF, CO-RE, maps, tracing and security/observability boundaries.
