@@ -1,3 +1,11 @@
+## Checkpoint — 2026-12-06 17:10 IST
+
+- Added Lesson 33: KVM, virtio/vhost, VFIO groups and iommufd, IOMMU isolation, SR-IOV, guest DMA, interrupts, migration boundaries and failure-first teardown.
+- Added a deterministic C11 userspace lifecycle model. GCC strict-warning build/run passed 10 assertions; GCC AddressSanitizer + UndefinedBehaviorSanitizer build/run also passed 10 assertions.
+- This is a userspace ownership/IOVA-gating model only. No KVM VM, vhost, VFIO assignment, IOMMU, SR-IOV, interrupt-remapping, migration, full kernel build, KUnit, QEMU or physical-device test was run.
+- Interview bank extended with Questions 447–456; current total is 456, assuming existing continuous 1–446 remain unchanged.
+- Next sequential lesson: Lesson 34 — Rust for Linux: ownership, pinning, synchronization, device drivers, bindings and C interoperability.
+
 ## Checkpoint — 2026-12-05 17:10 IST (repository reconciliation)
 
 - Verified on `main`: Lesson 31 source and its validation log exist; Lesson 32 did not exist before this run. Created Lesson 32 DRM/KMS plus its userspace lab and validation record.
