@@ -1,6 +1,7 @@
 #include <stdbool.h>
-#include <stdio.h>
 #include <stdint.h>
+#include <stdio.h>
+#include <stddef.h>
 
 enum decision { DENY_SECCOMP, DENY_CAPABILITY, DENY_LSM, ALLOW };
 struct request {
@@ -8,6 +9,8 @@ struct request {
     unsigned int capability_bit;
     unsigned int task_userns;
     unsigned int object_userns;
+    uint32_t permitted_caps;
+    uint32_t effective_caps;
     bool lsm_allow;
 };
 
@@ -18,9 +21,14 @@ static bool seccomp_allows(unsigned int nr)
 
 static bool capability_allows(const struct request *r)
 {
-    /* Teaching model only: real capability checks are richer and namespace-aware. */
-    return r->task_userns == r->object_userns &&
-           r->capability_bit < 32U;
+    uint32_t bit;
+
+    if (r->task_userns != r->object_userns || r->capability_bit >= 32U)
+        return false;
+
+    bit = UINT32_C(1) << r->capability_bit;
+    return (r->permitted_caps & bit) != 0U &&
+           (r->effective_caps & bit) != 0U;
 }
 
 static enum decision authorize(const struct request *r)
@@ -38,7 +46,7 @@ static const char *name(enum decision d)
 {
     switch (d) {
     case DENY_SECCOMP: return "DENY: syscall filtered";
-    case DENY_CAPABILITY: return "DENY: capability scope mismatch";
+    case DENY_CAPABILITY: return "DENY: capability scope or set mismatch";
     case DENY_LSM: return "DENY: LSM policy";
     case ALLOW: return "ALLOW: all modeled layers passed";
     }
@@ -47,19 +55,17 @@ static const char *name(enum decision d)
 
 int main(void)
 {
+    const uint32_t cap = UINT32_C(1) << 5;
     const struct request cases[] = {
-        { .syscall_nr = 16U, .capability_bit = 5U,
-          .task_userns = 7U, .object_userns = 7U, .lsm_allow = true },
-        { .syscall_nr = 16U, .capability_bit = 5U,
-          .task_userns = 8U, .object_userns = 7U, .lsm_allow = true },
-        { .syscall_nr = 16U, .capability_bit = 5U,
-          .task_userns = 7U, .object_userns = 7U, .lsm_allow = false },
-        { .syscall_nr = 999U, .capability_bit = 5U,
-          .task_userns = 7U, .object_userns = 7U, .lsm_allow = true }
+        { 16U, 5U, 7U, 7U, cap, cap, true },
+        { 16U, 5U, 8U, 7U, cap, cap, true },
+        { 16U, 5U, 7U, 7U, cap, cap, false },
+        { 999U, 5U, 7U, 7U, cap, cap, true },
+        { 16U, 5U, 7U, 7U, 0U, 0U, true }
     };
     const char *labels[] = {
         "authorized request", "wrong namespace", "policy denial",
-        "filtered syscall"
+        "filtered syscall", "capability absent"
     };
     size_t i;
 
