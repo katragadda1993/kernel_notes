@@ -1844,3 +1844,27 @@ The lesson uses Linux v7.4-rc5 as a pinned teaching baseline for KVM, virtio, vh
 - Release data came from kernel.org; merge summaries came from the Torvalds Gitiles mirror and identify maintainer-stated scope. Not every file-level diff in these merge trees was inspected.
 - GitHub connector provides repository contents but no local checkout for git blame/log. No local git blame or full kernel build is claimed.
 - No kernel Rust build, KUnit, module load/unload, hardware DMA, PCIe, NVMe, BPF runtime or FireWire test was run for Lesson 34.
+
+
+## Checkpoint 2026-12-07 03:18 IST — Lesson 35 security architecture
+
+### Release and integration status
+- kernel.org reports mainline **7.4-rc5** (2026-11-29), stable **7.3.8** (2026-12-06), LTS **6.18.67, 6.12.121, 6.6.164 and 6.1.194** (2026-12-06), and linux-next **next-20261204** (2026-12-04). linux-next is an integration tree, not a released kernel. [Kernel.org archive](https://cdn.kernel.org/) · [release model](https://www.kernel.org/releases.html)
+- Previous checkpoint: 2026-12-06 18:11 IST. This run inspected recent Linus mainline merge commits dated Dec 6; it did not inspect every subsystem pull request or mailing-list thread.
+
+### Selected merged-mainline changes (development tree, not a new stable-release claim)
+1. **Tracing fixes — 530b1298053f061019cf07dc73e77ddd1448e96d.** The trace pull addresses RCU filter freeing when delayed-free descriptor allocation fails, reader-lock IRQ safety, panic-time ring-buffer deadlock avoidance, trace buffer file lifetime, readonly-instance EOF and autoremove/rmdir deadlock/UAF. Validate allocation failure, concurrent rmdir/autoremove, panic dump, splice read versus instance removal and IRQ nesting. [Merge and diff](https://github.com/torvalds/linux/commit/530b1298053f061019cf07dc73e77ddd1448e96d)
+2. **x86 SEV fix — 55b53566aca7ffffa2b0447ffc02e6b1dabca634.** The pull handles selected DR7 accesses in the #VC handler after GHCB teardown and terminates for unsupported cases. Validate SEV guest debug-register access around teardown and unsupported exit codes; do not generalize this to all no-GHCB exits. [Merge and diff](https://github.com/torvalds/linux/commit/55b53566aca7ffffa2b0447ffc02e6b1dabca634)
+3. **Scheduler CPU-hotplug race fix — bb8d40b86d3f662f4ada53fcc36853d0f879821a.** The pull restructures forced affinity updates and fallback CPU selection to close a race between set_cpus_allowed_ptr() and CPU hotplug, adding lockdep assertions around scheduler state changes. Driver impact: CPU-affine IRQ/workqueue placement and per-CPU resource teardown must account for hotplug transitions. Validate repeated CPU online/offline while affinity and queue placement change. [Merge and diff](https://github.com/torvalds/linux/commit/bb8d40b86d3f662f4ada53fcc36853d0f879821a)
+4. **perf permission/refcount fixes — 7ec0451069a65a7cd6d9b2d1db2cbf3888064dfd.** The pull checks perf_allow_kernel() before applying a tracing-event filter and drops a cgroup CSS reference when storage setup fails. Security impact: permission checks must cover configuration paths, not only event creation; error paths must balance acquired references. [Merge and diff](https://github.com/torvalds/linux/commit/7ec0451069a65a7cd6d9b2d1db2cbf3888064dfd)
+
+### Evidence-backed observations (not claims of a broad new trend)
+- Recent tracing fixes emphasize that RCU-protected objects need a guaranteed grace period even when auxiliary allocation fails; allocation failure cannot silently weaken lifetime safety.
+- The SEV change illustrates security-sensitive exception handling after teardown: explicitly enumerate safe residual operations and fail closed for the rest.
+- Scheduler affinity and CPU hotplug demonstrate that CPU topology changes are concurrent state transitions, not static configuration.
+- perf's filter permission check shows observability/configuration interfaces are privileged attack surfaces too; access control must be applied at mutation time.
+
+### Lesson 35 source baseline and validation boundary
+- Lesson source-reading baseline remains v7.4-rc5: [credentials](https://github.com/torvalds/linux/blob/v7.4-rc5/include/linux/cred.h), [capability implementation](https://github.com/torvalds/linux/blob/v7.4-rc5/security/commoncap.c), [LSM hooks](https://github.com/torvalds/linux/blob/v7.4-rc5/include/linux/lsm_hooks.h), [LSM dispatch](https://github.com/torvalds/linux/blob/v7.4-rc5/security/security.c), [seccomp](https://github.com/torvalds/linux/blob/v7.4-rc5/kernel/seccomp.c).
+- The lab is a C11 userspace policy model only. Strict-warning normal and ASan/UBSan builds/runs passed four expected decisions. No kernel build, namespace/seccomp integration test, LSM/BPF LSM policy load, KUnit, kselftest, syzkaller or device/firmware test was run.
+- GitHub connector exposes file contents and commit metadata, not a local checkout; no local git blame or full tree history walk is claimed. Mainline merge summaries/diffs above were inspected. linux-next was identified by kernel.org tag; its security changes were not individually diff-audited.
