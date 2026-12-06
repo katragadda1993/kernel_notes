@@ -203,3 +203,12 @@ Covers NVMe PCIe host lifecycle, fabrics common/transport split (TCP/RDMA/FC), t
 **[Lesson 33 — Linux Virtualization, Virtio, VFIO, IOMMU Isolation and SR-IOV](lessons/00-foundations/lesson-33-virtualization-kvm-virtio-vfio-iommu-sriov.md)**
 
 Covers KVM VM/vCPU execution, virtio split/packed queues, vhost, VFIO group and cdev/iommufd flows, IOMMU isolation, guest DMA, interrupt remapping, SR-IOV PF/VF lifecycle, reset and migration constraints. The C11 userspace lifecycle model passed 10 assertions in normal and ASan/UBSan builds. No actual VM, device assignment or hardware validation is claimed. [Lab](lessons/00-foundations/lesson-33-virtualization-lab/README.md).
+
+
+## Latest completed lesson — Lesson 34
+
+**[Lesson 34 — Rust for Linux: ownership, pinning, FFI, synchronization and driver engineering](lessons/00-foundations/lesson-34-rust-for-linux-ownership-pinning-drivers-ffi.md)**
+
+Covers bindings/abstractions/leaf-driver architecture, ownership and borrowing, RAII/error unwinding, pinning and in-place initialization, C interoperability, asynchronous callbacks, execution-context constraints, DMA ownership, mixed C/Rust lifecycle and failure-first design challenges. Source baseline Linux v7.4-rc5. No kernel Rust module build or hardware validation is claimed.
+
+**Next:** Lesson 35 — Linux security architecture: credentials, capabilities, namespaces, LSM, seccomp, BPF LSM and driver attack surfaces.
