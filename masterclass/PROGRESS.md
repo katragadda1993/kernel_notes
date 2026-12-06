@@ -475,3 +475,13 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 - Interview bank extended with Questions 467–476: four fundamentals, three source/API, two debugging and one staff-level authorization-design scenario. Prior bank ended at 466; current expected range is 1–476, pending final fetch verification.
 - No full kernel build, KUnit, kselftest, namespace/seccomp integration test, LSM policy load, BPF LSM attach, syzkaller run, driver ioctl test or hardware/firmware test was performed.
 - Next: Lesson 36 — eBPF architecture, verifier, BTF, CO-RE, maps, tracing and security/observability boundaries.
+
+
+## Checkpoint — 2026-12-07 04:12 IST — Lesson 36 eBPF architecture
+
+- Added [Lesson 36 — eBPF verifier, BTF, CO-RE, maps and tracing](lessons/00-foundations/lesson-36-ebpf-verifier-btf-core-maps-tracing.md).
+- Content includes verifier state model, BPF program/attach distinctions, map concurrency, ring-buffer loss, CO-RE limitations, libbpf lifecycle, tracepoint/fentry/kprobe selection, DMA/audio/PCIe/firmware examples, security and five non-obvious engineering challenges.
+- Interview questions 477–486 added. Previous bank ended at 476; after update the intended continuous range is 1–486.
+- Lab is an environment-discovery and tracepoint workflow; no BPF program was compiled or attached. No verifier, KUnit, kselftest, kernel build or hardware test is claimed.
+- Upstream checkpoint 2026-12-07 04:12 IST: kernel.org mainline 7.4-rc5, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261204. New mainline merges include BPF fixes f675d60, x86 SEV 55b53566, scheduler bb8d40b8, perf 7ec04510, locking 0086c6d, parisc 3056a4a, VFS 96a5c14 and FireWire d14d00a. See UPSTREAM-TREND-WATCH.md for classification and limitations.
+- Next: Lesson 37 — eBPF networking and XDP.
