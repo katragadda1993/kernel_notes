@@ -841,3 +841,18 @@ Validation status for this lesson: userspace lifecycle model only; no DRM ioctl,
 8. **Validation:** test probe fault injection, callback-after-unregister, concurrent remove, suspend/resume, timeout/reset, IOMMU faults and repeated bind/unbind with KASAN/KCSAN/lockdep/DMA API debug where supported.
 
 Senior capstone: design a Rust-facing mailbox or DMA abstraction for a C subsystem. Prove pointer stability, callback drain, error unwind, PM state, mapping lifetime and remove ordering. Rust type checking alone does not prove hardware lifecycle safety.
+
+
+## Security and trust-boundary lifecycle integration — Lesson 35
+
+1. **Authority:** document the target user namespace for each privileged operation; never equate UID 0 in a child namespace with host authority.
+2. **Open versus operation checks:** define whether authorization occurs at open, each ioctl, or both, and specify revocation behavior for existing file descriptors and in-flight work.
+3. **Ioctl ABI:** validate command, version, size, compat layout, reserved fields, pointer copies, overflow, alignment, offsets, enum values and device state before acting.
+4. **Firmware IPC:** treat firmware as a separate trust boundary. Use kernel-owned handles and bounded shared-memory windows; validate every message and never forward arbitrary userspace physical/IOVA addresses.
+5. **DMA isolation:** document DMA masks, IOMMU domain, allowed buffers, map/unmap lifetime and reset/quiescence guarantees. Authorization does not prove DMA containment.
+6. **Observation surfaces:** inventory debugfs, sysfs, tracepoints, mmap, crash dumps and logs for secret or user-data exposure; apply consistent policy and redaction.
+7. **Policy composition:** map DAC, capabilities, device-cgroup, seccomp and LSM decisions. Identify which layer owns each decision and how denial is diagnosed.
+8. **Concurrency/revocation:** test policy changes, fd passing, concurrent ioctl/close, reset, remove, firmware crash and outstanding callbacks; define behavior of operations already in flight.
+9. **Validation:** combine KUnit for internal helpers, kselftest for namespaces/seccomp/device ABI, syzkaller for ioctl parsing, audit evidence, sanitizers and IOMMU fault injection where available.
+
+Senior capstone: threat-model a container-accessible DSP control device. Prove that a namespace-local privileged process cannot turn the driver into a host-authority confused deputy, escape its firmware memory window, or retrieve protected buffers through debug interfaces.
