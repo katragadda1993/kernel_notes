@@ -485,3 +485,11 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 - Lab is an environment-discovery and tracepoint workflow; no BPF program was compiled or attached. No verifier, KUnit, kselftest, kernel build or hardware test is claimed.
 - Upstream checkpoint 2026-12-07 04:12 IST: kernel.org mainline 7.4-rc5, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261204. New mainline merges include BPF fixes f675d60, x86 SEV 55b53566, scheduler bb8d40b8, perf 7ec04510, locking 0086c6d, parisc 3056a4a, VFS 96a5c14 and FireWire d14d00a. See UPSTREAM-TREND-WATCH.md for classification and limitations.
 - Next: Lesson 37 — eBPF networking and XDP.
+
+
+## Checkpoint — 2026-12-07 05:15 IST — Lesson 37 XDP/networking
+
+- Reconciled main: Lesson 36 latest; Lesson 37 absent. Added sequential Lesson 37 and lab.
+- C11 model passed seven strict-warning assertions normally and under ASan/UBSan. Userspace ownership model only; no BPF load, kernel, veth, AF_XDP socket, physical NIC, DMA or offload test.
+- Interview Questions 487–496 added; fetch-back verification follows. Next: Lesson 38 sched_ext.
+- kernel.org 2026-12-07: mainline 7.4-rc5; stable 7.3.8; LTS 6.18.67/6.12.121/6.6.164/6.1.194; linux-next next-20261204. Merged development changes: [e52523b](https://github.com/torvalds/linux/commit/e52523bdef238da29c42b6eff1dce00b09685fe3) fixes stale skb checksum metadata in bpf_redirect_neigh; [f675d60](https://github.com/torvalds/linux/commit/f675d60) BPF fix merge includes skb transport metadata/lifetime corrections; [7e3dc305](https://github.com/torvalds/linux/commit/7e3dc305a86e40ce1f9cd926ecd06d339468f5cb) fixes dma-buf synchronization semantics in io_uring zcrx. These are merged development-tree changes, not a claim all are in released stable. No later linux-next tag visible.
