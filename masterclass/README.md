@@ -221,3 +221,8 @@ Covers bindings/abstractions/leaf-driver architecture, ownership and borrowing, 
 Covers immutable credentials, capability sets and user-namespace scope, namespace isolation, LSM hook dispatch, BPF LSM, seccomp limits, driver/ioctl/firmware attack surfaces, failure-first threat modeling and security validation. The companion C11 userspace policy model passed strict-warning compilation and four expected decisions in normal and ASan/UBSan runs. It is not a Linux security subsystem test. See lessons/00-foundations/lesson-35-linux-security-lab/README.md.
 
 **Next:** Lesson 36 — eBPF architecture, verifier, BTF, CO-RE, maps, tracing and security/observability boundaries.
+
+
+## Latest lesson
+
+[Lesson 36 — eBPF Architecture: Verifier, BTF, CO-RE, Maps and Tracing](lessons/00-foundations/lesson-36-ebpf-verifier-btf-core-maps-tracing.md) is the latest sequential lesson. Interview bank: 486 questions expected after the Lesson 36 addition (verify the numbered range in the bank). The lab is a documented environment/tracepoint workflow; no BPF program load or kernel/hardware test is claimed. See [progress](PROGRESS.md) and [upstream trend watch](UPSTREAM-TREND-WATCH.md).
