@@ -196,3 +196,10 @@ The lesson traces bio → request → blk-mq hctx/tag → driver dispatch → DM
 Covers NVMe PCIe host lifecycle, fabrics common/transport split (TCP/RDMA/FC), target subsystem/configfs, namespaces, ANA/multipath, PRP/SGL limits, TLS/DH-HMAC-CHAP, reconnect, queue generation, recovery and performance. The companion C11 userspace model passed seven strict-warning checks and seven ASan/UBSan checks. It is not an NVMe emulator; no kernel build, target interoperability, physical NVMe, fabrics, DMA/IOMMU or performance test is claimed. See [lab README](lessons/00-foundations/lesson-31-nvme-fabrics-lab/README.md) and [validation log](lessons/00-foundations/lesson-31-nvme-fabrics-lab/validation.log).
 
 **Next:** Lesson 32 — DRM/KMS graphics architecture: GEM/TTM, PRIME/dma-buf, atomic modesetting, display pipelines, fences, IRQs and GPU recovery.
+
+
+## Latest completed lesson — Lesson 33
+
+**[Lesson 33 — Linux Virtualization, Virtio, VFIO, IOMMU Isolation and SR-IOV](lessons/00-foundations/lesson-33-virtualization-kvm-virtio-vfio-iommu-sriov.md)**
+
+Covers KVM VM/vCPU execution, virtio split/packed queues, vhost, VFIO group and cdev/iommufd flows, IOMMU isolation, guest DMA, interrupt remapping, SR-IOV PF/VF lifecycle, reset and migration constraints. The C11 userspace lifecycle model passed 10 assertions in normal and ASan/UBSan builds. No actual VM, device assignment or hardware validation is claimed. [Lab](lessons/00-foundations/lesson-33-virtualization-lab/README.md).
