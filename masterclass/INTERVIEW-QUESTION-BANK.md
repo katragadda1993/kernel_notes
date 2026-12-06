@@ -1351,3 +1351,38 @@ Answer checkpoint: Pin was mistaken for device quiescence. Timeout does not prov
 Answer checkpoint: Not automatically. Compare supported abstractions, safety benefit, maintainer capacity, duplicate-driver policy, hardware coverage and long-term maintenance. Prefer focused Rust users where an in-tree user justifies the abstraction.
 
 Cross-links: [Lesson 34](lessons/00-foundations/lesson-34-rust-for-linux-ownership-pinning-drivers-ffi.md), Lessons 5–8, 14, 18, 20, 27 and 33; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
+
+
+## Lesson 35 — Linux security architecture (Questions 467–476)
+
+**467. [Beginner | Fundamentals] Distinguish DAC, capabilities, namespaces, LSM and seccomp.**  
+Answer checkpoint: DAC checks object ownership/mode; capabilities grant specific privileged authority in a user-namespace context; namespaces scope resource views/ownership; LSM applies security policy at hooks; seccomp filters syscall invocations. They are complementary.
+
+**468. [Beginner | Fundamentals] Why is UID 0 in a child user namespace not host root?**  
+Answer checkpoint: UID mappings and capability authority are scoped to that user namespace. Operations on host-owned objects may require authority in the owning/initial namespace and object-specific permission.
+
+**469. [Intermediate | Fundamentals] What are permitted, effective, inheritable, bounding and ambient capability sets?**  
+Answer checkpoint: Permitted is the ceiling a thread may make effective; effective is currently used; inheritable participates in exec propagation; bounding limits capabilities gained across exec; ambient preserves selected capabilities across eligible exec transitions.
+
+**470. [Intermediate | Fundamentals] Why can seccomp not safely validate an ioctl's pointed-to structure?**  
+Answer checkpoint: Filters see syscall metadata and raw argument values, not safe general dereferences of mutable userspace pointers. The kernel ioctl path must copy and validate the structure, including sizes, offsets and state.
+
+**471. [Advanced | Source/API] Explain prepare_creds(), commit_creds() and abort_creds().**  
+Answer checkpoint: Prepare a private credential copy, update it before publication, then commit atomically; abort releases an uncommitted object. Published credentials are not mutated in place; readers rely on reference/RCU lifetime rules.
+
+**472. [Advanced | Source/API] How does a subsystem reach an LSM policy decision?**  
+Answer checkpoint: The operation invokes a security_* wrapper at a defined hook site; the LSM framework dispatches configured hooks and propagates hook-specific results. Inspect the actual caller and hook placement; not every operation follows one universal ordering.
+
+**473. [Advanced | Source/API] What must a driver validate after seccomp permits ioctl?**  
+Answer checkpoint: Command, ABI version, structure size, reserved fields, pointers copied safely, integer overflow, offsets, alignment, enum ranges, object ownership, device state, capability/LSM authorization and firmware/DMA bounds.
+
+**474. [Advanced | Debugging] A container's ioctl returns EPERM although it works on the host. How do you isolate the cause?**  
+Answer checkpoint: Check UID/GID maps, capability sets and target user namespace, device node/mount visibility, device-cgroup policy, seccomp action, LSM audit records and driver-specific checks. Do not grant broad CAP_SYS_ADMIN as a first response.
+
+**475. [Staff | Debugging] A DSP firmware accepts an out-of-range address supplied through a container-visible ioctl. What boundary failed?**  
+Answer checkpoint: Driver delegated authority to firmware without validating caller-owned offsets/handles and permitted DMA reach. Validate and copy the ioctl payload, translate kernel-owned handles, constrain firmware windows, enforce IOMMU/firewall isolation and audit malformed messages.
+
+**476. [Staff | Architecture/design] Design revocable authorization for a privileged device fd passed into a container.**  
+Answer checkpoint: Specify open-time versus per-operation checks, target user namespace, object ownership, LSM policy and revocation semantics. Use a narrow delegated handle or broker if appropriate; define behavior for already-running operations and policy changes, then test concurrent close/reset/revoke.
+
+Cross-links: Lesson 35 security architecture; Lessons 5, 7, 14, 16–18, 27, 33–34; driver lifecycle track.
