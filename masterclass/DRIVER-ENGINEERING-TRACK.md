@@ -856,3 +856,16 @@ Senior capstone: design a Rust-facing mailbox or DMA abstraction for a C subsyst
 9. **Validation:** combine KUnit for internal helpers, kselftest for namespaces/seccomp/device ABI, syzkaller for ioctl parsing, audit evidence, sanitizers and IOMMU fault injection where available.
 
 Senior capstone: threat-model a container-accessible DSP control device. Prove that a namespace-local privileged process cannot turn the driver into a host-authority confused deputy, escape its firmware memory window, or retrieve protected buffers through debug interfaces.
+
+
+## eBPF observability and driver diagnostics
+
+Use [Lesson 36 — eBPF architecture and observability](lessons/00-foundations/lesson-36-ebpf-verifier-btf-core-maps-tracing.md) before adding dynamic instrumentation to a driver-debug workflow.
+
+Design rules:
+- Prefer subsystem tracepoints when their event contract answers the question; use fentry/fexit or kprobes only when the required evidence is not exposed elsewhere.
+- Correlate asynchronous DMA/firmware work with stable request IDs and reset generations, not recycled pointers alone.
+- Aggregate high-rate IRQ/period/completion events in per-CPU maps; sample detailed events and count ring-buffer reservation failures.
+- Never infer DMA quiescence from an observed event. Driver/hardware synchronization establishes ownership and teardown safety.
+- Do not emit PCM payloads, keys, raw kernel pointers or firmware secrets. Treat maps, pinned links and BPF FDs as privileged resources with explicit lifetime/cleanup.
+- Measure instrumentation overhead and event loss under load. Verifier acceptance proves constrained execution properties, not semantic correctness or complete observability.
