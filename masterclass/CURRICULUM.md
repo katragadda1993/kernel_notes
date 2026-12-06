@@ -468,3 +468,19 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed:** [Lesson 33 — Linux Virtualization, Virtio, VFIO, IOMMU Isolation and SR-IOV](lessons/00-foundations/lesson-33-virtualization-kvm-virtio-vfio-iommu-sriov.md). The deterministic C11 userspace lifecycle model passed 10 assertions in normal and ASan/UBSan builds. It is not a KVM/VFIO/IOMMU emulator or hardware test.
 
 **Next:** Lesson 34 — Rust for Linux: ownership, pinning, synchronization, device drivers, bindings and C interoperability.
+
+
+## Stage 20 — Rust for Linux: language, abstractions and driver engineering
+
+1. Bindings, C helpers, safe abstractions and leaf drivers.
+2. Ownership, borrowing, lifetimes, RAII, Result/error conversion and allocation constraints.
+3. Pin, Unpin, PhantomPinned and in-place initialization for address-stable objects.
+4. FFI, callback registration, C layout/ABI, unsafe contracts and subsystem abstraction design.
+5. Kernel synchronization, IRQ/workqueue contexts, lock guards and destructor constraints.
+6. Driver lifecycle, resource ownership, DMA/IOMMU, runtime PM, reset and asynchronous teardown.
+7. Toolchain/configuration, rustavailable, sample modules, KUnit and validation.
+8. Upstreaming strategy, API coverage, no-duplicate-driver rule and C/Rust coexistence.
+
+**Completed:** [Lesson 34 — Rust for Linux](lessons/00-foundations/lesson-34-rust-for-linux-ownership-pinning-drivers-ffi.md). Source baseline v7.4-rc5. Labs are documented; no kernel build or Rust module execution is claimed.
+
+**Next:** Lesson 35 — Linux security architecture: credentials, capabilities, namespaces, LSM, seccomp, BPF LSM and driver attack surfaces.
