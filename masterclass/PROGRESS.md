@@ -452,3 +452,16 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 
 ## Current next sequential lesson
 **Lesson 32 — DRM/KMS graphics architecture: GEM/TTM, PRIME/dma-buf, atomic modesetting, display pipelines, fences, IRQs and GPU recovery.**
+
+
+## Lesson 34 — Rust for Linux: ownership, pinning, FFI and drivers
+
+**Status:** Lesson committed to main on 2026-12-06.  
+**Lesson:** [Lesson 34](lessons/00-foundations/lesson-34-rust-for-linux-ownership-pinning-drivers-ffi.md)
+
+- Source baseline: Linux v7.4-rc5. Coverage: bindings vs abstractions, ownership/borrowing, RAII, Result, Pin/Unpin, pin-init, FFI, callback lifetime, synchronization contexts, module lifecycle, DMA ownership and upstream strategy.
+- Interview bank: questions 457–466 added: four fundamentals, three source/API, two debugging and one staff-level architecture scenario.
+- Validation: lesson content and source references reviewed; no kernel checkout, Kbuild, rustavailable, kernel module build, KUnit or hardware test was executed. Lab commands are documented, not claimed results.
+- Key distinction: pinning guarantees address stability under its contract, not object lifetime, mutual exclusion, power state or DMA quiescence.
+- Upstream checkpoint 2026-12-06 18:11 IST: kernel.org reports mainline 7.4-rc5, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261204. Linus mainline mirror shows merged BPF fixes f675d60c (module-link/inode-storage lifetime, skb metadata, buildid validation), block fixes b95a6d49 (NVMe transport teardown/reconnect, DMA-BUF bounds, MMIO resume, fabrics bounds), and FireWire fixes d14d00a5 (allocation retry and UAF/error-path fixes). These are merged mainline changes, not a new stable release. No Rust-specific merge was verified.
+- Next: Lesson 35 — Linux security architecture: credentials, capabilities, namespaces, LSM, seccomp, BPF LSM and driver attack surfaces.
