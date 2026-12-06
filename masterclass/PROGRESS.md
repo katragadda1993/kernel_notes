@@ -465,3 +465,13 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 - Key distinction: pinning guarantees address stability under its contract, not object lifetime, mutual exclusion, power state or DMA quiescence.
 - Upstream checkpoint 2026-12-06 18:11 IST: kernel.org reports mainline 7.4-rc5, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261204. Linus mainline mirror shows merged BPF fixes f675d60c (module-link/inode-storage lifetime, skb metadata, buildid validation), block fixes b95a6d49 (NVMe transport teardown/reconnect, DMA-BUF bounds, MMIO resume, fabrics bounds), and FireWire fixes d14d00a5 (allocation retry and UAF/error-path fixes). These are merged mainline changes, not a new stable release. No Rust-specific merge was verified.
 - Next: Lesson 35 — Linux security architecture: credentials, capabilities, namespaces, LSM, seccomp, BPF LSM and driver attack surfaces.
+
+
+## Checkpoint — 2026-12-07 03:18 IST — Lesson 35 Linux security architecture
+
+- Reconciled main: Lesson 34 exists; Lesson 35 did not exist at either expected path. Created the next sequential lesson rather than trusting stale top-level README pointers.
+- Added Lesson 35 covering credential immutability/publication, capability sets and user-namespace scope, namespaces, LSM hook dispatch/stacking, BPF LSM, seccomp, driver/ioctl/firmware attack surfaces, source paths, debugging and five out-of-the-box threat scenarios.
+- Added a C11 userspace layered-policy model and lab README. GCC strict C11 build passed; normal execution produced the four expected decisions. ASan+UBSan build and execution also completed with no diagnostics. This is a teaching model only—not Linux credential, LSM, seccomp or namespace validation.
+- Interview bank extended with Questions 467–476: four fundamentals, three source/API, two debugging and one staff-level authorization-design scenario. Prior bank ended at 466; current expected range is 1–476, pending final fetch verification.
+- No full kernel build, KUnit, kselftest, namespace/seccomp integration test, LSM policy load, BPF LSM attach, syzkaller run, driver ioctl test or hardware/firmware test was performed.
+- Next: Lesson 36 — eBPF architecture, verifier, BTF, CO-RE, maps, tracing and security/observability boundaries.
