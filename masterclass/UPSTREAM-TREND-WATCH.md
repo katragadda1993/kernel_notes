@@ -1800,3 +1800,25 @@ Recheck kernel.org releases and linux-next; inspect NVMe/block merge messages an
 ### Next checkpoint
 
 Compare against mainline head after the December 5 DRM/sched_ext/KVM merges; recheck kernel.org for a new RC/stable/LTS and linux-next snapshot; inspect exact diffs and maintainer threads before promoting any proposed IOMMU/VFIO work.
+
+
+## Checkpoint 2026-12-06 17:10 IST — Lesson 33 virtualization
+
+### Release and integration status
+- [kernel.org](https://www.kernel.org/) currently reports mainline **7.4-rc5** (2026-11-29), stable **7.3.8** (2026-12-06), and LTS **6.18.67, 6.12.121, 6.6.164 and 6.1.194** (2026-12-06). It lists **linux-next next-20261204** (2026-12-04). linux-next is integration testing, not a released kernel. [Source](https://www.kernel.org/)
+- The previous checkpoint was 2026-12-04 19:15 IST. The current release page confirms newer stable/LTS point releases. This run did not obtain a complete, reliable Linus merge-log delta or subsystem PR review set for Dec 5–6; no new virtualization mainline merge is claimed on that basis.
+- Kernel.org's release taxonomy distinguishes mainline prepatch, stable and longterm maintenance trees. [Release model](https://www.kernel.org/releases.html)
+
+### Relevant implementation evidence (baseline, not a new merge claim)
+1. **Released baseline source — virtio ring DMA compatibility:** [v7.4-rc5 virtio_ring.c](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/virtio/virtio_ring.c). The implementation explicitly handles legacy DMA-quirk devices differently from devices using the DMA API. Engineering implication: do not cargo-cult legacy bypass behavior into a new driver; validate device feature negotiation, DMA domain and platform contract.
+2. **Released baseline source — VFIO core and no-IOMMU policy:** [v7.4-rc5 vfio_main.c](https://github.com/torvalds/linux/blob/v7.4-rc5/drivers/vfio/vfio_main.c) and [VFIO documentation](https://github.com/torvalds/linux/blob/v7.4-rc5/Documentation/driver-api/vfio.rst). VFIO's design makes the IOMMU isolation requirement explicit and exposes compatibility versus newer cdev/iommufd access models. No-IOMMU operation is not secure passthrough.
+3. **Current public VFIO documentation:** [VFIO driver API](https://docs.kernel.org/driver-api/vfio.html) describes group/device use and mapping. Interface details must be checked against the target kernel; current docs may evolve beyond the v7.4-rc5 teaching baseline.
+
+### Evidence-backed engineering observations
+- **DMA ownership crosses trust boundaries:** guest GPA, host HPA and device IOVA must remain distinct. Queue descriptors and IOTLB mappings are security-sensitive objects, not just performance metadata.
+- **Isolation is topological as well as software-defined:** a VF is not independently assignable merely because it has a BDF. IOMMU group/ACS and shared reset/firmware resources determine real isolation boundaries.
+- **Migration is a device-state contract:** guest RAM copying alone is insufficient. In-flight DMA, queue indices, interrupt state, firmware state and destination compatibility must be represented or quiesced.
+- **Teardown is a DMA safety proof:** stopping a queue or timing out does not prove posted writes are drained. IOVA reuse must follow a documented idle/reset boundary.
+
+### Lesson 33 connection
+The lesson uses Linux v7.4-rc5 as a pinned teaching baseline for KVM, virtio, vhost, VFIO, iommufd and PCI SR-IOV. The lab is a userspace model and does not establish hardware isolation. Proposed or linux-next changes are not promoted to released behavior without a separately verified merge/release reference.
