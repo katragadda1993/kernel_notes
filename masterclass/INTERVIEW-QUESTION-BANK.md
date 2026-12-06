@@ -1316,3 +1316,38 @@ Answer checkpoint: Prove submissions stopped, synchronize IRQs, stop/reset the d
 Answer checkpoint: Define PF/VF ownership, isolation/ACS/IOMMU group, queue and interrupt partitioning, reset/error domains, firmware state, migration save/restore, destination compatibility and rollback. If the device cannot export complete state, use virtio/paravirtual fallback rather than promise migration.
 
 Cross-links: [Lesson 33 — Virtualization](lessons/00-foundations/lesson-33-virtualization-kvm-virtio-vfio-iommu-sriov.md); Lessons 14, 17, 19, 20, 30–32; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
+
+
+## Lesson 34 — Rust for Linux: ownership, pinning, FFI and driver engineering (Questions 457–466)
+
+**457. [Beginner | Fundamentals] What problem does Rust ownership solve in kernel code?**  
+Answer checkpoint: It statically tracks who owns a value and when it may be dropped, reducing double-free/use-after-free and aliasing errors. It does not prove hardware quiescence, locking or abstraction correctness.
+
+**458. [Beginner | Fundamentals] Distinguish generated bindings from safe kernel abstractions.**  
+Answer checkpoint: Bindings expose C declarations/ABI; abstractions encapsulate unsafe operations and establish ownership, lifetime, synchronization and error contracts for safe callers.
+
+**459. [Intermediate | Fundamentals] What does Pin guarantee, and what does it not guarantee?**  
+Answer checkpoint: It prevents moving a !Unpin value through the pinned pointer under the pin contract. It does not keep the object alive, serialize access, keep hardware powered or stop DMA.
+
+**460. [Intermediate | Fundamentals] Why are Result and RAII useful for driver probe failure paths?**  
+Answer checkpoint: Result makes failure explicit; owned wrappers unwind resources. Drop context/order must still be legal and must not free resources before asynchronous users stop.
+
+**461. [Advanced | Source/API] Explain bindings → abstractions → leaf-driver layering and where a missing API should be added.**  
+Answer checkpoint: Bindgen/C helpers expose declarations, rust/kernel wraps them with sound abstractions, leaf drivers consume those APIs. Add and review a subsystem abstraction with a real user rather than bypassing it with raw bindings.
+
+**462. [Advanced | Source/API] When is pin-init required for driver state?**  
+Answer checkpoint: When initialization must occur at a stable final address, e.g. embedded intrusive nodes or registered callback state. It prevents a post-initialization move; it is not lifetime or synchronization.
+
+**463. [Advanced | Source/API] What must a Rust wrapper document when C retains a callback pointer?**  
+Answer checkpoint: Ownership, callback contexts, concurrency, reentrancy, pointer stability, unregister semantics, in-flight callback drain, error behavior and final release conditions.
+
+**464. [Advanced | Debugging] KASAN reports callback use-after-free after remove. How do you approach it?**  
+Answer checkpoint: Trace registration/unregister; identify callback sources and contexts; stop new events; synchronize IRQs and drain work/callbacks; verify reference ownership before releasing pinned state.
+
+**465. [Staff | Debugging] A pinned Rust DMA ring is freed after timeout but the endpoint later writes to the old IOVA. What failed?**  
+Answer checkpoint: Pin was mistaken for device quiescence. Timeout does not prove DMA stopped. Stop submissions, mask/synchronize interrupts, reset/stop device, establish DMA-idle guarantee, then unmap/free; quarantine if no safe proof exists.
+
+**466. [Staff | Architecture/design] Should a mature C driver be rewritten in Rust to improve safety?**  
+Answer checkpoint: Not automatically. Compare supported abstractions, safety benefit, maintainer capacity, duplicate-driver policy, hardware coverage and long-term maintenance. Prefer focused Rust users where an in-tree user justifies the abstraction.
+
+Cross-links: [Lesson 34](lessons/00-foundations/lesson-34-rust-for-linux-ownership-pinning-drivers-ffi.md), Lessons 5–8, 14, 18, 20, 27 and 33; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
