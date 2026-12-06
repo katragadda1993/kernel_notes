@@ -504,3 +504,17 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed lesson:** [Lesson 36 — eBPF Architecture: Verifier, BTF, CO-RE, Maps and Tracing](lessons/00-foundations/lesson-36-ebpf-verifier-btf-core-maps-tracing.md) covers the eBPF execution model, verifier state, maps/ring buffers, BTF/CO-RE, libbpf lifecycle, tracing attachment trade-offs, driver observability, security and failure-first design. The lab documents environment discovery and a safe tracepoint workflow; no BPF object was compiled or attached in this run.
 
 **Next:** Lesson 37 — eBPF networking and XDP: skb/XDP paths, redirect/devmap/cpumap, AF_XDP, offload and packet-path validation.
+
+
+## Stage 22 — eBPF networking and XDP (Lesson 37)
+
+1. Generic/native/hardware XDP and packet path.
+2. XDP actions and frame ownership.
+3. devmap/cpumap/XSKMAP and redirect flush ordering.
+4. AF_XDP UMEM, FILL/RX/TX/COMPLETION, SPSC rings.
+5. Copy/zero-copy, multi-buffer, metadata, RSS/NUMA and queue steering.
+6. Reset, DMA ownership, observability and driver teardown.
+
+**Completed:** [Lesson 37 — eBPF Networking and XDP](lessons/00-foundations/lesson-37-ebpf-networking-xdp-af-xdp-redirect-offload.md). Seven strict-warning C11 ownership assertions passed normally and under ASan/UBSan. Not kernel/XDP/DMA/NIC validation.
+
+**Next:** Lesson 38 — sched_ext and programmable Linux scheduling.
