@@ -499,3 +499,8 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed:** Lesson 35 — Linux Security Architecture. Companion C11 userspace policy model passed strict-warning compilation and four expected policy decisions in normal and ASan/UBSan runs. No kernel security integration or hardware test is claimed.
 
 **Next:** Lesson 36 — eBPF architecture, verifier, BTF, CO-RE, maps, tracing and security/observability boundaries.
+
+
+**Completed lesson:** [Lesson 36 — eBPF Architecture: Verifier, BTF, CO-RE, Maps and Tracing](lessons/00-foundations/lesson-36-ebpf-verifier-btf-core-maps-tracing.md) covers the eBPF execution model, verifier state, maps/ring buffers, BTF/CO-RE, libbpf lifecycle, tracing attachment trade-offs, driver observability, security and failure-first design. The lab documents environment discovery and a safe tracepoint workflow; no BPF object was compiled or attached in this run.
+
+**Next:** Lesson 37 — eBPF networking and XDP: skb/XDP paths, redirect/devmap/cpumap, AF_XDP, offload and packet-path validation.
