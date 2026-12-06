@@ -9,7 +9,7 @@ cc -std=c11 -Wall -Wextra -Werror -pedantic -O2 policy_model.c -o policy_model
 ./policy_model
 ```
 
-Expected: four decisions, including one allowed request and denials at the capability, LSM and syscall-filter layers.
+Expected: five decisions, including one allowed request and denials at the capability, LSM and syscall-filter layers.
 
 ## What it models
 
