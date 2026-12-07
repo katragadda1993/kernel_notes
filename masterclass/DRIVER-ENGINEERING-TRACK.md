@@ -1059,3 +1059,17 @@ Use [Lesson 50 — NVMe-oF security and multi-tenant isolation](lessons/00-found
 Use Lesson 51 to produce a transport-neutral failure matrix for TCP, RDMA and FC. Include discovery loss, controller reset, queue timeout, target restart, one-path ANA transition, namespace removal and host shutdown. For each case specify: state transition, retry budget, request outcome certainty, callbacks to drain, DMA/registration lifetime, data-integrity oracle, observability and recovery-time objective.
 
 Do not treat ping, TCP reconnect or controller LIVE as proof that namespace I/O is healthy. Do not replay an ambiguous write without command/protocol-specific justification. Validate with disposable targets and fault injection; mark transport and hardware-dependent checks explicitly.
+
+
+## Capstone 13 — NIC RX/TX lifecycle and NVMe/TCP data-path integration
+
+Use [Lesson 52 — Linux networking data path](lessons/00-foundations/lesson-52-linux-networking-data-path-napi-gro-rss-tcp-nvmeof.md).
+
+1. Document NIC queue creation, DMA descriptor ownership, IRQ affinity, NAPI scheduling/poll and interrupt rearm for the actual selected driver.
+2. Trace one NVMe/TCP flow through RSS, GRO, TCP receive and transport PDU parsing; identify which steps are generic and which are driver/transport-specific.
+3. Establish CPU/NUMA mapping across NIC RX queue, MSI-X vector, NAPI CPU, RPS/RFS, NVMe queue and application.
+4. Prove reset/remove ordering: stop hardware DMA, quiesce IRQ/NAPI/work, retire descriptors, release skb/page_pool references, unmap DMA and only then free memory.
+5. Compare copy-based and scatter-gather/zero-copy approaches using measured CPU, DRAM, p99 latency, power and object lifetime.
+6. Test backpressure and overload with bounded buffers, retransmission/loss, target pause and reconnect. Verify no double completion, stale DMA, unbounded retries or checksum mismatch.
+7. For audio/SoC integration, correlate NIC softirq and interconnect/DRAM pressure with DMIC period deadlines and DSP DMA completion. Do not attribute XRUNs to networking without controlled A/B evidence.
+8. Use KASAN/KCSAN/lockdep, tracepoints and disposable traffic tests. Hardware-dependent DMA and reset claims require the real NIC/platform and must be recorded separately.
