@@ -1039,3 +1039,16 @@ Reference: [Lesson 48 — NVMe multipath](lessons/00-foundations/lesson-48-nvme-
 Use [Lesson 49 — NVMe-oF transports and target architecture](lessons/00-foundations/lesson-49-nvme-of-transports-target-architecture-security.md) as the source map. In a disposable VM, configure an nvmet loopback namespace, then (where networking is available) a two-VM TCP target/host. Record host NQN, subsystem NQN, target port, host ACL, namespace backend and all queue/transport resources. Compare TCP with RDMA/FC conceptually or on supported lab hardware; never infer RDMA/FC correctness from a TCP loopback run.
 
 Required ownership ledger: block request/bio, transport request, socket or RDMA work request/registered pages or FC exchange, controller/queue, target request, backend bio and namespace/configfs references. Exercise timeout during CONNECTING, target restart, auth renegotiation across admin/I/O queues, host disconnect and backend failure. Prove command-ID retirement, exactly-once request completion, parser/socket/CQ quiescence, lock order, key lifetime, DMA unmap/unpin and backend release ordering. Validate with KASAN/KCSAN/lockdep, protocol fuzzing, blktests and checksums in disposable storage. Hardware-dependent RDMA/FC, real fabric and firmware-backed backend tests must be separately recorded; do not claim them from a VM/TCP exercise.
+
+
+## NVMe-oF security and tenant-isolation lifecycle extension
+
+Use [Lesson 50 — NVMe-oF security and multi-tenant isolation](lessons/00-foundations/lesson-50-nvme-of-security-authentication-tls-isolation-multitenancy.md).
+
+1. Keep peer authentication, host/subsystem authorization, transport confidentiality and namespace permission separate.
+2. Verify DH-HMAC-CHAP does not imply encryption; document TLS/protection on every hop.
+3. Enumerate controller-wide secret readers/writers across admin and I/O queues; establish lock order, call context, rotation and error cleanup.
+4. Account controller, queue, pinned memory, network and backend resources by durable tenant identity through reconnect and partial failure.
+5. Exercise unauthorized host, wrong secret, cross-tenant namespace attempt, key rotation race, target removal and reconnect storm.
+6. For RDMA, prove work/CQ quiescence and registration invalidation before unpinning pages.
+7. Validate with KASAN/KCSAN/lockdep, negative kselftests, KUnit, fuzzing and disposable VM experiments.
