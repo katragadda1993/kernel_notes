@@ -301,3 +301,8 @@ Latest lesson: [Lesson 43 — Linux Memory Reclaim, Compaction and MGLRU](lesson
 [Lesson 49 — NVMe over Fabrics: TCP, RDMA, Fibre Channel and Target Architecture](lessons/00-foundations/lesson-49-nvme-of-transports-target-architecture-security.md). Covers fabrics host/target, NQN/subsystem/controller/port/namespace, TCP/RDMA/FC data paths, nvmet configfs, DH-HMAC-CHAP, cross-queue authentication lifetime, timeout/reconnect races and transport teardown. Interview bank: Questions 1–616. Labs are documented, not executed; no kernel build, nvmet setup, TCP/RDMA/FC, auth or hardware validation is claimed. See [progress](PROGRESS.md), [curriculum](CURRICULUM.md), [upstream trend watch](UPSTREAM-TREND-WATCH.md) and [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
 
 **Next:** Lesson 50 — NVMe-oF security, authentication, TLS/network isolation, discovery and multi-tenant resource governance.
+
+
+## Current verified checkpoint — 2026-12-07 18:15 IST
+
+[Lesson 50 — NVMe-oF Security, Authentication, TLS and Multi-Tenant Isolation](lessons/00-foundations/lesson-50-nvme-of-security-authentication-tls-isolation-multitenancy.md) is the latest sequential lesson. Interview bank: Questions 1–626. Mainline v7.4-rc6; stable 7.3.8; LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194; latest linux-next listing next-20261204. Labs documented only. Six learning paths and driver lifecycle/capstone remain active. See [progress](PROGRESS.md), [curriculum](CURRICULUM.md) and [upstream trend watch](UPSTREAM-TREND-WATCH.md).
