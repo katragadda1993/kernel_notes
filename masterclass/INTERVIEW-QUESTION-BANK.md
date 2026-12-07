@@ -2049,3 +2049,38 @@ Answer: Not necessarily. Correlate audio period deadlines, IRQ/softirq CPU place
 Answer: Compare fq/fq_codel, per-class shaping, CPU/IRQ affinity and platform interconnect QoS. Measure throughput, p99.9, audio period misses, fairness, CPU, memory and power. State that software qdisc cannot alone guarantee hardware DMA deadlines.
 
 Cross-links: [Lesson 54 — qdisc, AQM, ECN and BQL](lessons/00-foundations/lesson-54-linux-qdisc-traffic-control-aqm-ecn-bql-backpressure.md); Lessons 52–53; NAPI, DMA, NIC driver lifecycle, NVMe/TCP and audio/DSP.
+
+
+## Lesson 55 — Network device TX/RX lifecycle and queue correctness (Questions 667–676)
+
+**667. [Fundamental | Beginner] What does NETDEV_TX_OK mean, and who owns the skb afterward?**  
+Answer: The driver consumed the skb. It must eventually free/release it exactly once, normally after hardware completion or a proven abort/quiescence path.
+
+**668. [Fundamental | Intermediate] When may ndo_start_xmit() return NETDEV_TX_BUSY?**  
+Answer: When it cannot accept the skb and has not consumed or partially submitted it. The stack may retry; mapping/descriptor state must be rolled back if any preparation occurred.
+
+**669. [Fundamental | Intermediate] Why is coherent descriptor memory not enough to guarantee safe DMA publication?**  
+Answer: Coherency addresses visibility, not ordering. Descriptor fields must become visible before ownership/doorbell according to the device contract; streaming packet buffers separately obey DMA map/sync rules.
+
+**670. [Fundamental | Advanced] What does NAPI budget exhaustion indicate?**  
+Answer: Polling used its allowed work budget; it does not prove the RX ring is empty. The poll must remain scheduled when work may remain.
+
+**671. [Source/API | Advanced] What ownership transition should a driver document around dma_map_single() and completion?**  
+Answer: CPU prepares packet; successful mapping establishes DMA address and device ownership protocol; descriptor publication gives hardware access; completion/quiescence ends device access; unmap/sync and release follow. Check mapping errors and preserve exact length/direction.
+
+**672. [Source/API | Advanced] How do netdev_tx_sent_queue() and netdev_tx_completed_queue() relate to BQL?**  
+Answer: They report bytes submitted to and completed by a TX queue, allowing dynamic outstanding-byte limits. They do not stop DMA or prove descriptor retirement; GSO/accounting semantics must match the networking core.
+
+**673. [Source/API | Staff] Why can queue stop followed by a concurrent completion wake lose progress?**  
+Answer: The producer may stop after completion has already woken the queue. A stop/recheck protocol under the chosen queue/ring synchronization ensures either producer sees capacity or completion observes a stopped queue and wakes it.
+
+**674. [Debugging | Staff] TX timeout occurs after NIC reset, and an old completion appears to free a newly allocated skb. What do you inspect?**  
+Answer: Queue freeze, hardware DMA quiescence, IRQ/NAPI/work synchronization, descriptor cookie/generation, ring reinitialization order and exact-once reclaim. A software epoch alone cannot distinguish stale hardware entries unless reset guarantees old descriptors are gone or hardware carries a generation/cookie.
+
+**675. [Debugging | Staff] RX corruption appears only under load with page_pool and XDP enabled. How do you isolate it?**  
+Answer: Audit DMA direction/sync, descriptor barriers, page-pool recycle, skb/XDP references, redirect completion, ring refill and reset paths. Use DMA API debugging, IOMMU faults, KASAN/KCSAN and controlled copybreak versus page-pool A/B tests.
+
+**676. [Architecture/design | Staff] Choose a single global TX lock or per-queue locks for a multi-queue SoC NIC.**  
+Answer: Global locking simplifies ordering but serializes CPUs and harms locality; per-queue locking scales but needs explicit reset coordination, lock order and queue ownership. Compare throughput, tail latency, cacheline contention, power, implementation complexity and maintainability; validate with multi-queue stress and lockdep.
+
+Cross-links: [Lesson 55 — NIC TX/RX lifecycle](lessons/00-foundations/lesson-55-linux-network-device-tx-rx-driver-lifecycle-queue-correctness.md); Lessons 14, 17, 18, 52–54; Capstones 13 and 15.
