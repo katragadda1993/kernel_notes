@@ -681,3 +681,19 @@ Repository inspection before this run:
 - Includes safe observational commands, a disposable-lab performance plan, failure-first scenarios, design trade-offs, KUnit/kselftest/fault-injection strategy and beginner/intermediate/advanced exercises.
 - No kernel build, NVMe-oF connection/target, fio benchmark, fault injection, KUnit, kselftest or physical hardware test was performed. Commands are documented, not claimed executed.
 - Next sequential lesson: Lesson 52 — Linux Networking Data Path for NVMe-oF: NAPI, GRO/GSO, RSS/RPS/XPS, qdisc, TCP congestion, socket memory and zero-copy trade-offs.
+
+
+## Authoritative continuation checkpoint — 2026-12-07 20:15 IST
+
+Repository inspection before this run:
+- Requested branch: main. Lesson 51 was the latest lesson present at the expected path; Lesson 52 was absent. Lesson 52 was created as a new file; prior lesson files were not replaced.
+- Interview bank ended at Question 636. Added Questions 637–646 for NAPI, RSS/RPS/RFS/XPS, TCP stream parsing, DMA ownership, NAPI completion races, offloads, p99 diagnosis, NIC reset/page-pool lifetime and audio/network placement. The prior bank's historical numbering was preserved.
+- The old README and masterclass README still contained stale latest-lesson pointers; new dated continuation checkpoint appended rather than rewriting historical milestone paragraphs.
+- Six learning paths and the driver lifecycle/capstone track remain retained.
+
+### Lesson 52 — Linux Networking Data Path for NVMe-oF
+- Source baseline: Linux v7.4-rc6, tag 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Covers NIC RX/TX data paths, NAPI poll/budget and interrupt rearm, GRO/GSO/TSO, RSS/RPS/RFS/XPS, TCP stream reassembly, NVMe/TCP PDU parsing, socket backpressure, page_pool, DMA ownership, zero-copy trade-offs and CPU/NUMA placement.
+- Includes read-only NIC/queue/softirq/TCP inventory labs, optional disposable performance experiment, five failure-first scenarios, five non-obvious engineering challenges and beginner/intermediate/advanced/staff exercises.
+- Validation limitation: lesson content and commands were published; no kernel build, traffic benchmark, trace capture, KUnit, kselftest, NIC reset, DMA teardown or physical NIC/audio/DSP test was executed.
+- Lesson commit: 4497077e989775a430cb899719b8f3f3bcf74bbd. Next: Lesson 53 — Linux TCP internals and congestion control for NVMe-oF: socket lifecycle, ACK/retransmit, RTO, pacing, qdisc, BBR/CUBIC and end-to-end latency budgets.
