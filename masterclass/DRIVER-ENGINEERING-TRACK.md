@@ -880,3 +880,15 @@ Design rules:
 5. On reset/remove stop submissions, synchronize IRQ/NAPI, stop bus mastering, drain descriptors and prove DMA idle before freeing pools/UMEM.
 6. Check multi-buffer/metadata features; do not assume checksum/VLAN/hash/timestamp survives every redirect.
 7. Measure per-queue drops, redirect errno, p99, NUMA, NAPI budget and cycles/packet. Generation IDs aid diagnosis but do not replace quiescence.
+
+
+## Lesson 38 integration — sched_ext and scheduler lifecycle
+
+1. Treat `select_cpu()` as a validated placement hint, not an unconditional binding.
+2. Distinguish enqueue from dispatch; direct insertion into a local DSQ can skip enqueue callback.
+3. Compare global, local/per-LLC and custom DSQs for contention, locality, imbalance and work conservation.
+4. Implement cgroup weight/bandwidth semantics explicitly if the BPF scheduler claims to preserve those controls.
+5. Test CPU hotplug, affinity restrictions, migration-disabled tasks, task exit and scheduler unload together.
+6. Use sched_ext dump/events and scheduler tracepoints; instrumentation loss/overhead must be measured.
+7. For audio/DSP and network workloads, measure p99/p99.9 runnable latency, deadline misses, IRQ affinity, migrations, CPU capacity and NUMA locality—not only throughput.
+8. Prove safe abort/fallback and task/scheduler object lifetime before tuning performance.
