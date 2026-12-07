@@ -86,3 +86,8 @@ Lesson 56 — XDP, AF_XDP, page_pool and zero-copy packet processing is the late
 ## Latest Linux Kernel Masterclass checkpoint — 2026-12-08 03:14 IST
 
 The latest lesson in `masterclass/` is [Lesson 59 — BPF CO-RE Production Tooling and Kernel Telemetry Pipeline](masterclass/lessons/00-foundations/lesson-59-bpf-core-production-tooling-kernel-telemetry-pipeline.md). Interview additions: Questions 707–716. Source baseline: Linux v7.4-rc6. Labs are documented, not executed; no build, BPF load/attach, selftest, benchmark or hardware validation is claimed. Current kernel.org front-page release snapshot: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194 and linux-next next-20261207. The six learning paths and driver lifecycle/capstone track are maintained under masterclass/. See [masterclass progress](masterclass/PROGRESS.md) and [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md).
+
+
+## Latest Linux Kernel Masterclass checkpoint — 2026-12-08 04:13 IST
+
+[Lesson 60 — Production eBPF Telemetry Operations and Fleet Deployment](masterclass/lessons/00-foundations/lesson-60-production-ebpf-telemetry-operations-fleet-deployment.md) is the latest sequential lesson on `main`. Interview additions: Questions 717–726. Source baseline Linux v7.4-rc6, commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Kernel.org front page lists stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194 and linux-next next-20261207; CDN index discrepancy is recorded in masterclass/UPSTREAM-TREND-WATCH.md. Labs documented only; no build, BPF load/attach, rollout, selftest, fuzz, benchmark or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See masterclass/PROGRESS.md and masterclass/UPSTREAM-TREND-WATCH.md.
