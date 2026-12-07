@@ -2269,3 +2269,49 @@ Inspect exact per-commit diffs and relevant lore threads before making patch-lev
 
 ### Next review
 Lesson 53: TCP internals/congestion control, retransmission timers, qdisc/pacing and how congestion/backpressure interacts with NVMe/TCP command deadlines. Recheck kernel.org, linux-next and mainline before making any new-status claim.
+
+
+
+## Checkpoint — 2026-12-07 21:10 IST (Lesson 53: TCP internals/congestion control)
+
+### Repository inspection and sequence
+- Inspected main branch before writing: Lesson 52 was the latest file in `lessons/00-foundations/`; interview bank ended at Question 646; previous upstream checkpoint was 2026-12-07 20:15 IST.
+- Added Lesson 53 as a new file. Existing lessons were not replaced.
+- Six learning paths and the dedicated driver lifecycle/capstone track remain present.
+- The README has historical stale pointers through earlier lessons; this run appends a new authoritative checkpoint rather than rewriting historical milestones.
+
+### Release status (checked 2026-12-07)
+- kernel.org lists mainline **v7.4-rc6** (2026-12-06), stable **v7.3.8** (2026-12-06), and LTS **v6.18.67**, **v6.12.121**, **v6.6.164**, **v6.1.194** (2026-12-06). Sources: https://www.kernel.org/ and https://www.kernel.org/releases.html
+- Latest listed linux-next snapshot: **next-20261204** (2026-12-04). This is integration testing, not released/mainline functionality.
+- Linus mainline HEAD remains v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364` in the repository's recent commit listing. No newer Linus merge/commit was observed in the checks for this checkpoint.
+
+### Upstream briefing and classification
+1. **Merged mainline — tracing fixes:** [trace-v7.4-rc5 merge 530b129](https://github.com/torvalds/linux/commit/530b1298053f061019cf07dc73e77ddd1448e96d). Maintainer merge message documents a seq_lseek NULL dereference, zero-length dynamic-string filter matching, IRQ-safe ring-buffer reader locking, panic-time reader-lock deadlock avoidance, RCU filter lifetime and trace buffer file-reference fixes. For this lesson the important implication is instrumentation correctness and trace-buffer lifetime; it does not change TCP congestion control.
+2. **Merged mainline — BPF fixes:** [merge f675d60](https://github.com/torvalds/linux/commit/f675d60). Earlier constituent packet metadata fixes [b940234](https://github.com/torvalds/linux/commit/b940234) and [90224f1](https://github.com/torvalds/linux/commit/90224f1) remain relevant to packet observers after ESP/inner-header transformations. No new BPF congestion-control API is claimed.
+3. **Merged mainline — scheduler urgent fixes:** [bb8d40b8](https://github.com/torvalds/linux/commit/bb8d40b8). Potentially relevant to softirq/completion scheduling investigations; inspect constituent diffs before attributing network performance effects.
+4. **Merged mainline — locking urgent fixes:** [0086c6d](https://github.com/torvalds/linux/commit/0086c6d). Relevant to lock-order correctness generally; no specific TCP semantic change is inferred from the merge title.
+5. **Merged mainline — block fixes:** [b95a6d49](https://github.com/torvalds/linux/commit/b95a6d49). Relevant to storage completion context; not evidence of TCP behavior change.
+6. **Released/stable:** v7.3.8 and listed LTS versions are distinct release channels. Do not assume every v7.4-rc6 fix is backported.
+
+### Evidence-backed observations (not feature claims)
+- Linux keeps congestion-control algorithms behind a pluggable framework; CUBIC and BBR use different signals and pacing/window strategies. Sources pinned to v7.4-rc6: `net/ipv4/tcp_cubic.c`, `net/ipv4/tcp_bbr.c`, `net/ipv4/tcp_cong.c` and `Documentation/networking/tcp_congestion_control.rst`.
+- The BBR source comments describe delivery-rate/min-RTT estimates and STARTUP/DRAIN/PROBE_BW/PROBE_RTT state phases; its comments recommend fq pacing. This is implementation/documentation evidence, not a guarantee of lower p99 for NVMe-oF.
+- TCP ACK, TCP retransmission, NVMe command completion and backend durability are separate events. This is a protocol/layering distinction, not a new kernel feature.
+- **No new TCP congestion-control-specific mainline merge or newer linux-next snapshot was independently confirmed** relative to the 20:15 checkpoint. No TCP-specific proposed patch is promoted to merged status in this checkpoint.
+- No new multi-release TCP trend or AI-assisted kernel-engineering trend is asserted from this limited interval.
+
+### Lesson 53 source baseline
+All implementation links are pinned to Linux v7.4-rc6:
+- `net/ipv4/tcp.c`, `tcp_input.c`, `tcp_output.c`, `tcp_timer.c`, `tcp_cong.c`
+- `net/ipv4/tcp_cubic.c`, `net/ipv4/tcp_bbr.c`
+- `net/sched/sch_fq.c`, `net/sched/sch_generic.c`
+- `drivers/nvme/host/tcp.c`, `drivers/nvme/target/tcp.c`
+- `Documentation/networking/tcp_congestion_control.rst`, `Documentation/networking/ip-sysctl.rst`
+
+### Validation honesty
+- Lesson 53, observational commands and a disposable veth/netem experiment plan are documented.
+- No kernel build, iperf3 run, netem experiment, congestion-control change, NVMe-oF traffic test, KUnit, kselftest or physical NIC/audio/DSP test was executed.
+- No benchmark values or hardware behavior are asserted.
+
+### Next lesson
+**Lesson 54 — Linux qdisc, traffic control, AQM and network backpressure:** fq/fq_codel/CAKE concepts, HTB/TBF shaping, ECN/RED, queue limits, BQL, TX completion and how to protect NVMe-oF and audio deadlines under mixed traffic.
