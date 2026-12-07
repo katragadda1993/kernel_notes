@@ -534,3 +534,17 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed:** [Lesson 38 — sched_ext](lessons/00-foundations/lesson-38-sched-ext-programmable-linux-scheduling.md). No kernel build, scheduler load, KUnit, kselftest or hardware benchmark is claimed.
 
 **Next:** Lesson 39 — Linux tracing and performance engineering.
+
+
+## Stage 24 — Linux tracing and performance engineering (Lesson 39)
+
+1. Trace architecture, tracepoints, tracefs and per-CPU buffers.
+2. ftrace function/function_graph tracing and instrumentation trade-offs.
+3. perf stat, perf record, PMU sampling and perf sched timelines.
+4. Runnable-to-running latency, CPU migration, clock domains and event loss.
+5. Cross-layer audio/DMA/PCIe/firmware latency correlation.
+6. Observer effect, reproducible experiments, p99/p99.9 and safe production observability.
+
+**Completed:** [Lesson 39 — Linux Tracing and Performance Engineering](lessons/00-foundations/lesson-39-linux-tracing-performance-ftrace-perf-tracepoints.md). Commands and experiments are documented; no kernel build, tracefs/perf run, benchmark, KUnit/kselftest or hardware test is claimed.
+
+**Next:** Lesson 40 — Kernel testing and reliability engineering.
