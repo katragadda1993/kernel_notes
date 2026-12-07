@@ -1100,3 +1100,16 @@ Use [Lesson 54 — qdisc, AQM, ECN and BQL](lessons/00-foundations/lesson-54-lin
 5. For ECN, prove negotiation and CE feedback; do not infer support from a sysctl alone.
 6. Correlate qdisc/NIC queue delay with TCP/NVMe/TCP command completion and audio period deadlines. Include DRAM/interconnect counters when the SoC exposes them.
 7. Validate with KASAN/KCSAN/lockdep, DMA API debugging, tracepoints and controlled link/reset fault injection. No production NIC experiments.
+
+
+## Capstone 16 — Network device TX/RX ownership and teardown audit
+
+Use [Lesson 55 — NIC TX/RX lifecycle](lessons/00-foundations/lesson-55-linux-network-device-tx-rx-driver-lifecycle-queue-correctness.md) with one selected upstream NIC driver.
+
+1. Trace skb ownership from `ndo_start_xmit()` through DMA mapping, descriptor publication, completion and BQL accounting. Record every error-unwind branch and distinguish NETDEV_TX_BUSY from consumed/drop paths.
+2. Trace RX allocation/page_pool, DMA sync, descriptor ownership, NAPI poll, GRO/XDP and final page release. Identify references that can outlive the ring descriptor.
+3. Draw a queue stop/recheck/wake interleaving and prove that a completion cannot be lost between stop and wake.
+4. Design reset/remove ordering: block submissions, stop bus mastering using device-defined semantics, synchronize IRQ/NAPI/work, retire descriptors, unmap DMA, drain skb/page_pool/XDP references and only then free ring/private memory.
+5. Audit BQL sent/completed bytes, GSO accounting and queue-generation handling. Do not assume a software generation counter can reject stale hardware entries unless reset/descriptor semantics support it.
+6. Validate state transitions with KUnit, kselftest, KASAN/KCSAN/lockdep, DMA API debugging and tracepoints. Use controlled NIC hardware for reset/DMA/hot-unplug; a userspace model does not prove device quiescence.
+7. For SoC integration, correlate NIC IRQ/NAPI CPU placement and DRAM/interconnect contention with NVMe/TCP p99 and DMIC/DSP period deadlines. Use controlled A/B measurements; qdisc alone cannot guarantee firmware or memory-fabric QoS.
