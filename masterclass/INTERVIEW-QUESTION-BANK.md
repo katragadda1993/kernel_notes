@@ -1456,3 +1456,38 @@ Answer: correlate queue generation/descriptors/DMA; stop submissions, sync IRQ/N
 Answer: compare copy AF_XDP, native XDP+cpumap, RSS/hardware filters and DPDK; quantify p99, CPU, drops, NUMA, operations and fallback.
 
 Cross-links: Lessons 14, 17, 19, 20, 28, 33, 35–36; DRIVER-ENGINEERING-TRACK.md.
+
+
+## Lesson 38 — sched_ext and programmable scheduling (Questions 497–506)
+
+**497. [Beginner | Fundamentals] What does sched_ext make programmable?**  
+Answer: Scheduling policy callbacks via BPF struct_ops; core scheduler still controls task execution and safety invariants.
+
+**498. [Beginner | Fundamentals] What is a dispatch queue (DSQ)?**  
+Answer: A scheduler-managed queue that bridges BPF placement decisions and core per-CPU execution queues.
+
+**499. [Intermediate | Fundamentals] Is select_cpu() an unconditional CPU assignment?**  
+Answer: No. It is a hint validated against affinity and CPU state; final execution is decided by core scheduling.
+
+**500. [Intermediate | Fundamentals] Why does sched_ext need a fallback path?**  
+Answer: A policy may abort, stall runnable tasks or be unloaded; the core restores fair scheduling to preserve system progress.
+
+**501. [Advanced | Source/API] When can enqueue() be skipped after select_cpu()?**  
+Answer: When select_cpu() directly inserts the task into the selected local DSQ; callback ordering must not be assumed for every wakeup.
+
+**502. [Advanced | Source/API] Why implement cgroup callbacks in a BPF scheduler?**  
+Answer: The policy must explicitly account for CPU weight/bandwidth changes if it intends to preserve operator-visible cgroup semantics.
+
+**503. [Advanced | Source/API] What is the distinction between global and local DSQs?**  
+Answer: Global queue enables shared work-conserving dispatch but may contend; local queues reduce dispatch locality cost but can strand work or imbalance CPUs.
+
+**504. [Staff | Debugging] Audio period deadline misses appear only under sched_ext plus CPU saturation. What evidence do you gather?**  
+Answer: Correlate sched_wakeup/sched_switch, period deadlines, IRQ affinity, CPU migrations, cgroup weights, frequency/capacity, cache/NUMA and tail latency. Compare fair scheduler and sched_ext with identical workload and instrumentation.
+
+**505. [Staff | Debugging] Scheduler aborts during CPU hotplug. How isolate it?**  
+Answer: Capture sched_ext dump/exit reason, CPU online transitions, DSQ offline/fallback counters, task affinity and dispatch events. Stress concurrent wakeup, migration and offline; verify queues drain and fallback restores progress.
+
+**506. [Staff | Architecture/design] Design a production sched_ext policy for latency-sensitive work mixed with batch jobs.**  
+Answer: Specify classes, service accounting, cgroup semantics, affinity/NUMA policy, bounded callback work, work stealing, starvation limits, hotplug and unload safety, fallback, observability and p99/p99.9 validation. Compare global FIFO, per-LLC queues and virtual-time accounting.
+
+Cross-links: [Lesson 38 — sched_ext](lessons/00-foundations/lesson-38-sched-ext-programmable-linux-scheduling.md); Lessons 08, 09, 18, 36–37; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
