@@ -240,3 +240,12 @@ Covers immutable credentials, capability sets and user-namespace scope, namespac
 [Lesson 38 — sched_ext and Programmable Linux Scheduling](lessons/00-foundations/lesson-38-sched-ext-programmable-linux-scheduling.md) covers BPF struct_ops, scheduler callbacks, dispatch queues, cgroup semantics, topology, CPU hotplug, task lifetime, abort/fallback and production observability. The hands-on lab uses the upstream v7.4-rc5 scx_simple example; this run did not build or load a BPF scheduler. Interview bank now targets Questions 1–506; verify exact contents in the bank.
 
 **Next:** Lesson 39 — Linux tracing and performance engineering.
+
+
+## Latest completed lesson — Lesson 39
+
+[Lesson 39 — Linux Tracing and Performance Engineering](lessons/00-foundations/lesson-39-linux-tracing-performance-ftrace-perf-tracepoints.md) covers tracepoints, ftrace/function_graph, perf sampling/counters/scheduler timelines, runnable latency, observer effect, event loss, clock domains and cross-layer DMA/audio/PCIe/firmware investigations. The lesson provides bounded tracefs/perf commands and reproducible experiment methodology. No tracing/perf experiment or kernel/hardware test is claimed as executed.
+
+Interview question bank: Questions 1–516 after Lesson 39. See [progress](PROGRESS.md) and [upstream trend watch](UPSTREAM-TREND-WATCH.md).
+
+**Next:** Lesson 40 — Kernel testing and reliability engineering: KUnit, kselftest, fault injection, sanitizers, syzkaller and regression diagnosis.
