@@ -2014,3 +2014,38 @@ Answer: Define ownership for block request, NVMe command, transport request, skb
 Answer: Compare deployment defaults, CUBIC and BBR with appropriate qdisc/AQM and per-tenant shaping. Measure p99.9 storage latency, audio period misses/XRUNs, fairness, CPU, power and recovery under mixed RTT/loss. Prefer the simplest policy meeting measured SLOs; do not assume BBR or larger buffers are universally better.
 
 Cross-links: [Lesson 53 — TCP internals and congestion control](lessons/00-foundations/lesson-53-linux-tcp-internals-congestion-control-pacing-nvmeof.md); Lessons 47–52; NVMe/TCP request lifetime, NAPI, qdisc, DMA, scheduler and audio/SoC interconnect.
+
+
+## 657–666. qdisc, AQM, ECN, BQL and network backpressure — Lesson 54
+
+**657. [Intermediate | Fundamentals] Distinguish scheduling, AQM, shaping and policing.**  
+Answer: Scheduling selects the next packet; AQM manages persistent queueing and signals congestion; shaping delays packets to enforce a rate; policing measures traffic and drops/marks excess instead of smoothing it.
+
+**658. [Intermediate | Fundamentals] Why can a large FIFO improve burst tolerance but worsen p99 latency?**  
+Answer: It absorbs bursts and avoids immediate drops, but packets accumulate behind earlier traffic, increasing standing queue delay and head-of-line blocking.
+
+**659. [Intermediate | Fundamentals] What does fq_codel combine?**  
+Answer: Per-flow fair queueing with CoDel delay-based active queue management. It aims to share capacity among flows while controlling persistent sojourn time; it is not a hard real-time guarantee.
+
+**660. [Intermediate | Fundamentals] How does ECN differ from drop-based congestion signaling?**  
+Answer: With ECN negotiated and supported end-to-end, a congested queue can mark packets rather than discard them; endpoints feed the congestion signal back. Middleboxes, tunnels and offloads can affect the path.
+
+**661. [Advanced | Source/API] Explain the BQL driver accounting contract.**  
+Answer: The driver accounts bytes submitted to the TX queue and reports bytes completed when descriptors are reclaimed, using the netdev queue helpers appropriate to that kernel/driver. Incorrect counts cause starvation or excess device queueing.
+
+**662. [Advanced | Source/API] Where do you trace qdisc dequeue into a NIC driver?**  
+Answer: Start in net/core/dev.c and qdisc operations, follow the selected dequeue path to ndo_start_xmit(), then inspect the driver's descriptor mapping, doorbell, completion and queue stop/wake logic.
+
+**663. [Advanced | Source/API] Why must a driver not blindly reset BQL counters during NIC reset?**  
+Answer: Old DMA/IRQ/NAPI completions may still report bytes against reinitialized queue state. Quiesce submissions and hardware DMA, synchronize asynchronous contexts, retire descriptors, then reset accounting and restart with a valid queue generation.
+
+**664. [Staff | Debugging] Throughput is high but p99 rises under a bulk NVMe/TCP flow. How do you isolate qdisc delay?**  
+Answer: Capture qdisc backlog/sojourn and drops/marks, NIC TX queue stats, TCP RTT/retransmits, socket pressure and block/NVMe completion times. Compare controlled policies with identical flow mix and report p50/p99/p99.9.
+
+**665. [Staff | Debugging] DMIC XRUNs coincide with a NIC queue backlog. Is fq_codel the fix?**  
+Answer: Not necessarily. Correlate audio period deadlines, IRQ/softirq CPU placement, DRAM/interconnect contention, DSP DMA and packet queue delay. qdisc controls packet queues, not memory bandwidth or firmware scheduling. Use controlled A/B tests.
+
+**666. [Staff | Architecture/design] Design a bounded QoS policy for NVMe/TCP bulk traffic sharing a SoC with audio.**  
+Answer: Compare fq/fq_codel, per-class shaping, CPU/IRQ affinity and platform interconnect QoS. Measure throughput, p99.9, audio period misses, fairness, CPU, memory and power. State that software qdisc cannot alone guarantee hardware DMA deadlines.
+
+Cross-links: [Lesson 54 — qdisc, AQM, ECN and BQL](lessons/00-foundations/lesson-54-linux-qdisc-traffic-control-aqm-ecn-bql-backpressure.md); Lessons 52–53; NAPI, DMA, NIC driver lifecycle, NVMe/TCP and audio/DSP.
