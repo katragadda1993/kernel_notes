@@ -2240,3 +2240,38 @@ Answer: Capture BTF and relocation logs, verifier log, helper/attach probe, conf
 Answer: In-place only for genuinely compatible semantics/layout; dual-map gives safer rollback at memory/complexity cost; reset is only for reconstructible ephemeral state. Include CPU-scaled memory and independent producer/consumer rollout.
 
 Cross-links: Lesson 60 (operations, pins, schema, security, fleet rollout), Lessons 57–59 (verifier, tracing, CO-RE pipeline), driver lifecycle and BPF security.
+
+
+## Lesson 61 — BPF security, LSM, capabilities and multi-tenant isolation (Questions 727–736)
+
+**727. [Fundamental | Beginner] Why does verifier acceptance not mean a BPF program is authorized?**  
+Answer: The verifier checks safety properties of bytecode; credentials/capabilities, command/program-type checks, LSM policy and attach-target checks independently govern admission and use.
+
+**728. [Fundamental | Intermediate] Compare CAP_BPF, CAP_PERFMON and CAP_SYS_ADMIN.**  
+Answer: They represent distinct privilege domains. Exact BPF command and program-type checks vary by kernel revision/configuration; CAP_BPF is not a universal permission for every load or attach operation, and older paths may retain broader checks.
+
+**729. [Fundamental | Intermediate] What does BPF LSM add to Linux security?**  
+Answer: Verified BPF programs can implement policy at defined LSM hooks. It is a programmable LSM mechanism, not a replacement for verifier, capabilities, SELinux/AppArmor or the LSM framework.
+
+**730. [Fundamental | Advanced] Why is a BPF token not a generic sandbox?**  
+Answer: It delegates only authority represented by supported token attributes/checks. It does not automatically constrain every helper, attach target, map operation, resource budget or semantic behavior; verify exact target-kernel support.
+
+**731. [Source/API | Advanced] Trace the conceptual BPF load authorization path.**  
+Answer: bpf() command dispatch and command-specific permission checks, relevant LSM admission, program-type/expected-attach validation, verifier (bpf_check), allocation/JIT and FD publication. Exact ordering is command- and revision-specific; inspect kernel/bpf/syscall.c and verifier call sites.
+
+**732. [Source/API | Staff] Why must load and attach authorization be reviewed separately?**  
+Answer: Load creates executable BPF state; attach grants influence over a specific hook/target. A program may be loadable but not attachable to a particular device, cgroup, tracing target or LSM hook.
+
+**733. [Source/API | Staff] How should a BPF LSM policy handle missing or stale map state?**  
+Answer: Define fail-open/fail-closed semantics per hook and boot phase, validate policy generation, bound lookup/work and audit decisions. Never let accidental map absence silently become allow for a security-sensitive operation.
+
+**734. [Debugging | Staff] A tenant can load a BPF program but attach fails with EPERM. What evidence do you collect?**  
+Answer: Exact command/program/attach type, target identity, credentials and user namespace, effective capabilities, kernel config/version, active LSMs/order, lockdown, audit records, token attributes and verifier log. Do not label every EPERM a capability problem.
+
+**735. [Debugging | Staff] A BPF LSM policy update intermittently allows an operation during rollout. How investigate?**  
+Answer: Examine multi-key update windows, generation selection, RCU/refcount lifetime, in-flight hook semantics and default map-miss behavior. Use immutable policy generations with an explicit activation point and stress concurrent readers/updaters.
+
+**736. [Architecture/design | Staff] Design multi-tenant BPF delegation without giving every tenant CAP_SYS_ADMIN.**  
+Answer: Use a trusted package/admission plane, narrowly scoped supported delegation, attach-target validation, tenant-owned maps/links, bounded memory/event budgets, unprivileged collectors, audit and generation-safe rollback. Explicitly separate kernel-enforced constraints from control-plane policy.
+
+Cross-links: Lesson 61 (BPF authorization, LSM, capabilities, tokens, policy and isolation), Lessons 57–60 (verifier, tracing, CO-RE and operations), Lesson 35 (security foundations) and driver lifecycle/capstone.
