@@ -1004,3 +1004,18 @@ Reference: [Lesson 46 — Page Cache, Writeback, Direct I/O and Filesystem Memor
 7. Combine KUnit/kselftest, filesystem/block fault injection, tracepoints, syzkaller filesystem coverage and real NVMe testing; no CPU sanitizer proves device persistence or DMA quiescence.
 
 Reference: [Lesson 46 — Page Cache, Writeback, Direct I/O and Filesystem Memory Interactions](lessons/00-foundations/lesson-46-page-cache-writeback-direct-io-filesystem-memory.md).
+
+
+## Storage driver lifecycle extension — blk-mq and NVMe
+
+Use [Lesson 47](lessons/00-foundations/lesson-47-linux-block-layer-nvme-blk-mq-hardware-recovery.md) as the storage-driver lifecycle reference.
+
+1. Define queue limits, DMA masks, segment constraints, queue depth and hardware queue topology from documented device capabilities.
+2. Trace bio → request/tag → queue_rq → SQ publication/doorbell → CQE → exactly-once request completion.
+3. Validate DMA address mapping, ordering, coherent queue memory versus streaming payload mappings, and IOMMU behavior.
+4. Correlate blk-mq queue mapping, MSI-X affinity, CPU/NUMA locality and p99 latency.
+5. Design timeout/abort/reset so dispatch freezes, IRQ/polling paths synchronize, outstanding requests terminate exactly once, DMA is quiesced and stale CQEs cannot target reused tags.
+6. Exercise surprise removal, PCIe AER, runtime/system PM, controller reset, namespace removal and filesystem writeback error propagation.
+7. Validate with KUnit state-machine tests, blktests, tracepoints, fault injection, lockdep/KASAN/KCSAN and physical hardware tests; userspace models do not prove DMA safety.
+
+Reference: [Lesson 47 — blk-mq and NVMe recovery](lessons/00-foundations/lesson-47-linux-block-layer-nvme-blk-mq-hardware-recovery.md).
