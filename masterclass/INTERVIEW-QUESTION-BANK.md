@@ -1978,3 +1978,39 @@ Answer: RSS-only minimizes cross-CPU handoff and may preserve locality but can c
 Answer: Small buffers, short latency deadlines or difficult reset/lifetime constraints can make copying cheaper and safer than pinning, mapping, completion tracking and cache maintenance. Decide from measured CPU/DRAM cost and lifetime complexity, not the zero-copy label.
 
 Cross-links: [Lesson 52 — Linux networking data path](lessons/00-foundations/lesson-52-linux-networking-data-path-napi-gro-rss-tcp-nvmeof.md); Lessons 47–51; NAPI, DMA API, NVMe/TCP, IRQ/softirq, audio and driver teardown.
+
+
+
+## 647–656. TCP internals, congestion control and NVMe/TCP — Lesson 53
+
+**647. [Intermediate | Fundamentals] Distinguish TCP rwnd, cwnd, pacing and qdisc.**  
+Answer: rwnd is receiver flow control; cwnd limits in-flight data under congestion control; pacing controls send timing; qdisc schedules/buffers packets locally. A flow may be limited by any one or several.
+
+**648. [Intermediate | Fundamentals] Why does a TCP ACK not prove an NVMe write is durable?**  
+Answer: ACK acknowledges TCP sequence-space bytes at the peer TCP stack. It does not prove NVMe command execution, backend completion, cache flush or persistent-media commit.
+
+**649. [Intermediate | Fundamentals] What is the purpose of TCP retransmission timeout backoff?**  
+Answer: It avoids repeatedly injecting traffic into a path that may be congested or unavailable. RTO recovery is TCP reliability behavior, distinct from block/NVMe/application retry policy.
+
+**650. [Intermediate | Fundamentals] What information do CUBIC and BBR primarily use?**  
+Answer: CUBIC grows cwnd as a function of time since congestion with loss/congestion feedback; BBR estimates bottleneck delivery bandwidth and propagation RTT from ACK feedback and derives pacing/cwnd. Actual behavior is version-specific.
+
+**651. [Advanced | Source/API] Where would you inspect TCP ACK/loss processing, retransmission timers and congestion-control registration?**  
+Answer: v7.4-rc6 net/ipv4/tcp_input.c, tcp_timer.c and tcp_cong.c respectively; follow the call graph and commit history rather than relying on function names alone.
+
+**652. [Advanced | Source/API] Why can BBR's pacing behavior interact with fq qdisc configuration?**  
+Answer: BBR sets a pacing rate; fq provides per-flow fair queueing/pacing support. Without fq, TCP may use internal pacing timers with different resource/scheduling costs. Verify exact kernel configuration and algorithm version.
+
+**653. [Advanced | Source/API] How should an engineer correlate a TCP retransmission with an NVMe command timeout?**  
+Answer: Use synchronized timestamps and identifiers across socket/TCP trace, NVMe command/queue ID, transport request and block request. Do not assume one retransmission maps to one command or that ACK means command completion.
+
+**654. [Staff | Debugging] NVMe/TCP p99 rises while TCP retransmits remain near zero. What do you investigate?**  
+Answer: qdisc/device queueing, pacing, rwnd/cwnd limitation, delayed ACK/receiver CPU, socket memory/backpressure, target parser/backend delay, host scheduling and interconnect contention. Use queue/service-time breakdowns rather than treating loss counters as a complete diagnosis.
+
+**655. [Staff | Debugging] A block timeout occurs while TCP retransmission recovery is active. How do you prevent UAF or double completion?**  
+Answer: Define ownership for block request, NVMe command, transport request, skb/socket and timers. Serialize state transitions, stop new submissions, cancel/synchronize asynchronous callbacks, drain references and complete the block request exactly once. Test with KASAN/KCSAN/lockdep and injected loss/disconnect.
+
+**656. [Staff | Architecture/design] Choose a congestion-control and queueing policy for shared NVMe-oF plus latency-sensitive audio traffic.**  
+Answer: Compare deployment defaults, CUBIC and BBR with appropriate qdisc/AQM and per-tenant shaping. Measure p99.9 storage latency, audio period misses/XRUNs, fairness, CPU, power and recovery under mixed RTT/loss. Prefer the simplest policy meeting measured SLOs; do not assume BBR or larger buffers are universally better.
+
+Cross-links: [Lesson 53 — TCP internals and congestion control](lessons/00-foundations/lesson-53-linux-tcp-internals-congestion-control-pacing-nvmeof.md); Lessons 47–52; NVMe/TCP request lifetime, NAPI, qdisc, DMA, scheduler and audio/SoC interconnect.
