@@ -685,3 +685,19 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed:** [Lesson 51 — NVMe-oF Operational Resilience, Recovery and Performance Engineering](lessons/00-foundations/lesson-51-nvme-of-operational-resilience-performance-observability.md). Covers discovery/controller/queue/namespace lifecycle, bounded retry and backoff, timeout budgets, ANA/multipath, queue/NUMA locality, tail-latency methodology, observability and failure recovery.
 
 **Next:** Lesson 52 — Linux Networking Data Path for NVMe-oF: NAPI, GRO/GSO, RSS/RPS/XPS, qdisc, TCP congestion, socket memory and zero-copy trade-offs.
+
+
+## Stage 16 — Linux networking data path for NVMe-oF (Lesson 52)
+
+1. Trace NIC RX DMA, descriptor ownership, IRQ/MSI-X, NAPI scheduling and poll-budget completion.
+2. Explain RSS, IRQ affinity, RPS, RFS and XPS, including CPU/NUMA locality and queue topology.
+3. Walk GRO, TCP stream reassembly and NVMe/TCP PDU parsing; never assume skb boundaries equal protocol messages.
+4. Explain GSO/TSO/checksum offload and how packet observers interpret skb metadata.
+5. Inspect page_pool recycling, streaming DMA synchronization, queue reset and buffer lifetime.
+6. Compare copy, scatter-gather and zero-copy approaches; account for mapping, pinning, completion and cache costs.
+7. Diagnose socket-memory pressure, retransmits, softirq saturation, p99 latency and shared NIC/NVMe/DMIC/DSP interconnect load.
+8. Use read-only ethtool/procfs/nstat/ss labs and a disposable traffic/fault-injection plan.
+
+**Completed:** [Lesson 52 — Linux Networking Data Path for NVMe-oF](lessons/00-foundations/lesson-52-linux-networking-data-path-napi-gro-rss-tcp-nvmeof.md). Source baseline v7.4-rc6. Labs documented; no traffic benchmark, kernel build, NIC reset, DMA teardown, KUnit, kselftest or physical device test ran. Interview bank: Questions 1–646.
+
+**Next:** Lesson 53 — TCP internals and congestion control for NVMe-oF: socket lifecycle, ACK/retransmission, RTO, pacing, qdisc, BBR/CUBIC and end-to-end latency budgets.
