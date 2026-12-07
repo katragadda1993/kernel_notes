@@ -803,3 +803,14 @@ Repository inspection before authoring:
 ### Validation and next step
 - Lesson, links, commands and question bank updates published. All labs remain unexecuted.
 - Next: Lesson 58 — BPF tracing and observability (tracepoints, kprobes/fentry, BTF attach, ringbuf/perfbuf, bpftrace and production overhead).
+
+
+## Lesson 58 — BPF tracing and production kernel observability (2026-12-08 02:12 IST)
+- Inspected main: Lesson 57 present; Lesson 58 absent; interview bank ended at 696; last upstream checkpoint 01:12 IST.
+- Added Lesson 58 pinned to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Covers tracepoints, ftrace, fentry/fexit, kprobes/kretprobes, raw tracepoints, ringbuf/perf output, per-CPU aggregates, observer effect, deployment and teardown.
+- Includes tracefs inventory, bounded bpftrace observation and audio/network correlation labs. Instructions only; not executed.
+- Interview Questions 697–706 added: 4 fundamentals, 3 source/API, 2 staff debugging, 1 architecture trade-off.
+- Upstream checkpoint updated 02:12 IST. Archive: v7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; official latest listed linux-next next-20261204.
+- No build, trace capture, bpftrace, BPF load/attach, benchmark, tracing/BPF selftest, KUnit, sanitizers or physical audio/NIC/DMA experiment was run.
+- Six learning paths and driver lifecycle/capstone track retained.
+- Next: Lesson 59 — BPF CO-RE production tooling and telemetry pipeline.
