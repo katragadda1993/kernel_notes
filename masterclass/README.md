@@ -269,3 +269,10 @@ Latest lesson: [Lesson 43 — Linux Memory Reclaim, Compaction and MGLRU](lesson
 [Lesson 44 — Memory Cgroups, Container Isolation, OOM and Memory Accounting](lessons/00-foundations/lesson-44-memory-cgroups-container-isolation-oom-accounting.md) covers cgroup v2 hierarchy, memory charge ownership, memory.min/low/high/max, reclaim and memcg OOM, local/hierarchical events, PSI, swap and driver/DMA lifetime. The bounded cgroup lab is documented for a disposable delegated environment; no limits, OOM or hardware tests were run. Interview bank: Questions 1–566.
 
 **Next:** Lesson 45 — Kernel memory accounting, slab/page-cache ownership and cgroup lifecycle edge cases.
+
+
+## Latest completed lesson — Lesson 45
+
+[Lesson 45 — Kernel Memory Accounting, SLUB, Page Cache and Cgroup Lifecycle](lessons/00-foundations/lesson-45-kernel-memory-accounting-slab-page-cache-and-cgroup-lifecycle.md) distinguishes task membership, memcg charge ownership, allocator state, object references and device transaction lifetime. Covers page-cache folios, SLUB object/slab accounting, RCU-delayed frees, socket/kernel allocation boundaries, shared versus per-context DMA pools, reset/close/hot-unplug and source-pinned v7.4-rc6 call-path study. Labs are observational and documented; no kernel build, cgroup stress, KUnit/kselftest, DMA or hardware test was run. Interview bank: Questions 1–576.
+
+**Next:** Lesson 46 — Page cache, writeback, direct I/O, folio lifecycle and filesystem memory interactions.
