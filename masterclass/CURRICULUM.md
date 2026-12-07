@@ -549,3 +549,17 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 
 **Next:** Lesson 40 — Kernel testing and reliability engineering.
 \n\n## Stage 25 — Kernel testing and reliability engineering (Lesson 40)\n\n1. Test pyramid and invariant-driven validation: unit logic, KUnit, kselftest, fault injection, sanitizers, fuzzing and hardware.\n2. KUnit suites, fixtures, cleanup, assertions and deterministic internal tests.\n3. kselftest for syscall/ioctl/driver ABI, PASS/FAIL/SKIP and compat behavior.\n4. Fault injection for allocation, probe unwind, IRQ, DMA, firmware timeout and PM failure paths.\n5. KASAN, KCSAN, UBSAN, KFENCE, lockdep, DEBUG_OBJECTS and kmemleak: detection scope and blind spots.\n6. syzkaller/KCOV, corpus/reproducer minimization, git bisect, regression tests and upstream-quality evidence.\n7. Driver reliability matrix across reset, hot-unplug, runtime PM, firmware recovery, DMA and stress/soak.\n\n**Completed:** [Lesson 40 — Kernel Testing and Reliability Engineering](lessons/00-foundations/lesson-40-kernel-testing-reliability-kunit-kselftest-fault-injection-sanitizers-syzkaller.md). Documentation and commands published; no kernel build, KUnit/kselftest, sanitizer kernel, syzkaller or hardware run is claimed.\n\n**Next:** Lesson 41 — Advanced kernel memory debugging and VM reliability.
+
+## Stage 26 — Advanced kernel memory debugging and VM reliability (Lesson 41)
+
+1. memblock boot reservations and handoff to the buddy allocator.
+2. Buddy orders, zones, NUMA placement, migratetypes, PCP lists and fragmentation.
+3. SLUB object lifecycle; kmalloc, kmem_cache, alloc_pages, vmalloc and kvmalloc guarantees.
+4. GFP execution-context contracts, reclaim recursion and allocation failure handling.
+5. Reclaim, compaction, MGLRU, memcg, PSI, swap and OOM evidence.
+6. page_owner, kmem tracepoints, slabinfo, vmallocinfo and memory-debug configurations.
+7. DMA/IOMMU ownership, pinned pages, reset generations and safe teardown.
+
+**Completed:** [Lesson 41 — Advanced Kernel Memory Debugging and VM Reliability](lessons/00-foundations/lesson-41-advanced-kernel-memory-debugging-vm-reliability.md). Contains a 60-minute agenda, source archaeology, five non-obvious failure scenarios, safe observation labs and beginner-to-staff exercises. No kernel or hardware validation is claimed.
+
+**Next:** Lesson 42 — Advanced Memory Management: page tables, TLB shootdowns, huge pages, NUMA, migration, HMM and device memory.
