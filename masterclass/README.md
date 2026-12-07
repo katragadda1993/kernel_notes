@@ -349,3 +349,9 @@ Lesson 56 — XDP, AF_XDP, page_pool and zero-copy packet processing is the late
 ## Current verified checkpoint — 2026-12-08 02:12 IST
 
 [Lesson 58 — BPF Tracing and Production Kernel Observability](lessons/00-foundations/lesson-58-bpf-tracing-production-kernel-observability.md) is the latest sequential lesson on main. Interview Questions 697–706 were added; older mixed-format entries remain preserved. Six learning paths and the dedicated driver lifecycle/capstone track remain active. Labs are documented only; no trace capture, BPF load/attach, selftests, benchmark or hardware validation is claimed. See [PROGRESS.md](PROGRESS.md), [CURRICULUM.md](CURRICULUM.md), [UPSTREAM-TREND-WATCH.md](UPSTREAM-TREND-WATCH.md) and [DRIVER-ENGINEERING-TRACK.md](DRIVER-ENGINEERING-TRACK.md).
+
+
+
+## Latest verified continuation — 2026-12-08 03:14 IST
+
+[Lesson 59 — BPF CO-RE Production Tooling and Kernel Telemetry Pipeline](lessons/00-foundations/lesson-59-bpf-core-production-tooling-kernel-telemetry-pipeline.md) is the latest sequential lesson on `main`. Interview Questions 707–716 were appended. Source baseline Linux v7.4-rc6, commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Current kernel.org front page: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; CDN archive index still displays next-20261204, discrepancy recorded in UPSTREAM-TREND-WATCH.md. Labs are documented only; no build, BPF load/attach, selftest, decoder fuzz, benchmark, KUnit or hardware validation is claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
