@@ -1999,3 +1999,34 @@ Lesson 42 links page-fault, migration, x86 TLB, MMU notifier, HMM, NUMA policy a
 - **linux-next:** next-20261204; no newer snapshot verified.
 - **Proposed/review:** previously recorded linux-mm reports/series (MGLRU report, shmem, HugeTLB, list_lru, zram, vmalloc) remain unpromoted absent a confirmed merge.
 - No local clone/git log/blame was available. Commit and merge descriptions were inspected; no local git blame is claimed. No kernel build, MGLRU performance benchmark, KUnit/kselftest, cgroup stress, fault injection, HMM, DMA or physical hardware test was run.
+
+
+## Checkpoint — 2026-12-07 12:16 IST — Lesson 44 / cgroup-v2 memory control
+
+### Release and integration status
+- **Mainline:** v7.4-rc6 (2026-12-06).
+- **Stable:** 7.3.8 (2026-12-06).
+- **LTS:** 6.18.67, 6.12.121, 6.6.164, 6.1.194 (2026-12-06).
+- **linux-next:** next-20261204 (2026-12-04), latest snapshot confirmed; no Dec 7 snapshot verified.
+- Sources: [kernel.org](https://www.kernel.org/), [release lifecycle](https://www.kernel.org/releases.html), [Linus mainline history](https://github.com/torvalds/linux/commits/master).
+
+### Briefing (recent merged-mainline context; not a new delta since 11:15)
+1. **MM fixes merge — merged mainline:** [92d2746e](https://github.com/torvalds/linux/commit/92d2746e2e6169138918209a813a4dbc14eaa473). The pull includes DAMON, swapoff/large-folio, HMM subpage offset, DAX cachestat, HugeTLB memcg charging and related lifetime fixes. Inspect each subcommit before backport; the merge is not a stable-branch inclusion claim.
+2. **Large swap-in folio race — merged mainline:** [65f208e1](https://github.com/torvalds/linux/commit/65f208e1e60850d6cb812661289d67ac12da37cd). A concurrent PTE change could make a large swap-cache folio no longer fully mappable; swapoff could still map it and a later fault could hit a BUG. New behavior checks mappability and falls back to smaller swap-in. Regression test: race swapoff, large-folio swap-in and MADV_DONTNEED.
+3. **Slab/kvfree_rcu — merged mainline:** [b51cf74e](https://github.com/torvalds/linux/commit/b51cf74eaf619ad60b5334d112c12e40eb6eb664). Restores the rcutree parameter prefix after implementation moved to slab and enforces a minimum refill delay to avoid memory-pressure deadlock. Validate boot arguments and deferred-free teardown on target branches.
+4. **BPF fixes — merged mainline:** [f675d60](https://github.com/torvalds/linux/commit/f675d60), BPF fixes pull visible Dec 6; includes skb metadata correctness fixes. Relevant to networking instrumentation/redirect, not a memcg behavior change.
+5. **I2C fixes — merged mainline:** [9d6d8bd](https://github.com/torvalds/linux/commit/9d6d8bd), fixes pull visible Dec 6; inspect subsystem diff for device-specific backport selection.
+6. **Block and io_uring fixes — merged mainline:** [b95a6d4](https://github.com/torvalds/linux/commit/b95a6d4) and [29217cb](https://github.com/torvalds/linux/commit/29217cb), Dec 5. Included as subsystem health/recovery context, not new memory-controller functionality.
+
+### cgroup-v2 ABI facts (not a new kernel change)
+- [v7.4-rc6 cgroup-v2 documentation](https://github.com/torvalds/linux/blob/v7.4-rc6/Documentation/admin-guide/cgroup-v2.rst) defines memory.min (hard protection within effective hierarchy), memory.low (best effort), memory.high (throttle/reclaim, not OOM trigger), memory.max (hard charge limit with reclaim/OOM behavior), memory.events and memory.events.local.
+- The documented ABI explicitly allows some allocation failures to return without invoking OOM (e.g. caller/context/order/retry constraints). A cgroup memory limit is not a guarantee that every driver-owned or firmware-accessible byte is attributed to the initiating task.
+- Call-path navigation: memcontrol.c charge/reclaim integration; vmscan.c reclaim; oom_kill.c OOM selection; page_alloc.c allocator slow path. Driver impact: preallocate bounded critical buffers, define quota and failure policy, and keep cgroup lifetime separate from DMA quiescence/IOMMU teardown.
+
+### Delta assessment and trend observations
+- **Since the previous 11:15 checkpoint:** no new Linus merge, stable release or linux-next snapshot independently verified in this run. Therefore **no material new upstream delta** is asserted. The briefing above is retained as current relevant context, not mislabelled as new.
+- **Trend interpretation (bounded):** (1) large-folio correctness crosses swapoff, HMM and memcg paths (evidence: MM merge/subcommits); (2) deferred-free workqueue behavior can affect reclaim progress and deadlock safety (slab merge); (3) task/cgroup lifetime and device DMA lifetime remain separate contracts (cgroup-v2 ABI plus DMA/IOMMU lifecycle design). These are scoped engineering observations, not claims of a new subsystem-wide trend.
+- **Proposed/review:** previously noted linux-mm topics (shmem, HugeTLB memory-failure, list_lru/XArray, zram large-folio, MGLRU reports and vmalloc/KHO) remain proposed/review unless a merge is independently confirmed. **linux-next** next-20261204 is an integration snapshot, not released functionality.
+- **Released/stable:** release numbers above are published releases; no claim that each v7.4-rc6 MM fix is backported to every stable/LTS branch.
+
+Source archaeology: inspected the existing repository checkpoint, kernel.org release page, Linus GitHub history and pinned v7.4-rc6 cgroup documentation/source entry points. No local kernel clone or lore maintainer thread with new memcg rationale was available; no git blame/local log is claimed. No kernel build, cgroup pressure, OOM, KUnit/kselftest or hardware test was run.
