@@ -915,3 +915,14 @@ Design rules:
 6. For PCIe/audio DMA, test reset generations, late completions, IOMMU faults, FLR/AER, runtime PM and hot-unplug; software models cannot prove endpoint behavior.
 7. Combine mocked tests (fast and deterministic) with real hardware tests (integration evidence); explicitly state each layer's blind spots.
 8. Every upstream fix should include a minimal reproducer, exact config/commit, root cause, regression test, honest test evidence and justified Fixes/stable tags.
+
+
+## Lesson 41 integration — memory reliability and DMA ownership
+
+1. Select memory APIs by guarantee: object allocation, physically contiguous pages, virtual contiguity and device DMA mapping are different requirements.
+2. Document GFP context and reclaim recursion; preallocate bounded resources where latency-critical paths cannot sleep.
+3. Track page pins and long-lived DMA mappings because they can constrain migration/compaction and increase system-wide fragmentation.
+4. Separate CPU object lifetime, DMA mapping lifetime and endpoint transaction lifetime. Coherent memory does not eliminate ordering or quiescence requirements.
+5. On reset, prove DMA quiescence, synchronize IRQ/NAPI/work, drain stale completions and advance queue generation before reusing buffers.
+6. Correlate buddyinfo/pagetypeinfo, PSI, memcg counters, page_owner and kmem events; no single snapshot proves a leak or fragmentation cause.
+7. Validate audio/DSP buffers under memory pressure, firmware restart, runtime PM, stream teardown and sustained soak. Measure latency and memory footprint together.
