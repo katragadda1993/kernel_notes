@@ -1138,3 +1138,14 @@ Use Lesson 56 with one upstream NIC driver supporting XDP and, where available, 
 7. For SoC diagnostics, correlate BPF events with IRQ/NAPI, DMA/IOMMU and interconnect counters; avoid per-packet event overhead that perturbs DMIC/DSP deadlines.
 
 Lesson 57 labs are documented only; no verifier execution, BPF selftest, XDP attach or hardware test ran.
+
+
+## Driver lifecycle/capstone extension — tracing and BPF observability (Lesson 58)
+Use [Lesson 58 — BPF tracing and production observability](lessons/00-foundations/lesson-58-bpf-tracing-production-kernel-observability.md).
+1. Prefer a semantic tracepoint; justify fentry/fexit or kprobe only when the required event is unavailable semantically.
+2. Record target kernel build/config, tracefs format, BTF/function availability, architecture and exact attachment type.
+3. Design bounded event records with schema version, monotonic timestamp, CPU, stable request/stream ID and explicit loss counters.
+4. Compare ringbuf/perf output against per-CPU histograms; quantify event rate, memory, contention, consumer lag and observer effect.
+5. Correlate IRQ/NAPI, scheduler, block/NVMe and ALSA XRUN without treating timestamp proximity as causality.
+6. Audit link/program/map/FD/pin/consumer lifetime and partial-load rollback. Stress attach/detach, consumer crash and ring exhaustion.
+7. Validate no-probe versus tracepoint/fentry/kprobe overhead; run tracing/BPF selftests and sanitizers on a disposable kernel. Lesson 58 labs are instructions only; no execution claimed.
