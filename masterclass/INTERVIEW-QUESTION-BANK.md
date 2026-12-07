@@ -1561,3 +1561,38 @@ Answer: Inject failures at each acquisition boundary in an isolated environment;
 Answer: KUnit for ring/state helpers, kselftest for ABI/stream behavior, fault injection for probe/PM/timeout paths, KASAN/KCSAN/lockdep for CPU memory/races/locking, fuzzing for ioctl/state exploration, and hardware tests for DMA, reset, clocks, firmware and real-time deadlines. Define explicit invariants and evidence limits per layer.
 
 Cross-links: [Lesson 40 — Kernel testing and reliability](lessons/00-foundations/lesson-40-kernel-testing-reliability-kunit-kselftest-fault-injection-sanitizers-syzkaller.md); Lessons 08, 17, 19, 20, 28, 33, 36–39; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
+
+
+## Lesson 41 — Advanced memory debugging and VM reliability (Questions 527–536)
+
+**527. [Beginner | Fundamentals] Why can an order-8 allocation fail when MemAvailable is large?**  
+Answer: It needs an eligible contiguous block of 256 base pages (assuming 4 KiB pages); fragmentation, zone/migratetype, watermarks and policy constraints can prevent it.
+
+**528. [Beginner | Fundamentals] What is the difference between reclaim and compaction?**  
+Answer: Reclaim frees reclaimable memory; compaction migrates movable pages to create larger contiguous free ranges.
+
+**529. [Intermediate | Fundamentals] Why does kvmalloc not imply DMA suitability?**  
+Answer: It may fall back to vmalloc, whose pages are not physically contiguous. Device memory must be mapped through the DMA API with correct lifetime and synchronization.
+
+**530. [Intermediate | Fundamentals] What does page_owner record, and what does it not prove?**  
+Answer: Page allocation provenance such as stack/order; it is not a complete object-level leak detector and instrumentation has overhead/early-allocation limitations.
+
+**531. [Advanced | Source/API] Why should a driver avoid virt_to_phys() for general DMA?**  
+Answer: CPU virtual, physical and device DMA addresses are distinct; IOMMU and bus translation may apply. Use dma_map_* or coherent DMA allocation APIs.
+
+**532. [Advanced | Source/API] When might GFP_NOIO or GFP_NOFS be required?**  
+Answer: When reclaim initiated by an allocation could recurse into I/O or filesystem paths whose resources/locks are already held; scope the restriction narrowly.
+
+**533. [Advanced | Source/API] What can mm_page_alloc_zone_locked activity indicate?**  
+Answer: Allocations reaching the zone-locked buddy path rather than only PCP fast paths; sustained high activity can indicate contention, but interpret with refill/drain and workload context.
+
+**534. [Staff | Debugging] A device corrupts memory after repeated FLR cycles while KASAN stays clean. What is your investigation?**  
+Answer: Validate DMA mask, mapping direction/size, descriptor ownership, IOMMU mapping invalidation, stale completions, queue generation, IRQ/NAPI/work synchronization and proof of endpoint DMA quiescence. CPU sanitizers do not validate device transactions.
+
+**535. [Staff | Debugging] An order-6 allocation fails only after a long audio soak test. How isolate fragmentation from a leak?**  
+Answer: Correlate buddyinfo/pagetypeinfo, page_owner, vmstat/PSI, memcg counters, pinned pages, CMA and allocation GFP/order over time. Repeat after workload teardown and compare retained stacks; distinguish global growth from cgroup pressure and unmovable pins.
+
+**536. [Staff | Architecture/design] Design a memory strategy for a latency-sensitive DMA ring under memory pressure.**  
+Answer: Bound and preallocate ring resources where justified; choose coherent versus streaming mappings by data path; minimize long-lived pins; size ring for measured jitter; use explicit ownership/generation and recovery; test allocation failure, reset, compaction and memcg interactions. Compare memory footprint, latency, fragmentation and portability.
+
+Cross-links: [Lesson 41 — Advanced memory debugging and VM reliability](lessons/00-foundations/lesson-41-advanced-kernel-memory-debugging-vm-reliability.md); Lessons 08, 17, 19, 20, 28, 33, 36–40; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
