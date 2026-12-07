@@ -2116,3 +2116,36 @@ Read the 14:12 checkpoint, Lesson 46 and pinned v7.4-rc6 entry points in block/b
 Lesson 47 includes safe block inventory, NVMe topology/IRQ observation, block tracepoint and disposable-file fio labs. No kernel build, fio, trace-cmd, NVMe reset, KUnit, blktests, kselftest, PCIe hot-remove or physical storage test ran. No test result is claimed.
 
 Lesson commit: 21b458be5a7c05f965ce417168a54008b723c62d.
+
+## Checkpoint — 2026-12-07 16:12 IST — Lesson 48 NVMe multipath/ANA
+
+### Release and integration status
+- Mainline: v7.4-rc6 (2026-12-06).
+- Stable: 7.3.8 (2026-12-06).
+- LTS: 6.18.67, 6.12.121, 6.6.164 and 6.1.194 (2026-12-06).
+- linux-next: next-20261204 (2026-12-04); no newer snapshot observed.
+- Sources: [kernel.org archive](https://www.kernel.org/) and [active release lifecycle](https://www.kernel.org/releases.html).
+
+### Upstream briefing — meaningful NVMe changes
+1. **Merged mainline — NVMe fixes pull:** [merge 9125f5e11f5f22500bda18311a09df4a6b13665d](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/+/9125f5e11f5f22500bda18311a09df4a6b13665d), dated 2026-12-03. Maintainer summary includes ANA timer teardown, delayed path removal and path activation latency fixes. Old behavior serialized an SRCU grace-period wait per namespace when making paths live; reviewed change overlaps grace periods and makes requeue work wait only if the cookie is not complete. Impact: many namespaces can see reduced ANA transition latency; correctness still requires no-path bios to reach requeue before it is kicked. Validate path activation/removal with many namespaces, concurrent I/O, lockdep/KCSAN and trace timestamps.
+2. **Merged mainline — PCIe resume and doorbell correctness:** same pull includes a fix for resume when MMIO is slow to return and a missed doorbell after passthrough requests. Inspect exact subcommits before attributing register ordering. Validate delayed MMIO readiness, doorbells, outstanding commands and suspend/resume.
+3. **Merged mainline — transport lifetime and bounds:** same pull includes NVMe/TCP polling socket use-after-release, R2T length overflow, target connect digest handling, dma-buf size/scatterlist bounds and fabrics timeout overflow validation. Impact: asynchronous socket lifetime and untrusted peer/DMA bounds. Backport with prerequisites; fuzz protocol lengths and exercise polling teardown.
+4. **Merged mainline — FC reconnect and reservation reporting:** same pull includes FC host/target/fcloop reconnect/teardown fixes and reservation report retry/tail-data/legacy fallback fixes. Validate reconnect races and malformed/short reports.
+5. **Proposed/review evidence — multipath SRCU optimization:** [review v5 thread, Nov 19](https://lists.openwall.net/linux-kernel/2026/11/19/1363) explains per-namespace grace-period serialization; [Nov 10 discussion](https://lists.openwall.net/linux-kernel/2026/11/10/2791) includes submitter measurements. The later pull is merged mainline; review posts remain rationale, not a separate release.
+6. **Released/stable:** published versions above; do not infer v7.4-rc6 fixes exist in each stable/LTS branch.
+
+### Trend observations (bounded evidence)
+- **Asynchronous lifetime/teardown:** several independent fixes in the NVMe pull address ANA timer teardown, FC reconnect and TCP polling socket use-after-release. Concentrated correctness theme in one pull, not yet multi-release trend.
+- **Bounds/input validation:** dma-buf SG bounds, TCP R2T length, fabrics timeout overflow and reservation report handling address several trust boundaries. Emerging review focus, not proven long-term trend.
+- **Recovery sequencing:** slow MMIO resume and missed doorbell fixes show recovery includes register readiness and queue notification, not only timeout/reset logic.
+
+### Source archaeology and evidence limits
+- Merge evidence: [Linus mainline commit 9125f5e1](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/+/9125f5e11f5f22500bda18311a09df4a6b13665d), with Jens/Keith maintainer summary.
+- Review rationale: [multipath requeue thread](https://lists.openwall.net/linux-kernel/2026/11/19/1363); patch rationale/author-reported measurements [here](https://lists.openwall.net/linux-kernel/2026/11/10/2791).
+- Lesson source baseline v7.4-rc6; internal NVMe interfaces are not stable ABI. Compare target branch and inspect exact subcommits before backport.
+- No local kernel clone, git blame, complete lore archive review or hardware multipath validation is claimed.
+
+### Validation
+Read-only controller/subsystem/ANA inspection and trace observation plus disposable dual-path procedure documented. No kernel build, KUnit, blktests, nvme-cli execution, NVMe-oF target, dual-path hardware, failover injection or physical storage test ran.
+
+Lesson commit: 0c0d9b8cf4ed9877d815b51b8070dcc6f29fd00b.
