@@ -663,3 +663,18 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed:** [Lesson 49 — NVMe over Fabrics: TCP, RDMA, Fibre Channel and Target Architecture](lessons/00-foundations/lesson-49-nvme-of-transports-target-architecture-security.md). Source baseline v7.4-rc6. Labs are documented only; no nvmet target, nvme-cli connection, TCP/RDMA/FC, auth, kernel build, KUnit/blktests or hardware test ran. Interview bank: Questions 1–616.
 
 **Next:** Lesson 50 — NVMe-oF security, authentication, TLS/network isolation, discovery and multi-tenant resource governance.
+
+
+## Stage 15 — NVMe-oF security, authentication and tenant isolation (Lesson 50)
+
+1. Separate transport admission, DH-HMAC-CHAP peer authentication, host NQN/subsystem authorization, namespace permission and resource quotas.
+2. Explain why CHAP does not encrypt subsequent I/O; validate confidentiality on every hop and exact transport support.
+3. Inspect nvmet configfs subsystem/namespace/port/host ACL paths and controller/queue lifetime.
+4. Audit controller-wide secret readers/writers, cross-queue synchronization, key rotation and secret erasure.
+5. Compare shared target with ACL/quotas, separate instances and hybrid per-tenant controller/queue budgets.
+6. Threat-model discovery, reconnect, namespace unlink, proxy termination, RDMA registered-page lifetime and resource exhaustion.
+7. Validate negative authorization, concurrent rotation, transport loss and fairness with KASAN/KCSAN/lockdep, fuzzing and disposable VM tests.
+
+**Completed:** [Lesson 50](lessons/00-foundations/lesson-50-nvme-of-security-authentication-tls-isolation-multitenancy.md). Source baseline v7.4-rc6. Labs documented only; no target/auth/TLS, build, KUnit, blktests, RDMA/FC or hardware validation. Interview bank: Questions 1–626.
+
+**Next:** Lesson 51 — NVMe-oF operational resilience and performance: discovery, reconnect/backoff, queue topology, multipath, observability and SLOs.
