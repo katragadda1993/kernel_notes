@@ -814,3 +814,22 @@ Repository inspection before authoring:
 - No build, trace capture, bpftrace, BPF load/attach, benchmark, tracing/BPF selftest, KUnit, sanitizers or physical audio/NIC/DMA experiment was run.
 - Six learning paths and driver lifecycle/capstone track retained.
 - Next: Lesson 59 — BPF CO-RE production tooling and telemetry pipeline.
+
+
+## Lesson 59 — BPF CO-RE production tooling and kernel telemetry pipeline (2026-12-08 03:14 IST)
+
+- Inspected `main` before authoring: Lesson 58 present; Lesson 59 absent; interview bank ended at 706; last upstream checkpoint 02:12 IST.
+- Added [Lesson 59 — BPF CO-RE Production Tooling and Kernel Telemetry Pipeline](lessons/00-foundations/lesson-59-bpf-core-production-tooling-kernel-telemetry-pipeline.md), pinned to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Covers generated skeleton lifecycle, open/configure/load/attach/destroy, versioned event ABI, shared/sharded/per-CPU transport trade-offs, loss accounting, bounded userspace consumption, privilege separation, staged rollout, rollback, map pin/schema migration and failure-first scenarios.
+- Labs include pinned v7.4-rc6 source checkout, BTF/toolchain inventory, bpftool skeleton generation and documentation/source inspection. Commands are instructional; not executed.
+- Added Interview Questions 707–716 (4 fundamentals, 3 source/API, 2 debugging, 1 architecture/design), with answer checkpoints and cross-links.
+- Six learning paths retained; driver lifecycle/capstone extended with BPF telemetry loader/consumer, link/map/pin lifetime and rollout/rollback checks.
+
+### Upstream checkpoint — 2026-12-08 03:14 IST
+- kernel.org front page: mainline v7.4-rc6; stable 7.3.8; LTS 6.18.67/6.12.121/6.6.164/6.1.194; linux-next next-20261207. CDN archive listing still shows next-20261204; discrepancy recorded. https://www.kernel.org/ and https://cdn.kernel.org/
+- Linus HEAD remains 292ac9b693fa0ccb541abb54c60a8507507ce364 (v7.4-rc6); no new mainline merge delta since 02:12 checkpoint. Existing trace-v7.4-rc5 merge 530b129 and BPF skb metadata fixes b940234/90224f1 are context, not new changes.
+- Proposed/review leads from previous checkpoint remain unverified for status transition: tracefs backup-instance lifetime, kprobe-multi inlined-function attachment, weak typed ksyms without BTF, arm64 instruction-sync IPI reduction.
+- Trend observations: event schema versioning across independent rollouts; multi-stage telemetry loss accounting; shared/sharded/per-CPU transport topology trade-offs; observer effect across kernel producer and userspace exporter.
+- No kernel build, BPF load/attach, BPF selftest, decoder fuzz, benchmark, KUnit, sanitizers or physical hardware test ran.
+
+**Next:** Lesson 60 — Production eBPF telemetry operations: privilege separation, bpffs ownership, map persistence/migration, service supervision, multi-kernel compatibility, quotas and fleet rollout.
