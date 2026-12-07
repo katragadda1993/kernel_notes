@@ -650,3 +650,16 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 - Validation: lesson provides read-only inventory plus disposable nvmet loopback and two-VM TCP procedures. No kernel build, nvmet setup, nvme-cli execution, TCP/RDMA/FC data transfer, authentication exchange, network fault injection, KUnit, blktests or physical hardware test ran.
 - Lesson commit: `786d34ba2bfee1cbef527ddf9d46e7ccd9df38f9`.
 - Next sequential lesson: Lesson 50 — NVMe-oF security, authentication, TLS/network isolation, discovery and multi-tenant resource governance, avoiding repetition of transport fundamentals.
+
+
+## Checkpoint — 2026-12-07 18:15 IST — Lesson 50 NVMe-oF security and tenant isolation
+
+- Re-read main before authoring. Lesson 49 was latest; interview bank ended at 616. Lesson 50 destination was absent; create-file succeeded without overwriting prior work.
+- Added [Lesson 50 — NVMe-oF Security, Authentication, TLS and Multi-Tenant Isolation](lessons/00-foundations/lesson-50-nvme-of-security-authentication-tls-isolation-multitenancy.md). Covers authentication versus authorization versus confidentiality, DH-HMAC-CHAP limits, NQN/ACL policy, configfs, secret lifetime and cross-queue synchronization, tenant quotas, transport boundaries and six failure scenarios.
+- Added Questions 617–626: four fundamentals, three source/API, two staff debugging, one architecture trade-off. Bank endpoint 626; no semantic duplicate detector was run.
+- Kernel.org at 18:15 IST: mainline v7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; linux-next next-20261204. Sources: https://www.kernel.org/ and https://www.kernel.org/releases.html. No release/snapshot delta from 17:15.
+- No newer mainline NVMe security merge or linux-next snapshot independently verified. The [Dec 5 cross-queue authentication serialization report](https://lore.kernel.org/linux-nvme/20261205004816.2017-2-ihopenre@gmail.com/) remains proposed/review, not merged/released. The [Dec 5 TCP timeout lifetime proposal](https://lore.kernel.org/linux-nvme/20261205230458.3354447-1-yhlee@isslab.korea.ac.kr/) also remains review context. Dec 3 NVMe merge predates last checkpoint and is not new.
+- Bounded observations: recurring asynchronous lifetime/shared-state/locking review issues, separate identity/authz/confidentiality controls, and one disclosed AI-assisted patch (not an industry trend).
+- Source archaeology: pinned v7.4-rc6 nvmet/configfs/host/key documentation and inspected Dec 5 auth report as proposal. No local kernel clone/git blame or independent KASAN reproduction.
+- Validation: disposable-VM ACL, optional auth and per-hop confidentiality procedure documented. No build, nvmet setup, nvme-cli connection, CHAP/TLS, negative test, KUnit, blktests, fuzzing, RDMA/FC or hardware test ran.
+- Lesson commit: 8a2a32c0b1dd21287ce8a080e99fc61f1032c50c. Next: Lesson 51 — NVMe-oF operational resilience/performance: discovery, reconnect/backoff, queue topology, multipath, observability and SLOs.
