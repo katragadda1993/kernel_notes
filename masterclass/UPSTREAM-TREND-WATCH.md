@@ -2469,3 +2469,48 @@ Lesson 56 and commands are instructional only. No build, XDP attach, AF_XDP bind
 
 ### Next lesson
 Lesson 58 — BPF tracing and observability: tracepoints, kprobes/fentry, BTF attach, ringbuf/perfbuf, bpftrace, CO-RE production tooling, overhead and safe deployment.
+
+
+## Upstream checkpoint — 2026-12-08 02:12 IST (Lesson 58)
+
+### Repository comparison
+- Inspected main before authoring: Lesson 57 exists; Lesson 58 did not; interview bank ended at 696. Previous checkpoint: 01:12 IST.
+- Added Lesson 58 pinned to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+
+### Release and revision status
+- kernel.org archive checked 2026-12-08: mainline v7.4-rc6 (2026-12-06); stable 7.3.8; LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194. 5.15.227 and 5.10.276 are marked EOL.
+- Latest listed official linux-next snapshot remains next-20261204. A separate linux-next integration mirror has a Dec 6 merge report; it is not the official named snapshot or a release.
+- Linus mainline HEAD remains v7.4-rc6, 292ac9b693fa0ccb541abb54c60a8507507ce364.
+
+### Briefing
+1. **Merged mainline — tracing fixes merge:** Linus merged trace-v7.4-rc5 as 530b129, present in v7.4-rc6. Inspect the merge diff and component commits before attributing behavior; merge title alone does not establish individual API details. https://code.googlesource.com/linux/torvalds/linux/+/530b129
+2. **Proposed/review — tracefs backup-instance races:** Dec 3 series reports empty-read blocking and deadlock/UAF when rmdir races with backup autoremove. Tracefs reader/instance lifetime concern; not claimed merged. https://lore-kernel.gnuweeb.org/lkml/?t=20261203024438
+3. **Proposed/review — kprobe-multi on inlined functions:** RFC explores BTF-assisted discovery/attachment to inlined functions and argument metadata. Compiler inlining complicates symbol-level instrumentation; lifetime, semantics and overhead need review. https://lore-kernel.gnuweeb.org/lkml/?t=20261203024438
+4. **Proposed/review — weak typed ksyms without kernel BTF:** Dec 7 libbpf bpf-next series explores loading objects with weak typed kernel symbols without BTF. This is not general CO-RE support. https://lore.jethome.com/lkml/
+5. **Proposed/review — arm64 BPF instruction-sync IPI reduction:** bpf-next series targets instruction synchronization overhead; requires architecture-specific correctness and cross-CPU visibility validation. https://lore.jethome.com/lkml/
+6. **Merged mainline context — BPF packet metadata:** b940234 and 90224f1 were already in v7.4-rc6 before this checkpoint; context, not new Dec 8 merges. https://code.googlesource.com/linux/torvalds/linux/+/b940234
+
+### Trend observations
+- Tracefs object lifetime: review attention to readers, backup instances, autoremove and removal races is a concrete tracing lifecycle theme; cited series remains proposed/review.
+- BTF-dependent observability portability: weak-typed-ksym and inlined-function proposals show active work where symbol/type information is incomplete; they do not guarantee cross-kernel probe portability.
+- Architecture cost of BPF runtime changes: arm64 instruction-sync IPI reduction is a targeted proposal, not evidence of a broad released performance trend.
+- Observer effect remains a design constraint: event transport, per-CPU aggregation and probe choice trade diagnostic fidelity against cache contention, memory and hot-path latency.
+
+### Compatibility, risks and validation
+- Tracepoint fields/availability vary by kernel/config; inspect target tracefs formats.
+- fentry/fexit needs target BTF/function/attach support; CO-RE field relocation does not guarantee function attachment compatibility.
+- kprobe/kretprobe depends on symbol/inlining/blacklist and instance capacity. Validate missed-return accounting.
+- Do not backport proposed tracefs/BPF attachment changes without dependencies and subsystem review. Validate concurrent reader/instance removal and attach/detach.
+- Recommended: tracing/BPF selftests, KASAN/KCSAN/lockdep, attach/detach stress, stalled consumers, ringbuf exhaustion, architecture/JIT coverage and no-probe versus probe A/B. None ran for Lesson 58.
+
+### Sources and limits
+- Archive: https://cdn.kernel.org/
+- Linus history: https://code.googlesource.com/linux/torvalds/linux/
+- Trace merge: https://code.googlesource.com/linux/torvalds/linux/+/530b129
+- Trace race review: https://lore-kernel.gnuweeb.org/lkml/?t=20261203024438
+- BPF/libbpf proposals: https://lore.jethome.com/lkml/
+- linux-next integration mirror (not official snapshot): https://kernel.googlesource.com/pub/scm/linux/kernel/git/sashal/linux-next/+/dc4f7cef6108bb4d54f196707f7bbd87dea16025
+- No local kernel clone/git blame, tracing capture, BPF load, selftest, benchmark or hardware reproducer was available. No test results are claimed.
+
+### Next lesson
+Lesson 59 — BPF CO-RE production tooling and kernel telemetry pipeline: libbpf skeleton lifecycle, event schema/versioning, ring-buffer loss accounting, perf sampling, deployment/rollback, privilege model and production overhead budgets.
