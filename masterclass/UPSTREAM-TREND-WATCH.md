@@ -2149,3 +2149,38 @@ Lesson commit: 21b458be5a7c05f965ce417168a54008b723c62d.
 Read-only controller/subsystem/ANA inspection and trace observation plus disposable dual-path procedure documented. No kernel build, KUnit, blktests, nvme-cli execution, NVMe-oF target, dual-path hardware, failover injection or physical storage test ran.
 
 Lesson commit: 0c0d9b8cf4ed9877d815b51b8070dcc6f29fd00b.
+
+
+## Checkpoint 2026-12-07 17:15 IST — NVMe-oF transports and target architecture (Lesson 49)
+
+### Release and integration-tree status
+- Mainline: **v7.4-rc6**, dated 2026-12-06; tag commit `292ac9b693fa0ccb541abb54c60a8507507ce364`.
+- Stable: **7.3.8**, dated 2026-12-06.
+- Longterm: **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**, dated 2026-12-06.
+- Latest indexed linux-next: **next-20261204**, dated 2026-12-04. No newer snapshot was found at this check.
+- Sources: [kernel.org](https://www.kernel.org/), [active releases](https://www.kernel.org/releases.html), [Linus mainline mirror](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/), [linux-next mirror](https://kernel.googlesource.com/pub/scm/linux/kernel/git/next/linux-next/).
+
+### Concise upstream briefing
+
+1. **Merged mainline, earlier than this checkpoint:** [NVMe fixes merge 9125f5e11f5f22500bda18311a09df4a6b13665d (Dec 3)](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/+/9125f5e11f5f22500bda18311a09df4a6b13665d). Maintainer summary includes TCP socket lifetime and R2T length, target Connect header digest, PCIe resume/doorbell, dma-buf SG bounds, FC reconnect/teardown and ANA fixes. This was already present at the previous 16:12 checkpoint; context only, not a new delta.
+2. **Proposed/review, Dec 5:** [NVMe/TCP timeout during CONNECTING UAF, v7](https://lore.kernel.org/linux-nvme/20261205230458.3354447-1-yhlee@isslab.korea.ac.kr/). The report traces timeout completion freeing a bio while send references and receive parser state still point at the request. Proposed correction retires the command ID and drops transport references under the queue/socket lock order. It is not recorded as merged.
+3. **Proposed/review, Dec 5:** [nvmet controller-wide authentication serialization](https://lore.kernel.org/linux-nvme/20261205004816.2017-2-ihopenre@gmail.com/). Controller-wide DH-HMAC-CHAP keys are shared across queues; a queue-local auth mutex does not protect concurrent key replacement/use. Proposed controller mutex. The report says KASAN reproduced the UAF and identifies AI assistance in drafting; review/merge status remains distinct from the reported reproduction.
+4. **Proposed/review, Dec 7:** [NVMe/TCP NIC topology-aware I/O queue scaling v6](https://lore.kernel.org/linux-nvme/). Queue topology and queue-info export proposal; no accepted commit verified.
+5. **Proposed/review, Dec 7:** [nvme-fabrics sysfs mutex deadlock proposal](https://lore.kernel.org/linux-nvme/20261206-fix-krn-2026-0010-v1-1-2b3188ac1d78@windriver.com/), plus [nvme-pci dma-buf map memcg charge proposal](https://lore-kernel.gnuweeb.org/linux-nvme/topics_new.html). Neither is presented as merged/released.
+
+### Trend observations (bounded; not a multi-release claim)
+- Several independent recent NVMe reviews expose lifetime boundaries across timed-out requests, socket workers, controller-wide authentication state and sysfs callbacks. The repeated *problem class* supports heightened review attention to asynchronous lifetime/locking in fabrics, but this short window does not prove a long-term trend.
+- Bounds/resource validation appears in recent NVMe work (R2T lengths, scatterlist bounds, queue-size bounds and proposed dma-buf accounting). Treat this as a near-term audit theme, not a released feature trend.
+- NIC-topology-aware queue scaling is proposed performance work. Validate queue-to-CPU/NIC NUMA locality against p99/p99.9, CPU, power and reconnect behavior; do not assume more queues always help.
+- One target-auth patch explicitly reports AI-assisted drafting. That is evidence of one disclosed workflow, not proof of an industry-wide AI-assisted kernel engineering trend.
+
+### Driver/SoC impact
+For storage gateways and SoCs, the critical cross-layer contract is request lifetime → transport references → DMA registration/pinning → target backend → firmware/device ownership. TCP avoids RDMA MR lifetime but has socket/parser/backpressure complexity; RDMA adds registered-memory and CQ/device teardown obligations; FC delegates significant state to LLDD/fabric. None permits freeing payloads merely because the block request timed out.
+
+### Source archaeology and validation limits
+Lesson 49 pins host fabrics/TCP/RDMA and nvmet core/configfs/TCP/RDMA source to v7.4-rc6. Reviewed the Dec 3 pull summary and Dec 5 lore patch bodies. No local kernel clone/git blame, target setup, kernel build, nvmet loopback, TCP/RDMA/FC, auth exchange, KUnit/blktests or hardware test is claimed.
+
+### Curriculum
+- Lesson 49: [NVMe-oF transports, target architecture and security](lessons/00-foundations/lesson-49-nvme-of-transports-target-architecture-security.md).
+- Interview bank: Questions 607–616 added; bank endpoint 616.
+- Next: Lesson 50 — NVMe-oF security/authentication, TLS and network isolation, discovery and multi-tenant resource governance.
