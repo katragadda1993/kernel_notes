@@ -1699,3 +1699,38 @@ Answer: Cgroup/process lifetime is not endpoint transaction lifetime. Stop submi
 Answer: Compare shared bounded pools with per-context pools. Define accounting owner, quotas, queue limits, failure policy, firmware handles, DMA/IOMMU isolation, reset cleanup and cgroup migration semantics; measure memory overhead against latency and isolation.
 
 Cross-links: [Lesson 44 — Memory cgroups and OOM](lessons/00-foundations/lesson-44-memory-cgroups-container-isolation-oom-accounting.md); Lessons 20, 28, 33, 41–43; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
+
+
+## Lesson 45 — Kernel memory accounting, SLUB, page cache and cgroup lifecycle (Questions 567–576)
+
+**567. [Beginner | Fundamentals] Why is current task cgroup membership not necessarily the owner of every page the task uses?**  
+Answer: Charge attribution and object lifetime can persist independently of task membership; shared page-cache folios and kernel objects may outlive or be shared beyond the initiating task.
+
+**568. [Beginner | Fundamentals] Why can page-cache usage remain after a process exits?**  
+Answer: The page-cache folio belongs to a mapping and may remain cached, dirty, under writeback or referenced independently of the process.
+
+**569. [Intermediate | Fundamentals] What is the difference between slab pages and live SLUB objects?**  
+Answer: Slab pages are backing storage managed by a cache; only some slots may contain active objects, while per-CPU/partial state and delayed frees affect snapshots.
+
+**570. [Intermediate | Fundamentals] Why are task membership, memcg charge, object reference and DMA ownership separate concepts?**  
+Answer: They are maintained by different subsystems and have different release conditions; process exit or cgroup removal does not prove a device stopped accessing memory.
+
+**571. [Advanced | Source/API] Which source files would you inspect to follow memcg charging, SLUB allocation and page-cache folio insertion?**  
+Answer: Start at v7.4-rc6 mm/memcontrol.c, mm/slub.c and mm/filemap.c; follow actual callers and configuration-specific paths rather than assuming one universal charge sequence.
+
+**572. [Advanced | Source/API] Why can memory.stat fields not safely be summed to compute total memory?**  
+Answer: Fields may be hierarchical, overlapping or describe subsets and categories; consult the cgroup-v2 ABI definitions and compare the intended aggregate rather than double-counting.
+
+**573. [Advanced | Source/API] What makes an RCU-delayed free differ from a leak?**  
+Answer: Logical release may occur before a grace period and callback; verify callback progress and references over time before concluding storage is permanently retained.
+
+**574. [Staff | Debugging] SLUB usage grows after every DSP reset but process RSS returns to baseline. How do you isolate a leak?**  
+Answer: Track per-device object counts, cache active objects/slab pages, references, workqueue and RCU backlog, reset generations and allocation provenance. Compare after a proven quiescent drain, not immediately after reset.
+
+**575. [Staff | Debugging] A task exits and cgroup memory drops, but PCIe DMA later corrupts a reused page. What invariant failed?**  
+Answer: Device transaction lifetime was not drained before unmap/unpin/free. Stop submissions, quiesce endpoint/firmware, synchronize IRQ/work, drain completions, invalidate mappings and only then release the page.
+
+**576. [Staff | Architecture/design] Choose shared device-wide pools or per-context pools for multi-tenant audio/DSP.**  
+Answer: Shared bounded pools reduce allocation jitter and memory duplication but require strict quotas/fairness and explicit context ownership. Per-context pools improve isolation/teardown but cost memory and can fragment. A hybrid reserve plus per-context leases can balance both; validate reset, tenant exit and OOM paths.
+
+Cross-links: [Lesson 45 — Memory accounting and lifecycle](lessons/00-foundations/lesson-45-kernel-memory-accounting-slab-page-cache-and-cgroup-lifecycle.md); Lessons 41–44; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
