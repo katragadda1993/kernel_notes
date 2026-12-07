@@ -978,3 +978,16 @@ Reference: [Lesson 44](lessons/00-foundations/lesson-44-memory-cgroups-container
 7. Validate with KUnit state-machine tests, kselftest ABI/lifecycle tests, allocation fault injection, KASAN/KCSAN/lockdep, page_owner/kmem evidence and physical endpoint reset/hot-unplug tests. CPU sanitizers do not prove no late DMA.
 
 Reference: [Lesson 45 — Kernel Memory Accounting, SLUB, Page Cache and Cgroup Lifecycle](lessons/00-foundations/lesson-45-kernel-memory-accounting-slab-page-cache-and-cgroup-lifecycle.md).
+
+
+## Lesson 46 integration — page cache, writeback and storage lifecycle
+
+1. Distinguish buffered write acceptance, block completion and durable persistence; define the application's fsync/fdatasync and recovery contract.
+2. Trace filemap/folio dirtying through filesystem writepages/iomap, bio, blk-mq and NVMe completion; do not infer filesystem latency from block latency alone.
+3. Direct I/O is not universally zero-copy or alignment-independent; query and honor target filesystem/device alignment and serialize overlapping mmap/buffered/direct access according to filesystem contract.
+4. For audio capture and DSP logs, keep filesystem work out of IRQ context; use bounded producer/consumer queues, explicit backpressure and a documented durability policy.
+5. On controller reset, freeze queues and drain/fail requests; propagate writeback errors and reject stale completions before request/tag reuse.
+6. Validate dirty throttling, fsync tail latency, writeback errors, concurrent truncate/mmap/direct I/O, NVMe timeout/reset and power-loss semantics separately.
+7. Combine KUnit/kselftest, filesystem/block fault injection, tracepoints, syzkaller filesystem coverage and real NVMe testing; no CPU sanitizer proves device persistence or DMA quiescence.
+
+Reference: [Lesson 46 — Page Cache, Writeback, Direct I/O and Filesystem Memory Interactions](lessons/00-foundations/lesson-46-page-cache-writeback-direct-io-filesystem-memory.md).
