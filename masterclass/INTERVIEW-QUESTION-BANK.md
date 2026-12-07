@@ -1838,3 +1838,38 @@ Answer: Timeout means completion may be unknown; the target may have executed th
 Answer: Bounded requeue tolerates transient path changes but can exceed audio buffer deadlines; fail-fast bounds stall but surfaces errors sooner. Evaluate timeout, queue depth, application buffering, p99/p99.9 latency, durability and recovery policy together.
 
 Cross-links: [Lesson 48 — NVMe multipath and ANA](lessons/00-foundations/lesson-48-nvme-multipath-namespaces-ana-failover.md); [Lesson 47 — blk-mq/NVMe recovery](lessons/00-foundations/lesson-47-linux-block-layer-nvme-blk-mq-hardware-recovery.md); PCIe, DMA, SRCU and driver teardown lessons; [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
+
+
+## Lesson 49 — NVMe over Fabrics, transports, target and security (Questions 607–616)
+
+**607. [Beginner | Fundamentals] What is the difference between NVMe-oF host, target, subsystem, controller, port and namespace?**  
+Answer: The host initiates connections and I/O; target accepts them; subsystem is the logical storage service/NQN; controller is a host-visible protocol instance; port supplies transport/address; namespace is the exported LBA space.
+
+**608. [Beginner | Fundamentals] Why are TCP, RDMA and Fibre Channel separate NVMe-oF transports?**  
+Answer: They have different framing, data movement, queue/resource and failure models. TCP uses socket/PDU processing, RDMA uses work requests and memory registration, FC uses exchanges and LLDD/fabric operations.
+
+**609. [Intermediate | Fundamentals] Does DH-HMAC-CHAP encrypt NVMe-oF data?**  
+Answer: No. It authenticates peers and may use a DH group for key establishment; confidentiality must be provided by an appropriate transport/network security mechanism.
+
+**610. [Intermediate | Fundamentals] What is the purpose of configfs in nvmet?**  
+Answer: It exposes target subsystem, namespace, port, host ACL and link configuration through a structured kernel configuration ABI. It does not itself guarantee a host is authorized or that backend I/O is durable.
+
+**611. [Advanced | Source/API] Trace an NVMe-oF target Connect from configfs setup to a host-visible namespace.**  
+Answer: Create nvmet subsystem/NQN and backend namespace, enable namespace, configure transport port/address, link subsystem to port, configure host ACL as required; host performs discovery/connect, target transport creates controller/queues and nvmet exposes Identify/namespace data.
+
+**612. [Advanced | Source/API] Why is RDMA memory-registration lifetime part of request lifetime?**  
+Answer: Work requests may reference registered pages after host request completion/timeout begins. Drain or invalidate outstanding operations according to the transport/device contract before unmapping, unpinning or reusing memory.
+
+**613. [Advanced | Source/API] Why can a queue-local authentication lock be insufficient in nvmet?**  
+Answer: Controller-wide DH-HMAC-CHAP keys can be shared by admin and I/O queues. Per-queue locks serialize only one queue; cross-queue key replacement/use needs controller-wide synchronization with a documented lock order.
+
+**614. [Staff | Debugging] KASAN reports nvme_tcp_try_send_data() reading a freed bio after a timeout during CONNECTING. What do you inspect?**  
+Answer: Whether timeout completion leaves send-list references, receive parser context or command ID pointing at the request; queue LIVE versus ALLOCATED state; command-ID generation; lock order; worker requeue and reconnect sequencing. Completion alone does not detach transport references.
+
+**615. [Staff | Debugging] nvmet auth renegotiation on the admin queue races with an I/O queue and produces a key use-after-free. How do you prove the fix?**  
+Answer: Enumerate all readers/writers of controller-wide keys, serialize setup and AUTH processing across queues, establish lock nesting and early-return unlock paths, then run concurrent AUTH/connect under KASAN/KCSAN/lockdep. A per-queue mutex alone is insufficient.
+
+**616. [Staff | Architecture/design] Choose NVMe/TCP, RDMA or FC for a multi-tenant low-latency storage service.**  
+Answer: Compare deployment, CPU cost, tail latency, queue/NUMA affinity, memory pinning/registration, NIC/HBA availability, failure recovery, security and operational skill. Benchmark identical backends and report p99/p99.9, CPU, memory and reconnect time; transport branding is not a performance proof.
+
+Cross-links: [Lesson 49 — NVMe-oF transports and target architecture](lessons/00-foundations/lesson-49-nvme-of-transports-target-architecture-security.md); Lessons 47–48; DMA/IOMMU, PCIe, networking, authentication and driver teardown lessons; [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
