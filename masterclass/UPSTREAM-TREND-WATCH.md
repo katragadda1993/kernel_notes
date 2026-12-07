@@ -2184,3 +2184,20 @@ Lesson 49 pins host fabrics/TCP/RDMA and nvmet core/configfs/TCP/RDMA source to 
 - Lesson 49: [NVMe-oF transports, target architecture and security](lessons/00-foundations/lesson-49-nvme-of-transports-target-architecture-security.md).
 - Interview bank: Questions 607–616 added; bank endpoint 616.
 - Next: Lesson 50 — NVMe-oF security/authentication, TLS and network isolation, discovery and multi-tenant resource governance.
+
+
+## Checkpoint 2026-12-07 18:15 IST — Lesson 50 NVMe-oF security
+
+Kernel.org status: mainline v7.4-rc6; stable 7.3.8; LTS 6.18.67, 6.12.121, 6.6.164, 6.1.194; latest linux-next listing next-20261204. No newer release or snapshot than 17:15 verified.
+
+### Briefing and classification
+1. **Proposed/review:** [Dec 5 controller-wide DH-HMAC-CHAP serialization report](https://lore.kernel.org/linux-nvme/20261205004816.2017-2-ihopenre@gmail.com/). Shared controller key state can be accessed across admin/I/O queues; queue-local lock does not serialize cross-queue users. Inspect lock order, context and teardown before adopting a fix.
+2. **Proposed/review:** [Dec 5 NVMe/TCP timeout during CONNECTING lifetime report](https://lore.kernel.org/linux-nvme/20261205230458.3354447-1-yhlee@isslab.korea.ac.kr/). Timeout completion can race transport references. Not claimed merged.
+3. **Merged mainline, historical context only:** [Dec 3 NVMe fixes merge](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/+/9125f5e11f5f22500bda18311a09df4a6b13665d), already recorded before this checkpoint.
+
+### Bounded trend interpretation
+- Asynchronous request lifetime and shared controller state recur in recent NVMe review reports; short window is not a multi-release trend.
+- Authentication, authorization and transport confidentiality must be validated independently.
+- One AI-assisted patch disclosure is not evidence of an industry-wide trend.
+
+No newer relevant Linus merge or linux-next snapshot independently verified. No new feature is claimed. Source baseline and review evidence are pinned in Lesson 50. No local git clone/blame or independent reproduction claimed.
