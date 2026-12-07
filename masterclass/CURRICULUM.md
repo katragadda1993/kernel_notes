@@ -701,3 +701,20 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed:** [Lesson 52 — Linux Networking Data Path for NVMe-oF](lessons/00-foundations/lesson-52-linux-networking-data-path-napi-gro-rss-tcp-nvmeof.md). Source baseline v7.4-rc6. Labs documented; no traffic benchmark, kernel build, NIC reset, DMA teardown, KUnit, kselftest or physical device test ran. Interview bank: Questions 1–646.
 
 **Next:** Lesson 53 — TCP internals and congestion control for NVMe-oF: socket lifecycle, ACK/retransmission, RTO, pacing, qdisc, BBR/CUBIC and end-to-end latency budgets.
+
+
+
+## Stage 17 — TCP internals and congestion control for NVMe-oF (Lesson 53)
+
+1. Trace TCP send queue, ACK/SACK processing, loss signals, retransmission timers and congestion-control callbacks.
+2. Separate receiver rwnd, sender cwnd, pacing rate and qdisc/device queueing.
+3. Compare Linux CUBIC and BBR implementations at the pinned source baseline; include mixed-flow fairness, RTT asymmetry, AQM and policer caveats.
+4. Explain fq pacing interaction and the resource trade-off of internal pacing timers.
+5. Separate TCP byte acknowledgment/retransmission from NVMe command completion, backend commit and durability.
+6. Build a timeout/retry budget across application, block, NVMe, transport and TCP layers; prevent retry amplification and ambiguous-write replay.
+7. Correlate TCP retransmission/RTT, socket pressure, qdisc backlog, host scheduling, target service time and p99/p99.9.
+8. Include read-only socket/counter labs and disposable veth/netns/iperf3/netem validation plan.
+
+**Completed:** [Lesson 53 — TCP Internals and Congestion Control](lessons/00-foundations/lesson-53-linux-tcp-internals-congestion-control-pacing-nvmeof.md). Source baseline v7.4-rc6. Labs documented; no kernel build, iperf3/netem run, NVMe-oF test, KUnit, kselftest or physical hardware test ran. Interview bank: Questions 1–656.
+
+**Next:** Lesson 54 — qdisc, traffic control, AQM, ECN, BQL and network backpressure for NVMe-oF/audio latency.
