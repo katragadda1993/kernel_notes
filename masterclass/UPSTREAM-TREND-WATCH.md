@@ -2233,3 +2233,39 @@ No newer relevant Linus merge or linux-next snapshot independently verified. No 
 
 ### Next review
 Inspect exact per-commit diffs and relevant lore threads before making patch-level claims. Prioritize networking/TCP/NAPI and NVMe transport interactions for Lesson 52; keep release status and mainline-merged status distinct.
+
+
+## Checkpoint — 2026-12-07 20:15 IST (Lesson 52 networking data path)
+
+### Repository and release state
+- Repository checkpoint inspected: previous dated checkpoint 2026-12-07 19:19 IST; Lesson 51 and interview bank through 636 were present. Lesson 52 is the next sequential lesson.
+- kernel.org currently lists mainline v7.4-rc6 (2026-12-06), stable v7.3.8 (2026-12-06), and LTS v6.18.67, v6.12.121, v6.6.164 and v6.1.194 (2026-12-06). Source: https://cdn.kernel.org/ and https://www.kernel.org/releases.html
+- Latest listed linux-next snapshot remains next-20261204 (2026-12-04). Do not describe it as mainline or released.
+- Linus tree mirror at https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux shows v7.4-rc6 at 292ac9b693fa0ccb541abb54c60a8507507ce364 and recent merges including trace-v7.4-rc5 (530b129), x86 urgent (55b5356), sched urgent (bb8d40b8), perf urgent (7ec04510), locking urgent (0086c6d), VFS fixes (96a5c14), BPF fixes (f675d60), I2C fixes (9d6d8bd), block fixes (b95a6d49) and io_uring fixes (29217cb). These are merged mainline history in the rc6 tree.
+
+### Concise upstream briefing
+1. **Merged mainline — BPF packet metadata:** [b940234](https://github.com/torvalds/linux/commit/b940234) preserves skb transport-header state for ESP offload; [90224f1](https://github.com/torvalds/linux/commit/90224f1) avoids using an unset inner transport header. Impact: BPF/network telemetry and packet classification must validate metadata after encapsulation/decapsulation. Backport only after checking exact dependent skb/offload context; regression tests should cover encapsulated/decapsulated traffic and offload combinations.
+2. **Merged mainline — BPF fixes merge:** [f675d60](https://github.com/torvalds/linux/commit/f675d60), present in v7.4-rc6. This is a fixes merge, not evidence of a new BPF architecture or sched_ext feature.
+3. **Merged mainline — scheduler urgent:** [bb8d40b8](https://github.com/torvalds/linux/commit/bb8d40b8). Scheduler behavior is relevant to softirq, completion-worker and application delay analysis. Inspect constituent diffs before attributing any NVMe/TCP latency effect.
+4. **Merged mainline — tracing fixes:** [530b129](https://github.com/torvalds/linux/commit/530b129). Instrumentation correctness matters when correlating network and block latency; tracepoint semantics and overhead must be checked on the exact kernel.
+5. **Merged mainline — locking urgent:** [0086c6d](https://github.com/torvalds/linux/commit/0086c6d). Relevant to lock-order review across teardown/completion paths; merge title alone does not establish a particular networking behavior change.
+6. **Merged mainline — block and io_uring fixes:** [b95a6d49](https://github.com/torvalds/linux/commit/b95a6d49) and [29217cb](https://github.com/torvalds/linux/commit/29217cb). These affect storage submission/completion context; inspect exact subcommits before claiming a networking optimization.
+7. **Released/stable:** v7.3.8 and listed LTS releases are release-channel updates, not proof that every v7.4-rc6 mainline fix was backported.
+
+### Lesson 52 implications and evidence-backed observations
+- **Observed source/API contract:** NAPI bounds poll work and coordinates poll completion with interrupt rearm; exact IRQ sequencing is driver/hardware-specific. Sources pinned to v7.4-rc6: Documentation/networking/napi.rst, net/core/dev.c and individual NIC driver implementations.
+- **Observed networking architecture:** RSS is hardware queue selection; RPS/RFS are software receive steering; XPS is transmit queue mapping. They are not interchangeable knobs. Source: Documentation/networking/scaling.rst at v7.4-rc6.
+- **Merged-mainline packet metadata fixes** provide concrete evidence that offload/encapsulation state can make naive packet observers incorrect. This is a narrow correctness observation, not a broad trend claim.
+- **Engineering interpretation:** NVMe/TCP tail latency spans NIC DMA, NAPI/softirq, TCP/socket buffering, transport parsing, block completion and target backend. Validate with synchronized per-queue/per-flow traces; do not infer causality from ping or average bandwidth.
+- **No new linux-next snapshot** beyond next-20261204 was listed at this checkpoint. No additional December 7 networking subsystem merge or lore discussion was independently confirmed in the searches performed; do not invent one.
+- No AI-assisted kernel engineering trend is claimed from this checkpoint. Previously noted individual disclosures remain isolated examples, not a repeated evidence base.
+
+### Source baseline for Lesson 52
+- [NAPI documentation](https://github.com/torvalds/linux/blob/v7.4-rc6/Documentation/networking/napi.rst)
+- [Networking scaling](https://github.com/torvalds/linux/blob/v7.4-rc6/Documentation/networking/scaling.rst)
+- [Segmentation offloads](https://github.com/torvalds/linux/blob/v7.4-rc6/Documentation/networking/segmentation-offloads.rst)
+- [NVMe/TCP host](https://github.com/torvalds/linux/blob/v7.4-rc6/drivers/nvme/host/tcp.c)
+- [page_pool](https://github.com/torvalds/linux/blob/v7.4-rc6/include/net/page_pool.h)
+
+### Next review
+Lesson 53: TCP internals/congestion control, retransmission timers, qdisc/pacing and how congestion/backpressure interacts with NVMe/TCP command deadlines. Recheck kernel.org, linux-next and mainline before making any new-status claim.
