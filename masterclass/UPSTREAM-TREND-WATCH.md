@@ -2395,3 +2395,38 @@ Lesson 55 pins generic contracts and implementation landmarks to v7.4-rc6: `incl
 - Lesson 55 published with read-only NIC inventory, tracefs/source-inspection labs and a disposable VM traffic plan.
 - No kernel build, module load, traffic benchmark, trace capture, DMA mapping/reset test, KUnit, kselftest or physical NIC/audio/DSP test ran. No local kernel clone or independent hardware reproducer was available.
 - Next deep dive: **Lesson 56 — XDP, AF_XDP, page_pool and zero-copy packet processing**, including verifier/attach modes, redirect, UMEM rings, DMA/IOMMU and teardown.
+
+
+## Upstream checkpoint — 2026-12-08 00:10 IST (Lesson 56)
+
+### Release status
+- kernel.org archive checked 2026-12-08: mainline 7.4-rc6 (2026-12-06); stable 7.3.8 (2026-12-06); LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194 (2026-12-06). 5.15.227 and 5.10.276 are marked EOL.
+- Latest listed linux-next remains next-20261204 (2026-12-04); no newer snapshot was visible in the archive.
+- Sources: https://cdn.kernel.org/ and https://www.kernel.org/releases.html. A release candidate is not a stable release.
+
+### Briefing
+1. **Merged mainline — net-7.4-rc6:** Linus merge 007722b8211f7b34fdf21b1e6a9c32497633ea29 (Dec 3) incorporates Paolo Abeni's networking fixes. The merge summary explicitly includes not leaving napi->timer queued when deleting NAPI and unregistering xen-netfront's XDP RXQ before destroying page_pool. Lifecycle impact: NAPI timer callbacks and XDP RXQ/page_pool references must not outlive teardown. Test repeated interface down/up and XDP attach/detach under traffic. Exact merge: https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/+/007722b8211f7b34fdf21b1e6a9c32497633ea29
+2. **Merged mainline — RSS:** same merge includes ice/iavf fixes preventing unintended switch to symmetric RSS hashing. This changes flow-to-queue distribution and CPU affinity; validate RSS indirection and flow placement after upgrade.
+3. **Merged mainline — mlx5e:** same pull includes ARFS NULL dereference fix. Validate accelerated flow-steering enable/disable and teardown on supported hardware before backport.
+4. **Merged mainline — page_pool:** bnxt aggregation page-pool recycle-ring sizing fix is listed in the merge. Validate refill/recycle under sustained RX and teardown.
+5. **Proposed/review — AF_XDP page-pool memory providers:** Björn Töpel's net-next v1 series posted 2026-11-10 proposes UMEM as a page_pool provider so drivers retain refill/recycle/DMA-sync logic rather than implementing a second AF_XDP RX allocator. It adds core provider installation/refill coordination, generation and capability concepts, and chunk/headroom/multi-buffer checks. Not in v7.4-rc6 baseline: https://lore.kernel.org/netdev/20261115131314.2d3ab96f@kernel.org/
+6. **Proposed/review — follow-on scope:** the cover letter says netkit queue leases and bnxt work come later; do not imply they are included or merged.
+
+### Proposed design analysis
+Old approach described by the series: AF_XDP zero-copy commonly needs a second driver RX allocator/refill path. Proposed approach: page_pool provider abstraction reuses the driver's refill/recycle/DMA sync while core coordinates provider installation and refill/wakeup. Potential benefit is less duplicated allocator logic. New risk surface includes readable/unreadable netmem, retained-buffer capability, chunk geometry, queue generation on restart, UMEM unbind and DMA quiescence ordering. This is a cross-tree API series touching netmem, page_pool, XSK, netdevice queue management and fbnic; do not cherry-pick a driver conversion alone. Author-reported fbnic/QEMU measurements in the cover letter were not independently reproduced.
+
+Validation plan: KUnit/state models for ring/provider transitions; BPF selftests for bind/unbind and need-wakeup; KASAN/KCSAN/lockdep; DMA API debugging and IOMMU fault checks; controlled hardware reset/hot-unplug. A userspace ring model cannot prove bus-master quiescence.
+
+### Trend observations (engineering interpretation)
+- NAPI/XDP/page_pool teardown remains a cross-object lifetime boundary, evidenced by two distinct fixes in the merged net pull; this is not a universal driver defect.
+- AF_XDP zero-copy is being explored through common memory-provider abstractions, but the evidence is one proposal series, not a released API trend.
+- RSS queue placement belongs in every XDP performance report; record queue count, indirection, IRQ/NAPI CPU placement and flow distribution alongside Mpps and latency.
+
+### Source archaeology and limits
+- Merge evidence: https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/+/007722b8211f7b34fdf21b1e6a9c32497633ea29
+- Maintainer pull rationale: https://lkml.indiana.edu/hypermail/linux/kernel/2612.0/09136.html . Paolo Abeni notes the pull includes fixes from netfilter, Bluetooth, CAN and LoWPAN and a significant LLM-driven finding backlog; this is maintainer commentary, not evidence that generated patches are correct.
+- Proposed series: https://lore.kernel.org/netdev/20261115131314.2d3ab96f@kernel.org/ . The reported performance figures are author-reported.
+- No local upstream clone, git blame, independent benchmark, hardware reproducer or physical test was available. Claims beyond the cited merge summary require checking the pinned tree/diff.
+
+### Validation and next step
+Lesson 56 and commands are instructional only. No build, XDP attach, AF_XDP bind, BPF selftest, NIC benchmark, DMA/IOMMU, reset/hot-unplug, KUnit, kselftest or physical hardware test ran. Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observability/security.
