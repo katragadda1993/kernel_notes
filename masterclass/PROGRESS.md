@@ -771,3 +771,16 @@ Repository inspection before authoring:
 
 ### Next lesson
 **Lesson 56 — XDP, AF_XDP, page_pool and zero-copy packet processing:** attach modes, verifier constraints, redirect/devmap/cpumap, UMEM ownership, fill/completion rings, DMA/IOMMU constraints and teardown.
+
+
+## Lesson 56 — XDP, AF_XDP, page_pool and zero-copy packet processing
+- Added Lesson 56 at lessons/00-foundations/lesson-56-xdp-af-xdp-page-pool-zero-copy-packet-processing.md; documented source baseline Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Covers XDP modes/actions, RX/NAPI and redirect flush, AF_XDP FILL/RX/TX/COMPLETION rings, UMEM ownership, need-wakeup, copy versus driver zero-copy, page_pool, DMA/IOMMU, alignment/headroom/multi-buffer, reset/unbind/hot-unplug and validation.
+- November 10 AF_XDP page-pool memory-provider series is explicitly proposed/review only, not v7.4-rc6 functionality.
+- Lesson commit: dd895afb0134acdd9713f2472f1cb24c4683fc54. Interview additions: 677–686.
+
+### Upstream checkpoint — 2026-12-08 00:10 IST
+- kernel.org: mainline 7.4-rc6; stable 7.3.8; LTS 6.18.67/6.12.121/6.6.164/6.1.194; latest listed linux-next next-20261204; 5.15.227 and 5.10.276 EOL. https://cdn.kernel.org/ and https://www.kernel.org/releases.html
+- Merged mainline: net-7.4-rc6 merge 007722b8211f7b34fdf21b1e6a9c32497633ea29 includes NAPI timer cleanup on deletion, xen-netfront XDP RXQ unregister before page_pool destruction, bnxt page_pool recycle-ring sizing, ice/iavf RSS hash behavior and mlx5e ARFS NULL dereference fix. https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/+/007722b8211f7b34fdf21b1e6a9c32497633ea29
+- Proposed/review: AF_XDP page-pool memory-provider series (2026-11-10), not baseline: https://lore.kernel.org/netdev/20261115131314.2d3ab96f@kernel.org/
+- No build, XDP/AF_XDP execution, selftest, benchmark, DMA/IOMMU, reset/hot-unplug, KUnit, kselftest or hardware validation ran.
