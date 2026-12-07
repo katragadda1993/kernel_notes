@@ -7,3 +7,8 @@ Latest Linux Kernel Masterclass lesson: [Lesson 43 — Linux Memory Reclaim, Com
 
 
 Latest Linux Kernel Masterclass lesson: [Lesson 44 — Memory Cgroups, Container Isolation, OOM and Memory Accounting](masterclass/lessons/00-foundations/lesson-44-memory-cgroups-container-isolation-oom-accounting.md). Interview bank: 566 numbered questions. Progress and upstream checkpoint: [masterclass/PROGRESS.md](masterclass/PROGRESS.md).
+
+
+## Linux Kernel Programming Masterclass
+
+The structured Basics-to-Advanced curriculum is maintained under [masterclass/](masterclass/README.md). Latest completed lesson: [Lesson 45 — Kernel Memory Accounting, SLUB, Page Cache and Cgroup Lifecycle](masterclass/lessons/00-foundations/lesson-45-kernel-memory-accounting-slab-page-cache-and-cgroup-lifecycle.md). See the [progress ledger](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md), [interview question bank](masterclass/INTERVIEW-QUESTION-BANK.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md).
