@@ -1149,3 +1149,17 @@ Use [Lesson 58 — BPF tracing and production observability](lessons/00-foundati
 5. Correlate IRQ/NAPI, scheduler, block/NVMe and ALSA XRUN without treating timestamp proximity as causality.
 6. Audit link/program/map/FD/pin/consumer lifetime and partial-load rollback. Stress attach/detach, consumer crash and ring exhaustion.
 7. Validate no-probe versus tracepoint/fentry/kprobe overhead; run tracing/BPF selftests and sanitizers on a disposable kernel. Lesson 58 labs are instructions only; no execution claimed.
+
+
+
+## Driver lifecycle/capstone extension — production BPF telemetry pipeline (Lesson 59)
+
+Use [Lesson 59 — BPF CO-RE production tooling and kernel telemetry pipeline](lessons/00-foundations/lesson-59-bpf-core-production-tooling-kernel-telemetry-pipeline.md).
+1. Record a compatibility tuple: kernel release/config/BTF identity, architecture, clang/LLVM, bpftool, libbpf, BPF object hash and event schema version.
+2. Trace skeleton open/configure/load/attach/destroy and implement cleanup for every partial failure; distinguish program, link, map, FD and bpffs pin references.
+3. Define a fixed-width, versioned event ABI and fuzz the userspace decoder with truncated, oversized, unknown and malformed records.
+4. Account separately for producer attempts/reservation failures/submissions, userspace decodes/queue drops and exporter persistence failures.
+5. Compare shared ringbuf, sharded ringbuf, perf-event arrays and per-CPU aggregates; measure ordering, event rate, contention, retained memory and p99.
+6. Implement canary activation, health gate, rollback and pinned-map schema migration; reconcile actual kernel objects after daemon crash/restart rather than trusting PID files.
+7. Under NIC reset and audio/DSP load, verify telemetry detach does not substitute for IRQ/NAPI/DMA/page_pool quiescence; correlate timestamps only with stable IDs and documented clock domains.
+8. Validate ring exhaustion, stalled consumers, partial attach, duplicate links, old/new schema matrix, decoder fuzzing, BPF selftests and observer-effect A/B. Lesson labs are instructions only; no execution claimed.
