@@ -2315,3 +2315,51 @@ All implementation links are pinned to Linux v7.4-rc6:
 
 ### Next lesson
 **Lesson 54 — Linux qdisc, traffic control, AQM and network backpressure:** fq/fq_codel/CAKE concepts, HTB/TBF shaping, ECN/RED, queue limits, BQL, TX completion and how to protect NVMe-oF and audio deadlines under mixed traffic.
+
+
+## Checkpoint — 2026-12-07 22:14 IST (Lesson 54: qdisc/AQM/BQL)
+
+### Repository and previous checkpoint
+- Inspected `main`, progress ledger, interview bank, curriculum, README, driver track and previous upstream checkpoint (2026-12-07 21:10 IST).
+- Lesson 53 was latest; Lesson 54 added as a new file. Interview bank ended at 656; questions 657–666 appended.
+- Source baseline for lesson: Linux v7.4-rc6, tag `292ac9b693fa0ccb541abb54c60a8507507ce364`.
+
+### Release and tree status — checked 2026-12-07
+- Mainline: **v7.4-rc6**, commit `292ac9b693fa0ccb541abb54c60a8507507ce364` (2026-12-06).
+- Stable: **v7.3.8**.
+- Longterm: **v6.18.67**, **v6.12.121**, **v6.6.164**, **v6.1.194**.
+- Kernel.org also labels **5.15.227** and **5.10.276** EOL; do not describe them as maintained LTS streams.
+- Latest listed linux-next: **next-20261204** (2026-12-04). It is an integration snapshot, not released functionality.
+- Sources: [kernel.org release index](https://www.kernel.org/), [kernel.org archive](https://cdn.kernel.org/), [Linus mainline history](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/).
+
+### Upstream briefing — classifications
+1. **Merged mainline — v7.4-rc6 release/tag:** [292ac9b](https://github.com/torvalds/linux/commit/292ac9b693fa0ccb541abb54c60a8507507ce364). This is a release-candidate tag, not stable 7.4.
+2. **Merged mainline — tracing fixes:** [530b129](https://github.com/torvalds/linux/commit/530b1298053f061019cf07dc73e77ddd1448e96d). The merge message covers reader locking, RCU filter lifetime and trace-buffer/file-reference fixes; useful to engineers relying on tracing during queue/latency diagnosis.
+3. **Merged mainline — x86 urgent:** [55b5356](https://github.com/torvalds/linux/commit/55b5356). Architecture fixes can affect interrupt/timer and performance measurement assumptions; inspect constituent diff before attributing network behavior.
+4. **Merged mainline — scheduler urgent:** [bb8d40b8](https://github.com/torvalds/linux/commit/bb8d40b8). Relevant to CPU scheduling and softirq investigation; no specific qdisc behavior change inferred from the merge title.
+5. **Merged mainline — perf urgent:** [7ec04510](https://github.com/torvalds/linux/commit/7ec04510). Relevant to performance tooling and measurement integrity; inspect constituent changes before using new interfaces.
+6. **Merged mainline — locking urgent:** [0086c6d](https://github.com/torvalds/linux/commit/0086c6d). Synchronization correctness context; no qdisc feature claim.
+7. **Merged mainline — VFS fixes:** [96a5c14](https://github.com/torvalds/linux/commit/96a5c14). Included as cross-subsystem maintenance context, not a networking change.
+
+No additional qdisc/AQM/BQL-specific Linus merge was independently confirmed in this checkpoint interval. Searches for a new December 7 netdev/lore qdisc series did not produce a sufficiently verifiable specific patch. Do not invent one.
+
+### Trend observations — evidence and confidence
+- **Queueing delay is a cross-layer property (engineering interpretation; high confidence):** qdisc/NIC TX backlog is only one queue in a path that also includes TCP/socket, NVMe/TCP and target backend. The pinned qdisc and netdevice source supports the boundaries; no single qdisc can reserve DRAM bandwidth or bound firmware service.
+- **Driver completion feedback is a correctness contract (source/API observation; high confidence):** BQL sent/completed byte accounting depends on driver TX submission/completion behavior. Reset and stale completion handling must be audited in the actual NIC driver.
+- **Observability lifetime matters (cross-subsystem interpretation; medium confidence):** the trace merge's reader/RCU/reference fixes reinforce that instrumentation must remain correct under concurrent close/teardown; do not claim a broad new trend from one merge.
+- No new qdisc algorithm, ECN behavior or BQL API is claimed as introduced in this interval. No multi-release trend or AI-assisted networking-development trend is asserted.
+
+### Lesson 54 source baseline
+Pinned implementation links in the lesson:
+- `net/sched/sch_fq.c`, `sch_fq_codel.c`, `sch_codel.c`, `sch_red.c`, `sch_htb.c`, `sch_tbf.c`
+- `include/linux/netdevice.h`, `net/core/dev.c`
+- `Documentation/networking/codel.rst`, `Documentation/networking/scaling.rst`
+- NVMe/TCP host `drivers/nvme/host/tcp.c`
+
+### Validation
+- Published read-only qdisc/NIC/BQL inventory and disposable namespace/veth qdisc replacement/cleanup commands.
+- No kernel build, traffic benchmark, qdisc mutation on physical NIC, KUnit, kselftest, NIC reset, DMA teardown or audio/DSP hardware test executed.
+- No performance numbers or hardware outcomes asserted.
+
+### Next deep dive
+Lesson 55 — network device TX/RX driver lifecycle and queue correctness: skb ownership, ndo_start_xmit, DMA descriptors, BQL, NAPI, XDP, reset/remove and generation-safe teardown.
