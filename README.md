@@ -70,3 +70,8 @@ The structured Basics-to-Advanced curriculum is maintained under [masterclass/](
 ## Latest Linux Kernel Masterclass checkpoint — 2026-12-08 00:10 IST
 
 Lesson 56 — XDP, AF_XDP, page_pool and zero-copy packet processing is the latest sequential lesson on main. Interview additions: Questions 677–686. Source baseline Linux v7.4-rc6; kernel.org status mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; latest listed linux-next next-20261204. AF_XDP page-pool memory-provider work remains proposed/review, not baseline functionality. Labs documented only; no build, XDP/AF_XDP, BPF selftest, benchmark, DMA/IOMMU or hardware validation claimed. See masterclass/PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+
+## Latest Linux Kernel Masterclass checkpoint — 2026-12-08 01:12 IST
+
+[Lesson 57 — BPF Verifier, Maps, BTF, CO-RE and Production XDP](masterclass/lessons/00-foundations/lesson-57-bpf-verifier-maps-core-btf-production-xdp.md) is the latest sequential lesson on main. Interview additions: Questions 687–696. Source baseline Linux v7.4-rc6. Mainline v7.4-rc6; stable 7.3.8; LTS 6.18.67/6.12.121/6.6.164/6.1.194; latest listed linux-next next-20261204. BPF-next verifier/cancellation/multi-main-program work remains non-mainline. Labs documented only; no build, verifier load, BPF selftest, XDP attach or hardware validation claimed. See masterclass/PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
