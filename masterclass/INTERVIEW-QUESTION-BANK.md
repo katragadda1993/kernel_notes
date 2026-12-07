@@ -1908,3 +1908,38 @@ Answer: Stop submissions, drain/cancel device work, synchronize CQ processing, i
 Answer: Combine identity/ACL, bounded queues, memory/I/O budgets, fair dispatch, network policy and lifecycle accounting; compare shared, separate and hybrid instances and measure p99/p99.9.
 
 Cross-links: [Lesson 50](lessons/00-foundations/lesson-50-nvme-of-security-authentication-tls-isolation-multitenancy.md); Lessons 47–49; DMA/IOMMU, keyring, networking and driver teardown; [driver track](DRIVER-ENGINEERING-TRACK.md).
+
+ 
+## Lesson 51 — NVMe-oF operational resilience and performance (Questions 627–636)
+
+**627. [Beginner | Fundamentals] Why are discovery, controller connection and namespace availability separate states?**  
+Answer: Discovery returns candidate subsystem/transport records; Connect creates a controller relationship and queues; namespace visibility and path accessibility depend on successful setup, authorization and ANA. A discovery record is not proof that I/O is usable.
+
+**628. [Beginner | Fundamentals] Why is a reachable target IP insufficient evidence of a healthy NVMe-oF path?**  
+Answer: Network reachability does not prove transport queue progress, target controller health, namespace accessibility, backend completion or absence of congestion.
+
+**629. [Intermediate | Fundamentals] Why should reconnect backoff include jitter and a cap?**  
+Answer: A shared outage can synchronize hosts into a reconnect storm. Jitter spreads attempts; a cap bounds recovery delay and retry rate. Arithmetic must saturate safely.
+
+**630. [Intermediate | Fundamentals] What is the difference between a controller path failure and namespace removal?**  
+Answer: One controller path can fail while another path to the same namespace remains valid. Namespace removal changes the underlying block-facing object and must not be inferred from one transport disconnect.
+
+**631. [Advanced | Source/API] Which layers can independently impose timeouts on one NVMe-oF command?**  
+Answer: Application, block request, NVMe controller/queue, transport, network retransmission and target/backend. Their semantics differ; restarting each timeout can exceed the end-to-end deadline.
+
+**632. [Advanced | Source/API] Why is a generation/state check useful when request IDs or tags can be reused?**  
+Answer: A late completion from an old queue/request must not be accepted as completion for a new request that reused the identifier. Queue lifetime and generation/ownership rules must be synchronized.
+
+**633. [Advanced | Source/API] What measurements distinguish queue-depth saturation from CPU/NIC locality problems?**  
+Answer: Correlate per-queue occupancy/service time, IRQ and softirq CPU placement, NUMA locality, scheduler delay, network drops/retransmits and target backend latency. A single average IOPS number cannot distinguish them.
+
+**634. [Staff | Debugging] After a target restart, some writes time out and the host reconnects. Can all timed-out writes be replayed?**  
+Answer: No. Determine whether each command was unsent, sent with ambiguous outcome, or committed remotely with completion lost. Replay only when command semantics and protocol recovery establish safety; validate data with sequence/checksum tests.
+
+**635. [Staff | Debugging] p99 storage latency rises only while DMIC capture and DSP DMA are active. How do you investigate?**  
+Answer: Correlate storage block issue/complete latency with audio XRUNs, interconnect/DRAM bandwidth, CPU frequency, IRQ affinity, network softirq saturation, NUMA placement and target backend latency. Use controlled A/B runs; do not assume transport is the cause.
+
+**636. [Staff | Architecture/design] Design a resilient multi-path NVMe-oF policy for a latency-sensitive service.**  
+Answer: Respect ANA eligibility, use bounded retry budgets/backoff+jitter, avoid retry amplification, account for locality and load with hysteresis, preserve request lifetime across timeout/reset/remove, and measure recovery time plus p99/p99.9 and data integrity. Compare round-robin with locality/load-aware selection under the same workload.
+
+Cross-links: [Lesson 51 — NVMe-oF operational resilience](lessons/00-foundations/lesson-51-nvme-of-operational-resilience-performance-observability.md); Lessons 47–50; blk-mq, DMA/IOMMU, networking, IRQ affinity, audio/SoC interconnect and driver teardown; [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
