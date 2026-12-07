@@ -620,3 +620,18 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed:** [Lesson 45 — Kernel Memory Accounting, SLUB, Page Cache and Cgroup Lifecycle](lessons/00-foundations/lesson-45-kernel-memory-accounting-slab-page-cache-and-cgroup-lifecycle.md). Labs are documented but were not executed. No kernel build, cgroup stress, KUnit/kselftest, DMA or hardware validation is claimed. Interview bank: Questions 1–576.
 
 **Next:** Lesson 46 — Page cache, writeback, direct I/O, folio lifecycle and filesystem memory interactions.
+
+
+## Stage 31 — Page cache, writeback, direct I/O and filesystem memory (Lesson 46)
+
+1. Buffered read/write paths through VFS, address_space, XArray and folio cache.
+2. Dirty folios, writeback workers, dirty throttling, readahead and asynchronous error reporting.
+3. fsync/fdatasync, filesystem ordering, flush/FUA and durability versus write() completion.
+4. Direct I/O alignment, page pinning/mapping, cache coherency with mmap/buffered I/O and filesystem-specific fallbacks.
+5. iomap, bio, blk-mq, NVMe queue submission/completion and reset/error propagation.
+6. Audio capture, DSP logs and firmware dump pipelines with bounded queues, backpressure and explicit durability policy.
+7. KUnit/kselftest, block/filesystem fault injection, tracing and concurrent buffered/direct/mmap validation.
+
+**Completed:** [Lesson 46 — Page Cache, Writeback, Direct I/O and Filesystem Memory Interactions](lessons/00-foundations/lesson-46-page-cache-writeback-direct-io-filesystem-memory.md). Includes five failure-first scenarios, source-pinned call paths, buffered/direct trade-offs and three bounded labs. No fio, trace-cmd, kernel build, filesystem fault injection, KUnit/kselftest, NVMe reset or power-loss test ran. Interview bank: Questions 1–586.
+
+**Next:** Lesson 47 — Block Layer and NVMe: blk-mq, queue/tag lifecycle, DMA, IRQs, timeout and recovery.
