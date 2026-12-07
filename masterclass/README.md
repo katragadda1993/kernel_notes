@@ -262,3 +262,10 @@ Latest lesson: [Lesson 42 — Advanced Memory Management](lessons/00-foundations
 
 
 Latest lesson: [Lesson 43 — Linux Memory Reclaim, Compaction and MGLRU](lessons/00-foundations/lesson-43-linux-memory-reclaim-compaction-mglru-memcg-psi.md). The read-only observer lab passed shell syntax validation and one bounded execution; memory PSI was unavailable in the container. See [PROGRESS.md](PROGRESS.md) for exact validation limits.
+
+
+## Latest completed lesson — Lesson 44
+
+[Lesson 44 — Memory Cgroups, Container Isolation, OOM and Memory Accounting](lessons/00-foundations/lesson-44-memory-cgroups-container-isolation-oom-accounting.md) covers cgroup v2 hierarchy, memory charge ownership, memory.min/low/high/max, reclaim and memcg OOM, local/hierarchical events, PSI, swap and driver/DMA lifetime. The bounded cgroup lab is documented for a disposable delegated environment; no limits, OOM or hardware tests were run. Interview bank: Questions 1–566.
+
+**Next:** Lesson 45 — Kernel memory accounting, slab/page-cache ownership and cgroup lifecycle edge cases.
