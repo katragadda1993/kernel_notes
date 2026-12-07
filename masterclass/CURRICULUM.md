@@ -809,3 +809,20 @@ Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observabili
 **Completed:** [Lesson 59 — BPF CO-RE Production Tooling and Kernel Telemetry Pipeline](lessons/00-foundations/lesson-59-bpf-core-production-tooling-kernel-telemetry-pipeline.md). Source baseline v7.4-rc6. Labs documented only; no build, BPF load/attach, selftest, decoder fuzz, benchmark or hardware validation claimed. Interview Questions 707–716 added.
 
 **Next:** Lesson 60 — Production eBPF telemetry operations: privilege separation, bpffs ownership, map persistence/migration, service supervision, multi-kernel compatibility matrix, resource quotas, auditability and fleet rollout.
+
+
+
+## Stage 24 — Production eBPF telemetry operations and fleet deployment (Lesson 60)
+
+1. Separate privileged loader from unprivileged collector; derive minimum authority from actual target kernel BPF/LSM/lockdown policy.
+2. Reconcile bpffs pins, FDs, maps and links after crash; never trust PID files or object names as ownership proof.
+3. Define manifest identity for map type, sizes, flags, BTF, semantics and schema version; choose in-place, dual-map or reconstructible-state reset.
+4. Build compatibility tuple across kernel build/config, architecture, BTF, helper/kfunc/attach availability, capabilities, libbpf, bpftool and clang.
+5. Budget maps for possible CPUs, ringbuf pages, verifier complexity, event rate, collector queues and disk spool.
+6. Implement canary state machine, health gates, old-generation retention, rollback and audit trail.
+7. Validate vendor-LTS/BTF/lockdown matrices, daemon crash, partial load/attach, schema mismatch and concurrent cleanup.
+8. Prove telemetry teardown does not substitute for NIC DMA/IRQ/NAPI, PCIe recovery or audio/DSP runtime-PM quiescence.
+
+**Completed:** [Lesson 60 — Production eBPF Telemetry Operations and Fleet Deployment](lessons/00-foundations/lesson-60-production-ebpf-telemetry-operations-fleet-deployment.md). Source baseline v7.4-rc6. Labs documented only; no deployment, BPF load/attach, build, selftest, fuzz, benchmark or hardware validation claimed. Interview Questions 717–726 added.
+
+**Next:** Lesson 61 — BPF security, LSM interaction, capabilities, lockdown, delegation and multi-tenant isolation (including policy design and threat modeling).
