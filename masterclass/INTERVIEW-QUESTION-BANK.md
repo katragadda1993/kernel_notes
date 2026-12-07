@@ -1873,3 +1873,38 @@ Answer: Enumerate all readers/writers of controller-wide keys, serialize setup a
 Answer: Compare deployment, CPU cost, tail latency, queue/NUMA affinity, memory pinning/registration, NIC/HBA availability, failure recovery, security and operational skill. Benchmark identical backends and report p99/p99.9, CPU, memory and reconnect time; transport branding is not a performance proof.
 
 Cross-links: [Lesson 49 — NVMe-oF transports and target architecture](lessons/00-foundations/lesson-49-nvme-of-transports-target-architecture-security.md); Lessons 47–48; DMA/IOMMU, PCIe, networking, authentication and driver teardown lessons; [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
+
+
+## Lesson 50 — NVMe-oF security, authentication, TLS and tenant isolation (Questions 617–626)
+
+**617. [Beginner | Fundamentals] Does DH-HMAC-CHAP encrypt NVMe-oF data?**
+Answer: No. It authenticates peers and can establish key material; later I/O confidentiality requires separately supported and configured protection.
+
+**618. [Beginner | Fundamentals] How do authentication and authorization differ?**
+Answer: Authentication establishes peer identity/knowledge; authorization decides which subsystem/namespaces that identity may access.
+
+**619. [Intermediate | Fundamentals] Why is host NQN not a cryptographic credential by itself?**
+Answer: It is an identity string for policy matching, not proof of secret possession or traffic encryption.
+
+**620. [Intermediate | Fundamentals] Why does TLS on a gateway-to-host segment not prove end-to-end confidentiality?**
+Answer: A proxy may terminate TLS and forward cleartext. Map and protect every hop.
+
+**621. [Advanced | Source/API] Why can a queue-local mutex fail to protect controller-wide DH-HMAC-CHAP state?**
+Answer: Admin and I/O queues can concurrently access controller-owned state; synchronization must cover every reader/writer with valid lock ordering and context.
+
+**622. [Advanced | Source/API] What must be proven before freeing an old authentication key?**
+Answer: No new readers can acquire it, in-flight AUTH users have dropped references, and temporary/derived state is erased on all paths.
+
+**623. [Advanced | Source/API] Where should tenant quotas be enforced?**
+Answer: At actual admission/allocation/dispatch points for controllers, queues, memory, bandwidth and backend I/O, not only in a management daemon.
+
+**624. [Staff | Debugging] A denied host can discover a subsystem and then issue I/O. What do you audit?**
+Answer: Discovery visibility versus Connect authorization, host NQN match, subsystem ACL, namespace enablement, reconnect and whether a request path survives denial.
+
+**625. [Staff | Debugging] RDMA disconnect releases pinned pages while a completion can still arrive. Safe order?**
+Answer: Stop submissions, drain/cancel device work, synchronize CQ processing, invalidate registration, then unpin/release pages.
+
+**626. [Staff | Architecture/design] Design isolation for two tenants sharing one NVMe-oF target/backend.**
+Answer: Combine identity/ACL, bounded queues, memory/I/O budgets, fair dispatch, network policy and lifecycle accounting; compare shared, separate and hybrid instances and measure p99/p99.9.
+
+Cross-links: [Lesson 50](lessons/00-foundations/lesson-50-nvme-of-security-authentication-tls-isolation-multitenancy.md); Lessons 47–49; DMA/IOMMU, keyring, networking and driver teardown; [driver track](DRIVER-ENGINEERING-TRACK.md).
