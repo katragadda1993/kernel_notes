@@ -1019,3 +1019,16 @@ Use [Lesson 47](lessons/00-foundations/lesson-47-linux-block-layer-nvme-blk-mq-h
 7. Validate with KUnit state-machine tests, blktests, tracepoints, fault injection, lockdep/KASAN/KCSAN and physical hardware tests; userspace models do not prove DMA safety.
 
 Reference: [Lesson 47 — blk-mq and NVMe recovery](lessons/00-foundations/lesson-47-linux-block-layer-nvme-blk-mq-hardware-recovery.md).
+
+## NVMe multipath lifecycle capstone extension
+
+Use [Lesson 48 — NVMe Multipath and ANA](lessons/00-foundations/lesson-48-nvme-multipath-namespaces-ana-failover.md) to extend the storage capstone:
+
+1. Model subsystem, controller, namespace, namespace-head and path identity independently.
+2. Build a state table for optimized, non-optimized, inaccessible, persistent-loss and change ANA states.
+3. Trace bio selection, no-path requeue, ANA refresh and requeue work in the exact target kernel.
+4. Prove timer/work/SRCU/reference teardown before controller/path memory is released.
+5. Test multiple paths to one namespace in a disposable NVMe-oF environment; verify checksums and bounded application latency through a controlled path failure.
+6. Separately test reservation conflicts and ambiguous write completion; do not assume multipath provides exactly-once application semantics.
+
+Reference: [Lesson 48 — NVMe multipath](lessons/00-foundations/lesson-48-nvme-multipath-namespaces-ana-failover.md).
