@@ -892,3 +892,14 @@ Design rules:
 6. Use sched_ext dump/events and scheduler tracepoints; instrumentation loss/overhead must be measured.
 7. For audio/DSP and network workloads, measure p99/p99.9 runnable latency, deadline misses, IRQ affinity, migrations, CPU capacity and NUMA locality—not only throughput.
 8. Prove safe abort/fallback and task/scheduler object lifetime before tuning performance.
+
+
+## Lesson 39 integration — tracing and performance evidence
+
+1. Trace semantic boundaries: request submit, descriptor publish, doorbell, IRQ, completion, timeout, reset and recovery.
+2. For audio correlate DMA completion, IRQ/threaded IRQ, ALSA period notification, task wakeup/switch and next submission; do not equate a callback with analog output.
+3. For firmware IPC distinguish firmware execution time from host scheduling/workqueue delay; use sequence and reset-generation IDs.
+4. Select tracepoint before kprobe when semantic fields suffice; narrow function_graph scope and quantify observer effect.
+5. Record trace clock, CPU migration, per-CPU buffer loss, filters, event rate and consumer lag. Missing trace event is not proof of missing hardware completion.
+6. Report p50/p90/p99/p99.9/max with sample count and workload duration; avoid treating a short-run maximum as a worst-case bound.
+7. Tracepoints and counters improve diagnosis but do not establish DMA quiescence or replace reset/teardown synchronization.
