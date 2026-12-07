@@ -1629,3 +1629,38 @@ Answer: Correlate compaction/migration tracepoints, THP events, scheduler/IRQ la
 Answer: Compare explicit DMA mappings with SVA/HMM where supported. Define invalidation, ATS/PASID, IOMMU, page migration, pinning, device quiescence, reset and teardown contracts. Evaluate latency, portability, isolation and complexity; never assume translation sharing removes lifetime obligations.
 
 Cross-links: [Lesson 42 — Advanced Memory Management](lessons/00-foundations/lesson-42-advanced-memory-management-page-tables-tlb-numa-hmm-device-memory.md); Lessons 19, 20, 28, 33, 41; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
+
+
+## Lesson 43 — Memory reclaim, compaction and MGLRU (Questions 547–556)
+
+**547. [Beginner | Fundamentals] Why are reclaim and compaction different?**  
+Answer: Reclaim frees eligible pages, potentially via writeback or swap. Compaction migrates movable pages to assemble contiguous free extents; it need not increase total free memory.
+
+**548. [Beginner | Fundamentals] What does MGLRU use generations for?**  
+Answer: Generations approximate recency so reclaim can age and select candidates using observed access/refault feedback; exact policy is more nuanced than one global FIFO.
+
+**549. [Intermediate | Fundamentals] Why can memory PSI rise while MemAvailable looks healthy?**  
+Answer: A task or memcg may stall on reclaim/writeback or hit a local memory limit even while the host has globally available pages.
+
+**550. [Intermediate | Fundamentals] What does memory.high do in cgroup v2?**  
+Answer: It is a throttling/reclaim boundary intended to apply pressure before the hard memory.max limit; it is not the same as an immediate OOM limit.
+
+**551. [Advanced | Source/API] Which counters help distinguish direct reclaim from kswapd activity?**  
+Answer: Compare pgscan_direct/pgsteal_direct with pgscan_kswapd/pgsteal_kswapd over a controlled interval, alongside PSI and memcg events. Counter availability varies by kernel.
+
+**552. [Advanced | Source/API] Why can dirty file-backed pages delay allocation?**  
+Answer: They may require writeback and waiting for I/O before becoming reclaimable; storage congestion can therefore turn memory pressure into allocation latency.
+
+**553. [Advanced | Source/API] Why can long-term DMA pins affect compaction?**  
+Answer: Pinned pages may be unmovable or constrained, reducing compaction's ability to create contiguous extents and increasing fragmentation pressure.
+
+**554. [Staff | Debugging] PSI rises and audio XRUNs occur, but host MemAvailable remains high. How do you isolate the cause?**  
+Answer: Inspect the audio process's memcg memory.current/high/max/events, PSI some/full, direct reclaim, writeback, swap and compaction tracepoints. Correlate with period deadlines and IRQ/scheduler traces; change one policy variable at a time.
+
+**555. [Staff | Debugging] A high-order allocation fails after repeated accelerator resets. What evidence distinguishes fragmentation from leaked pins?**  
+Answer: Compare buddyinfo/pagetypeinfo and compaction results with page_owner, pin/mapping accounting, memcg counters and driver pool references before/after teardown. Prove endpoint DMA quiescence and mapping invalidation; CPU sanitizers alone cannot rule out device writes.
+
+**556. [Staff | Architecture/design] Choose between a preallocated coherent DMA pool and on-demand streaming mappings for a latency-sensitive audio/DSP pipeline.**  
+Answer: A bounded pool reduces allocation/mapping jitter but consumes memory continuously and can constrain placement. On-demand mappings reduce idle footprint but add map/unmap, synchronization and allocation-failure latency. Size from measured queue/period requirements, minimize long-term pins and test reset, pressure and teardown.
+
+Cross-links: [Lesson 43 — Reclaim, compaction and MGLRU](lessons/00-foundations/lesson-43-linux-memory-reclaim-compaction-mglru-memcg-psi.md); Lessons 11–13, 20, 41–42; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
