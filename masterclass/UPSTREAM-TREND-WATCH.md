@@ -1967,3 +1967,35 @@ Kernel.org archive at this checkpoint lists **mainline 7.4-rc5** (2026-11-29), *
 ### Sources and confidence
 
 Lesson 42 links page-fault, migration, x86 TLB, MMU notifier, HMM, NUMA policy and DMA API sources pinned to v7.4-rc5. No local clone was available for git log/blame; no local source archaeology is claimed. Kernel.org release status is sourced directly from its archive. No new patch-specific maintainer rationale is inferred. Proposed/review, linux-next, merged mainline and released/stable remain distinct.
+
+
+## Checkpoint — 2026-12-07 11:15 IST — Lesson 43 reclaim/compaction/MGLRU
+
+### Release channels checked
+
+- **Mainline:** v7.4-rc6, tag commit [292ac9b693fa0ccb541abb54c60a8507507ce364](https://github.com/torvalds/linux/commit/292ac9b693fa0ccb541abb54c60a8507507ce364), released 2026-12-06.
+- **Stable:** 7.3.8 (2026-12-06).
+- **LTS:** 6.18.67, 6.12.121, 6.6.164 and 6.1.194 (2026-12-06).
+- **linux-next:** next-20261204 remains the latest snapshot confirmed in the checked archive; no next-20261207 snapshot was independently verified. linux-next is an integration tree, not released functionality.
+- Sources: [Linus mainline tree](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux), [kernel.org release model](https://kernel.org/releases.html), [release archive](https://cdn.kernel.org/).
+
+### Selected changes since 2026-12-07 10:19 IST
+
+1. **Merged mainline — MM hotfixes:** [92d2746e2e6169138918209a813a4dbc14eaa473](https://github.com/torvalds/linux/commit/92d2746e2e6169138918209a813a4dbc14eaa473), Dec 6, Andrew Morton MM pull for v7.4-rc6. Includes DAMON walk/watermark and idle-time fixes, swapoff large-folio handling, DAX cachestat, HMM subpage offset correction, asynchronous mm drop in VMA read path, HugeTLB memcg charging, memcg ID cleanup, freezable kdamond and vmap drain workqueue changes. Merge description is the maintainer evidence; individual subpatches should be read before any backport.
+2. **Merged mainline — large swap-in folio race:** [65f208e1e60850d6cb812661289d67ac12da37cd](https://github.com/torvalds/linux/commit/65f208e1e60850d6cb812661289d67ac12da37cd), included by the MM merge. Before: a concurrent PTE change (e.g. MADV_DONTNEED) could leave a large swap-cache folio not fully mappable; swapoff could map it anyway, with a later page fault reaching a kernel BUG. After: shared mappability check drops the unmappable folio and retries smaller swap-in. The commit describes a reproducer and deterministic-hypervisor confirmation. Call path: swapoff `unuse_pte()` and fault `do_swap_page()`; compatibility/backport requires the preceding large-folio swap-cache changes. Regression test: race swapoff, large mTHP swap-in and MADV_DONTNEED; exercise KASAN/VM stress.
+3. **Merged mainline — kvfree_rcu/slab reclaim behavior:** [b51cf74eaf619ad60b5334d112c12e40eb6eb664](https://github.com/torvalds/linux/commit/b51cf74eaf619ad60b5334d112c12e40eb6eb664), slab pull for v7.4-rc6. Restores `rcutree.` boot-parameter prefix after kvfree_rcu moved from RCU to slab in 6.14 and clamps page-cache refill delay to at least 1 ms to avoid a possible deadlock under memory pressure when zero. Driver impact: deferred object freeing and reclaim workqueue progress can affect teardown and memory pressure. Check boot arguments and workqueue lock ordering; stable backport only with matching implementation.
+4. **Merged mainline — scheduler hotplug:** [bb8d40b86d3f662f4ada53fcc36853d0f879821a](https://github.com/torvalds/linux/commit/bb8d40b86d3f662f4ada53fcc36853d0f879821a), Dec 6. Fixes affinity updates racing CPU hotplug. Not an MM change; impacts NUMA/IRQ locality experiments and placement assumptions.
+5. **Merged mainline — tracing integration:** [530b1298053f061019cf07dc73e77ddd1448e96d](https://github.com/torvalds/linux/commit/530b1298053f061019cf07dc73e77ddd1448e96d), trace-v7.4-rc5 merge visible in the v7.4-rc6 history. Included as subsystem activity, not a reclaim feature.
+
+### Trend observations (interpretation, evidence bounded)
+
+- **Folio-granularity correctness:** swapoff large folios and HMM device-private PMD subpage offsets appear in the same MM fix batch. This supports a concrete requirement to test subpage/compound-folio state across migration and swap; it does not prove all large-folio code is unsafe.
+- **Reclaim lifecycle extends beyond vmscan:** kvfree_rcu workqueue behavior and DAMON/freezer integration show that freeing, deferred work and hibernation lifecycle can influence reclaim progress and safety.
+- **Control-loop correctness matters:** DAMON watermark state and cancelled walk completion are correctness properties of memory policy control, not just performance knobs.
+
+### Status distinctions and validation
+
+- All five selected items above are **merged mainline** as of v7.4-rc6; only the stable/LTS version numbers above are **released/stable**. The individual MM fixes were not independently verified in each stable branch.
+- **linux-next:** next-20261204; no newer snapshot verified.
+- **Proposed/review:** previously recorded linux-mm reports/series (MGLRU report, shmem, HugeTLB, list_lru, zram, vmalloc) remain unpromoted absent a confirmed merge.
+- No local clone/git log/blame was available. Commit and merge descriptions were inspected; no local git blame is claimed. No kernel build, MGLRU performance benchmark, KUnit/kselftest, cgroup stress, fault injection, HMM, DMA or physical hardware test was run.
