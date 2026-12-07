@@ -34,3 +34,8 @@ The structured Basics-to-Advanced curriculum is maintained under [masterclass/](
 ## Current verified checkpoint — 2026-12-07 17:15 IST
 
 [Lesson 49 — NVMe over Fabrics: TCP, RDMA, Fibre Channel and Target Architecture](masterclass/lessons/00-foundations/lesson-49-nvme-of-transports-target-architecture-security.md) is the latest sequential lesson. Interview bank: Questions 1–616. Mainline v7.4-rc6; stable 7.3.8; LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194; latest indexed linux-next next-20261204. Six learning paths and the driver lifecycle/capstone track remain active. NVMe-oF labs are documented; no target/transport/auth/hardware test is claimed. See [progress](masterclass/PROGRESS.md) and [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md).
+
+
+## Latest completed Linux Kernel Masterclass lesson
+
+[Lesson 50 — NVMe-oF Security, Authentication, TLS and Multi-Tenant Isolation](masterclass/lessons/00-foundations/lesson-50-nvme-of-security-authentication-tls-isolation-multitenancy.md). Interview bank: Questions 1–626. Source baseline Linux v7.4-rc6. Security labs documented only; no kernel build, nvmet/auth/TLS exchange, KUnit, blktests or hardware validation claimed. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md).
