@@ -49,3 +49,9 @@ The structured Basics-to-Advanced curriculum is maintained under [masterclass/](
 ## Current Linux Kernel Masterclass checkpoint — 2026-12-07 20:15 IST
 
 [Lesson 52 — Linux Networking Data Path for NVMe-oF](masterclass/lessons/00-foundations/lesson-52-linux-networking-data-path-napi-gro-rss-tcp-nvmeof.md) is the latest sequential lesson on main. Interview bank extends through Question 646. See [masterclass progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone track](masterclass/DRIVER-ENGINEERING-TRACK.md). Historical milestone paragraphs are retained; this dated checkpoint supersedes their older latest-lesson pointers.
+
+
+
+## Current Linux Kernel Masterclass checkpoint — 2026-12-07 21:10 IST
+
+[Lesson 53 — Linux TCP Internals and Congestion Control for NVMe-oF](masterclass/lessons/00-foundations/lesson-53-linux-tcp-internals-congestion-control-pacing-nvmeof.md) is the latest sequential lesson on main. Interview bank extends through Question 656. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone track](masterclass/DRIVER-ENGINEERING-TRACK.md). Historical milestones are retained; this dated checkpoint supersedes their older latest-lesson pointers.
