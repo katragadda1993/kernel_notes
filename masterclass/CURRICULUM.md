@@ -648,3 +648,18 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed lesson:** [Lesson 48 — NVMe Multipath, Namespaces, ANA, Reservations and Fault-Tolerant Storage](lessons/00-foundations/lesson-48-nvme-multipath-namespaces-ana-failover.md) covers subsystem/controller/namespace/path identity, namespace heads, ANA states, path selection/requeue, SRCU and timer/work lifetime, persistent reservations, ambiguous write completion and failover. Labs are read-only or require a disposable dual-path target; no hardware failover test is claimed. Interview bank: Questions 1–606.
 
 **Next:** Lesson 49 — NVMe-oF transports and target architecture (TCP/RDMA/FC, connect/queue lifecycle, authentication, target namespaces, configfs and security).
+
+
+## Stage 14 — NVMe over Fabrics: transports, target and security (Lesson 49)
+
+1. NVMe-oF host/target roles, subsystem NQN, controller, port, namespace and queue lifecycle.
+2. TCP capsule/PDU and socket path; RDMA work requests, CQ and registered-memory lifetime; Fibre Channel exchange/LLDD lifecycle.
+3. Fabrics Connect, discovery, admin/I/O queue creation, namespace exposure and disconnect/reconnect.
+4. Linux nvmet configfs subsystem/namespace/port/host ACL configuration and backend request path.
+5. DH-HMAC-CHAP authentication, controller-wide key lifetime, NQN authorization and transport confidentiality boundaries.
+6. Timeout during CONNECTING, request/socket/parser lifetime, R2T bounds, RDMA CQ/device removal, target configfs removal and backend DMA ownership.
+7. Read-only inventory, disposable loopback and two-VM TCP labs; tracing, KASAN/KCSAN/lockdep, fuzzing and performance comparison.
+
+**Completed:** [Lesson 49 — NVMe over Fabrics: TCP, RDMA, Fibre Channel and Target Architecture](lessons/00-foundations/lesson-49-nvme-of-transports-target-architecture-security.md). Source baseline v7.4-rc6. Labs are documented only; no nvmet target, nvme-cli connection, TCP/RDMA/FC, auth, kernel build, KUnit/blktests or hardware test ran. Interview bank: Questions 1–616.
+
+**Next:** Lesson 50 — NVMe-oF security, authentication, TLS/network isolation, discovery and multi-tenant resource governance.
