@@ -294,3 +294,10 @@ Latest lesson: [Lesson 43 — Linux Memory Reclaim, Compaction and MGLRU](lesson
 ## Latest checkpoint — 2026-12-07 16:12 IST
 
 [Lesson 48 — NVMe Multipath, Namespaces, ANA and Fault-Tolerant Storage](lessons/00-foundations/lesson-48-nvme-multipath-namespaces-ana-failover.md) is the latest lesson. It covers namespace/path identity, ANA, SRCU/requeue ordering, reservations and failover lifetime. Interview bank: Questions 1–606. Six learning paths and driver lifecycle/capstone remain active. No NVMe failover hardware test or kernel build is claimed; see [PROGRESS.md](PROGRESS.md).
+
+
+## Latest completed lesson — Lesson 49 (2026-12-07 17:15 IST)
+
+[Lesson 49 — NVMe over Fabrics: TCP, RDMA, Fibre Channel and Target Architecture](lessons/00-foundations/lesson-49-nvme-of-transports-target-architecture-security.md). Covers fabrics host/target, NQN/subsystem/controller/port/namespace, TCP/RDMA/FC data paths, nvmet configfs, DH-HMAC-CHAP, cross-queue authentication lifetime, timeout/reconnect races and transport teardown. Interview bank: Questions 1–616. Labs are documented, not executed; no kernel build, nvmet setup, TCP/RDMA/FC, auth or hardware validation is claimed. See [progress](PROGRESS.md), [curriculum](CURRICULUM.md), [upstream trend watch](UPSTREAM-TREND-WATCH.md) and [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
+
+**Next:** Lesson 50 — NVMe-oF security, authentication, TLS/network isolation, discovery and multi-tenant resource governance.
