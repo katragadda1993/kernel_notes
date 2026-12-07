@@ -1734,3 +1734,38 @@ Answer: Device transaction lifetime was not drained before unmap/unpin/free. Sto
 Answer: Shared bounded pools reduce allocation jitter and memory duplication but require strict quotas/fairness and explicit context ownership. Per-context pools improve isolation/teardown but cost memory and can fragment. A hybrid reserve plus per-context leases can balance both; validate reset, tenant exit and OOM paths.
 
 Cross-links: [Lesson 45 — Memory accounting and lifecycle](lessons/00-foundations/lesson-45-kernel-memory-accounting-slab-page-cache-and-cgroup-lifecycle.md); Lessons 41–44; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
+
+
+## Lesson 46 — Page Cache, Writeback, Direct I/O and Filesystem Memory (Questions 577–586)
+
+**577. [Beginner | Fundamentals] Why does a successful buffered write() not prove data reached persistent media?**  
+Answer: It may only dirty page-cache folios; writeback and filesystem/device ordering happen later. Durability requires the appropriate fsync/fdatasync and storage flush semantics.
+
+**578. [Beginner | Fundamentals] What is the role of a page-cache folio?**  
+Answer: It represents cached file data in an address_space, potentially covering multiple base pages, and participates in lookup, dirtying, writeback and invalidation.
+
+**579. [Intermediate | Fundamentals] Does O_DIRECT guarantee zero-copy, alignment independence or durability?**  
+Answer: No. Alignment is filesystem/device/kernel dependent; mapping/pinning and copies may still occur; completion alone is not a durability guarantee.
+
+**580. [Intermediate | Fundamentals] What is dirty throttling intended to control?**  
+Answer: It limits dirtying producers when dirty memory grows faster than writeback can drain it, providing backpressure rather than allowing unbounded dirty cache growth.
+
+**581. [Advanced | Source/API] Which source areas connect buffered file I/O to folio cache operations?**  
+Answer: Start with v7.4-rc6 fs/read_write.c, mm/filemap.c and mm/readahead.c, then follow the target filesystem's read_iter/write_iter and address_space operations.
+
+**582. [Advanced | Source/API] How does dirty page-cache data reach a block driver?**  
+Answer: Filesystem writepages/iomap maps ranges, creates/submits bios, block layer/blk-mq dispatches requests, and the device driver submits hardware commands and completes requests.
+
+**583. [Advanced | Source/API] Why inspect errseq and fsync paths when diagnosing lost writeback?**  
+Answer: Writeback errors can be asynchronous and reported later to file descriptors; successful earlier write() does not mean later storage errors are impossible.
+
+**584. [Staff | Debugging] A capture application has fast write() calls but occasional long fsync stalls. How do you isolate the cause?**  
+Answer: Correlate dirty/writeback counters, writeback tracepoints, filesystem allocation/journal activity, block issue-to-complete latency, flush/FUA behavior and device cache state. Separate data submission from durability wait.
+
+**585. [Staff | Debugging] NVMe resets while dirty folios are being written. What must be verified?**  
+Answer: Queue freeze and request completion/error handling, filesystem writeback error propagation, retry/idempotency, stale completion rejection, fsync reporting and recovery of dirty state. Never claim persistence for failed I/O.
+
+**586. [Staff | Architecture/design] Choose buffered or direct I/O for high-throughput DSP recording.**  
+Answer: Buffered I/O offers cache/readahead and simpler integration but can add dirty throttling and durability latency. Direct I/O may reduce cache copies/pressure but imposes alignment, pinning and coherency rules. Benchmark end-to-end latency and define explicit fsync/backpressure policy; choose per workload rather than by throughput folklore.
+
+Cross-links: [Lesson 46 — Page Cache and Writeback](lessons/00-foundations/lesson-46-page-cache-writeback-direct-io-filesystem-memory.md); Lessons 41–45; [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
