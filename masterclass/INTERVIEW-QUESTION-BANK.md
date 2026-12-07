@@ -2144,3 +2144,28 @@ Answer: Ring reservation failures, consumer lag, event size/rate, map contention
 Answer: Global counters are simple but contend; per-CPU maps scale but need aggregation; ring events preserve detail but can backpressure and perturb latency. Compare memory, fidelity, CPU cost, p99 and operational complexity.
 
 Cross-links: Lesson 57 (verifier/BTF/CO-RE/production XDP), Lessons 55–56 (netdevice/XDP/AF_XDP), BPF/security/tracing and driver lifecycle.
+
+
+## Lesson 58 — BPF tracing and production observability (Questions 697–706)
+
+**697. [Fundamental | Beginner] When prefer a static tracepoint over a kprobe?** Answer: A tracepoint names a semantic event and exposes event fields; a kprobe follows an implementation symbol/instruction that can move or inline. Verify availability and format on the target kernel.
+
+**698. [Fundamental | Intermediate] What does fentry/fexit use for typed attachment?** Answer: BTF function/type information and tracing infrastructure. It still depends on target BTF/function/attach availability and is not a stable cross-version function ABI.
+
+**699. [Fundamental | Intermediate] Compare BPF ringbuf and perf-event output.** Answer: Ringbuf has shared multi-producer reservation ordering; perf-event output uses per-CPU channels. Both can lose data under pressure; ordering and CPU locality differ.
+
+**700. [Fundamental | Advanced] Why is a per-CPU histogram not a globally atomic snapshot?** Answer: CPUs update independently and userspace reads them at different times. Aggregation reduces contention but produces a time-skewed observation.
+
+**701. [Source/API | Advanced] How inspect a tracepoint context layout safely?** Answer: Read the target tracefs event format and use matching BPF context definitions. Never copy offsets from another kernel.
+
+**702. [Source/API | Staff] What lifetime objects must a libbpf tracing deployment track?** Answer: Program, link, map, FD, pinned object, perf event and userspace consumer are separate references. Define ownership, close/unpin order, partial-load unwind and rollback.
+
+**703. [Source/API | Staff] When use fentry rather than kprobe/kretprobe?** Answer: Prefer fentry/fexit when BTF and a suitable function boundary exist; verify semantics and measure overhead. Prefer tracepoints when semantic stability matters more.
+
+**704. [Debugging | Staff] Ring-buffer events disappear during a network burst. What investigate?** Answer: Reservation failures, consumer lag, capacity, event size/rate, CPU scheduling and contention. Export loss counters and compare aggregation/sampling.
+
+**705. [Debugging | Staff] Audio XRUNs appear only with detailed probes enabled. How prove observer effect?** Answer: A/B no-probe, tracepoint, fentry and kprobe runs; measure cycles, wake-to-run, IRQ/NAPI delay, loss and p99 period latency.
+
+**706. [Architecture/design | Staff] Choose a detailed ring-buffer timeline or per-CPU histograms.** Answer: Timeline gives correlation but costs bandwidth and perturbs hot paths; histograms bound overhead but lose individual causality/global order. Aggregate by default and enable short filtered capture with loss accounting.
+
+Cross-links: Lesson 58; Lessons 55–57; tracing, BTF, BPF, audio/DSP and driver lifecycle.
