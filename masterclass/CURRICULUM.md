@@ -825,4 +825,20 @@ Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observabili
 
 **Completed:** [Lesson 60 — Production eBPF Telemetry Operations and Fleet Deployment](lessons/00-foundations/lesson-60-production-ebpf-telemetry-operations-fleet-deployment.md). Source baseline v7.4-rc6. Labs documented only; no deployment, BPF load/attach, build, selftest, fuzz, benchmark or hardware validation claimed. Interview Questions 717–726 added.
 
-**Next:** Lesson 61 — BPF security, LSM interaction, capabilities, lockdown, delegation and multi-tenant isolation (including policy design and threat modeling).
+**Completed:** [Lesson 61 — BPF Security, LSM, Capabilities, Delegation and Multi-Tenant Isolation](lessons/00-foundations/lesson-61-bpf-security-lsm-capabilities-delegation-multi-tenant-isolation.md). Questions 727–736 added. Labs documented only; no policy test or hardware validation claimed.
+
+**Next:** Lesson 62 — Linux LSM architecture in depth: SELinux, AppArmor, Landlock, IPE, integrity, audit, stacking and policy lifecycle.
+
+
+## Stage 25 — BPF security, LSM and delegated authority
+1. Separate credentials/capabilities, BPF command checks, LSM admission, verifier safety, attach-target checks and runtime policy.
+2. Compare CAP_BPF/CAP_PERFMON/legacy CAP_SYS_ADMIN behavior against the exact target kernel and program/attach type.
+3. Study BPF LSM hook contracts, interaction with SELinux/AppArmor/Landlock/IPE, policy defaults and audit semantics.
+4. Treat tokens/delegation as bounded kernel-supported authority, not generic sandboxing; probe availability and exact attributes.
+5. Design tenant ownership for maps, links, pins, policy generations and event data; budget memory and event bandwidth.
+6. Stress policy update/RCU lifetime, daemon restart, LSM stack changes and cross-tenant access.
+7. Validate BPF LSM selftests, negative authorization matrices, KASAN/KCSAN/lockdep and audit evidence.
+
+**Completed:** [Lesson 61 — BPF Security, LSM, Capabilities, Delegation and Multi-Tenant Isolation](lessons/00-foundations/lesson-61-bpf-security-lsm-capabilities-delegation-multi-tenant-isolation.md). Source baseline v7.4-rc6. Labs documented only; no BPF load/attach, policy test, KUnit, kselftest, fuzz, benchmark or hardware validation claimed. Interview Questions 727–736 added.
+
+**Next:** Lesson 62 — Linux LSM architecture in depth: SELinux, AppArmor, Landlock, IPE, integrity, audit, stacking and policy lifecycle.
