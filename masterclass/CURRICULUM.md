@@ -762,3 +762,18 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 
 Completed: Lesson 56. Questions 677–686 added. Labs documented only; no build, XDP/AF_XDP execution, selftest, benchmark, DMA/IOMMU or hardware validation claimed.
 Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observability/security.
+
+
+## Stage 21 — BPF verifier, maps, BTF, CO-RE and production XDP (Lesson 57)
+1. Explain verifier abstract states: register types, scalar bounds/tnum, pointer provenance, stack initialization, references, locks and control-flow pruning.
+2. Trace BPF_PROG_LOAD through syscall, verifier, fixups and JIT; distinguish load success from attach and runtime policy correctness.
+3. Compare HASH/ARRAY/PERCPU/LRU/LPM/DEVMAP/CPUMAP/RINGBUF/PROG_ARRAY semantics, concurrency, capacity and lifetime.
+4. Explain BTF, .BTF.ext and CO-RE relocation; distinguish layout portability from semantic/helper/attach compatibility.
+5. Build/inspect a libbpf object, verifier log and skeleton; deploy with staged attach, rollback and versioned maps.
+6. Cover verifier rejection diagnosis, map exhaustion, ring-buffer backpressure, link/pin lifetime, hardware-offload limitations and privilege boundaries.
+7. Connect XDP telemetry to NIC IRQ/NAPI, DMA/IOMMU, scheduler, DRAM/interconnect and audio/DSP latency.
+8. Validate with BPF selftests, KASAN/KCSAN/lockdep, fuzzing, !CONFIG_NET build coverage and controlled hardware tests.
+
+**Completed:** [Lesson 57 — BPF Verifier, Maps, BTF and CO-RE](lessons/00-foundations/lesson-57-bpf-verifier-maps-core-btf-production-xdp.md). Source baseline v7.4-rc6. Labs documented only; no build, verifier load, BPF selftest, XDP attach, benchmark or hardware test claimed. Questions 687–696 added.
+
+**Next:** Lesson 58 — BPF tracing and observability: tracepoints, kprobes/fentry, BTF attach, ringbuf/perfbuf, bpftrace and production overhead.
