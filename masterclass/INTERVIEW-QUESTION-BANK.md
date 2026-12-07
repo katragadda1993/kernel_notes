@@ -2084,3 +2084,28 @@ Answer: Audit DMA direction/sync, descriptor barriers, page-pool recycle, skb/XD
 Answer: Global locking simplifies ordering but serializes CPUs and harms locality; per-queue locking scales but needs explicit reset coordination, lock order and queue ownership. Compare throughput, tail latency, cacheline contention, power, implementation complexity and maintainability; validate with multi-queue stress and lockdep.
 
 Cross-links: [Lesson 55 — NIC TX/RX lifecycle](lessons/00-foundations/lesson-55-linux-network-device-tx-rx-driver-lifecycle-queue-correctness.md); Lessons 14, 17, 18, 52–54; Capstones 13 and 15.
+
+
+## Lesson 56 — XDP, AF_XDP, page_pool and zero-copy (Questions 677–686)
+
+**677. [Fundamental | Beginner] Difference between XDP and AF_XDP?** Answer: XDP is an early packet-processing hook/action model; AF_XDP is a socket interface exchanging frames with userspace through UMEM and rings.
+
+**678. [Fundamental | Intermediate] Name the four AF_XDP rings.** Answer: FILL supplies free RX frames; RX publishes received frames; TX submits userspace frames; COMPLETION returns TX frames after the kernel/driver no longer needs them.
+
+**679. [Fundamental | Intermediate] Why does zero-copy still require DMA synchronization?** Answer: It removes a payload copy, not device/CPU ownership transitions. DMA direction, cache maintenance, mapping lifetime and descriptor ordering still apply.
+
+**680. [Fundamental | Advanced] What does NEED_WAKEUP coordinate?** Answer: It signals when userspace must explicitly kick a queue, avoiding needless syscalls and stalled progress. Ring ordering and documented helpers remain essential.
+
+**681. [Source/API | Advanced] How verify AF_XDP selected zero-copy?** Answer: Query the supported socket option such as XDP_OPTIONS_ZEROCOPY after bind; do not infer mode from bind success or a request flag.
+
+**682. [Source/API | Staff] Why can an XDP redirect buffer outlive NAPI poll?** Answer: Redirect batching and downstream references can retain frames. Flush and reference lifetime must be honored before recycling or destroying RX resources.
+
+**683. [Source/API | Staff] What must be checked when binding UMEM?** Answer: Chunk size/alignment, headroom, frame layout, multi-buffer capability, queue support, DMA mapping and MTU/program reconfiguration constraints.
+
+**684. [Debugging | Staff] IOMMU fault after AF_XDP TX completion: what inspect?** Answer: IOVA, map size/direction, descriptor address/length, completion semantics, unmap timing, queue reset and stale completions. Correlate frame IDs and IOMMU logs.
+
+**685. [Debugging | Staff] RX corruption after interface removal with redirect enabled?** Answer: Audit DMA quiescence, IRQ/NAPI/redirect drain, XDP RXQ unregister, page_pool teardown, outstanding references and exact-once recycle. Use sanitizers and DMA API debugging.
+
+**686. [Architecture/design | Staff] Copy mode, driver zero-copy or shared page_pool provider?** Answer: Compare portability/simplicity, CPU and memory bandwidth, driver-specific lifetime complexity and generic API risk. Measure cycles/packet, p99, retained memory and power; proposed provider work is not baseline API.
+
+Cross-links: Lesson 56 (XDP/AF_XDP/page_pool), Lessons 17–18 and 52–55; DMA/IOMMU, NAPI, BPF and driver lifecycle.
