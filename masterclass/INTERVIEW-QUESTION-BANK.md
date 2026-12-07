@@ -1664,3 +1664,38 @@ Answer: Compare buddyinfo/pagetypeinfo and compaction results with page_owner, p
 Answer: A bounded pool reduces allocation/mapping jitter but consumes memory continuously and can constrain placement. On-demand mappings reduce idle footprint but add map/unmap, synchronization and allocation-failure latency. Size from measured queue/period requirements, minimize long-term pins and test reset, pressure and teardown.
 
 Cross-links: [Lesson 43 — Reclaim, compaction and MGLRU](lessons/00-foundations/lesson-43-linux-memory-reclaim-compaction-mglru-memcg-psi.md); Lessons 11–13, 20, 41–42; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
+
+
+## Lesson 44 — Memory cgroups, container isolation and OOM (Questions 557–566)
+
+**557. [Beginner | Fundamentals] What is the difference between memory.low and memory.min?**  
+Answer: low is best-effort reclaim protection; min is hard protection up to an effective boundary, still constrained by ancestor hierarchy and overcommit behavior.
+
+**558. [Beginner | Fundamentals] Does memory.high invoke the OOM killer?**  
+Answer: No. It applies reclaim pressure and throttling; it is intended as a pressure boundary, not a hard OOM limit.
+
+**559. [Intermediate | Fundamentals] Why can a cgroup hit memory.max while the host has free memory?**  
+Answer: The cgroup's own charge limit and reclaim domain can be exhausted independently of global free memory.
+
+**560. [Intermediate | Fundamentals] What is the difference between memory.events and memory.events.local?**  
+Answer: events is hierarchical and includes descendants; events.local reports events attributed locally to that cgroup.
+
+**561. [Advanced | Source/API] Why must a driver not assume every failed allocation invokes memcg OOM?**  
+Answer: Allocation context, GFP flags, order and retry eligibility determine whether reclaim/OOM is possible; atomic or non-retryable allocations can fail directly.
+
+**562. [Advanced | Source/API] Which files help correlate cgroup memory pressure and swap?**  
+Answer: memory.current, memory.stat, memory.events(.local), memory.pressure, memory.swap.current/max, interpreted using the target kernel's ABI documentation.
+
+**563. [Advanced | Source/API] Why can task migration between cgroups complicate memory attribution?**  
+Answer: Existing page-cache and kernel-object charges have ownership/lifetime rules that are not equivalent to simply reading current task membership.
+
+**564. [Staff | Debugging] An audio service XRUNs while host MemAvailable is high. memory.events.local high increases. What do you investigate?**  
+Answer: Correlate cgroup PSI, memory.high, direct reclaim, writeback, swap, pool allocation failures and period deadlines. Compare bounded preallocation with dynamic allocation and avoid changing several controls at once.
+
+**565. [Staff | Debugging] A process exits but PCIe DMA continues into its former buffers. Why did memcg teardown not prevent it?**  
+Answer: Cgroup/process lifetime is not endpoint transaction lifetime. Stop submissions, quiesce device/firmware, drain completions/IRQs/work, invalidate IOMMU mappings and only then unpin/free pages.
+
+**566. [Staff | Architecture/design] Design memory quotas for a multi-tenant DSP device.**  
+Answer: Compare shared bounded pools with per-context pools. Define accounting owner, quotas, queue limits, failure policy, firmware handles, DMA/IOMMU isolation, reset cleanup and cgroup migration semantics; measure memory overhead against latency and isolation.
+
+Cross-links: [Lesson 44 — Memory cgroups and OOM](lessons/00-foundations/lesson-44-memory-cgroups-container-isolation-oom-accounting.md); Lessons 20, 28, 33, 41–43; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
