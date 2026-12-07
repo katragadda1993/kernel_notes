@@ -25,3 +25,7 @@ The structured Basics-to-Advanced curriculum is maintained under [masterclass/](
 ## Latest completed Linux Kernel Masterclass lesson
 
 [Lesson 47 — Linux Block Layer and NVMe: blk-mq, DMA, Completion and Recovery](masterclass/lessons/00-foundations/lesson-47-linux-block-layer-nvme-blk-mq-hardware-recovery.md). Interview bank: Questions 1–596. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md).
+
+## Latest completed Linux Kernel Masterclass lesson
+
+[Lesson 48 — NVMe Multipath, Namespaces, ANA, Reservations and Fault-Tolerant Storage](masterclass/lessons/00-foundations/lesson-48-nvme-multipath-namespaces-ana-failover.md). Interview bank: Questions 1–606. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md).
