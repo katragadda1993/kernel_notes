@@ -1073,3 +1073,17 @@ Use [Lesson 52 — Linux networking data path](lessons/00-foundations/lesson-52-
 6. Test backpressure and overload with bounded buffers, retransmission/loss, target pause and reconnect. Verify no double completion, stale DMA, unbounded retries or checksum mismatch.
 7. For audio/SoC integration, correlate NIC softirq and interconnect/DRAM pressure with DMIC period deadlines and DSP DMA completion. Do not attribute XRUNs to networking without controlled A/B evidence.
 8. Use KASAN/KCSAN/lockdep, tracepoints and disposable traffic tests. Hardware-dependent DMA and reset claims require the real NIC/platform and must be recorded separately.
+
+
+
+## Capstone 14 — TCP congestion, pacing and NVMe/TCP deadline integration
+
+Use [Lesson 53 — TCP internals and congestion control](lessons/00-foundations/lesson-53-linux-tcp-internals-congestion-control-pacing-nvmeof.md).
+
+1. Trace one NVMe/TCP command across block request, transport request, socket write queue, TCP sequence space, qdisc, peer parser and response.
+2. Maintain separate clocks/ownership for block timeout, NVMe timeout, transport timeout and TCP retransmission; prove cancellation and exactly-once completion.
+3. Compare CUBIC and BBR with fq and the deployment default on a disposable veth/netem or two-VM topology. Measure throughput, RTT, retransmits, fairness and p50/p99/p99.9.
+4. Include mixed RTT flows, competing traffic, loss/reordering, receiver backpressure and target pause; avoid replaying writes with ambiguous completion.
+5. Correlate TCP/qdisc/socket state with NVMe/block completion and target backend time.
+6. For SoC integration, run controlled DMIC/DSP load and correlate audio period deadlines, NIC IRQ/softirq, DRAM/interconnect and storage tail latency.
+7. Validate timer/socket/request teardown with KASAN/KCSAN/lockdep and fault injection. Mark physical network and hardware tests separately.
