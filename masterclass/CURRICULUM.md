@@ -517,4 +517,20 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 
 **Completed:** [Lesson 37 — eBPF Networking and XDP](lessons/00-foundations/lesson-37-ebpf-networking-xdp-af-xdp-redirect-offload.md). Seven strict-warning C11 ownership assertions passed normally and under ASan/UBSan. Not kernel/XDP/DMA/NIC validation.
 
-**Next:** Lesson 38 — sched_ext and programmable Linux scheduling.
+**Completed:** [Lesson 38 — sched_ext and programmable Linux scheduling](lessons/00-foundations/lesson-38-sched-ext-programmable-linux-scheduling.md). Covers BPF struct_ops callbacks, DSQs, cgroup semantics, topology, CPU hotplug, task lifetime, fallback and scheduler observability. Lab commands are documented; no build/load/benchmark was executed.
+
+**Next:** Lesson 39 — Linux tracing and performance engineering.
+
+
+## Stage 23 — sched_ext and programmable Linux scheduling (Lesson 38)
+
+1. sched_ext architecture and BPF struct_ops callback lifecycle.
+2. select_cpu, enqueue, dispatch and DSQ ownership.
+3. Global/local/custom queues, slices, fairness and cgroup semantics.
+4. CPU hotplug, affinity, migration-disabled tasks and scheduler unload.
+5. Fallback, abort diagnostics and scheduler observability.
+6. Performance validation for latency-sensitive audio/network and batch workloads.
+
+**Completed:** [Lesson 38 — sched_ext](lessons/00-foundations/lesson-38-sched-ext-programmable-linux-scheduling.md). No kernel build, scheduler load, KUnit, kselftest or hardware benchmark is claimed.
+
+**Next:** Lesson 39 — Linux tracing and performance engineering.
