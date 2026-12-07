@@ -339,3 +339,8 @@ Lesson 51 is content-complete; its NVMe-oF discovery/transport/fio/fault-injecti
 ## Latest verified continuation — 2026-12-08 00:10 IST
 
 Lesson 56 — XDP, AF_XDP, page_pool and zero-copy packet processing is the latest sequential lesson on main. Interview additions: Questions 677–686. Source baseline Linux v7.4-rc6. Kernel.org: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, latest listed linux-next next-20261204. AF_XDP page-pool provider series remains proposed/review. Labs documented only; no build, XDP/AF_XDP, selftest, benchmark, DMA/IOMMU, reset or hardware validation claimed. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+
+## Latest verified continuation — 2026-12-08 01:12 IST
+
+[Lesson 57 — BPF Verifier, Maps, BTF, CO-RE and Production XDP](lessons/00-foundations/lesson-57-bpf-verifier-maps-core-btf-production-xdp.md) is the latest sequential lesson on main. Interview additions: Questions 687–696. Source baseline Linux v7.4-rc6. Kernel.org: mainline v7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, latest listed linux-next next-20261204. BPF-next verifier-pass, cancellation and many-main-program work remains development-tree work, not v7.4-rc6 functionality. Labs documented only; no build, verifier load, BPF selftest, XDP attach, benchmark or hardware validation claimed. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
