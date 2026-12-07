@@ -939,3 +939,16 @@ Before a driver uses process memory or device-local memory, document:
 - How tests prove CPU TLB correctness separately from device DMA/translation correctness.
 
 **Lesson 42 reference:** [Advanced Memory Management: Page Tables, TLBs, NUMA, HMM and Device Memory](lessons/00-foundations/lesson-42-advanced-memory-management-page-tables-tlb-numa-hmm-device-memory.md). No hardware capability should be assumed without the target device and platform specification.
+
+
+## Memory pressure and reclaim integration (Lesson 43)
+
+Before selecting DMA pool strategy, document how buffers interact with reclaim, compaction and memcg:
+- Bound long-lived coherent/streaming buffers and account them to the intended device/cgroup lifetime.
+- Avoid allocating on period/IRQ-critical paths; define preallocation fallback and failure behavior.
+- Track pins, DMA mappings, IOMMU mappings and outstanding device transactions separately.
+- During reset/remove: stop producers, quiesce firmware/device DMA, drain IRQ/work, unmap and unpin before returning memory to allocators.
+- Measure PSI, memcg events, direct/kswapd scans, refaults, compaction and audio/accelerator p99 latency together.
+- Test memory.high/max, allocation failure, swap/writeback stalls, repeated reset and suspend/resume. KASAN/KCSAN do not prove DMA quiescence.
+
+Reference: [Lesson 43](lessons/00-foundations/lesson-43-linux-memory-reclaim-compaction-mglru-memcg-psi.md).
