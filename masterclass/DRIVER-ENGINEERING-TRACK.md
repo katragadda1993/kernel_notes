@@ -1177,3 +1177,15 @@ Use [Lesson 60 — Production eBPF Telemetry Operations and Fleet Deployment](le
 6. Stage canary, health gate, generation handover and rollback; preserve prior known-good generation until verified.
 7. Inject failures after preflight/load/attach/pin/commit; test daemon crash/restart, concurrent cleanup and orphan reconciliation.
 8. During NIC reset, PCIe recovery or audio runtime PM, ensure telemetry detach is not confused with hardware DMA/IRQ/NAPI/firmware quiescence. Labs documented only; no execution claimed.
+
+
+## Driver lifecycle/capstone extension — BPF security and delegated authority (Lesson 61)
+Use [Lesson 61 — BPF Security, LSM, Capabilities, Delegation and Multi-Tenant Isolation](lessons/00-foundations/lesson-61-bpf-security-lsm-capabilities-delegation-multi-tenant-isolation.md).
+1. Draw the authority graph: loader credentials/user namespace, BPF command/program type, LSM admission, verifier, attach target and runtime policy.
+2. Build an exact authorization matrix for each target kernel/config; do not assume CAP_BPF is universal or token attributes are portable.
+3. Separate privileged package admission/loader from tenant collectors; document FD handoff, token scope and attach-target identity checks.
+4. Define ownership and generation for tenant maps/links/pins; prevent cross-tenant read/write and event disclosure.
+5. Implement policy updates using immutable generations and explicit activation; prove RCU/refcount lifetime and safe map-miss semantics.
+6. Bound per-tenant map memory, program/link counts, event rate, collector queues and storage; identify which limits are kernel-enforced versus control-plane policy.
+7. During PCIe reset, NIC removal or audio/DSP runtime PM, prove BPF detach does not substitute for device DMA/IRQ/NAPI/firmware quiescence.
+8. Validate negative authorization, LSM stacking, token reuse/reopen, concurrent policy update/remove, daemon crash and BPF LSM selftests. Labs documented only; no execution claimed.
