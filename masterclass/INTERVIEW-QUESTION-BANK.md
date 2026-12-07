@@ -2169,3 +2169,38 @@ Cross-links: Lesson 57 (verifier/BTF/CO-RE/production XDP), Lessons 55–56 (net
 **706. [Architecture/design | Staff] Choose a detailed ring-buffer timeline or per-CPU histograms.** Answer: Timeline gives correlation but costs bandwidth and perturbs hot paths; histograms bound overhead but lose individual causality/global order. Aggregate by default and enable short filtered capture with loss accounting.
 
 Cross-links: Lesson 58; Lessons 55–57; tracing, BTF, BPF, audio/DSP and driver lifecycle.
+
+
+## Lesson 59 — BPF CO-RE production tooling and kernel telemetry pipeline (Questions 707–716)
+
+**707. [Fundamental | Beginner] What are the distinct open, load and attach phases in a libbpf skeleton lifecycle?**  
+Answer: Open parses/creates the userspace object and permits configuration; load creates maps and invokes kernel program loading/verifier; attach connects loaded programs to hooks and creates link/reference state.
+
+**708. [Fundamental | Intermediate] Why is CO-RE relocation not equivalent to runtime API compatibility?**  
+Answer: CO-RE adjusts supported type/field references using target BTF. It does not guarantee helper/kfunc, attach type, tracepoint semantics, permission or behavioral compatibility.
+
+**709. [Fundamental | Intermediate] Why must a telemetry event carry an explicit version and size?**  
+Answer: Producers and consumers can be upgraded independently. A versioned, length-checked header allows compatible decoding, safe rejection of unknown mandatory formats and bounded parsing.
+
+**710. [Fundamental | Advanced] What does a BPF ring-buffer reservation failure mean?**  
+Answer: The non-blocking reservation could not obtain space (for example capacity/consumer lag or reservation contention). Count it and apply a bounded sampling/aggregation policy; never spin in a hot hook.
+
+**711. [Source/API | Advanced] What is the responsibility split between a generated skeleton and libbpf?**  
+Answer: Skeleton gives object-specific typed fields and lifecycle wrappers; libbpf performs object/map/program/link operations. The skeleton is generated from a particular ELF and must be regenerated when its object interface changes.
+
+**712. [Source/API | Staff] Why is destroying a skeleton not proof that a pinned map was removed?**  
+Answer: Pins and other open references independently retain kernel objects. Define pin ownership, unpin policy and compatibility/migration; FD close only drops that reference.
+
+**713. [Source/API | Staff] Design telemetry loss accounting across BPF producer and userspace exporter.**  
+Answer: Separate attempted, reserved/submitted, decoded, userspace-queue accepted, exported and persisted counts. Expose reserve failures, consumer lag and downstream drops; avoid a single ambiguous lost counter.
+
+**714. [Debugging | Staff] After a daemon upgrade, records decode as corrupted although BPF loads successfully. What do you inspect?**  
+Answer: Compare producer/consumer schema versions, declared size versus actual sample length, alignment, endian assumptions, stale pinned maps, object build ID and partial rollout. Reject unknown mandatory versions and test old/new combinations.
+
+**715. [Debugging | Staff] Telemetry drops and DMIC XRUNs rise during NVMe/TCP bursts. How isolate the observer effect?**  
+Answer: A/B no instrumentation, tracepoint, fentry and kprobe; measure event rate, ring reservation failures, callback/export backlog, CPU/cache contention, IRQ-to-wakeup and audio period latency. Reduce event volume or use per-CPU aggregates.
+
+**716. [Architecture/design | Staff] Choose shared ringbuf, sharded ringbufs or per-CPU aggregates for fleet telemetry.**  
+Answer: Shared ringbuf simplifies cross-CPU reservation order but can contend and exhibit head-of-line effects; sharding scales but weakens global order and complicates merge; per-CPU aggregates bound overhead but lose event-level causality. Decide from required ordering, event rate, memory, p99 and operator needs.
+
+Cross-links: Lesson 59 (libbpf deployment, schemas, transport, loss accounting and rollback), Lessons 57–58 (verifier, BTF/CO-RE and tracing), BPF/security and driver lifecycle.
