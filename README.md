@@ -39,3 +39,8 @@ The structured Basics-to-Advanced curriculum is maintained under [masterclass/](
 ## Latest completed Linux Kernel Masterclass lesson
 
 [Lesson 50 — NVMe-oF Security, Authentication, TLS and Multi-Tenant Isolation](masterclass/lessons/00-foundations/lesson-50-nvme-of-security-authentication-tls-isolation-multitenancy.md). Interview bank: Questions 1–626. Source baseline Linux v7.4-rc6. Security labs documented only; no kernel build, nvmet/auth/TLS exchange, KUnit, blktests or hardware validation claimed. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md).
+
+ 
+## Current Linux Kernel Masterclass checkpoint — 2026-12-07 19:19 IST
+
+[Lesson 51 — NVMe-oF Operational Resilience, Recovery and Performance Engineering](masterclass/lessons/00-foundations/lesson-51-nvme-of-operational-resilience-performance-observability.md) is the latest sequential lesson on main. The interview bank extends through Question 636. See [masterclass progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone track](masterclass/DRIVER-ENGINEERING-TRACK.md). Older historical milestone paragraphs above are retained; this dated checkpoint supersedes their stale “latest lesson” pointers.
