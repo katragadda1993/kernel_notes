@@ -784,3 +784,22 @@ Repository inspection before authoring:
 - Merged mainline: net-7.4-rc6 merge 007722b8211f7b34fdf21b1e6a9c32497633ea29 includes NAPI timer cleanup on deletion, xen-netfront XDP RXQ unregister before page_pool destruction, bnxt page_pool recycle-ring sizing, ice/iavf RSS hash behavior and mlx5e ARFS NULL dereference fix. https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/+/007722b8211f7b34fdf21b1e6a9c32497633ea29
 - Proposed/review: AF_XDP page-pool memory-provider series (2026-11-10), not baseline: https://lore.kernel.org/netdev/20261115131314.2d3ab96f@kernel.org/
 - No build, XDP/AF_XDP execution, selftest, benchmark, DMA/IOMMU, reset/hot-unplug, KUnit, kselftest or hardware validation ran.
+
+
+## Lesson 57 — BPF verifier, maps, BTF, CO-RE and production XDP (2026-12-08 01:12 IST)
+- Repository inspected on main before authoring: Lesson 56 exists; Lesson 57 did not. Interview bank ended at 686. Last upstream checkpoint was 2026-12-08 00:10 IST.
+- Added Lesson 57 pinned to Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Covers verifier abstract state/proofs, BPF_PROG_LOAD path, map semantics/concurrency, BTF/CO-RE, libbpf deployment, XDP production lifecycle, security, map migration, verifier failure diagnosis and silicon/SoC observability.
+- Labs: kernel BTF/feature inventory, reproducible libbpf-bootstrap checkout/build workflow, intentional verifier rejection/fix, BPF selftests. Commands and expected observations documented; not executed.
+- Interview bank appended Questions 687–696: 4 fundamentals, 3 source/API, 2 staff debugging, 1 architecture trade-off. Existing entries preserved.
+- Six learning paths retained. Dedicated driver lifecycle/capstone track extended with BPF/XDP production deployment and lifecycle checks.
+
+### Upstream checkpoint — 2026-12-08 01:12 IST
+- kernel.org: mainline v7.4-rc6; stable 7.3.8; LTS 6.18.67/6.12.121/6.6.164/6.1.194; latest listed linux-next next-20261204; 5.15.227 and 5.10.276 EOL. Sources https://cdn.kernel.org/ and https://www.kernel.org/releases.html.
+- Merged mainline: BPF fixes merge f675d60; adjacent merged fixes b940234 and 90224f1 address skb transport-header metadata around ESP offload/decapsulation.
+- BPF-next only: verifier passes/equations (2bf3351 and 4bac3a5), many-main-program load preparation (8021b5d), cancellation semantics (c846c98), and sockmap correctness merge. These are not v7.4-rc6 functionality.
+- Trends: verifier analysis precision/resource handling across multiple bpf-next commits; uniform cancellation semantics across runtime failure modes; packet metadata correctness across two merged fixes; multi-main loading preparation remains bpf-next.
+- No verifier build/test, BPF selftest, BPF_PROG_LOAD, XDP attach, benchmark, KUnit or hardware test ran.
+
+### Validation and next step
+- Lesson, links, commands and question bank updates published. All labs remain unexecuted.
+- Next: Lesson 58 — BPF tracing and observability (tracepoints, kprobes/fentry, BTF attach, ringbuf/perfbuf, bpftrace and production overhead).
