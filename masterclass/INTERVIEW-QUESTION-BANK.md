@@ -2109,3 +2109,38 @@ Cross-links: [Lesson 55 — NIC TX/RX lifecycle](lessons/00-foundations/lesson-5
 **686. [Architecture/design | Staff] Copy mode, driver zero-copy or shared page_pool provider?** Answer: Compare portability/simplicity, CPU and memory bandwidth, driver-specific lifetime complexity and generic API risk. Measure cycles/packet, p99, retained memory and power; proposed provider work is not baseline API.
 
 Cross-links: Lesson 56 (XDP/AF_XDP/page_pool), Lessons 17–18 and 52–55; DMA/IOMMU, NAPI, BPF and driver lifecycle.
+
+
+## Lesson 57 — BPF verifier, maps, BTF and CO-RE (Questions 687–696)
+
+**687. [Fundamental | Beginner] What safety properties does the BPF verifier establish?**  
+Answer: It checks permitted control flow, pointer provenance/bounds, initialized stack, helper/kfunc contracts, references and program-type constraints. It does not prove policy correctness or hardware behavior.
+
+**688. [Fundamental | Intermediate] Why is a map-value pointer not interchangeable with a scalar?**  
+Answer: The verifier tracks pointer provenance and bounds; arithmetic and dereference are restricted to the referenced map value and lifetime.
+
+**689. [Fundamental | Intermediate] What are BTF and CO-RE, and what do they not guarantee?**  
+Answer: BTF describes types; CO-RE relocates selected object references against target BTF. It does not guarantee semantic compatibility, helper availability or driver/offload support.
+
+**690. [Fundamental | Advanced] Why can a verifier reject a program that appears safe to a human?**  
+Answer: The abstract state may not prove bounds, nullability, initialization or bounded control flow on every path; simplify branches and supply dominating checks.
+
+**691. [Source/API | Advanced] Trace BPF_PROG_LOAD from userspace to verifier. What metadata matters?**  
+Answer: Program type, expected attach type, instructions, license, BTF/func info, flags and verifier log settings; follow syscall dispatch into the pinned kernel's BPF load/verifier path.
+
+**692. [Source/API | Staff] When is a PERCPU map preferable to a shared HASH for packet counters?**  
+Answer: Per-CPU updates reduce cacheline contention; userspace must aggregate snapshots and account for memory proportional to CPUs and entries.
+
+**693. [Source/API | Staff] Why does pinning a map not solve schema migration?**  
+Answer: Pinning extends object reachability/lifetime, not semantic compatibility. Version key/value layouts and implement explicit migration or rollback.
+
+**694. [Debugging | Staff] A CO-RE object loads on one distribution but fails on another. How diagnose?**  
+Answer: Capture target BTF, relocation logs, libbpf version, object BTF and missing field/type semantics; distinguish absent BTF, relocation mismatch and unavailable helper/attach support.
+
+**695. [Debugging | Staff] A production XDP event stream loses records and raises packet latency. What investigate?**  
+Answer: Ring reservation failures, consumer lag, event size/rate, map contention, per-packet atomics, CPU placement and memory pressure. Sample/aggregate and expose loss counters.
+
+**696. [Architecture/design | Staff] Choose global counters, per-CPU maps or ring-buffer events for high-rate telemetry.**  
+Answer: Global counters are simple but contend; per-CPU maps scale but need aggregation; ring events preserve detail but can backpressure and perturb latency. Compare memory, fidelity, CPU cost, p99 and operational complexity.
+
+Cross-links: Lesson 57 (verifier/BTF/CO-RE/production XDP), Lessons 55–56 (netdevice/XDP/AF_XDP), BPF/security/tracing and driver lifecycle.
