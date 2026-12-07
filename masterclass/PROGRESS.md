@@ -833,3 +833,23 @@ Repository inspection before authoring:
 - No kernel build, BPF load/attach, BPF selftest, decoder fuzz, benchmark, KUnit, sanitizers or physical hardware test ran.
 
 **Next:** Lesson 60 — Production eBPF telemetry operations: privilege separation, bpffs ownership, map persistence/migration, service supervision, multi-kernel compatibility, quotas and fleet rollout.
+
+
+
+## Lesson 60 — Production eBPF telemetry operations and fleet deployment (2026-12-08 04:13 IST)
+
+- Inspected main before authoring: Lesson 59 exists; interview bank ends at Question 716; last upstream checkpoint is 2026-12-08 03:14 IST. Added Lesson 60 at `lessons/00-foundations/lesson-60-production-ebpf-telemetry-operations-fleet-deployment.md`.
+- Covers least-privilege loader/collector split, bpffs pins and object references, crash reconciliation, map schema migration, compatibility tuple, capability/LSM/lockdown, resource budgets, auditability, staged rollout, health gates and rollback.
+- Failure-first scenarios include daemon crash after pin, BTF/helper mismatch, stale map schema, rollout resource exhaustion and NIC/audio PM while telemetry detaches.
+- Added Interview Questions 717–726: 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/design; concise answer checkpoints and cross-links included.
+- Six learning paths retained; driver lifecycle/capstone extended for BPF service ownership, pin reconciliation, migration, rollout and device-quiescence boundaries.
+- Labs are documented only. No build, BPF load/attach, service deployment, fleet rollout, selftest, fuzz, benchmark or hardware validation ran.
+
+### Upstream checkpoint — 2026-12-08 04:13 IST
+- kernel.org front page: mainline v7.4-rc6; stable 7.3.8; LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194; linux-next next-20261207. CDN mirror still lists next-20261204; retain this index discrepancy. https://www.kernel.org/ and https://cdn.kernel.org/
+- Linus HEAD remains v7.4-rc6, commit 292ac9b693fa0ccb541abb54c60a8507507ce364. No material new mainline merge delta independently confirmed since 03:14.
+- Relevant merged mainline context (not new in this checkpoint): trace merge 530b129 and BPF skb metadata fixes b940234/90224f1. These remain relevant to tracing correctness but are not presented as new changes.
+- No new BPF subsystem PR/review status transition could be independently verified in this pass. Previous review leads remain proposed/review until their status is checked against an authoritative thread/merge.
+- Trend observations: persistent object lifetime differs from daemon lifetime; map schema is an operational ABI; privilege separation and reconciliation are core production concerns; rollout must budget CPU-scaled map memory and downstream event/export queues.
+- No evidence-backed AI-assisted kernel engineering trend was verified; no claim made.
+
