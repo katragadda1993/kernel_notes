@@ -733,3 +733,19 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed:** [Lesson 54 — Linux qdisc, Traffic Control, AQM, ECN, BQL and Backpressure](lessons/00-foundations/lesson-54-linux-qdisc-traffic-control-aqm-ecn-bql-backpressure.md). Source baseline v7.4-rc6. Labs documented only; no benchmark, kernel build, KUnit, kselftest, NIC reset or physical hardware test claimed. Interview bank questions 657–666 added.
 
 **Next:** Lesson 55 — network device TX/RX driver lifecycle and queue correctness: skb ownership, ndo_start_xmit, DMA descriptor rings, BQL, NAPI, XDP, reset and generation-safe teardown.
+
+
+## Stage 19 — Network device driver TX/RX lifecycle and queue correctness (Lesson 55)
+
+1. Trace qdisc/net core dispatch into `ndo_start_xmit()`; define skb ownership for NETDEV_TX_OK versus NETDEV_TX_BUSY.
+2. Map linear and fragmented skb data for DMA, record exact mapping metadata, check failures and publish descriptors with device-specific ordering.
+3. Reclaim TX descriptors exactly once; integrate BQL sent/completed bytes and understand GSO accounting.
+4. Prove queue stop/recheck/wake synchronization and distinguish ring-full backpressure from device failure.
+5. Trace RX buffer/page-pool lifecycle, DMA sync, NAPI poll budgets, GRO and XDP references.
+6. Design reset/remove/runtime-PM ordering that blocks submissions, stops bus mastering, synchronizes IRQ/NAPI/work, retires descriptors, unmaps DMA and only then releases memory.
+7. Diagnose stale completions, partial SG mapping unwind, queue wake races, RX refill starvation and page lifetime under XDP/GRO.
+8. Validate with KUnit state models, kselftest, KASAN/KCSAN/lockdep, DMA API debugging, tracepoints and controlled test hardware; userspace models do not prove bus-master quiescence.
+
+**Completed:** [Lesson 55 — Linux Network Device TX/RX Driver Lifecycle and Queue Correctness](lessons/00-foundations/lesson-55-linux-network-device-tx-rx-driver-lifecycle-queue-correctness.md). Source baseline v7.4-rc6. Labs documented only; no build, NIC traffic test, DMA, reset, KUnit, kselftest or physical hardware test claimed. Interview questions 667–676 added.
+
+**Next:** Lesson 56 — XDP, AF_XDP, page_pool and zero-copy packet processing.
