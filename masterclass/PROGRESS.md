@@ -697,3 +697,23 @@ Repository inspection before this run:
 - Includes read-only NIC/queue/softirq/TCP inventory labs, optional disposable performance experiment, five failure-first scenarios, five non-obvious engineering challenges and beginner/intermediate/advanced/staff exercises.
 - Validation limitation: lesson content and commands were published; no kernel build, traffic benchmark, trace capture, KUnit, kselftest, NIC reset, DMA teardown or physical NIC/audio/DSP test was executed.
 - Lesson commit: 4497077e989775a430cb899719b8f3f3bcf74bbd. Next: Lesson 53 — Linux TCP internals and congestion control for NVMe-oF: socket lifecycle, ACK/retransmit, RTO, pacing, qdisc, BBR/CUBIC and end-to-end latency budgets.
+
+
+
+## Authoritative continuation checkpoint — 2026-12-07 21:10 IST
+
+Repository inspection:
+- Branch: `main`; Lesson 52 was the latest sequential lesson before this run.
+- Interview bank ended at Question 646; added Questions 647–656 (10 new, topic-specific questions).
+- Previous upstream checkpoint: 20:15 IST, 2026-12-07.
+- Six learning paths and driver lifecycle/capstone remain present.
+
+### Lesson 53 — Linux TCP internals and congestion control
+- Added [Lesson 53](lessons/00-foundations/lesson-53-linux-tcp-internals-congestion-control-pacing-nvmeof.md), source baseline Linux v7.4-rc6.
+- Covers TCP send/ACK/timer paths, rwnd/cwnd/pacing/qdisc, CUBIC versus BBR, RTO/recovery, NVMe/TCP command deadline boundaries, socket/transport lifetime, observability and mixed audio/DSP/storage workload diagnosis.
+- Includes read-only labs and a disposable veth/netns/iperf3 experiment plan; no results are fabricated.
+- No kernel build, iperf3/netem run, NVMe-oF test, KUnit, kselftest or hardware test was executed.
+- Lesson commit is recorded in GitHub history.
+
+### Next
+Lesson 54 — qdisc, traffic control, AQM, ECN, BQL and network backpressure for NVMe-oF/audio latency.
