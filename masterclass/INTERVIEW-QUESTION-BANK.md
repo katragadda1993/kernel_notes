@@ -1526,3 +1526,38 @@ Answer: Treat this as observer perturbation. Repeat with no tracing, narrow trac
 Answer: Use bounded tracepoints and sampled detailed events, per-queue counters, request sequence/generation IDs, reset epochs and lost-event accounting. Synchronization and DMA quiescence remain driver/device responsibilities; trace records cannot prove ownership safety.
 
 Cross-links: [Lesson 39 — tracing and performance](lessons/00-foundations/lesson-39-linux-tracing-performance-ftrace-perf-tracepoints.md); Lessons 08, 17, 19, 20, 28, 33, 36–38; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
+
+
+## Lesson 40 — Kernel testing and reliability (Questions 517–526)
+
+**517. [Beginner | Fundamentals] What is the key distinction between KUnit and kselftest?**  
+Answer: KUnit exercises internal kernel code and invariants in-kernel; kselftest validates userspace-visible behavior and interfaces.
+
+**518. [Beginner | Fundamentals] Why must a test distinguish PASS, FAIL and SKIP?**  
+Answer: SKIP means prerequisites or target conditions were unavailable; it is not evidence the behavior passed.
+
+**519. [Intermediate | Fundamentals] What does KASAN detect, and what is a critical blind spot for drivers?**  
+Answer: It detects many CPU-side invalid memory accesses, but does not prove a device DMA engine stayed within bounds or obeyed ownership.
+
+**520. [Intermediate | Fundamentals] What does coverage-guided fuzzing contribute?**  
+Answer: It explores input sequences and state combinations that reach new code; coverage is a search signal, not a correctness proof.
+
+**521. [Advanced | Source/API] Why should a KUnit test call the production helper rather than duplicate its logic?**  
+Answer: Duplicated test logic can pass while the shipped implementation is wrong; test the actual code under test.
+
+**522. [Advanced | Source/API] How should fault injection be used to validate probe unwind?**  
+Answer: Force failure after each acquisition step, then verify reverse cleanup, IRQ synchronization, DMA quiescence, PM balance and absence of registered interfaces.
+
+**523. [Advanced | Source/API] What evidence is needed before adding a Fixes tag?**  
+Answer: Identify the actual introducing commit and show the regression/failure mechanism; do not guess based on nearby code history.
+
+**524. [Staff | Debugging] KASAN and KCSAN are clean, but a PCIe device corrupts memory under load. What do you investigate?**  
+Answer: DMA mapping direction/size, descriptor bounds, cache synchronization, IOMMU faults, bus mastering, reset/FLR ordering and device-side completion; CPU sanitizers do not validate DMA transactions.
+
+**525. [Staff | Debugging] A driver passes normal probe/remove tests but leaks resources when allocation 4 fails after IRQ registration. How reproduce and prove cleanup?**  
+Answer: Inject failures at each acquisition boundary in an isolated environment; inspect IRQ state, device masking, DMA idle, work cancellation, PM usage, interface registration and memory/resource accounting after every unwind path.
+
+**526. [Staff | Architecture/design] Design a layered reliability strategy for an audio DMA driver with firmware IPC and PCIe transport.**  
+Answer: KUnit for ring/state helpers, kselftest for ABI/stream behavior, fault injection for probe/PM/timeout paths, KASAN/KCSAN/lockdep for CPU memory/races/locking, fuzzing for ioctl/state exploration, and hardware tests for DMA, reset, clocks, firmware and real-time deadlines. Define explicit invariants and evidence limits per layer.
+
+Cross-links: [Lesson 40 — Kernel testing and reliability](lessons/00-foundations/lesson-40-kernel-testing-reliability-kunit-kselftest-fault-injection-sanitizers-syzkaller.md); Lessons 08, 17, 19, 20, 28, 33, 36–39; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
