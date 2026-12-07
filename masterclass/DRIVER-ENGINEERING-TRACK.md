@@ -903,3 +903,15 @@ Design rules:
 5. Record trace clock, CPU migration, per-CPU buffer loss, filters, event rate and consumer lag. Missing trace event is not proof of missing hardware completion.
 6. Report p50/p90/p99/p99.9/max with sample count and workload duration; avoid treating a short-run maximum as a worst-case bound.
 7. Tracepoints and counters improve diagnosis but do not establish DMA quiescence or replace reset/teardown synchronization.
+
+
+## Lesson 40 integration — testing and reliability evidence
+
+1. KUnit tests production helpers and internal state invariants; do not duplicate algorithms in tests.
+2. kselftest validates userspace ABI, ioctl, permissions, compat and lifecycle behavior; record SKIP separately from PASS.
+3. Inject failure after every probe acquisition and prove reverse unwind, IRQ synchronization, work cancellation, PM balance and device quiescence.
+4. Use KASAN/KCSAN/UBSAN/KFENCE/lockdep for their distinct CPU-side bug classes; none proves DMA engine bounds or device stop semantics.
+5. Use syzkaller in disposable VMs for malformed ioctl and syscall state-space exploration; minimize and retain reproducible programs.
+6. For PCIe/audio DMA, test reset generations, late completions, IOMMU faults, FLR/AER, runtime PM and hot-unplug; software models cannot prove endpoint behavior.
+7. Combine mocked tests (fast and deterministic) with real hardware tests (integration evidence); explicitly state each layer's blind spots.
+8. Every upstream fix should include a minimal reproducer, exact config/commit, root cause, regression test, honest test evidence and justified Fixes/stable tags.
