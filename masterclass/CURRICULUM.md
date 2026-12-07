@@ -678,3 +678,10 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed:** [Lesson 50](lessons/00-foundations/lesson-50-nvme-of-security-authentication-tls-isolation-multitenancy.md). Source baseline v7.4-rc6. Labs documented only; no target/auth/TLS, build, KUnit, blktests, RDMA/FC or hardware validation. Interview bank: Questions 1–626.
 
 **Next:** Lesson 51 — NVMe-oF operational resilience and performance: discovery, reconnect/backoff, queue topology, multipath, observability and SLOs.
+
+ 
+## Stage 14 — NVMe-oF operations and networked storage reliability
+
+**Completed:** [Lesson 51 — NVMe-oF Operational Resilience, Recovery and Performance Engineering](lessons/00-foundations/lesson-51-nvme-of-operational-resilience-performance-observability.md). Covers discovery/controller/queue/namespace lifecycle, bounded retry and backoff, timeout budgets, ANA/multipath, queue/NUMA locality, tail-latency methodology, observability and failure recovery.
+
+**Next:** Lesson 52 — Linux Networking Data Path for NVMe-oF: NAPI, GRO/GSO, RSS/RPS/XPS, qdisc, TCP congestion, socket memory and zero-copy trade-offs.
