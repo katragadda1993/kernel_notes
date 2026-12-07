@@ -505,3 +505,15 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 - **Merged mainline:** [sched_ext fixes merge 1f9c740f15dae336d5dea23faf51e451e7e9f55b](https://github.com/torvalds/linux/commit/1f9c740f15dae336d5dea23faf51e451e7e9f55b), v7.4-rc5 fixes: scheduler logging kfunc format-string length/TOCTOU issue and exiting-task reference to a scheduler that could be freed. This reinforces bounded kernel logging and scheduler/task lifetime requirements.
 - Trend interpretation: recent sched_ext hardening focuses not only on BPF verifier properties but also on kernel object lifetime and safe diagnostics. One merge is evidence of concrete fixes, not proof of a broad trend. No newer linux-next tag was visible. No local git checkout/blame was available; no git log/blame is claimed.
 - Next: Lesson 39 — Linux tracing and performance engineering.
+
+
+## Checkpoint — 2026-12-07 07:12 IST — Lesson 39 tracing and performance
+
+- Reconciled main branch before writing: progress/curriculum identified Lesson 39 as next; interview bank ended at 506; last upstream checkpoint was 2026-12-07 06:11 IST. Existing lessons 36–38 and the six learning paths were preserved.
+- Added [Lesson 39 — Linux Tracing and Performance Engineering](lessons/00-foundations/lesson-39-linux-tracing-performance-ftrace-perf-tracepoints.md). Covers tracepoints, ftrace/function_graph, perf sampling/counters/perf sched, wakeup-to-run latency, trace clocks, per-CPU buffers, event loss, observer effect, driver/firmware correlation and experiment design.
+- Interview questions 507–516 added with answer checkpoints, difficulty and cross-links. Bank numbering now 1–516; target 500+ is exceeded by actual numbered entries.
+- Lab is command-driven and environment-dependent. No tracefs/perf experiment, kernel build, perf profile, eBPF attachment, KUnit/kselftest, hardware or benchmark run is claimed in this run.
+- Upstream checkpoint 2026-12-07 07:12 IST: kernel.org lists mainline 7.4-rc5 (2026-11-29), stable 7.3.8 (2026-12-06), LTS 6.18.67/6.12.121/6.6.164/6.1.194 (2026-12-06), linux-next next-20261204 (2026-12-04). No newer linux-next snapshot visible. Source: https://www.kernel.org/ and https://cdn.kernel.org/.
+- No later trace/perf-specific merge was confidently verified since the prior checkpoint. Existing sched_ext, BPF, scheduler and storage fixes remain context only; no unrelated change was relabelled as a tracing merge. This is a no-material-new-tracing-delta checkpoint, not a claim of no kernel activity.
+- Source archaeology uses pinned v7.4-rc5 documentation/source links. Connector did not provide a local checkout for git log/blame; no local git log/blame is claimed.
+- Next: Lesson 40 — Kernel testing and reliability engineering: KUnit, kselftest, fault injection, sanitizers, syzkaller, regression bisect and reproducible test design.
