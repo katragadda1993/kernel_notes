@@ -605,3 +605,18 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed:** [Lesson 44 — Memory Cgroups, Container Isolation, OOM and Memory Accounting](lessons/00-foundations/lesson-44-memory-cgroups-container-isolation-oom-accounting.md). Labs are documented; no cgroup limits or OOM experiments were run. Interview bank: Questions 1–566.
 
 **Next:** Lesson 45 — Kernel memory accounting, slab/page-cache ownership and cgroup lifecycle edge cases.
+
+
+## Stage 30 — Kernel memory accounting, SLUB, page cache and cgroup lifecycle (Lesson 45)
+
+1. Task membership versus memcg charge ownership, allocator ownership, references and device transaction ownership.
+2. Page-cache folio lifecycle across lookup/insertion, shared mappings, dirty/writeback, reclaim and final release.
+3. SLUB per-CPU/partial slab state, live objects versus slab pages, memcg accounting and RCU-delayed free.
+4. Socket/kernel allocations and accounting boundaries; why counters overlap and are not a PID ownership ledger.
+5. Driver/firmware resource graph: context, request, page pin, DMA/IOMMU mapping, descriptor, firmware handle and charge lifetime.
+6. Shared bounded pool versus per-context pool trade-offs; reset, close, hot-unplug and OOM races.
+7. Read-only page-cache/slab/cgroup observation labs and KUnit/kselftest/fault-injection/hardware validation design.
+
+**Completed:** [Lesson 45 — Kernel Memory Accounting, SLUB, Page Cache and Cgroup Lifecycle](lessons/00-foundations/lesson-45-kernel-memory-accounting-slab-page-cache-and-cgroup-lifecycle.md). Labs are documented but were not executed. No kernel build, cgroup stress, KUnit/kselftest, DMA or hardware validation is claimed. Interview bank: Questions 1–576.
+
+**Next:** Lesson 46 — Page cache, writeback, direct I/O, folio lifecycle and filesystem memory interactions.
