@@ -2567,3 +2567,57 @@ Lesson 59 — BPF CO-RE production tooling and kernel telemetry pipeline: libbpf
 
 ### Next lesson
 Lesson 60 — Production eBPF telemetry operations: privilege separation, bpffs ownership, map persistence/migration, service supervision, multi-kernel compatibility matrix, resource quotas, auditability and fleet rollout.
+
+
+
+## Upstream checkpoint — 2026-12-08 04:13 IST (Lesson 60)
+
+### Repository comparison
+- Inspected `main` before authoring: Lesson 59 present; interview bank ends at Question 716; previous checkpoint 03:14 IST. Added Lesson 60 on production eBPF operations/fleet deployment.
+- Pinned curriculum source baseline remains Linus v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+
+### Release and integration status
+- kernel.org front page: mainline v7.4-rc6 (2026-12-06), stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; linux-next next-20261207.
+- CDN archive index continues to show next-20261204 while front page shows next-20261207. Treat as index/mirror discrepancy; do not claim both are the same snapshot.
+- Linus mainline HEAD remains 292ac9b693fa0ccb541abb54c60a8507507ce364. No material new mainline merge delta verified since 03:14 IST.
+- The prior merged trace/BPF changes remain context only: [trace fixes merge 530b129](https://github.com/torvalds/linux/commit/530b129), [ESP-offload skb metadata b940234](https://github.com/torvalds/linux/commit/b940234), [inner-header metadata 90224f1](https://github.com/torvalds/linux/commit/90224f1).
+
+### Briefing
+1. **Mainline: no material new delta verified.** v7.4-rc6 remains Linus HEAD; no new merge is invented for this checkpoint.
+2. **Released/stable:** kernel.org lists 7.3.8 and LTS 6.18.67/6.12.121/6.6.164/6.1.194, dated 2026-12-06.
+3. **linux-next:** front page lists next-20261207; CDN mirror index still lists next-20261204. Snapshot-specific patch status was not independently revalidated here.
+4. **Merged mainline context:** trace/BPF fixes 530b129, b940234 and 90224f1 are previously reported; no status upgrade or new date claimed.
+5. **Proposed/review:** earlier tracefs/kprobe-multi/weak-ksym/arm64 leads remain unconfirmed for status transition; no new BPF operations proposal promoted to mainline.
+6. **Operations source focus:** pinned v7.4-rc6 `kernel/bpf/syscall.c` and `fs/bpf/inode.c` show object syscall and bpffs implementation surfaces; map pins/FDs/links have distinct references. No local kernel git clone or blame was available.
+
+### Evidence-backed trend observations (facts vs interpretation)
+- **Object lifetime vs process lifetime:** BPF FDs and bpffs pins are independent references; daemon crash alone does not imply object destruction. Production reconciliation is an engineering requirement.
+- **Map schema as operational ABI:** type/size/flags/BTF/semantics must be validated across independent producer/consumer upgrades; pinning is not migration.
+- **Least privilege and policy are deployment-specific:** capabilities, LSM, lockdown, namespace and attach type affect authorization; do not prescribe a universal capability set.
+- **Resource budgets must include topology:** per-CPU map memory scales with possible CPUs; event transport and userspace queue/spool can become a system-wide denial-of-service path.
+
+### Compatibility, risks and validation
+- CO-RE does not guarantee helper/kfunc/attach or semantic compatibility. Capture BTF identity, kernel config, architecture, verifier log, policy/audit and toolchain tuple.
+- Never delete pins by PID/name alone. Validate owner/generation and actual object references; avoid cross-tenant writable bpffs directories.
+- Use dual-map migration for incompatible state where rollback is required; reset only reconstructible ephemeral data.
+- Health gates include attach/hook counters, ring reservation failures, collector queue drops, CPU/memory/spool, workload p99 and audio XRUN indicators.
+- Validate partial failure at each load/attach/pin/commit boundary, crash/restart, kernel upgrade, schema mismatch, decoder fuzz, BPF selftests, KASAN/KCSAN/lockdep where applicable and no-agent/aggregate/sample/full-stream A/B.
+- No kernel build, BPF load/attach, service rollout, fault injection, selftest, fuzz, benchmark, KUnit or physical hardware test ran for Lesson 60.
+
+### Pinned sources and release evidence
+- Kernel release/index: https://www.kernel.org/ ; CDN: https://cdn.kernel.org/
+- Release lifecycle: https://www.kernel.org/releases.html
+- Linus v7.4-rc6: https://github.com/torvalds/linux/commit/292ac9b693fa0ccb541abb54c60a8507507ce364
+- BPF syscall/object operations: https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/kernel/bpf/syscall.c
+- bpffs implementation: https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/fs/bpf/inode.c
+- BPF ringbuf docs: https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/Documentation/bpf/ringbuf.rst
+- BPF selftests: https://github.com/torvalds/linux/tree/292ac9b693fa0ccb541abb54c60a8507507ce364/tools/testing/selftests/bpf
+
+### Source archaeology and limits
+- Documented facts: BPF objects are referenced through FDs and pins; kernel BPF syscall and bpffs source files are pinned above.
+- Observed behavior to inspect: object get/pin/unpin and inode reference handling in the pinned source; no local git blame/history execution was available.
+- Engineering proposals: generation manifests, state machine, health gates and dual-map rollout are educational deployment patterns, not upstream kernel APIs.
+- Current linux-next listing and stable release status are from kernel.org. No new subsystem PR/review transition independently verified in this pass. AI-assisted kernel engineering trend not evidenced; no claim made.
+
+### Next lesson
+Lesson 61 — BPF security, LSM interaction, capabilities, lockdown, delegation and multi-tenant isolation.
