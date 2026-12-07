@@ -344,3 +344,8 @@ Lesson 56 — XDP, AF_XDP, page_pool and zero-copy packet processing is the late
 ## Latest verified continuation — 2026-12-08 01:12 IST
 
 [Lesson 57 — BPF Verifier, Maps, BTF, CO-RE and Production XDP](lessons/00-foundations/lesson-57-bpf-verifier-maps-core-btf-production-xdp.md) is the latest sequential lesson on main. Interview additions: Questions 687–696. Source baseline Linux v7.4-rc6. Kernel.org: mainline v7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, latest listed linux-next next-20261204. BPF-next verifier-pass, cancellation and many-main-program work remains development-tree work, not v7.4-rc6 functionality. Labs documented only; no build, verifier load, BPF selftest, XDP attach, benchmark or hardware validation claimed. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+
+## Current verified checkpoint — 2026-12-08 02:12 IST
+
+[Lesson 58 — BPF Tracing and Production Kernel Observability](lessons/00-foundations/lesson-58-bpf-tracing-production-kernel-observability.md) is the latest sequential lesson on main. Interview Questions 697–706 were added; older mixed-format entries remain preserved. Six learning paths and the dedicated driver lifecycle/capstone track remain active. Labs are documented only; no trace capture, BPF load/attach, selftests, benchmark or hardware validation is claimed. See [PROGRESS.md](PROGRESS.md), [CURRICULUM.md](CURRICULUM.md), [UPSTREAM-TREND-WATCH.md](UPSTREAM-TREND-WATCH.md) and [DRIVER-ENGINEERING-TRACK.md](DRIVER-ENGINEERING-TRACK.md).
