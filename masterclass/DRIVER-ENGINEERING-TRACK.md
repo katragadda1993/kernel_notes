@@ -1032,3 +1032,10 @@ Use [Lesson 48 — NVMe Multipath and ANA](lessons/00-foundations/lesson-48-nvme
 6. Separately test reservation conflicts and ambiguous write completion; do not assume multipath provides exactly-once application semantics.
 
 Reference: [Lesson 48 — NVMe multipath](lessons/00-foundations/lesson-48-nvme-multipath-namespaces-ana-failover.md).
+
+
+## Capstone 11 — NVMe-oF host/target and transport lifecycle
+
+Use [Lesson 49 — NVMe-oF transports and target architecture](lessons/00-foundations/lesson-49-nvme-of-transports-target-architecture-security.md) as the source map. In a disposable VM, configure an nvmet loopback namespace, then (where networking is available) a two-VM TCP target/host. Record host NQN, subsystem NQN, target port, host ACL, namespace backend and all queue/transport resources. Compare TCP with RDMA/FC conceptually or on supported lab hardware; never infer RDMA/FC correctness from a TCP loopback run.
+
+Required ownership ledger: block request/bio, transport request, socket or RDMA work request/registered pages or FC exchange, controller/queue, target request, backend bio and namespace/configfs references. Exercise timeout during CONNECTING, target restart, auth renegotiation across admin/I/O queues, host disconnect and backend failure. Prove command-ID retirement, exactly-once request completion, parser/socket/CQ quiescence, lock order, key lifetime, DMA unmap/unpin and backend release ordering. Validate with KASAN/KCSAN/lockdep, protocol fuzzing, blktests and checksums in disposable storage. Hardware-dependent RDMA/FC, real fabric and firmware-backed backend tests must be separately recorded; do not claim them from a VM/TCP exercise.
