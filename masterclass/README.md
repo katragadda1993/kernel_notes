@@ -324,3 +324,8 @@ Lesson 51 is content-complete; its NVMe-oF discovery/transport/fio/fault-injecti
 ## Current verified checkpoint — 2026-12-07 21:10 IST
 
 [Lesson 53 — Linux TCP Internals and Congestion Control for NVMe-oF](lessons/00-foundations/lesson-53-linux-tcp-internals-congestion-control-pacing-nvmeof.md) is the latest sequential lesson on main. Interview bank extends through Question 656. Source baseline Linux v7.4-rc6; kernel.org status mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; latest listed linux-next next-20261204. Labs are documented only; no build, iperf3/netem, NVMe-oF, KUnit, kselftest or hardware validation is claimed. See PROGRESS.md and UPSTREAM-TREND-WATCH.md.
+
+
+## Current verified checkpoint — 2026-12-07 22:14 IST
+
+[Lesson 54 — Linux qdisc, Traffic Control, AQM, ECN, BQL and Backpressure](lessons/00-foundations/lesson-54-linux-qdisc-traffic-control-aqm-ecn-bql-backpressure.md) is the latest sequential lesson on main. Questions 657–666 were added to the interview bank. Source baseline Linux v7.4-rc6; current kernel.org status mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; latest listed linux-next next-20261204. Labs documented only; no qdisc benchmark, kernel build, KUnit, kselftest, NIC reset or hardware validation is claimed. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
