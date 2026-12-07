@@ -290,3 +290,7 @@ Latest lesson: [Lesson 43 — Linux Memory Reclaim, Compaction and MGLRU](lesson
 [Lesson 47 — Linux Block Layer and NVMe: blk-mq, DMA, Completion and Recovery](lessons/00-foundations/lesson-47-linux-block-layer-nvme-blk-mq-hardware-recovery.md) covers bio/request boundaries, blk-mq queue contexts/tags, NVMe SQ/CQ, DMA address domains, MSI-X/polling, timeout/abort/reset, stale completion protection, PCIe removal and power/backpressure. Labs are documented; no kernel build, fio, trace-cmd, KUnit, blktests, kselftest, NVMe reset or physical-device test is claimed. Interview bank: Questions 1–596.
 
 **Next:** Lesson 48 — NVMe multipath, namespaces, reservations, ANA and fault-tolerant storage.
+
+## Latest checkpoint — 2026-12-07 16:12 IST
+
+[Lesson 48 — NVMe Multipath, Namespaces, ANA and Fault-Tolerant Storage](lessons/00-foundations/lesson-48-nvme-multipath-namespaces-ana-failover.md) is the latest lesson. It covers namespace/path identity, ANA, SRCU/requeue ordering, reservations and failover lifetime. Interview bank: Questions 1–606. Six learning paths and driver lifecycle/capstone remain active. No NVMe failover hardware test or kernel build is claimed; see [PROGRESS.md](PROGRESS.md).
