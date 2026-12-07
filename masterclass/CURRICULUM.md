@@ -642,3 +642,9 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 [Lesson 47](lessons/00-foundations/lesson-47-linux-block-layer-nvme-blk-mq-hardware-recovery.md) covers bio/request boundaries, blk-mq contexts/tags, NVMe SQ/CQ, DMA address domains, MSI-X/polling, timeout/abort/reset, stale completions, PCIe surprise removal and power/interconnect backpressure. Includes safe observational labs and disposable-file fio instructions. No kernel build, fio, trace-cmd, KUnit, blktests, kselftest, NVMe reset or hardware test is claimed. Interview bank: Questions 1–596.
 
 **Next:** Lesson 48 — NVMe multipath, namespaces, reservations, ANA and fault-tolerant storage.
+
+## Stage 13 — NVMe multipath and fault-tolerant storage
+
+**Completed lesson:** [Lesson 48 — NVMe Multipath, Namespaces, ANA, Reservations and Fault-Tolerant Storage](lessons/00-foundations/lesson-48-nvme-multipath-namespaces-ana-failover.md) covers subsystem/controller/namespace/path identity, namespace heads, ANA states, path selection/requeue, SRCU and timer/work lifetime, persistent reservations, ambiguous write completion and failover. Labs are read-only or require a disposable dual-path target; no hardware failover test is claimed. Interview bank: Questions 1–606.
+
+**Next:** Lesson 49 — NVMe-oF transports and target architecture (TCP/RDMA/FC, connect/queue lifecycle, authentication, target namespaces, configfs and security).
