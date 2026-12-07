@@ -1163,3 +1163,17 @@ Use [Lesson 59 — BPF CO-RE production tooling and kernel telemetry pipeline](l
 6. Implement canary activation, health gate, rollback and pinned-map schema migration; reconcile actual kernel objects after daemon crash/restart rather than trusting PID files.
 7. Under NIC reset and audio/DSP load, verify telemetry detach does not substitute for IRQ/NAPI/DMA/page_pool quiescence; correlate timestamps only with stable IDs and documented clock domains.
 8. Validate ring exhaustion, stalled consumers, partial attach, duplicate links, old/new schema matrix, decoder fuzzing, BPF selftests and observer-effect A/B. Lesson labs are instructions only; no execution claimed.
+
+
+
+## Driver lifecycle/capstone extension — production eBPF operations (Lesson 60)
+
+Use [Lesson 60 — Production eBPF Telemetry Operations and Fleet Deployment](lessons/00-foundations/lesson-60-production-ebpf-telemetry-operations-fleet-deployment.md).
+1. Keep loader and collector privileges separate; derive required authority from target kernel, program/attach type, capabilities, LSM and lockdown.
+2. Inventory actual FDs, links, maps and agent-owned bpffs pins; reconcile after crash without PID/name-based deletion.
+3. Define map manifest with type, key/value sizes, flags, BTF identity and semantic schema version; plan dual-map migration and rollback.
+4. Test BTF/helper/attach compatibility on vendor LTS and mainline configurations; capture verifier and policy/audit evidence.
+5. Budget per-CPU map memory for possible CPUs, ring buffers, event rate, collector queues and spool; enforce per-tenant admission limits.
+6. Stage canary, health gate, generation handover and rollback; preserve prior known-good generation until verified.
+7. Inject failures after preflight/load/attach/pin/commit; test daemon crash/restart, concurrent cleanup and orphan reconciliation.
+8. During NIC reset, PCIe recovery or audio runtime PM, ensure telemetry detach is not confused with hardware DMA/IRQ/NAPI/firmware quiescence. Labs documented only; no execution claimed.
