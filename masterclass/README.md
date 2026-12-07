@@ -233,3 +233,10 @@ Covers immutable credentials, capability sets and user-namespace scope, namespac
 [Lesson 37 — eBPF Networking and XDP](lessons/00-foundations/lesson-37-ebpf-networking-xdp-af-xdp-redirect-offload.md) covers generic/native/hardware XDP, packet path, action ownership, redirect maps, AF_XDP UMEM/SPSC rings, copy/zero-copy, metadata, multi-buffer, queue steering, reset and teardown. Its C11 model passed seven strict-warning assertions normally and under ASan/UBSan; it is not kernel/XDP/DMA/NIC validation.
 
 **Next:** Lesson 38 — sched_ext and programmable scheduling.
+
+
+## Latest lesson — Lesson 38
+
+[Lesson 38 — sched_ext and Programmable Linux Scheduling](lessons/00-foundations/lesson-38-sched-ext-programmable-linux-scheduling.md) covers BPF struct_ops, scheduler callbacks, dispatch queues, cgroup semantics, topology, CPU hotplug, task lifetime, abort/fallback and production observability. The hands-on lab uses the upstream v7.4-rc5 scx_simple example; this run did not build or load a BPF scheduler. Interview bank now targets Questions 1–506; verify exact contents in the bank.
+
+**Next:** Lesson 39 — Linux tracing and performance engineering.
