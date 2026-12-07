@@ -2055,3 +2055,32 @@ Source archaeology: inspected the existing repository checkpoint, kernel.org rel
 - **Proposed/review:** previously recorded linux-mm discussions remain proposed/review unless a specific merge is confirmed. **linux-next** next-20261204 is not released functionality. **Released/stable** version labels above do not imply every rc6 fix is backported.
 - Source archaeology: read the previous checkpoint and pinned v7.4-rc6 source/documentation entry points. No local kernel clone, git log/blame or new lore review thread was available/claimed. No kernel build, slab/page-cache lab, cgroup stress, KUnit/kselftest, fault injection or hardware test was run.
 undefined
+
+## Checkpoint — 2026-12-07 14:12 IST — Lesson 46 page cache, writeback and direct I/O
+
+### Release and integration status
+- **Mainline:** v7.4-rc6 (2026-12-06).
+- **Stable:** 7.3.8 (2026-12-06).
+- **LTS:** 6.18.67, 6.12.121, 6.6.164 and 6.1.194 (2026-12-06).
+- **linux-next:** next-20261204 (2026-12-04); no newer snapshot found.
+- Sources: [kernel.org current archive](https://www.kernel.org/) and [release lifecycle](https://www.kernel.org/releases.html).
+
+### Upstream briefing and delta
+- Re-read the 13:15 checkpoint and compared the current Linus repository commit listing. The visible v7.4-rc6 head remains [292ac9b6](https://github.com/torvalds/linux/commit/292ac9b693fa0ccb541abb54c60a8507507ce364).
+- Relevant merged-mainline context already captured in the prior checkpoint: [VFS fixes 96a5c140](https://github.com/torvalds/linux/commit/96a5c140c94b2ffddc7396ad04190161c6caa87a), [block/io_uring fixes 29217cb](https://github.com/torvalds/linux/commit/29217cb), [scheduler hotplug fixes bb8d40b8](https://github.com/torvalds/linux/commit/bb8d40b86d3f662f4ada53fcc36853d0f879821a), [BPF fixes f675d60](https://github.com/torvalds/linux/commit/f675d60c148fd68d967d27270c79c75ad665d9c1) and [locking fixes 0086c6d8](https://github.com/torvalds/linux/commit/0086c6d89f196036895781359a9e067f37fcb9c7). These are merged mainline context, not fresh filesystem feature changes in this checkpoint.
+- **Since 13:15 IST:** no newer linux-next snapshot or additional relevant VFS/block/NVMe merge independently confirmed. **No material new storage-specific delta** is asserted. The above commits are retained context, not presented as newly discovered.
+- **Proposed/review:** no new storage proposal was independently verified in this run. **linux-next** remains an integration snapshot, not released functionality. **Released/stable:** version labels above do not imply every v7.4-rc6 change is backported to all stable/LTS branches.
+
+### Bounded trend observations
+1. Folio page-cache lifecycle must coordinate buffered I/O, mmap, truncate and writeback.
+2. Durability is an end-to-end contract spanning filesystem ordering, block flush/FUA and device cache semantics.
+3. Direct I/O trades some page-cache overhead for stricter alignment, pinning and coherency obligations.
+These are architectural interpretations, not claims of a newly established subsystem trend.
+
+### Source archaeology and evidence limits
+Inspected the previous checkpoint, repository history, Linus commit listing, kernel.org release status and pinned v7.4-rc6 entry points in filemap, page-writeback, iomap and blk-mq. No local kernel clone, git blame or new lore maintainer rationale was available/claimed. Filesystem-specific call paths must be checked in the target filesystem implementation.
+
+### Validation
+Lesson 46 documents fio, VM counters and block tracepoint labs. No fio, trace-cmd, kernel build, filesystem fault injection, KUnit/kselftest, NVMe reset or physical storage/power-loss test ran.
+Lesson commit: `58201fae77f7c5cef17597412543efa05c589566`.
+Next: Lesson 47 — Block Layer and NVMe: blk-mq queues, tags, DMA, IRQs, timeout, reset and recovery.
