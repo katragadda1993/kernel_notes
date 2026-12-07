@@ -2363,3 +2363,35 @@ Pinned implementation links in the lesson:
 
 ### Next deep dive
 Lesson 55 — network device TX/RX driver lifecycle and queue correctness: skb ownership, ndo_start_xmit, DMA descriptors, BQL, NAPI, XDP, reset/remove and generation-safe teardown.
+
+
+## Checkpoint 2026-12-07 23:10 IST — Lesson 55 / NIC driver lifecycle
+
+### Release and integration status
+- kernel.org archive at this check: mainline **7.4-rc6** (2026-12-06), stable **7.3.8**, LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**. The archive marks 5.15.227 and 5.10.276 EOL. Latest listed linux-next is **next-20261204**. Source: https://cdn.kernel.org/ and https://www.kernel.org/releases.html.
+- Linus tag: [v7.4-rc6](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/+/refs/tags/v7.4-rc6), commit `292ac9b693fa0ccb541abb54c60a8507507ce364`. [Linus's rc6 announcement](https://lists.openwall.net/linux-kernel/2026/12/06/1496) asks for continued testing and early 7.5 pull-request preparation; it calls drivers, networking and selftests prominent in rc6.
+- No linux-next snapshot newer than next-20261204 was listed. Do not infer that no work exists; the indexed snapshot is the boundary of this check.
+
+### Selected upstream briefing
+1. **Merged mainline / v7.4-rc6 — TCP correctness:** rc6 includes fixes for CA module refcount underflow in `tcp_v4_syn_recv_sock()`, a spurious RST when a SYN_RECV race is lost, and zero `snd_cwnd_clamp` from a partially updated tcp_metrics entry. These affect connection creation/recovery and congestion state, not a new congestion-control feature. See [rc6 merge history](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux).
+2. **Merged mainline / v7.4-rc6 — packet metadata:** `bpf_redirect_neigh()` stale `skb->csum` fix is in rc6. Packet metadata correctness matters to redirect/offload observability; it does not change generic NIC DMA ownership.
+3. **Merged mainline / v7.4-rc6 — NIC driver fixes:** mlx5e ARFS NULL dereference, hinic probe behavior when firmware lacks optional RX VLAN filtering, stmmac uninitialized AXI burst-length array and r8169 RX-overflow interrupt ordering are listed in Linus's rc6 announcement. Compatibility implication: optional firmware capabilities should not make probe fail unless the feature is required; interrupt status must be handled before unmask/rearm according to device semantics.
+4. **Merged mainline / v7.4-rc6 — sched_ext:** rc6 contains dispatch locking/state-transition fixes and selftests around runqueue locking and capability checks. Driver NAPI/softirq placement analysis must not assume a BPF scheduler can ignore runqueue invariants.
+5. **Proposed/review — io_uring zcrx:** netdev list shows DMA-address alignment validation for large RX buffers. Treat as proposal until merged; alignment affects zero-copy receive registration and hardware DMA constraints.
+6. **Proposed/review — e100 lifetime:** a patch fixes use-after-free of a control-buffer list in `e100_clean_cbs()`. Review the lifetime/unwind argument; do not report it as fixed in released kernels absent merge evidence.
+7. **Proposed/review — netxen modernization series:** list includes proposed DMA barriers, cacheline-aligned stats, NAPI rearm, BQL, `napi_alloc_skb()`, rx_copybreak and doorbell batching. This is a review series, not a new driver behavior available to users.
+8. **Proposed/review — Rust net/PHY callbacks:** proposal to pass `&Device` to callbacks without exclusive access; API direction is under review and not a generally available stable driver API.
+
+### Trend observations (interpretation, not feature claims)
+- **DMA ordering, IRQ rearm and lifetime recur together:** the netxen series proposes barriers and NAPI rearm changes, while the merged stmmac/r8169 fixes address initialization and interrupt ordering. This supports a correctness focus, not a claim that all NICs share one fix.
+- **Firmware capability negotiation should distinguish optional from mandatory features:** hinic's merged probe fix is a concrete example; drivers should log/degrade for optional offloads while retaining hard failure for required datapath capabilities.
+- **Zero-copy makes lifetime and alignment more visible:** zcrx DMA alignment is proposed/review; page_pool/XDP/AF_XDP references can outlive descriptors. This is an engineering concern spanning multiple mechanisms, not proof that a single new zero-copy API has landed.
+- **Rust networking abstractions remain incremental:** the net/PHY callback proposal is review-stage. Assess merged abstraction coverage and C interop rather than forecasting wholesale driver conversion.
+
+### Source and lesson connection
+Lesson 55 pins generic contracts and implementation landmarks to v7.4-rc6: `include/linux/netdevice.h`, `net/core/dev.c`, DMA API, NAPI/page_pool documentation and ixgbe. The rc6 list is a release-candidate summary, while the netdev topic list is proposal evidence. For device-specific DMA barriers/interrupt ordering, consult the selected driver's own source and commit history.
+
+### Validation and gaps
+- Lesson 55 published with read-only NIC inventory, tracefs/source-inspection labs and a disposable VM traffic plan.
+- No kernel build, module load, traffic benchmark, trace capture, DMA mapping/reset test, KUnit, kselftest or physical NIC/audio/DSP test ran. No local kernel clone or independent hardware reproducer was available.
+- Next deep dive: **Lesson 56 — XDP, AF_XDP, page_pool and zero-copy packet processing**, including verifier/attach modes, redirect, UMEM rings, DMA/IOMMU and teardown.
