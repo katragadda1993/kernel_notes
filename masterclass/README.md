@@ -306,3 +306,10 @@ Latest lesson: [Lesson 43 — Linux Memory Reclaim, Compaction and MGLRU](lesson
 ## Current verified checkpoint — 2026-12-07 18:15 IST
 
 [Lesson 50 — NVMe-oF Security, Authentication, TLS and Multi-Tenant Isolation](lessons/00-foundations/lesson-50-nvme-of-security-authentication-tls-isolation-multitenancy.md) is the latest sequential lesson. Interview bank: Questions 1–626. Mainline v7.4-rc6; stable 7.3.8; LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194; latest linux-next listing next-20261204. Labs documented only. Six learning paths and driver lifecycle/capstone remain active. See [progress](PROGRESS.md), [curriculum](CURRICULUM.md) and [upstream trend watch](UPSTREAM-TREND-WATCH.md).
+
+ 
+## Authoritative continuation — 2026-12-07 19:19 IST
+
+**Latest lesson:** [Lesson 51 — NVMe-oF Operational Resilience, Recovery and Performance Engineering](lessons/00-foundations/lesson-51-nvme-of-operational-resilience-performance-observability.md). Interview bank now extends through Question 636. Current upstream checkpoint: mainline v7.4-rc6; stable 7.3.8; LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194; linux-next next-20261204. See [PROGRESS.md](PROGRESS.md) for the reconciliation note: older top-level status paragraphs in this README and the progress ledger contained stale lesson pointers. The six learning paths and driver lifecycle/capstone track are retained.
+
+Lesson 51 is content-complete; its NVMe-oF discovery/transport/fio/fault-injection labs are documented but were not executed. No kernel build, KUnit, kselftest or physical NVMe-oF validation is claimed.
