@@ -283,3 +283,10 @@ Latest lesson: [Lesson 43 — Linux Memory Reclaim, Compaction and MGLRU](lesson
 [Lesson 46 — Page Cache, Writeback, Direct I/O and Filesystem Memory Interactions](lessons/00-foundations/lesson-46-page-cache-writeback-direct-io-filesystem-memory.md) covers buffered read/write, folio cache lifecycle, dirty accounting/writeback throttling, fsync durability, O_DIRECT alignment/coherency, iomap, bio/blk-mq/NVMe, mmap/truncate races and storage reset/error propagation. Labs document fio, VM counters and block tracepoints; no fio/trace-cmd/kernel/filesystem/hardware test is claimed.
 
 **Next:** Lesson 47 — Block Layer and NVMe: blk-mq queues, request/tag lifetime, DMA, interrupts, timeouts, reset and error recovery.
+
+
+## Latest completed lesson — Lesson 47
+
+[Lesson 47 — Linux Block Layer and NVMe: blk-mq, DMA, Completion and Recovery](lessons/00-foundations/lesson-47-linux-block-layer-nvme-blk-mq-hardware-recovery.md) covers bio/request boundaries, blk-mq queue contexts/tags, NVMe SQ/CQ, DMA address domains, MSI-X/polling, timeout/abort/reset, stale completion protection, PCIe removal and power/backpressure. Labs are documented; no kernel build, fio, trace-cmd, KUnit, blktests, kselftest, NVMe reset or physical-device test is claimed. Interview bank: Questions 1–596.
+
+**Next:** Lesson 48 — NVMe multipath, namespaces, reservations, ANA and fault-tolerant storage.
