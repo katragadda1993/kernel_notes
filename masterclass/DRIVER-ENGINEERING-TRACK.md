@@ -1126,3 +1126,15 @@ Use Lesson 56 with one upstream NIC driver supporting XDP and, where available, 
 6. Compare stack, XDP redirect, AF_XDP copy and driver zero-copy under identical load; report Mpps, cycles/packet, drops, refill starvation, p99/p99.9, memory, CPU and power.
 7. Keep proposed provider series separate from v7.4-rc6 APIs; validate accepted code with KUnit, BPF selftests, sanitizers, DMA API debugging and hardware reset tests.
 8. Under SoC DMIC/DSP load, correlate NIC IRQ/NAPI and DRAM/interconnect counters with audio period misses; software XDP cannot guarantee fabric QoS.
+
+
+## Driver lifecycle/capstone extension — BPF/XDP production observability (Lesson 57)
+1. Treat BPF program, link, maps, pinned objects, userspace FDs and netdevice attachment as distinct references/lifetimes.
+2. Stage load/verify before attach; use canary, health gate, versioned maps and rollback. Do not assume pinning gives schema compatibility.
+3. Choose map semantics intentionally: shared versus per-CPU counters, LRU eviction, ring-buffer loss/backpressure, and bounded cardinality.
+4. Audit verifier/helper/kfunc and attach-type compatibility separately from CO-RE layout relocation; CO-RE does not prove semantic compatibility or NIC offload support.
+5. On device removal or driver reset, coordinate XDP detach, userspace consumer shutdown, redirect drain, NAPI and DMA/page_pool lifetime. A BPF link lifetime does not quiesce bus mastering.
+6. Validate policy and parser changes with verifier logs, BPF selftests, fuzzing, sanitizers, map exhaustion and attach/detach stress; record exact kernel/libbpf/clang versions.
+7. For SoC diagnostics, correlate BPF events with IRQ/NAPI, DMA/IOMMU and interconnect counters; avoid per-packet event overhead that perturbs DMIC/DSP deadlines.
+
+Lesson 57 labs are documented only; no verifier execution, BPF selftest, XDP attach or hardware test ran.
