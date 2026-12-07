@@ -853,3 +853,27 @@ Repository inspection before authoring:
 - Trend observations: persistent object lifetime differs from daemon lifetime; map schema is an operational ABI; privilege separation and reconciliation are core production concerns; rollout must budget CPU-scaled map memory and downstream event/export queues.
 - No evidence-backed AI-assisted kernel engineering trend was verified; no claim made.
 
+
+
+## Lesson 61 — BPF security, LSM and multi-tenant isolation
+- Added [Lesson 61](lessons/00-foundations/lesson-61-bpf-security-lsm-capabilities-delegation-multi-tenant-isolation.md) on the Linux v7.4-rc6 baseline.
+- Covers command/load authorization, capabilities, LSM aggregation, BPF LSM, token/delegation caveats, object ownership, tenant isolation, policy generations, threat modeling and resource governance.
+- Failure-first cases include load-vs-attach authorization, policy-map absence/update races, tenant resource exhaustion, kernel/LSM changes and device reset/PM interactions.
+- Added Questions 727–736 (4 fundamentals, 3 source/API, 2 debugging, 1 architecture/design) with answer checkpoints and cross-links.
+- Six learning paths retained; driver lifecycle/capstone extended for privileged loader boundaries, attach authorization, policy generations, tenant resource ownership and device-quiescence separation.
+- Labs are documented only. No build, BPF load/attach, BPF LSM policy, token delegation, audit-policy test, KUnit, kselftest, fuzz, benchmark or hardware validation ran.
+
+### Upstream checkpoint — 2026-12-08 05:12 IST
+- kernel.org front page: mainline v7.4-rc6 (2026-12-06); stable 7.3.8; LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194; linux-next next-20261207. 5.15.227 and 5.10.276 are marked EOL. Sources: https://www.kernel.org/ and https://cdn.kernel.org/
+- Linus HEAD remains v7.4-rc6, 292ac9b693fa0ccb541abb54c60a8507507ce364. No material new mainline merge delta since the 04:13 checkpoint was verified.
+- Relevant merged mainline context: BPF fixes pull f675d60 (2026-12-06), including prevention of reopening BPF token inodes, rejection of raw-tracepoint/kprobe-multi links to modules still loading, inode-storage destruction after an RCU grace period, build-id file-read checks and skb metadata/checksum corrections. Pull rationale: https://lore-kernel.gnuweeb.org/bpf/20261206013621.3015100-1-alexei.starovoitov%40gmail.com/ . This is already merged in v7.4-rc6, not a new post-04:13 change.
+- Specific security-relevant merged fix: [f6f85b59](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/%2B/f6f85b59efbda05fcc03472f57012759879f9875) delays BPF inode-storage destruction until after an RCU grace period because an RCU path walk could still run a BPF LSM program on an inode after security_inode_free(). This is a concrete policy/object lifetime correction; do not generalize it to all BPF storage types.
+- LSM framework v7.4 merge-window rationale: [Paul Moore's 2026-10-16 pull](https://lkml.iu.edu/2610.2/02930.html) describes namespace-related LSM hooks/object blobs/audit records and mount-idmap context. The message states there were no in-tree users for some new hooks at that point, with Landlock and future SELinux/BPF LSM use expected. Treat this as framework rationale, not proof that every LSM consumes every hook.
+- Proposed/review leads, not promoted to mainline: [BPF LSM policy-object kfunc series](https://lists.openwall.net/linux-kernel/2026/09/09/2683) and [BPF LSM hook extension discussion](https://kernsec.org/pipermail/linux-security-module-archive/2026-September/059454.html). These are earlier review threads; no current status transition independently confirmed in this pass.
+- BPF signing: [next documentation](https://docs.kernel.org/next/bpf/signing.html) describes signature verdict recording and LSM enforcement; it explicitly says signing does not replace capabilities or verifier checks. This is documentation on the next tree, not asserted as v7.4-rc6 behavior.
+- Trend observations: (1) BPF object and inode-storage lifetime across RCU/LSM execution is a concrete recurring correctness boundary; (2) LSM hook extensibility is intended to support multiple security consumers but hook contracts must remain LSM-agnostic; (3) signed artifact provenance, authorization, verifier safety and runtime policy are separate controls. These are narrowly scoped observations, not a claim of a new broad BPF security feature.
+- Compatibility/validation: compare command/program/attach type, capabilities, namespaces, LSM stack/order, lockdown, BTF/config and distribution backports. Validate BPF LSM selftests, negative permission matrix, RCU policy update/teardown races, token reuse/reopen, concurrent inode path walks, KASAN/KCSAN/lockdep and cross-tenant map/pin access. None ran in this authoring run.
+- Source archaeology limits: no local kernel clone/git blame or hardware reproducer was available. Conclusions are bounded to pinned source paths, merge messages and review discussion; no proprietary hardware history inferred.
+
+### Next lesson
+Lesson 62 — Linux LSM architecture in depth: SELinux, AppArmor, Landlock, IPE, integrity, audit, stacking and policy lifecycle.
