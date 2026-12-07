@@ -777,3 +777,18 @@ Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observabili
 **Completed:** [Lesson 57 — BPF Verifier, Maps, BTF and CO-RE](lessons/00-foundations/lesson-57-bpf-verifier-maps-core-btf-production-xdp.md). Source baseline v7.4-rc6. Labs documented only; no build, verifier load, BPF selftest, XDP attach, benchmark or hardware test claimed. Questions 687–696 added.
 
 **Next:** Lesson 58 — BPF tracing and observability: tracepoints, kprobes/fentry, BTF attach, ringbuf/perfbuf, bpftrace and production overhead.
+
+
+## Stage 22 — BPF tracing and production kernel observability (Lesson 58)
+1. Compare tracepoints, ftrace, fentry/fexit, kprobes/kretprobes and raw tracepoints by semantic stability, typed context, availability and overhead.
+2. Trace libbpf attachment/link lifetime; distinguish BTF-assisted function attachment from CO-RE field relocation.
+3. Compare ringbuf, perf-event transport, per-CPU counters and histograms; specify loss, ordering, capacity and snapshot semantics.
+4. Inspect tracefs event formats and available functions on the target build.
+5. Correlate scheduler wake/run, IRQ/softirq/NAPI, block completion and ALSA XRUN events using monotonic clocks and stable IDs where available.
+6. Diagnose missing events, ring pressure, kretprobe instance limits, BTF/function mismatch, attach/detach races and observer effect.
+7. Include staged deployment, rollback, map/link/FD/pin lifetime, permissions and bounded incident capture.
+8. Validate with tracing/BPF selftests, KASAN/KCSAN/lockdep, attach/detach stress, consumer stalls and no-probe versus probe A/B.
+
+**Completed:** [Lesson 58 — BPF Tracing and Production Kernel Observability](lessons/00-foundations/lesson-58-bpf-tracing-production-kernel-observability.md). Source baseline v7.4-rc6. Labs documented only; no trace capture, BPF load/attach, benchmark, selftest, KUnit or hardware validation claimed. Interview Questions 697–706 added.
+
+**Next:** Lesson 59 — BPF CO-RE production tooling and kernel telemetry pipeline.
