@@ -1052,3 +1052,10 @@ Use [Lesson 50 — NVMe-oF security and multi-tenant isolation](lessons/00-found
 5. Exercise unauthorized host, wrong secret, cross-tenant namespace attempt, key rotation race, target removal and reconnect storm.
 6. For RDMA, prove work/CQ quiescence and registration invalidation before unpinning pages.
 7. Validate with KASAN/KCSAN/lockdep, negative kselftests, KUnit, fuzzing and disposable VM experiments.
+
+ 
+## Capstone 12 — NVMe-oF resilience and recovery review
+
+Use Lesson 51 to produce a transport-neutral failure matrix for TCP, RDMA and FC. Include discovery loss, controller reset, queue timeout, target restart, one-path ANA transition, namespace removal and host shutdown. For each case specify: state transition, retry budget, request outcome certainty, callbacks to drain, DMA/registration lifetime, data-integrity oracle, observability and recovery-time objective.
+
+Do not treat ping, TCP reconnect or controller LIVE as proof that namespace I/O is healthy. Do not replay an ambiguous write without command/protocol-specific justification. Validate with disposable targets and fault injection; mark transport and hardware-dependent checks explicitly.
