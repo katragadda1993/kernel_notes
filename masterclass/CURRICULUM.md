@@ -563,3 +563,16 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed:** [Lesson 41 — Advanced Kernel Memory Debugging and VM Reliability](lessons/00-foundations/lesson-41-advanced-kernel-memory-debugging-vm-reliability.md). Contains a 60-minute agenda, source archaeology, five non-obvious failure scenarios, safe observation labs and beginner-to-staff exercises. No kernel or hardware validation is claimed.
 
 **Next:** Lesson 42 — Advanced Memory Management: page tables, TLB shootdowns, huge pages, NUMA, migration, HMM and device memory.
+
+## Stage 27 — Advanced memory management: page tables, TLBs, NUMA, HMM and device memory (Lesson 42)
+
+1. Virtual-address translation, VMA policy, multi-level page tables, demand faults and COW.
+2. Huge-page trade-offs: TLB reach, fragmentation, compaction, split/collapse and tail latency.
+3. TLB coherence, shootdowns, MMU gather, page-table lifetime and SMP correctness.
+4. NUMA placement, memory policies, automatic balancing, page migration and pinning constraints.
+5. HMM, device-private memory, MMU notifiers, SVA/PASID, ATS/PRI and DMA API boundaries.
+6. Device memory design, invalidation, accelerator teardown and cross-domain ownership.
+
+**Completed:** [Lesson 42 — Advanced Memory Management](lessons/00-foundations/lesson-42-advanced-memory-management-page-tables-tlb-numa-hmm-device-memory.md). Includes five failure-first scenarios and a bounded userspace fault-observation lab. No kernel build, execution, HMM/SVA, NUMA migration or hardware validation is claimed.
+
+**Next:** Lesson 43 — Linux memory reclaim, compaction and MGLRU deep dive: workingset/refault, writeback, memcg protection, PSI and latency-sensitive workload behavior.
