@@ -952,3 +952,16 @@ Before selecting DMA pool strategy, document how buffers interact with reclaim, 
 - Test memory.high/max, allocation failure, swap/writeback stalls, repeated reset and suspend/resume. KASAN/KCSAN do not prove DMA quiescence.
 
 Reference: [Lesson 43](lessons/00-foundations/lesson-43-linux-memory-reclaim-compaction-mglru-memcg-psi.md).
+
+
+## Lesson 44 integration — memcg, tenant quotas and device lifetime
+
+1. Distinguish task membership, page/folio charge ownership, kernel-object accounting and device-context lifetime; do not assume they move together.
+2. Document whether driver allocations are charged to the initiating task, a device-wide pool or a kernel context; expose bounded per-context quotas even when kernel accounting cannot follow tenant identity precisely.
+3. Treat memory.high as reclaim/throttle pressure and memory.max as a hard charge boundary; provide deterministic setup failure rather than allocating in audio/IRQ-critical paths.
+4. For shared pools, enforce queue/descriptor quotas and prevent one tenant monopolizing hardware slots; for per-context pools, account memory overhead and teardown complexity.
+5. On task exit/cgroup migration/remove: stop submissions, revoke user access, quiesce firmware/device DMA, drain IRQ/work, unmap IOMMU, unpin pages and release context only after outstanding references drain.
+6. Test cgroup OOM, allocation failure, memory.high, swap/writeback, reset, FLR, runtime PM and hot-unplug. Cgroup deletion and CPU sanitizers do not prove endpoint quiescence.
+7. Correlate memory.events.local, PSI, pool occupancy, IOMMU faults, outstanding descriptors and audio p99/XRUNs. Never add overlapping memory.stat fields.
+
+Reference: [Lesson 44](lessons/00-foundations/lesson-44-memory-cgroups-container-isolation-oom-accounting.md).
