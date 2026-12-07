@@ -1943,3 +1943,38 @@ Answer: Correlate storage block issue/complete latency with audio XRUNs, interco
 Answer: Respect ANA eligibility, use bounded retry budgets/backoff+jitter, avoid retry amplification, account for locality and load with hysteresis, preserve request lifetime across timeout/reset/remove, and measure recovery time plus p99/p99.9 and data integrity. Compare round-robin with locality/load-aware selection under the same workload.
 
 Cross-links: [Lesson 51 — NVMe-oF operational resilience](lessons/00-foundations/lesson-51-nvme-of-operational-resilience-performance-observability.md); Lessons 47–50; blk-mq, DMA/IOMMU, networking, IRQ affinity, audio/SoC interconnect and driver teardown; [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
+
+
+## 637–646. Networking data path, NAPI and NVMe/TCP — Lesson 52
+
+**637. [Intermediate | Fundamentals] What problem does NAPI solve, and why is polling bounded by a budget?**  
+Answer: NAPI reduces per-packet interrupt overhead under load by scheduling a poll cycle. The budget bounds work per poll so one RX queue does not monopolize softirq execution; exact driver completion/rearm rules must follow the NAPI contract.
+
+**638. [Intermediate | Fundamentals] Distinguish RSS, RPS, RFS and XPS.**  
+Answer: RSS hashes flows to NIC RX queues; RPS selects a software receive CPU; RFS steers toward the CPU consuming the flow; XPS maps transmit traffic to TX queues. They operate at different layers and can create extra handoffs if misaligned.
+
+**639. [Intermediate | Fundamentals] Why is one skb not necessarily one NVMe/TCP PDU?**  
+Answer: TCP is a byte stream. Segmentation, GRO, reassembly and socket buffering can split or coalesce data independently of NVMe/TCP PDU boundaries; parsers must maintain stream state.
+
+**640. [Advanced | Source/API] What must a NIC driver establish before calling napi_gro_receive() for a DMA-backed RX buffer?**  
+Answer: The descriptor completion/ownership transition and DMA API synchronization must make packet bytes CPU-visible; buffer bounds and metadata must be valid. Coherent descriptor memory does not remove ordering requirements.
+
+**641. [Advanced | Source/API] What are the correctness obligations around napi_complete_done() and interrupt rearming?**  
+Answer: The driver must avoid losing a completion racing with poll shutdown. Follow NAPI API contract and hardware interrupt semantics; inspect the specific device's mask, status-clear and rearm ordering rather than copying a generic sequence.
+
+**642. [Advanced | Source/API] How do GRO and GSO/TSO reduce overhead, and what must a packet observer account for?**  
+Answer: GRO aggregates compatible receive packets; GSO represents a large logical skb for later segmentation, with TSO offloading segmentation to hardware. Observers must interpret skb metadata/offload state and cannot equate skb count with wire packet count.
+
+**643. [Staff | Debugging] NVMe/TCP p99 latency rises while average bandwidth is unchanged. Which evidence separates NAPI/softirq saturation from target delay?**  
+Answer: Correlate per-queue IRQ/NAPI CPU time, softnet drops/time-squeeze, TCP retransmits and socket queueing with block issue/complete latency and target backend service time. Use synchronized timestamps and per-flow/queue distributions.
+
+**644. [Staff | Debugging] After NIC reset, KASAN reports use-after-free in a recycled RX page. What teardown proof is required?**  
+Answer: Stop device DMA and queue production, synchronize IRQ/NAPI/work, retire descriptors, ensure skb/page_pool references are returned, unmap DMA and only then free/reuse memory. Netdev unregister alone is not proof that hardware cannot DMA.
+
+**645. [Staff | Architecture/design] For one NVMe/TCP flow plus latency-sensitive DMIC capture, compare RSS-only with RSS+RFS/RPS steering.**  
+Answer: RSS-only minimizes cross-CPU handoff and may preserve locality but can concentrate one flow. RPS/RFS can move protocol work toward a consumer CPU but add IPIs/cache movement. Compare p99/p99.9, audio XRUNs, CPU, memory bandwidth and power under controlled identical load.
+
+**646. [Advanced | Design trade-off] When can a copy-based transport path be preferable to zero-copy?**  
+Answer: Small buffers, short latency deadlines or difficult reset/lifetime constraints can make copying cheaper and safer than pinning, mapping, completion tracking and cache maintenance. Decide from measured CPU/DRAM cost and lifetime complexity, not the zero-copy label.
+
+Cross-links: [Lesson 52 — Linux networking data path](lessons/00-foundations/lesson-52-linux-networking-data-path-napi-gro-rss-tcp-nvmeof.md); Lessons 47–51; NAPI, DMA API, NVMe/TCP, IRQ/softirq, audio and driver teardown.
