@@ -493,3 +493,15 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 - C11 model passed seven strict-warning assertions normally and under ASan/UBSan. Userspace ownership model only; no BPF load, kernel, veth, AF_XDP socket, physical NIC, DMA or offload test.
 - Interview Questions 487–496 added; fetch-back verification follows. Next: Lesson 38 sched_ext.
 - kernel.org 2026-12-07: mainline 7.4-rc5; stable 7.3.8; LTS 6.18.67/6.12.121/6.6.164/6.1.194; linux-next next-20261204. Merged development changes: [e52523b](https://github.com/torvalds/linux/commit/e52523bdef238da29c42b6eff1dce00b09685fe3) fixes stale skb checksum metadata in bpf_redirect_neigh; [f675d60](https://github.com/torvalds/linux/commit/f675d60) BPF fix merge includes skb transport metadata/lifetime corrections; [7e3dc305](https://github.com/torvalds/linux/commit/7e3dc305a86e40ce1f9cd926ecd06d339468f5cb) fixes dma-buf synchronization semantics in io_uring zcrx. These are merged development-tree changes, not a claim all are in released stable. No later linux-next tag visible.
+
+
+## Checkpoint — 2026-12-07 06:11 IST — Lesson 38 sched_ext
+
+- Reconciled repository main: Lessons 36 and 37 were present; progress and curriculum identified Lesson 38 as next. Added Lesson 38 without replacing prior lessons.
+- Lesson covers sched_ext BPF struct_ops lifecycle, select_cpu/enqueue/dispatch, DSQs, cgroup semantics, affinity, CPU hotplug, task lifetime, fallback, observability, audio/network examples and five failure-first scenarios.
+- Lab instructions use the upstream v7.4-rc5 scx_simple example. This run did not build the kernel/tools, load a BPF scheduler or execute hardware/workload tests; commands are documented, not claimed executed.
+- Interview questions 497–506 added. Previous bank ended at 496; intended continuous range is 1–506.
+- Upstream checkpoint: kernel.org lists mainline 7.4-rc5 (2026-11-29), stable 7.3.8 (2026-12-06), LTS 6.18.67/6.12.121/6.6.164/6.1.194 (2026-12-06), linux-next next-20261204. Source: https://www.kernel.org/.
+- **Merged mainline:** [sched_ext fixes merge 1f9c740f15dae336d5dea23faf51e451e7e9f55b](https://github.com/torvalds/linux/commit/1f9c740f15dae336d5dea23faf51e451e7e9f55b), v7.4-rc5 fixes: scheduler logging kfunc format-string length/TOCTOU issue and exiting-task reference to a scheduler that could be freed. This reinforces bounded kernel logging and scheduler/task lifetime requirements.
+- Trend interpretation: recent sched_ext hardening focuses not only on BPF verifier properties but also on kernel object lifetime and safe diagnostics. One merge is evidence of concrete fixes, not proof of a broad trend. No newer linux-next tag was visible. No local git checkout/blame was available; no git log/blame is claimed.
+- Next: Lesson 39 — Linux tracing and performance engineering.
