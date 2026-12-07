@@ -2514,3 +2514,56 @@ Lesson 58 — BPF tracing and observability: tracepoints, kprobes/fentry, BTF at
 
 ### Next lesson
 Lesson 59 — BPF CO-RE production tooling and kernel telemetry pipeline: libbpf skeleton lifecycle, event schema/versioning, ring-buffer loss accounting, perf sampling, deployment/rollback, privilege model and production overhead budgets.
+
+
+## Upstream checkpoint — 2026-12-08 03:14 IST (Lesson 59)
+
+### Repository comparison
+- Inspected `main` before authoring: Lesson 58 exists; Lesson 59 did not; interview bank ends at Question 706. Last dated upstream checkpoint: 2026-12-08 02:12 IST.
+- Added Lesson 59: BPF CO-RE production tooling and kernel telemetry pipeline. Pinned source baseline remains Linus v7.4-rc6, commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+
+### Release and snapshot status
+- kernel.org current release page reports mainline v7.4-rc6 (2026-12-06), stable 7.3.8, LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194; 5.15.227 and 5.10.276 marked EOL.
+- The kernel.org front page now lists linux-next next-20261207 (2026-12-07). The CDN archive mirror page still displays next-20261204; record this mirror/index discrepancy rather than claiming a single source says both. Official front-page listing is the freshest observed index.
+- Linus mainline remains v7.4-rc6, commit 292ac9b693fa0ccb541abb54c60a8507507ce364. No later mainline commit was visible at this checkpoint.
+
+### Briefing (3–8 items; material delta assessment)
+1. **No material new mainline delta since 02:12 IST:** Linus HEAD remains v7.4-rc6. The trace, x86, scheduler, perf, locking and VFS merges described in the previous checkpoint remain the latest visible merge context; do not relabel them as new.
+2. **Released/stable:** kernel.org lists stable 7.3.8 and LTS 6.18.67/6.12.121/6.6.164/6.1.194, all dated 2026-12-06. Stable/LTS are distinct from the v7.4-rc6 development baseline.
+3. **linux-next:** latest front-page snapshot observed is next-20261207. No newly inspected BPF/tracing series from this snapshot is promoted to released functionality in this checkpoint.
+4. **Merged mainline context:** trace-v7.4-rc5 merge 530b129 and BPF packet metadata fixes b940234/90224f1 remain relevant to observability correctness, but were already recorded in the prior checkpoint.
+5. **Proposed/review context:** tracefs backup-instance lifetime, kprobe-multi/inlined-function attachment, weak typed kernel symbols without BTF and arm64 instruction-sync IPI reduction remain review/development leads from the previous checkpoint; no new status transition independently verified here.
+6. **Lesson-specific source evidence:** v7.4-rc6 ringbuf docs explain shared cross-CPU ordering/memory motivations and non-blocking reservation; libbpf overview and bpftool-gen docs describe skeleton open/load/attach/destroy lifecycle. These are source/documentation facts, not new kernel features.
+
+### Trend observations
+- **Schema compatibility is an operational contract:** independent producer/consumer rollout, persistent map reuse and event layout evolution require versioning and explicit rejection/migration. This is engineering interpretation grounded in the skeleton/map and ring-buffer APIs.
+- **Telemetry loss is multi-stage:** kernel reservation failure, userspace decode rejection, bounded queue drop and exporter persistence failure must be counted separately. This is a design recommendation, not a kernel guarantee.
+- **Topology remains workload-dependent:** shared ringbuf ordering/memory efficiency, sharded buffer scalability and per-CPU aggregation have different contention/fidelity trade-offs. Kernel documentation explains the shared ringbuf motivation; sharding/aggregate selection is engineering interpretation.
+- **Observer effect spans the pipeline:** producer work, map contention, wakeups, userspace callback and export I/O can perturb latency-sensitive audio/DSP and networking. Validate with controlled A/B rather than inferring causality.
+
+### Compatibility, risks and validation
+- CO-RE field relocation does not promise helper, kfunc, attach-type or semantic compatibility. Record kernel BTF/build identity, libbpf/clang/bpftool versions and object hash.
+- A generated skeleton is tied to its BPF ELF interface. Regenerate and test it with the exact object; do not hand-edit generated headers.
+- Ringbuf reserve is non-blocking. Count failed reservations; never retry/spin in IRQ, NAPI or other hot paths.
+- Pinned maps outlive an individual process/FD if other references/pins remain. Version schemas and reconcile stale pins before rollout.
+- Validate old/new producer-consumer matrix, truncated/unknown records, ring exhaustion, stalled consumer, daemon crash/restart, partial attach failure, duplicate attach and rollback.
+- Recommended: BPF selftests, verifier logs, decoder fuzzing, KASAN/KCSAN/lockdep where applicable, no-probe/tracepoint/fentry/kprobe A/B, and hardware correlation of IRQ/NAPI, NVMe and ALSA periods. No tests ran for Lesson 59.
+
+### Exact source and release references
+- Kernel release/index: https://www.kernel.org/ and https://cdn.kernel.org/
+- Release lifecycle: https://www.kernel.org/releases.html
+- Linus v7.4-rc6: https://github.com/torvalds/linux/commit/292ac9b693fa0ccb541abb54c60a8507507ce364
+- v7.4-rc6 ringbuf docs: https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/Documentation/bpf/ringbuf.rst
+- v7.4-rc6 libbpf overview: https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/Documentation/bpf/libbpf/libbpf_overview.rst
+- v7.4-rc6 skeleton generator: https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/tools/bpf/bpftool/Documentation/bpftool-gen.rst
+- v7.4-rc6 ringbuf consumer implementation: https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/tools/lib/bpf/ringbuf.c
+- Ringbuf design history/documentation: https://docs.kernel.org/6.2/bpf/ringbuf.html
+
+### Source archaeology and limits
+- Documented rationale: ringbuf addresses per-CPU perf-buffer memory utilization and cross-CPU event ordering; map integration reuses map tooling/introspection.
+- Observed source: libbpf maps consumer and producer/data areas, validates map type and dispatches records; exact pinned source above.
+- Engineering interpretation: use bounded event records for incident timelines and per-CPU maps for always-on aggregates; select sharding only after measurement.
+- No local upstream clone/git blame, build, BPF load, attach, BPF selftest, decoder fuzz, benchmark or physical audio/NIC/DMA test was executed. No test result is claimed.
+
+### Next lesson
+Lesson 60 — Production eBPF telemetry operations: privilege separation, bpffs ownership, map persistence/migration, service supervision, multi-kernel compatibility matrix, resource quotas, auditability and fleet rollout.
