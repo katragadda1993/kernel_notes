@@ -2084,3 +2084,35 @@ Inspected the previous checkpoint, repository history, Linus commit listing, ker
 Lesson 46 documents fio, VM counters and block tracepoint labs. No fio, trace-cmd, kernel build, filesystem fault injection, KUnit/kselftest, NVMe reset or physical storage/power-loss test ran.
 Lesson commit: `58201fae77f7c5cef17597412543efa05c589566`.
 Next: Lesson 47 — Block Layer and NVMe: blk-mq queues, tags, DMA, IRQs, timeout, reset and recovery.
+
+
+## Checkpoint — 2026-12-07 15:12 IST — Lesson 47 blk-mq/NVMe
+
+### Release and integration status
+- Mainline: v7.4-rc6 (2026-12-06).
+- Stable: 7.3.8 (2026-12-06).
+- LTS: 6.18.67, 6.12.121, 6.6.164 and 6.1.194 (2026-12-06).
+- linux-next: next-20261204 (2026-12-04); kernel.org shows no newer snapshot.
+- Sources: https://www.kernel.org/ and https://www.kernel.org/releases.html.
+
+### Storage-specific briefing and delta classification
+- Merged mainline: prior checkpoint retains VFS fixes merge [96a5c140](https://github.com/torvalds/linux/commit/96a5c140c94b2ffddc7396ad04190161c6caa87a) and block/io_uring fixes [29217cb](https://github.com/torvalds/linux/commit/29217cb). Prior context only; no new storage behavior is attributed here.
+- linux-next: next-20261204 is an integration snapshot, not released functionality. No newer snapshot verified.
+- Proposed/review: no new NVMe/blk-mq proposal with a verifiable exact patch and maintainer rationale was independently confirmed.
+- Released/stable: listed stable/LTS versions are published releases; this does not imply every v7.4-rc6 change is backported.
+- Delta: since 14:12, no additional NVMe/blk-mq-specific Linus merge or exact maintainer pull/review was independently confirmed. No material new storage delta is asserted.
+
+### Bounded engineering observations (not newly claimed upstream trends)
+1. blk-mq queue mapping, MSI-X affinity and NUMA locality interact; evaluate with p99 latency and CPU cost.
+2. Increasing queue depth can improve parallelism but expands outstanding-request memory and recovery-drain work.
+3. Timeout/cancel is not equivalent to hardware DMA quiescence; queue memory reuse requires controller/PCIe/IOMMU lifetime proof.
+
+These are architecture interpretations, not claims of a new trend supported by one commit.
+
+### Source archaeology and evidence limits
+Read the 14:12 checkpoint, Lesson 46 and pinned v7.4-rc6 entry points in block/blk-mq.c, block/blk-mq-tag.c, drivers/nvme/host/pci.c, drivers/nvme/host/core.c and include/linux/blk-mq.h. No local kernel clone, git log, git blame or new lore maintainer discussion was executed/confirmed. Lesson 47 includes reproducible commands for source archaeology. No proprietary hardware history is inferred.
+
+### Validation
+Lesson 47 includes safe block inventory, NVMe topology/IRQ observation, block tracepoint and disposable-file fio labs. No kernel build, fio, trace-cmd, NVMe reset, KUnit, blktests, kselftest, PCIe hot-remove or physical storage test ran. No test result is claimed.
+
+Lesson commit: 21b458be5a7c05f965ce417168a54008b723c62d.
