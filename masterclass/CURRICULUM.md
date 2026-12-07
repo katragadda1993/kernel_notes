@@ -749,3 +749,16 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed:** [Lesson 55 — Linux Network Device TX/RX Driver Lifecycle and Queue Correctness](lessons/00-foundations/lesson-55-linux-network-device-tx-rx-driver-lifecycle-queue-correctness.md). Source baseline v7.4-rc6. Labs documented only; no build, NIC traffic test, DMA, reset, KUnit, kselftest or physical hardware test claimed. Interview questions 667–676 added.
 
 **Next:** Lesson 56 — XDP, AF_XDP, page_pool and zero-copy packet processing.
+
+
+## Stage 20 — XDP, AF_XDP, page_pool and zero-copy packet processing (Lesson 56)
+1. Separate XDP generic/native/offload and trace driver RX/NAPI into BPF actions.
+2. Explain PASS/DROP/TX/REDIRECT, redirect flush and buffers retained beyond poll.
+3. Model AF_XDP FILL/RX/TX/COMPLETION SPSC rings, UMEM addressing, need-wakeup and ownership.
+4. Compare copy, driver zero-copy and proposed page_pool memory-provider design; verify actual selected mode.
+5. Audit DMA map/sync/unmap, IOMMU, alignment, headroom, multi-buffer and retained netmem.
+6. Design bind/unbind, MTU/program change, reset, runtime PM and hot-unplug ordering.
+7. Validate with BPF selftests, KASAN/KCSAN/lockdep, DMA API debugging, IOMMU faults and controlled hardware measurements.
+
+Completed: Lesson 56. Questions 677–686 added. Labs documented only; no build, XDP/AF_XDP execution, selftest, benchmark, DMA/IOMMU or hardware validation claimed.
+Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observability/security.
