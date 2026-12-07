@@ -276,3 +276,10 @@ Latest lesson: [Lesson 43 — Linux Memory Reclaim, Compaction and MGLRU](lesson
 [Lesson 45 — Kernel Memory Accounting, SLUB, Page Cache and Cgroup Lifecycle](lessons/00-foundations/lesson-45-kernel-memory-accounting-slab-page-cache-and-cgroup-lifecycle.md) distinguishes task membership, memcg charge ownership, allocator state, object references and device transaction lifetime. Covers page-cache folios, SLUB object/slab accounting, RCU-delayed frees, socket/kernel allocation boundaries, shared versus per-context DMA pools, reset/close/hot-unplug and source-pinned v7.4-rc6 call-path study. Labs are observational and documented; no kernel build, cgroup stress, KUnit/kselftest, DMA or hardware test was run. Interview bank: Questions 1–576.
 
 **Next:** Lesson 46 — Page cache, writeback, direct I/O, folio lifecycle and filesystem memory interactions.
+
+
+## Latest completed lesson — Lesson 46
+
+[Lesson 46 — Page Cache, Writeback, Direct I/O and Filesystem Memory Interactions](lessons/00-foundations/lesson-46-page-cache-writeback-direct-io-filesystem-memory.md) covers buffered read/write, folio cache lifecycle, dirty accounting/writeback throttling, fsync durability, O_DIRECT alignment/coherency, iomap, bio/blk-mq/NVMe, mmap/truncate races and storage reset/error propagation. Labs document fio, VM counters and block tracepoints; no fio/trace-cmd/kernel/filesystem/hardware test is claimed.
+
+**Next:** Lesson 47 — Block Layer and NVMe: blk-mq queues, request/tag lifetime, DMA, interrupts, timeouts, reset and error recovery.
