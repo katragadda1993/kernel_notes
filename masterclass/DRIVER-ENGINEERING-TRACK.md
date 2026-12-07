@@ -926,3 +926,16 @@ Design rules:
 5. On reset, prove DMA quiescence, synchronize IRQ/NAPI/work, drain stale completions and advance queue generation before reusing buffers.
 6. Correlate buddyinfo/pagetypeinfo, PSI, memcg counters, page_owner and kmem events; no single snapshot proves a leak or fragmentation cause.
 7. Validate audio/DSP buffers under memory pressure, firmware restart, runtime PM, stream teardown and sustained soak. Measure latency and memory footprint together.
+
+
+## Memory translation and accelerator-sharing design gate (Lesson 42)
+
+Before a driver uses process memory or device-local memory, document:
+- Whether the interface is explicit DMA mapping, pinned pages, HMM/device-private memory or SVA/PASID; do not mix their contracts.
+- Who owns each mapping and reference, and how unmap/invalidation is synchronized with device work.
+- Whether ATS/device translation caches exist and how invalidation completion is acknowledged.
+- How migration, long-term pins, memcg pressure, NUMA locality and reset/FLR affect the allocation.
+- The required order for stopping submissions, quiescing hardware, draining completions, invalidating device translations, unmapping IOMMU state and releasing pages.
+- How tests prove CPU TLB correctness separately from device DMA/translation correctness.
+
+**Lesson 42 reference:** [Advanced Memory Management: Page Tables, TLBs, NUMA, HMM and Device Memory](lessons/00-foundations/lesson-42-advanced-memory-management-page-tables-tlb-numa-hmm-device-memory.md). No hardware capability should be assumed without the target device and platform specification.
