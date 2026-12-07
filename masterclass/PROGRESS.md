@@ -741,3 +741,33 @@ Repository inspection on `main` before authoring:
 
 ### Next sequential lesson
 **Lesson 55 — Linux network device TX/RX driver lifecycle and queue correctness:** ndo_start_xmit, skb ownership, DMA mapping, descriptor rings, BQL, NAPI completion, queue stop/wake, XDP interaction, reset/remove and generation-safe teardown.
+
+
+## Authoritative continuation checkpoint — 2026-12-07 23:10 IST
+
+Repository inspection before authoring:
+- Requested branch: `main`; latest commit before this run was `8bf3cec511a0bfd1351882391f868036a935a96d` (Lesson 54 supporting updates).
+- Read the prior upstream checkpoint and the curriculum/driver capstone ledgers. Lesson 55 was listed as next, but its lesson file did not exist at the required path. Capstone 15 already described the NIC TX/BQL lifecycle; this lesson expands that existing capstone into a source-guided end-to-end TX/RX driver lesson rather than duplicating qdisc/AQM content.
+- Interview bank ended with Questions 657–666; appended 667–676. Ten new entries: four fundamentals, three source/API, two staff debugging and one architecture trade-off. Existing bank numbering and content were preserved.
+- Six learning paths and dedicated driver lifecycle/capstone track remain retained.
+
+### Lesson 55 — Linux network device TX/RX driver lifecycle and queue correctness
+- Added [Lesson 55](lessons/00-foundations/lesson-55-linux-network-device-tx-rx-driver-lifecycle-queue-correctness.md), pinned to Linux v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364`.
+- Covers netdevice TX dispatch, skb ownership/NETDEV_TX_BUSY, DMA mapping and descriptor publication, BQL, stop/wake race, RX descriptors, NAPI/GRO/page_pool, reset/remove, runtime PM and stale completion lifetime.
+- Includes generic call-path landmarks, ixgbe as one concrete implementation example, read-only NIC inventory, tracefs/source archaeology labs, failure matrix, KUnit/kselftest/fault-injection plan and beginner through staff exercises.
+- Lesson commit: `60d6291906772ac286167e84a13d79276c3beedf`.
+
+### Upstream checkpoint — 2026-12-07 23:10 IST
+- kernel.org: mainline 7.4-rc6 (2026-12-06); stable 7.3.8; LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194; 5.15.227 and 5.10.276 are marked EOL on the archive. Latest listed linux-next: next-20261204. Sources: https://cdn.kernel.org/ and https://www.kernel.org/releases.html.
+- Linus mainline tag is `v7.4-rc6`, commit `292ac9b693fa0ccb541abb54c60a8507507ce364`. The 7.4-rc6 announcement asks maintainers to keep testing and prepare 7.5 pull requests early; it describes drivers, networking and selftests as prominent areas. https://lists.openwall.net/linux-kernel/2026/12/06/1496
+- Merged mainline context in rc6 includes TCP fixes (CA module refcount, SYN_RECV race, tcp_metrics partially updated entry), skb checksum metadata fix in bpf_redirect_neigh, mlx5e ARFS NULL dereference, hinic firmware VLAN-filter probe tolerance, stmmac AXI burst-length initialization, r8169 RX overflow interrupt ordering, plus sched_ext locking/selftests and tracing fixes. Release-candidate contents are mainline merged, not automatically backported to stable/LTS.
+- Proposed/review only: netdev list includes io_uring zcrx RX DMA alignment validation; e100 control-buffer-list use-after-free fix; Rust net/PHY callback access proposal; netxen series proposing DMA barriers, stats alignment, NAPI rearm, BQL, napi_alloc_skb/rx_copybreak and doorbell batching. Listing: https://lore-kernel.gnuweeb.org/netdev/topics_new.html. These are not described as merged or released.
+- Trend observations: recurring NIC correctness work spans DMA ordering, interrupt rearm and callback lifetime; firmware capability handling should degrade only where the feature is optional (hinic); Rust networking abstractions remain under review and should be judged by actual merged API scope; NAPI/BQL improvements are proposals until accepted. No claim of a new industry trend from one patch series.
+- Source baseline links in Lesson 55 pin netdevice, net/core/dev.c, DMA API, NAPI/page_pool docs and ixgbe implementation to v7.4-rc6. No local clone/git blame or independent hardware reproducer was available; code-path claims are separated from device-specific hypotheses.
+
+### Validation honesty
+- Lesson, source links and commands published.
+- No kernel build/module load, NIC traffic benchmark, trace capture, DMA mapping test, NIC reset/hot-unplug, KUnit, kselftest or physical NIC/audio/DSP test was executed in this run. Lab commands are instructions only.
+
+### Next lesson
+**Lesson 56 — XDP, AF_XDP, page_pool and zero-copy packet processing:** attach modes, verifier constraints, redirect/devmap/cpumap, UMEM ownership, fill/completion rings, DMA/IOMMU constraints and teardown.
