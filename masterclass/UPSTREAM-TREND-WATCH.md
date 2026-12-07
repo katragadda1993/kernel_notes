@@ -1942,3 +1942,28 @@ Thread sources: [linux-mm topics new](https://lore-kernel.gnuweeb.org/linux-mm/t
 Pinned lesson implementation baseline remains v7.4-rc5: page_alloc.c, slub.c, vmscan.c, compaction.c, vmalloc.c, GFP definitions, DMA API, page_owner and kmem trace events. The GitHub connector did not provide a local clone for git log/blame; no local git log/blame is claimed. Web archive evidence identifies mailing-list status and patch versions, but no full maintainer review rationale is inferred beyond the thread subjects/snippets. Proposed/review, linux-next, merged mainline and released/stable remain explicitly separate.
 
 **Next curriculum topic:** Lesson 42 — Advanced Memory Management: page tables, TLB shootdowns, huge pages, NUMA, migration, HMM and device memory.
+
+
+## Checkpoint — 2026-12-07 10:19 IST — Lesson 42 advanced memory management
+
+### Release channels
+
+Kernel.org archive at this checkpoint lists **mainline 7.4-rc5** (2026-11-29), **stable 7.3.8** (2026-12-06), LTS **6.18.67, 6.12.121, 6.6.164 and 6.1.194** (2026-12-06), and **linux-next next-20261204** (2026-12-04). Sources: [kernel.org](https://www.kernel.org/) and [kernel archive](https://cdn.kernel.org/). The latest visible linux-next snapshot remains Dec 4.
+
+### Delta since 09:18 checkpoint
+
+- **Merged mainline:** No new page-table, TLB, NUMA, migration, HMM or device-memory merge was confidently verified with sufficient patch-level evidence in this run. Do not invent one.
+- **Adjacent merged context:** scheduler affinity/CPU-hotplug merge [bb8d40b86d3f662f4ada53fcc36853d0f879821a](https://github.com/torvalds/linux/commit/bb8d40b86d3f662f4ada53fcc36853d0f879821a) remains relevant to CPU locality and IRQ/work placement but is not an MM change and is not counted as a new delta.
+- **linux-next:** next-20261204 remains the latest visible snapshot. No later snapshot verified.
+- **Proposed/review:** Previously noted linux-mm discussions on mincore/shmem folios, HugeTLB memory-failure races, list_lru/XArray accounting, zram large-folio compression, MGLRU reclaim and vmalloc/KHO work remain unpromoted here; this run did not independently establish their merge status. Treat as review/archive context only, not released behavior.
+
+### Engineering observations (interpretation, not claimed upstream trends)
+
+1. TLB invalidation is a distributed lifetime protocol: page-table updates, CPU TLBs and possibly device translation caches must agree before reuse.
+2. NUMA optimization must include CPU, IRQ, memory controller and DMA endpoint topology; optimizing only task placement can move the bottleneck.
+3. Huge-page policy is workload-dependent; TLB benefits must be weighed against compaction, fragmentation, migration and tail latency.
+4. HMM/SVA and DMA mapping solve related but different problems. A process address-space view does not itself guarantee device quiescence or DMA safety.
+
+### Sources and confidence
+
+Lesson 42 links page-fault, migration, x86 TLB, MMU notifier, HMM, NUMA policy and DMA API sources pinned to v7.4-rc5. No local clone was available for git log/blame; no local source archaeology is claimed. Kernel.org release status is sourced directly from its archive. No new patch-specific maintainer rationale is inferred. Proposed/review, linux-next, merged mainline and released/stable remain distinct.
