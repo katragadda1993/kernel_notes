@@ -1804,3 +1804,37 @@ Answer: DMA was not quiesced before queue memory or IOVA reuse, or stale control
 Answer: No. Deep queues may improve throughput but increase outstanding work, memory and tail latency; polling costs CPU/power. Measure deadlines, p99/p99.9, fsync latency, CPU cost and recovery drain time.
 
 Cross-links: [Lesson 47 — blk-mq and NVMe recovery](lessons/00-foundations/lesson-47-linux-block-layer-nvme-blk-mq-hardware-recovery.md); Lesson 46; PCIe/DMA/IRQ lessons; [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
+
+## Lesson 48 — NVMe Multipath, ANA and Fault-Tolerant Storage (Questions 597–606)
+
+**597. [Beginner | Fundamentals] What is the difference between an NVMe subsystem, controller, namespace and path?**  
+Answer: A subsystem groups storage resources; controllers provide host interfaces; namespaces expose logical block address spaces; paths are controller/transport routes to a namespace. A path is not the identity of the data.
+
+**598. [Beginner | Fundamentals] What does ANA communicate?**  
+Answer: Asymmetric Namespace Access reports path accessibility/preference states such as optimized, non-optimized, inaccessible, persistent loss and change. It does not replicate data or guarantee application-level availability.
+
+**599. [Intermediate | Fundamentals] Why can a path be reachable but I/O still fail?**  
+Answer: ANA accessibility is distinct from reservation status, controller health, transport status, namespace state and media errors. A reachable route can return reservation conflict or command failure.
+
+**600. [Intermediate | Fundamentals] What is the role of a namespace head in Linux NVMe multipath?**  
+Answer: It presents an aggregate block device over paths to the same namespace identity and coordinates path selection/requeue. Matching capacity alone is not sufficient to merge namespaces.
+
+**601. [Advanced | Source/API] Why must namespace identity be checked before joining a path to an existing namespace head?**  
+Answer: Distinct namespaces can have equal capacity but different data. Use protocol identity fields and kernel matching rules; never infer identity from model/capacity alone.
+
+**602. [Advanced | Source/API] Why can SRCU grace-period placement affect ANA path activation latency?**  
+Answer: Readers may have observed no usable path and must be visible to requeue processing before activation kicks it. Overlapping grace periods can reduce per-namespace serialization while preserving the ordering requirement.
+
+**603. [Advanced | Source/API] What must be synchronized when removing an NVMe path?**  
+Answer: Stop new dispatch, handle timers and ANA/requeue work, synchronize SRCU readers and callbacks, detach path references and preserve namespace-head lifetime until all users drain.
+
+**604. [Staff | Debugging] ANA changes to optimized, but bios remain queued. What do you inspect?**  
+Answer: ANA refresh completion, path eligibility, namespace-head membership, SRCU/requeue ordering, workqueue execution, timeout/removal policy and block issue events. Correlate timestamps rather than assuming a state value proves dispatch.
+
+**605. [Staff | Debugging] A write times out on path A and is retried on path B. How do you reason about duplicate execution?**  
+Answer: Timeout means completion may be unknown; the target may have executed the first command. Inspect command semantics, target behavior, retry policy and application idempotency/transaction protocol. Multipath does not provide exactly-once application semantics.
+
+**606. [Staff | Architecture/design] Choose between fail-fast and bounded requeue during multipath recovery for a latency-sensitive capture system.**  
+Answer: Bounded requeue tolerates transient path changes but can exceed audio buffer deadlines; fail-fast bounds stall but surfaces errors sooner. Evaluate timeout, queue depth, application buffering, p99/p99.9 latency, durability and recovery policy together.
+
+Cross-links: [Lesson 48 — NVMe multipath and ANA](lessons/00-foundations/lesson-48-nvme-multipath-namespaces-ana-failover.md); [Lesson 47 — blk-mq/NVMe recovery](lessons/00-foundations/lesson-47-linux-block-layer-nvme-blk-mq-hardware-recovery.md); PCIe, DMA, SRCU and driver teardown lessons; [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
