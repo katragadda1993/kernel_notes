@@ -1113,3 +1113,16 @@ Use [Lesson 55 — NIC TX/RX lifecycle](lessons/00-foundations/lesson-55-linux-n
 5. Audit BQL sent/completed bytes, GSO accounting and queue-generation handling. Do not assume a software generation counter can reject stale hardware entries unless reset/descriptor semantics support it.
 6. Validate state transitions with KUnit, kselftest, KASAN/KCSAN/lockdep, DMA API debugging and tracepoints. Use controlled NIC hardware for reset/DMA/hot-unplug; a userspace model does not prove device quiescence.
 7. For SoC integration, correlate NIC IRQ/NAPI CPU placement and DRAM/interconnect contention with NVMe/TCP p99 and DMIC/DSP period deadlines. Use controlled A/B measurements; qdisc alone cannot guarantee firmware or memory-fabric QoS.
+
+
+## Capstone 17 — AF_XDP, page_pool and zero-copy ownership audit
+
+Use Lesson 56 with one upstream NIC driver supporting XDP and, where available, AF_XDP zero-copy.
+1. Trace RX completion → DMA sync → xdp_buff → BPF action → redirect/XSK/stack; record each ownership transfer.
+2. Draw FILL/RX/TX/COMPLETION SPSC ring ownership and memory ordering; use documented libbpf helpers.
+3. Verify actual copy/zero-copy mode via socket options and driver capability; record chunk size, alignment, headroom, MTU and multi-buffer constraints.
+4. Audit UMEM DMA mapping direction/length, IOVA lifetime, TX completion and exact frame reuse.
+5. Audit page_pool/XDP RXQ/redirect teardown on unbind, reset, runtime suspend and hot-unplug. Do not free/recycle while DMA or downstream references remain.
+6. Compare stack, XDP redirect, AF_XDP copy and driver zero-copy under identical load; report Mpps, cycles/packet, drops, refill starvation, p99/p99.9, memory, CPU and power.
+7. Keep proposed provider series separate from v7.4-rc6 APIs; validate accepted code with KUnit, BPF selftests, sanitizers, DMA API debugging and hardware reset tests.
+8. Under SoC DMIC/DSP load, correlate NIC IRQ/NAPI and DRAM/interconnect counters with audio period misses; software XDP cannot guarantee fabric QoS.
