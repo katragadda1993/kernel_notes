@@ -44,3 +44,8 @@ The structured Basics-to-Advanced curriculum is maintained under [masterclass/](
 ## Current Linux Kernel Masterclass checkpoint — 2026-12-07 19:19 IST
 
 [Lesson 51 — NVMe-oF Operational Resilience, Recovery and Performance Engineering](masterclass/lessons/00-foundations/lesson-51-nvme-of-operational-resilience-performance-observability.md) is the latest sequential lesson on main. The interview bank extends through Question 636. See [masterclass progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone track](masterclass/DRIVER-ENGINEERING-TRACK.md). Older historical milestone paragraphs above are retained; this dated checkpoint supersedes their stale “latest lesson” pointers.
+
+
+## Current Linux Kernel Masterclass checkpoint — 2026-12-07 20:15 IST
+
+[Lesson 52 — Linux Networking Data Path for NVMe-oF](masterclass/lessons/00-foundations/lesson-52-linux-networking-data-path-napi-gro-rss-tcp-nvmeof.md) is the latest sequential lesson on main. Interview bank extends through Question 646. See [masterclass progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone track](masterclass/DRIVER-ENGINEERING-TRACK.md). Historical milestone paragraphs are retained; this dated checkpoint supersedes their older latest-lesson pointers.
