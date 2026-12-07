@@ -604,3 +604,18 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 - **Validation:** lesson labs document fio, VM counters and trace-cmd. No fio, trace-cmd, kernel build, filesystem fault injection, KUnit/kselftest, NVMe reset or physical storage/power-loss test ran.
 - Lesson commit: `58201fae77f7c5cef17597412543efa05c589566`.
 - Next: Lesson 47 — Block Layer and NVMe: blk-mq queues, tags, DMA, IRQs, timeout, reset and recovery.
+
+
+## Checkpoint — 2026-12-07 15:12 IST — Lesson 47 blk-mq and NVMe
+
+- Re-read main before starting: latest completed lesson was 46, its source file exists, interview bank endpoint was 586, and last upstream checkpoint was 14:12 IST. Confirmed Lesson 47 did not exist before creation.
+- Added [Lesson 47 — Linux Block Layer and NVMe: blk-mq, DMA, Completion and Recovery](lessons/00-foundations/lesson-47-linux-block-layer-nvme-blk-mq-hardware-recovery.md). Focus: bio/request boundaries, blk-mq software/hardware contexts and tags, NVMe SQ/CQ, DMA address domains, MSI-X/polling, timeouts, abort, reset, stale completion, surprise removal, power and interconnect backpressure.
+- Added Questions 587–596 (4 fundamentals, 3 source/API, 2 staff debugging and 1 architecture trade-off) with answer checkpoints and cross-links. Previous endpoint 586; new intended endpoint 596. Sequence is continuous; semantic duplicate detection was not automated.
+- Updated README, masterclass README, curriculum, progress, upstream watch, interview bank and driver engineering track. Six learning paths and driver lifecycle/capstone remain documented.
+- Release status verified 15:12 IST: kernel.org lists mainline v7.4-rc6 (2026-12-06), stable 7.3.8 (2026-12-06), LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194 (2026-12-06), and linux-next next-20261204 (2026-12-04). Sources: https://www.kernel.org/ and https://www.kernel.org/releases.html.
+- Compared with the 14:12 checkpoint. No newer linux-next snapshot is listed. No additional NVMe/blk-mq-specific Linus merge or maintainer pull/review with a verifiable exact commit was independently confirmed; no material new storage delta is asserted. Prior VFS/block/io_uring context remains context, not a new change list. Proposed/review work is not promoted to merged/released status.
+- Bounded trend interpretation: (1) blk-mq queue topology, IRQ affinity and NUMA locality must be measured together; (2) queue depth trades throughput against tail latency and recovery drain complexity; (3) device DMA quiescence is separate from host request cancellation. These are engineering observations, not new trend claims.
+- Source archaeology: inspected prior checkpoint, Lesson 46 and pinned v7.4-rc6 blk-mq/NVMe source entry points. No local kernel clone, git log/blame or new lore review rationale was available; lesson includes commands for that archaeology.
+- Validation: labs are documented. No kernel build, fio, trace-cmd, NVMe reset, KUnit, blktests, kselftest, PCIe hot-remove or physical storage test was run.
+- Lesson commit: 21b458be5a7c05f965ce417168a54008b723c62d.
+- Next: Lesson 48 — NVMe multipath, namespaces, reservations, ANA and fault-tolerant storage (avoid repeating blk-mq fundamentals).
