@@ -249,3 +249,10 @@ Covers immutable credentials, capability sets and user-namespace scope, namespac
 Interview question bank: Questions 1–516 after Lesson 39. See [progress](PROGRESS.md) and [upstream trend watch](UPSTREAM-TREND-WATCH.md).
 
 **Latest completed lesson — Lesson 40**\n\n[Lesson 40 — Kernel Testing and Reliability Engineering](lessons/00-foundations/lesson-40-kernel-testing-reliability-kunit-kselftest-fault-injection-sanitizers-syzkaller.md) covers KUnit, kselftest, fault injection, KASAN/KCSAN/UBSAN/KFENCE/lockdep, syzkaller, git bisect, driver reliability matrices and honest evidence reporting. No kernel build, KUnit, kselftest, fuzzing or hardware test is claimed. Interview bank: Questions 1–526.\n\n**Next:** Lesson 41 — Advanced kernel memory debugging and VM reliability.
+
+
+## Latest completed lesson — Lesson 41
+
+[Lesson 41 — Advanced Kernel Memory Debugging and VM Reliability](lessons/00-foundations/lesson-41-advanced-kernel-memory-debugging-vm-reliability.md) covers memblock-to-buddy lifecycle, allocator orders/zones/PCP/migratetypes, SLUB, allocation APIs/GFP context, reclaim/compaction/MGLRU/memcg/PSI/OOM, page_owner, kmem tracing, debug configurations and DMA/IOMMU lifetime. Labs are documented; no kernel build, memory pressure stress, page_owner boot, trace capture or hardware validation is claimed. Interview bank: Questions 1–536.
+
+**Next:** Lesson 42 — Advanced Memory Management: page tables, TLB shootdowns, huge pages, NUMA, migration, HMM and device memory.
