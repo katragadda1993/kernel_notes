@@ -1,4 +1,4 @@
-> **Current status — 2026-12-06 17:10 IST:** Lessons 01–42 are present in the lesson ledger/repository. Lesson 42 covers page tables, TLB shootdowns, huge pages, NUMA, migration, HMM, SVA/PASID and device-memory lifetime. Interview bank currently contains 456 questions (447–456 added with Lesson 33). Six learning paths and the driver lifecycle/capstone track remain active. See [PROGRESS.md](PROGRESS.md) and [UPSTREAM-TREND-WATCH.md](UPSTREAM-TREND-WATCH.md).
+> **Current status — 2026-12-07 11:15 IST:**** Lessons 01–43 are present in the lesson ledger/repository. Lesson 43 covers reclaim, compaction, MGLRU, memcg, PSI and DMA-pool behavior under memory pressure. Interview bank currently contains 556 numbered questions. Six learning paths and the driver lifecycle/capstone track remain active. See [PROGRESS.md](PROGRESS.md) and [UPSTREAM-TREND-WATCH.md](UPSTREAM-TREND-WATCH.md).
 
 # Linux Kernel Programming Masterclass
 
@@ -259,3 +259,6 @@ Interview question bank: Questions 1–516 after Lesson 39. See [progress](PROGR
 
 
 Latest lesson: [Lesson 42 — Advanced Memory Management](lessons/00-foundations/lesson-42-advanced-memory-management-page-tables-tlb-numa-hmm-device-memory.md). Next: Lesson 43 — reclaim, compaction and MGLRU.
+
+
+Latest lesson: [Lesson 43 — Linux Memory Reclaim, Compaction and MGLRU](lessons/00-foundations/lesson-43-linux-memory-reclaim-compaction-mglru-memcg-psi.md). The read-only observer lab passed shell syntax validation and one bounded execution; memory PSI was unavailable in the container. See [PROGRESS.md](PROGRESS.md) for exact validation limits.
