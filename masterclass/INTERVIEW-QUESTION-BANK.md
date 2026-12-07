@@ -1596,3 +1596,36 @@ Answer: Correlate buddyinfo/pagetypeinfo, page_owner, vmstat/PSI, memcg counters
 Answer: Bound and preallocate ring resources where justified; choose coherent versus streaming mappings by data path; minimize long-lived pins; size ring for measured jitter; use explicit ownership/generation and recovery; test allocation failure, reset, compaction and memcg interactions. Compare memory footprint, latency, fragmentation and portability.
 
 Cross-links: [Lesson 41 — Advanced memory debugging and VM reliability](lessons/00-foundations/lesson-41-advanced-kernel-memory-debugging-vm-reliability.md); Lessons 08, 17, 19, 20, 28, 33, 36–40; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
+
+
+**537. [Beginner | Fundamentals] What does a VMA represent, and does it guarantee that every page is resident?**
+Answer: A VMA describes a virtual range, permissions and policy; pages may be populated lazily on demand faults.
+
+**538. [Beginner | Fundamentals] Why does a PTE update require TLB invalidation?**
+Answer: CPUs may retain stale cached translations. Architecture-correct invalidation is required before relying on the new mapping or reusing the old page.
+
+**539. [Intermediate | Fundamentals] What is the principal trade-off of huge pages?**
+Answer: Better TLB reach and lower page-table overhead versus fragmentation, compaction, allocation and migration costs.
+
+**540. [Intermediate | Fundamentals] How does NUMA placement affect a DMA workload?**
+Answer: CPU, IRQ, memory node and device/root-complex locality jointly affect access latency and bandwidth; CPU-local memory may not be device-local.
+
+**541. [Advanced | Source/API] Why is MMU notifier coordination important for a device mirroring process mappings?**
+Answer: CPU mapping changes must be communicated so the device can stop/revoke stale translations before memory is migrated or reused.
+
+**542. [Advanced | Source/API] Why are GUP pins not interchangeable with ordinary page references?**
+Answer: Pins express stronger access/lifetime constraints and can impede migration/reclaim; use pin_user_pages APIs for actual pin semantics and release correctly.
+
+**543. [Advanced | Source/API] Why does SVA/PASID not replace the DMA API for every device buffer?**
+Answer: SVA associates device requests with a process address space when supported; streaming/coherent DMA mapping, ownership, cache and device-specific quiescence contracts still matter.
+
+**544. [Staff | Debugging] An accelerator accesses a page after userspace unmaps it. What sequence do you inspect?**
+Answer: Inspect MMU notifier registration/invalidation, device stop protocol, ATS/device TLB invalidation, IOMMU unmap, outstanding request drain and only then page release. Determine which step is guaranteed by the subsystem and which requires hardware-specific evidence.
+
+**545. [Staff | Debugging] p99 latency spikes during THP collapse on a NUMA audio host. How isolate the cause?**
+Answer: Correlate compaction/migration tracepoints, THP events, scheduler/IRQ latency, memory policy, page pins, PSI and audio period deadlines. Compare controlled THP modes and base-page baseline without changing multiple variables at once.
+
+**546. [Staff | Architecture/design] Design memory sharing for a PCIe accelerator that can cache process translations.**
+Answer: Compare explicit DMA mappings with SVA/HMM where supported. Define invalidation, ATS/PASID, IOMMU, page migration, pinning, device quiescence, reset and teardown contracts. Evaluate latency, portability, isolation and complexity; never assume translation sharing removes lifetime obligations.
+
+Cross-links: [Lesson 42 — Advanced Memory Management](lessons/00-foundations/lesson-42-advanced-memory-management-page-tables-tlb-numa-hmm-device-memory.md); Lessons 19, 20, 28, 33, 41; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
