@@ -1491,3 +1491,38 @@ Answer: Capture sched_ext dump/exit reason, CPU online transitions, DSQ offline/
 Answer: Specify classes, service accounting, cgroup semantics, affinity/NUMA policy, bounded callback work, work stealing, starvation limits, hotplug and unload safety, fallback, observability and p99/p99.9 validation. Compare global FIFO, per-LLC queues and virtual-time accounting.
 
 Cross-links: [Lesson 38 — sched_ext](lessons/00-foundations/lesson-38-sched-ext-programmable-linux-scheduling.md); Lessons 08, 09, 18, 36–37; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
+
+
+## Lesson 39 — Linux tracing and performance engineering (Questions 507–516)
+
+**507. [Beginner | Fundamentals] What is the difference between a tracepoint and a log message?**  
+Answer: A tracepoint is a structured event hook with defined fields and can be enabled/filtered by tracing infrastructure; a log is formatted output chosen by code and is not a complete event history.
+
+**508. [Beginner | Fundamentals] Why can per-CPU trace buffers still produce cross-CPU ordering ambiguity?**  
+Answer: Each CPU records locally; timestamps may share a clock but concurrent events and clock conversion uncertainty do not automatically establish a causal total order.
+
+**509. [Intermediate | Fundamentals] What does sched_wakeup to sched_switch-in measure?**  
+Answer: For correctly correlated task events, runnable-to-running delay; it excludes work before wakeup and after the task starts running.
+
+**510. [Intermediate | Fundamentals] Why is perf record statistical?**  
+Answer: It samples execution at configured events/frequencies; it does not observe every instruction or function invocation.
+
+**511. [Advanced | Source/API] When choose tracepoint over kprobe?**  
+Answer: When an existing tracepoint provides the required semantic fields; it is less tied to internal function names, inlining and implementation changes.
+
+**512. [Advanced | Source/API] What does function_graph tracing add over function tracing?**  
+Answer: Call nesting and function-duration structure, but broad use can create high event volume and observer perturbation.
+
+**513. [Advanced | Source/API] Why inspect lost-event counters and trace clock?**  
+Answer: Loss makes event absence ambiguous; clock selection/domain mismatch can invalidate timestamp ordering and duration calculations.
+
+**514. [Staff | Debugging] An audio stream glitches, but the trace shows prompt task wakeup. What next?**  
+Answer: Correlate DMA completion, IRQ/threaded IRQ, period notification, task switch, next descriptor submission, runtime PM and DSP/codec pipeline. The callback timestamp is not necessarily analog output time.
+
+**515. [Staff | Debugging] A PCIe timeout disappears when function_graph tracing is enabled. How proceed?**  
+Answer: Treat this as observer perturbation. Repeat with no tracing, narrow tracepoints, perf sampling and stress; compare failure incidence, lock contention, IRQ latency and buffer loss. Do not conclude the bug is fixed.
+
+**516. [Staff | Architecture/design] Design observability for DMA completion across reset without creating hot-path overhead.**  
+Answer: Use bounded tracepoints and sampled detailed events, per-queue counters, request sequence/generation IDs, reset epochs and lost-event accounting. Synchronization and DMA quiescence remain driver/device responsibilities; trace records cannot prove ownership safety.
+
+Cross-links: [Lesson 39 — tracing and performance](lessons/00-foundations/lesson-39-linux-tracing-performance-ftrace-perf-tracepoints.md); Lessons 08, 17, 19, 20, 28, 33, 36–38; [driver lifecycle track](DRIVER-ENGINEERING-TRACK.md).
