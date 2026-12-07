@@ -2430,3 +2430,42 @@ Validation plan: KUnit/state models for ring/provider transitions; BPF selftests
 
 ### Validation and next step
 Lesson 56 and commands are instructional only. No build, XDP attach, AF_XDP bind, BPF selftest, NIC benchmark, DMA/IOMMU, reset/hot-unplug, KUnit, kselftest or physical hardware test ran. Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observability/security.
+
+
+## Upstream checkpoint — 2026-12-08 01:12 IST (Lesson 57)
+
+### Release status
+- kernel.org archive checked 2026-12-08: mainline v7.4-rc6 (2026-12-06); stable 7.3.8; LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194 (all listed 2026-12-06). 5.15.227 and 5.10.276 are marked EOL.
+- Latest listed linux-next remains next-20261204 (2026-12-04); no newer snapshot was visible in the archive.
+- Sources: https://cdn.kernel.org/ and https://www.kernel.org/releases.html . v7.4-rc6 is a pre-release, not stable.
+- Linus mainline HEAD observed: v7.4-rc6, commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+
+### Briefing
+1. **Merged mainline — BPF fixes merge:** f675d60 is present in Linus's v7.4-rc6 history. The nearby merged fixes b940234 (preserve skb transport_header for ESP offload) and 90224f1 (avoid an unset inner transport header) correct packet metadata assumptions after encapsulation/decapsulation. Impact: BPF packet parsers and telemetry must validate header offsets/metadata for the actual skb path. Exact history: https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/+/f675d60
+2. **BPF-next, not mainline — verifier pass/equation work:** bpf-next has verifier work to verify in passes with equations in state, plus follow-up fixes for path precision and allocation failure. The series author explicitly says the fixes do not make the verifier accept unsafe programs; they address analysis correctness/robustness. Not v7.4-rc6 functionality. Evidence: https://kernel.googlesource.com/pub/scm/linux/kernel/git/bpf/bpf-next/%2B/2bf3351c5f894697e8443eeef5333d4c4ce90cab and https://kernel.googlesource.com/pub/scm/linux/kernel/git/bpf/bpf-next/%2B/4bac3a5d8dc979c4bc77e10c0a015dae3e5ed4f9
+3. **BPF-next, not mainline — many main programs per load:** preparatory change 8021b5d states that the next patch allows one BPF_PROG_LOAD to contain multiple main programs sharing called functions; current verifier assumptions around subprogram 0 are refactored. This is preparatory, not released behavior. https://kernel.googlesource.com/pub/scm/linux/kernel/git/bpf/bpf-next/%2B/8021b5d6fe0b943ef13016dcd6e77f89eb0ad206
+4. **BPF-next — cancellation semantics:** c846c98 consolidates runtime cancellation handling for loops, recursion, arena faults and bpf_throw; rationale is to avoid continuing with partially valid results after fatal runtime conditions. Not mainline baseline. https://kernel.googlesource.com/pub/scm/linux/kernel/git/bpf/bpf-next/%2B/c846c98451b96c2e3f0e7f792f7b3424b3b03479
+5. **BPF-next — sockmap correctness:** the BPF tree contains a merge addressing corking, redirects, recvmsg and socket-death handling. It is relevant to stream-parser/verdict lifetime and backpressure, but do not describe it as v7.4-rc6 functionality unless Linus merge evidence is found. https://kernel.googlesource.com/pub/scm/linux/kernel/git/bpf/bpf-next/%2B/HEAD
+6. **Merged mainline — general release-candidate context:** trace, x86, scheduler, perf, locking, VFS, I2C, block and io_uring merges appear in the Linus history after the previous checkpoint. They are not all BPF changes and are not automatically backported to stable. https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux
+
+### Trend observations (carefully scoped)
+- Verifier analysis precision and resource handling are active development topics across multiple bpf-next commits; this is a trend in the BPF-next development stream, not a released verifier redesign.
+- Runtime cancellation is being made more uniform across distinct BPF failure modes in a proposed/in-flight bpf-next series; assess resulting struct_ops/sched_ext/TCP callback semantics before adoption.
+- Packet metadata correctness remains important across decapsulation/offload paths; two distinct merged fixes support this narrow observation, not a claim of broad verifier change.
+- Multi-main-program loading is being prepared in bpf-next; it may change verifier/load organization but is not baseline API.
+
+### Compatibility, risks and validation
+- Do not backport bpf-next verifier refactors independently of their dependent commits. Verifier state representation and program load behavior are core security-sensitive code.
+- For merged skb metadata fixes, backport only to trees with the same surrounding skb/offload semantics; test ESP/offload, decapsulation, BPF parser, tunnels and non-offload paths.
+- Validate verifier work with tools/testing/selftests/bpf, targeted verifier tests, KASAN/KCSAN/lockdep where relevant, CONFIG_NET and !CONFIG_NET builds, and architecture/JIT coverage. No such tests were run in this authoring session.
+- BTF/CO-RE labs are instructional; no compile, BPF_PROG_LOAD, verifier run, XDP attach or benchmark was performed.
+
+### Source archaeology and limits
+- Linus history mirror: https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux
+- BPF-next verifier pass merge and maintainer summary: https://kernel.googlesource.com/pub/scm/linux/kernel/git/bpf/bpf-next/%2B/2bf3351c5f894697e8443eeef5333d4c4ce90cab
+- BPF-next many-main-program preparation and stated no-functional-change rationale: https://kernel.googlesource.com/pub/scm/linux/kernel/git/bpf/bpf-next/%2B/8021b5d6fe0b943ef13016dcd6e77f89eb0ad206
+- BPF-next cancellation rationale: https://kernel.googlesource.com/pub/scm/linux/kernel/git/bpf/bpf-next/%2B/c846c98451b96c2e3f0e7f792f7b3424b3b03479
+- No local upstream clone/git blame, independent verifier test, BPF selftest or hardware reproducer was available. Claims are limited to visible commit summaries and pinned source landmarks.
+
+### Next lesson
+Lesson 58 — BPF tracing and observability: tracepoints, kprobes/fentry, BTF attach, ringbuf/perfbuf, bpftrace, CO-RE production tooling, overhead and safe deployment.
