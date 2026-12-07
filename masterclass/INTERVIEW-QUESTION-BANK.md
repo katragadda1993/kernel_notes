@@ -1769,3 +1769,38 @@ Answer: Queue freeze and request completion/error handling, filesystem writeback
 Answer: Buffered I/O offers cache/readahead and simpler integration but can add dirty throttling and durability latency. Direct I/O may reduce cache copies/pressure but imposes alignment, pinning and coherency rules. Benchmark end-to-end latency and define explicit fsync/backpressure policy; choose per workload rather than by throughput folklore.
 
 Cross-links: [Lesson 46 — Page Cache and Writeback](lessons/00-foundations/lesson-46-page-cache-writeback-direct-io-filesystem-memory.md); Lessons 41–45; [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
+
+
+## Lesson 47 — Block Layer and NVMe (Questions 587–596)
+
+**587. [Beginner | Fundamentals] What problem does blk-mq solve compared with a single shared block request queue?**
+Answer: Per-CPU software contexts and multiple hardware dispatch queues reduce shared queue contention and map to parallel devices; they do not guarantee lockless operation or one queue per CPU.
+
+**588. [Beginner | Fundamentals] What is the relationship between a bio and a request?**
+Answer: A bio describes block I/O; the block layer can merge/split bios and build requests. One bio does not necessarily equal one hardware command.
+
+**589. [Intermediate | Fundamentals] What do NVMe submission and completion queues represent?**
+Answer: The host publishes commands in an SQ and rings a doorbell; the controller posts CQEs with command identifiers/status. Identifiers correlate outstanding work.
+
+**590. [Intermediate | Fundamentals] Why is an NVMe DMA address not a CPU physical address or namespace LBA?**
+Answer: DMA addresses may be IOVAs translated by an IOMMU; CPU physical addresses describe RAM; namespace LBAs address logical blocks. Use the DMA API for device addresses.
+
+**591. [Advanced | Source/API] What responsibilities belong to a blk-mq queue_rq callback?**
+Answer: Dispatch according to the blk-mq contract, handle resource/busy conditions correctly, publish hardware work with required ordering and complete each accepted request exactly once.
+
+**592. [Advanced | Source/API] Why do coherent NVMe queue allocations still require memory ordering?**
+Answer: Coherency provides visibility properties, not ordering of command fields versus doorbell publication or CQE observation. Follow architecture and driver barrier/accessor contracts.
+
+**593. [Advanced | Source/API] What must be correlated to understand NVMe completion latency?**
+Answer: blk-mq queue/tag, SQ publication/doorbell, CQE/phase, IRQ or polling, CPU affinity, request completion and filesystem/application timestamps.
+
+**594. [Staff | Debugging] A command times out, then its completion interrupt arrives while reset work runs. What must be protected?**
+Answer: Serialize timeout, abort and completion state; prevent double completion/tag release; retain request/queue lifetime until callbacks and IRQs drain; reject stale completions after generation changes.
+
+**595. [Staff | Debugging] After PCIe recovery, an IOMMU fault appears from an old NVMe queue address. What is the likely bug class?**
+Answer: DMA was not quiesced before queue memory or IOVA reuse, or stale controller state survived reset. Verify bus-master stop/reset, IRQ synchronization, IOMMU invalidation and queue teardown.
+
+**596. [Staff | Architecture/design] Should a high-throughput audio recorder use deep NVMe queues and polling by default?**
+Answer: No. Deep queues may improve throughput but increase outstanding work, memory and tail latency; polling costs CPU/power. Measure deadlines, p99/p99.9, fsync latency, CPU cost and recovery drain time.
+
+Cross-links: [Lesson 47 — blk-mq and NVMe recovery](lessons/00-foundations/lesson-47-linux-block-layer-nvme-blk-mq-hardware-recovery.md); Lesson 46; PCIe/DMA/IRQ lessons; [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
