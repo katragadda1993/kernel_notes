@@ -718,3 +718,18 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed:** [Lesson 53 — TCP Internals and Congestion Control](lessons/00-foundations/lesson-53-linux-tcp-internals-congestion-control-pacing-nvmeof.md). Source baseline v7.4-rc6. Labs documented; no kernel build, iperf3/netem run, NVMe-oF test, KUnit, kselftest or physical hardware test ran. Interview bank: Questions 1–656.
 
 **Next:** Lesson 54 — qdisc, traffic control, AQM, ECN, BQL and network backpressure for NVMe-oF/audio latency.
+
+
+## Stage 18 — qdisc, traffic control, AQM and network backpressure (Lesson 54)
+
+1. Separate qdisc scheduling, AQM, shaping, policing and ECN; compare FIFO, fq, fq_codel, CoDel and RED.
+2. Explain HTB/TBF rate/burst accounting and why a shaper can itself create queue delay.
+3. Trace qdisc enqueue/dequeue into netdevice ndo_start_xmit and the driver TX descriptor/DMA path.
+4. Explain BQL submitted/completed byte feedback and queue stop/wake correctness.
+5. Audit reset, runtime PM and hot-unplug ordering so old completions cannot update reinitialized queue state.
+6. Compare qdisc policy under NVMe/TCP bulk traffic and latency-sensitive audio/DSP; state that qdisc cannot guarantee DRAM/interconnect or firmware deadlines.
+7. Include read-only qdisc/NIC/BQL inventory and disposable veth/network-namespace experiments; validate p50/p99/p99.9, fairness, drops/marks, CPU and power.
+
+**Completed:** [Lesson 54 — Linux qdisc, Traffic Control, AQM, ECN, BQL and Backpressure](lessons/00-foundations/lesson-54-linux-qdisc-traffic-control-aqm-ecn-bql-backpressure.md). Source baseline v7.4-rc6. Labs documented only; no benchmark, kernel build, KUnit, kselftest, NIC reset or physical hardware test claimed. Interview bank questions 657–666 added.
+
+**Next:** Lesson 55 — network device TX/RX driver lifecycle and queue correctness: skb ownership, ndo_start_xmit, DMA descriptor rings, BQL, NAPI, XDP, reset and generation-safe teardown.
