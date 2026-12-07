@@ -248,4 +248,4 @@ Covers immutable credentials, capability sets and user-namespace scope, namespac
 
 Interview question bank: Questions 1–516 after Lesson 39. See [progress](PROGRESS.md) and [upstream trend watch](UPSTREAM-TREND-WATCH.md).
 
-**Next:** Lesson 40 — Kernel testing and reliability engineering: KUnit, kselftest, fault injection, sanitizers, syzkaller and regression diagnosis.
+**Latest completed lesson — Lesson 40**\n\n[Lesson 40 — Kernel Testing and Reliability Engineering](lessons/00-foundations/lesson-40-kernel-testing-reliability-kunit-kselftest-fault-injection-sanitizers-syzkaller.md) covers KUnit, kselftest, fault injection, KASAN/KCSAN/UBSAN/KFENCE/lockdep, syzkaller, git bisect, driver reliability matrices and honest evidence reporting. No kernel build, KUnit, kselftest, fuzzing or hardware test is claimed. Interview bank: Questions 1–526.\n\n**Next:** Lesson 41 — Advanced kernel memory debugging and VM reliability.
