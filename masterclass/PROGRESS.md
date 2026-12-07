@@ -717,3 +717,27 @@ Repository inspection:
 
 ### Next
 Lesson 54 — qdisc, traffic control, AQM, ECN, BQL and network backpressure for NVMe-oF/audio latency.
+
+
+## Authoritative continuation checkpoint — 2026-12-07 22:14 IST
+
+Repository inspection on `main` before authoring:
+- Lesson 53 was the latest sequential lesson; Lesson 54 did not exist at its target path. Added Lesson 54 as a new file; no prior lesson was overwritten.
+- Interview bank ended at Question 656. Added Questions 657–666 (10 topic-specific questions: four fundamentals, three source/API, two debugging and one design trade-off).
+- Read the prior 21:10 IST upstream checkpoint and compared current kernel.org/mainline information.
+- Six learning paths and the dedicated driver lifecycle/capstone track remain retained.
+
+### Lesson 54 — qdisc, traffic control, AQM, ECN, BQL and backpressure
+- Source baseline: Linux v7.4-rc6, tag `292ac9b693fa0ccb541abb54c60a8507507ce364`.
+- Covers qdisc enqueue/dequeue, FIFO/fq/fq_codel/CoDel/RED, HTB/TBF, ECN, shaping versus policing, BQL and the NIC TX completion contract.
+- Includes read-only interface/qdisc/BQL inventory, disposable network-namespace/veth experiment, failure-first debugging, BQL reset/old-completion race, runtime PM, audio/DSP contention, validation strategy and four exercise levels.
+- Lesson commit: `1c32657e5d87123a6aacc979776100329970bb2c`.
+- Interview questions 657–666 appended. No claim is made that the whole legacy bank has been re-counted or normalized.
+
+### Validation honesty
+- Lesson and lab commands are published.
+- No qdisc lab, physical interface configuration, iperf/netem benchmark, kernel build, KUnit, kselftest, NIC reset, DMA, audio/DSP or physical hardware test was executed in this authoring run.
+- veth lab is explicitly scoped to a disposable VM and includes cleanup.
+
+### Next sequential lesson
+**Lesson 55 — Linux network device TX/RX driver lifecycle and queue correctness:** ndo_start_xmit, skb ownership, DMA mapping, descriptor rings, BQL, NAPI completion, queue stop/wake, XDP interaction, reset/remove and generation-safe teardown.
