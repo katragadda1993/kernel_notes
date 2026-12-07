@@ -2204,3 +2204,39 @@ Answer: A/B no instrumentation, tracepoint, fentry and kprobe; measure event rat
 Answer: Shared ringbuf simplifies cross-CPU reservation order but can contend and exhibit head-of-line effects; sharding scales but weakens global order and complicates merge; per-CPU aggregates bound overhead but lose event-level causality. Decide from required ordering, event rate, memory, p99 and operator needs.
 
 Cross-links: Lesson 59 (libbpf deployment, schemas, transport, loss accounting and rollback), Lessons 57–58 (verifier, BTF/CO-RE and tracing), BPF/security and driver lifecycle.
+
+
+
+## Lesson 60 — Production eBPF operations and fleet deployment (Questions 717–726)
+
+**717. [Fundamental | Beginner] Why does a bpffs pin survive the process that created it?**  
+Answer: A pin is a filesystem reference to a kernel BPF object. Closing the creating process's FD drops only that reference; other FDs/pins can retain the object. Pin lifetime is distinct from process lifetime.
+
+**718. [Fundamental | Intermediate] Why is a PID file insufficient for BPF crash recovery?**  
+Answer: A PID can be stale/reused and says nothing about kernel link/map references. Reconcile actual agent-owned pins, object/link state and generation metadata.
+
+**719. [Fundamental | Intermediate] What does CO-RE not guarantee across vendor kernels?**  
+Answer: It relocates supported type/field accesses using target BTF. It does not guarantee helper/kfunc availability, attach type, permissions, configuration or semantic compatibility.
+
+**720. [Fundamental | Advanced] Why must map schema identity include more than key/value byte sizes?**  
+Answer: Type, flags, BTF identity, max_entries, inner-map contract and semantic meaning affect compatibility. Equal-sized values can encode different semantics.
+
+**721. [Source/API | Advanced] Explain BPF_OBJ_PIN and BPF_OBJ_GET ownership implications.**  
+Answer: Pin creates a bpffs reference and get obtains an FD reference. Both affect reachability; permissions and mount/LSM context govern access. Neither provides a schema migration protocol.
+
+**722. [Source/API | Staff] Design a loader/collector privilege boundary.**  
+Answer: Privileged loader performs narrowly scoped preflight/load/attach/reconcile; collector gets only required map/link FDs or a constrained IPC stream. Audit FD transfer, restart and partial-failure cleanup.
+
+**723. [Source/API | Staff] What belongs in a production BPF compatibility manifest?**  
+Answer: Kernel build/release, architecture/config, BTF identity, helpers/kfuncs/attach types, LSM/lockdown/capability policy, libbpf/bpftool/clang versions, object hash and event/map schema versions.
+
+**724. [Debugging | Staff] After daemon crash, stale pins remain and the new daemon sees unexpected map values. How recover?**  
+Answer: Enumerate only owned pin roots; validate object type, generation, schema/BTF/flags and active links. Do not delete by PID/name alone. Migrate incompatible state to a new map or reset only reconstructible state.
+
+**725. [Debugging | Staff] A canary rollout loads on one kernel but fails on a vendor LTS kernel. What evidence separates compatibility from permission failure?**  
+Answer: Capture BTF and relocation logs, verifier log, helper/attach probe, config, credentials/capabilities, LSM/lockdown audit and exact object/tool versions. Do not infer from release string alone.
+
+**726. [Architecture/design | Staff] Choose in-place map migration, dual-map migration or reset for a fleet schema change.**  
+Answer: In-place only for genuinely compatible semantics/layout; dual-map gives safer rollback at memory/complexity cost; reset is only for reconstructible ephemeral state. Include CPU-scaled memory and independent producer/consumer rollout.
+
+Cross-links: Lesson 60 (operations, pins, schema, security, fleet rollout), Lessons 57–59 (verifier, tracing, CO-RE pipeline), driver lifecycle and BPF security.
