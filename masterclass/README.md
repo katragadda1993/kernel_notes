@@ -313,3 +313,8 @@ Latest lesson: [Lesson 43 — Linux Memory Reclaim, Compaction and MGLRU](lesson
 **Latest lesson:** [Lesson 51 — NVMe-oF Operational Resilience, Recovery and Performance Engineering](lessons/00-foundations/lesson-51-nvme-of-operational-resilience-performance-observability.md). Interview bank now extends through Question 636. Current upstream checkpoint: mainline v7.4-rc6; stable 7.3.8; LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194; linux-next next-20261204. See [PROGRESS.md](PROGRESS.md) for the reconciliation note: older top-level status paragraphs in this README and the progress ledger contained stale lesson pointers. The six learning paths and driver lifecycle/capstone track are retained.
 
 Lesson 51 is content-complete; its NVMe-oF discovery/transport/fio/fault-injection labs are documented but were not executed. No kernel build, KUnit, kselftest or physical NVMe-oF validation is claimed.
+
+
+## Current verified checkpoint — 2026-12-07 20:15 IST
+
+[Lesson 52 — Linux Networking Data Path for NVMe-oF](lessons/00-foundations/lesson-52-linux-networking-data-path-napi-gro-rss-tcp-nvmeof.md) is the latest sequential lesson on main. Interview bank extends through Question 646. Source baseline Linux v7.4-rc6; current kernel.org status: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; latest listed linux-next next-20261204. Six learning paths and driver lifecycle/capstone track remain active. Networking labs are documented only; no traffic benchmark, NIC reset, kernel build, KUnit, kselftest or physical NIC/audio/DSP test is claimed. See PROGRESS.md and UPSTREAM-TREND-WATCH.md.
