@@ -663,3 +663,21 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 - Source archaeology: pinned v7.4-rc6 nvmet/configfs/host/key documentation and inspected Dec 5 auth report as proposal. No local kernel clone/git blame or independent KASAN reproduction.
 - Validation: disposable-VM ACL, optional auth and per-hop confidentiality procedure documented. No build, nvmet setup, nvme-cli connection, CHAP/TLS, negative test, KUnit, blktests, fuzzing, RDMA/FC or hardware test ran.
 - Lesson commit: 8a2a32c0b1dd21287ce8a080e99fc61f1032c50c. Next: Lesson 51 — NVMe-oF operational resilience/performance: discovery, reconnect/backoff, queue topology, multipath, observability and SLOs.
+
+ 
+## Authoritative continuation checkpoint — 2026-12-07 19:19 IST
+
+Repository inspection before this run:
+- Branch requested and updated: main.
+- Lesson 50 exists at the expected path; Lesson 51 did not exist and was created without replacing prior lessons.
+- Interview bank ends at Questions 617–626; appended 627–636. The bank's visible numbered sequence now reaches 636; a full independent duplicate/gap scan was not run.
+- The README and lesson 50 content describe Lesson 50 as latest, while this progress ledger's older top-level checkpoint still contains stale Lesson 33-era pointers. This checkpoint supersedes those stale pointers; historical rows below were not rewritten.
+- Six learning paths and the driver lifecycle/capstone track remain in place.
+
+### Lesson 51 — NVMe-oF operational resilience, recovery and performance engineering
+- Source baseline: Linux v7.4-rc6, tag 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Covers discovery versus Connect/controller/queue/namespace lifecycle, bounded exponential backoff and jitter, retry budgets, timeout propagation, ANA and multipath, queue/CPU/NIC NUMA locality, p99/p99.9 methodology, observability, DMA/request lifetime and recovery.
+- Added source walkthrough links for NVMe core, fabrics, TCP, RDMA, FC, multipath, nvmet and blk-mq, pinned to v7.4-rc6.
+- Includes safe observational commands, a disposable-lab performance plan, failure-first scenarios, design trade-offs, KUnit/kselftest/fault-injection strategy and beginner/intermediate/advanced exercises.
+- No kernel build, NVMe-oF connection/target, fio benchmark, fault injection, KUnit, kselftest or physical hardware test was performed. Commands are documented, not claimed executed.
+- Next sequential lesson: Lesson 52 — Linux Networking Data Path for NVMe-oF: NAPI, GRO/GSO, RSS/RPS/XPS, qdisc, TCP congestion, socket memory and zero-copy trade-offs.
