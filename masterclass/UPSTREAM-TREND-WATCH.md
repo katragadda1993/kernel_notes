@@ -2030,3 +2030,27 @@ Lesson 42 links page-fault, migration, x86 TLB, MMU notifier, HMM, NUMA policy a
 - **Released/stable:** release numbers above are published releases; no claim that each v7.4-rc6 MM fix is backported to every stable/LTS branch.
 
 Source archaeology: inspected the existing repository checkpoint, kernel.org release page, Linus GitHub history and pinned v7.4-rc6 cgroup documentation/source entry points. No local kernel clone or lore maintainer thread with new memcg rationale was available; no git blame/local log is claimed. No kernel build, cgroup pressure, OOM, KUnit/kselftest or hardware test was run.
+
+
+## Checkpoint — 2026-12-07 13:15 IST — Lesson 45 memory accounting
+
+### Release and integration status
+- **Mainline:** v7.4-rc6, dated 2026-12-06.
+- **Stable:** 7.3.8, dated 2026-12-06.
+- **LTS:** 6.18.67, 6.12.121, 6.6.164 and 6.1.194, dated 2026-12-06.
+- **linux-next:** next-20261204, dated 2026-12-04; no newer snapshot verified.
+- Sources: [kernel.org archive](https://www.kernel.org/), [active release lifecycle](https://www.kernel.org/releases.html).
+
+### Briefing — relevant verified mainline context (not new since the 12:16 checkpoint)
+1. **Merged mainline — MM fixes:** [92d2746e](https://github.com/torvalds/linux/commit/92d2746e2e6169138918209a813a4dbc14eaa473), includes large-folio swapoff, HMM subpage offset, HugeTLB memcg charging and DAMON fixes. Review subcommits and target branch before backport.
+2. **Merged mainline — large swap-in folio mappability:** [65f208e1](https://github.com/torvalds/linux/commit/65f208e1e60850d6cb812661289d67ac12da37cd). A concurrent page-table change could leave a large folio only partially mappable; the new check falls back to smaller swap-in rather than creating a later fault/BUG path. Regression test should race swapoff, large-folio swap-in and unmap.
+3. **Merged mainline — slab/kvfree_rcu:** [b51cf74e](https://github.com/torvalds/linux/commit/b51cf74eaf619ad60b5334d112c12e40eb6eb664). Restores the rcutree parameter prefix and enforces a minimum refill delay to avoid a memory-pressure deadlock. Validate boot parameter compatibility and deferred free under pressure.
+4. **Merged mainline — BPF fixes:** [f675d60](https://github.com/torvalds/linux/commit/f675d60), includes skb metadata fixes relevant to packet processing; not a memory-controller change.
+5. **Merged mainline — I2C fixes:** [9d6d8bd](https://github.com/torvalds/linux/commit/9d6d8bd), subsystem fixes; not a memcg/accounting feature.
+6. **Merged mainline — block/io_uring fixes:** [b95a6d4](https://github.com/torvalds/linux/commit/b95a6d4) and [29217cb](https://github.com/torvalds/linux/commit/29217cb), storage lifecycle context; no claim of new memory-accounting behavior.
+
+### Delta and trend assessment
+- Since 12:16 IST, no newer mainline merge or linux-next snapshot was independently confirmed. **No material new memory-accounting delta** is asserted; above items are retained context, not newly discovered changes.
+- **Trend interpretation (bounded):** (a) large-folio correctness spans swapoff, HMM and memcg accounting; (b) deferred RCU/slab freeing can extend physical memory retention beyond logical release; (c) task/cgroup accounting does not establish DMA quiescence or firmware handle release. Evidence is the cited mainline fixes plus the v7.4-rc6 cgroup-v2/DMA API contracts. These are architectural interpretations, not a claim of new upstream trend.
+- **Proposed/review:** previously recorded linux-mm discussions remain proposed/review unless a specific merge is confirmed. **linux-next** next-20261204 is not released functionality. **Released/stable** version labels above do not imply every rc6 fix is backported.
+- Source archaeology: read the previous checkpoint and pinned v7.4-rc6 source/documentation entry points. No local kernel clone, git log/blame or new lore review thread was available/claimed. No kernel build, slab/page-cache lab, cgroup stress, KUnit/kselftest, fault injection or hardware test was run.
