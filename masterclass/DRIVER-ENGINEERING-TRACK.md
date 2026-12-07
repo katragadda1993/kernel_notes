@@ -1087,3 +1087,16 @@ Use [Lesson 53 — TCP internals and congestion control](lessons/00-foundations/
 5. Correlate TCP/qdisc/socket state with NVMe/block completion and target backend time.
 6. For SoC integration, run controlled DMIC/DSP load and correlate audio period deadlines, NIC IRQ/softirq, DRAM/interconnect and storage tail latency.
 7. Validate timer/socket/request teardown with KASAN/KCSAN/lockdep and fault injection. Mark physical network and hardware tests separately.
+
+
+## Capstone 15 — NIC TX queue, BQL and qdisc lifecycle
+
+Use [Lesson 54 — qdisc, AQM, ECN and BQL](lessons/00-foundations/lesson-54-linux-qdisc-traffic-control-aqm-ecn-bql-backpressure.md).
+
+1. Select one upstream NIC driver and map skb ownership from ndo_start_xmit through DMA mapping, descriptor publication, doorbell and completion/unmap.
+2. Verify BQL sent/completed byte accounting, GSO skb byte semantics, queue stop/wake and queue reset call sites.
+3. Draw reset/remove ordering: block submissions, stop hardware DMA, synchronize IRQ/NAPI/work, retire descriptors, unmap DMA, drain old completions, reset BQL and restart under a new queue generation.
+4. Compare FIFO/fq/fq_codel and one shaping policy on a disposable veth or lab NIC; measure p50/p99/p99.9, fairness, throughput, drops/marks, CPU and power.
+5. For ECN, prove negotiation and CE feedback; do not infer support from a sysctl alone.
+6. Correlate qdisc/NIC queue delay with TCP/NVMe/TCP command completion and audio period deadlines. Include DRAM/interconnect counters when the SoC exposes them.
+7. Validate with KASAN/KCSAN/lockdep, DMA API debugging, tracepoints and controlled link/reset fault injection. No production NIC experiments.
