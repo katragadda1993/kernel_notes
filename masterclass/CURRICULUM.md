@@ -576,3 +576,17 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed:** [Lesson 42 — Advanced Memory Management](lessons/00-foundations/lesson-42-advanced-memory-management-page-tables-tlb-numa-hmm-device-memory.md). Includes five failure-first scenarios and a bounded userspace fault-observation lab. No kernel build, execution, HMM/SVA, NUMA migration or hardware validation is claimed.
 
 **Next:** Lesson 43 — Linux memory reclaim, compaction and MGLRU deep dive: workingset/refault, writeback, memcg protection, PSI and latency-sensitive workload behavior.
+
+
+## Stage 28 — Memory reclaim, compaction and MGLRU (Lesson 43)
+
+1. Reclaim versus compaction, writeback, swap and OOM; allocation slow path and GFP constraints.
+2. MGLRU generations, aging, refault feedback and comparison with classic active/inactive LRU.
+3. Memcg-local reclaim, memory.high/max, PSI and host-versus-container pressure.
+4. Read-only VM observation: vmstat, meminfo, buddyinfo, pagetypeinfo, PSI and reclaim/compaction tracepoints.
+5. DMA pins, long-lived audio/DSP pools, accelerator memory and memory-pressure-safe teardown.
+6. Validation design using KUnit, kselftest, fault injection, tracing, stress and tail-latency measurement.
+
+**Completed:** [Lesson 43 — Linux Memory Reclaim, Compaction and MGLRU](lessons/00-foundations/lesson-43-linux-memory-reclaim-compaction-mglru-memcg-psi.md). Read-only observer lab added. Shell syntax and one-second execution passed in this environment; memory PSI was unavailable in the container and no reclaim stress or kernel/hardware test was performed.
+
+**Next:** Lesson 44 — Memory cgroups, container memory isolation, OOM behavior and memory accounting internals.
