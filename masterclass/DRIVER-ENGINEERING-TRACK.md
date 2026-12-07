@@ -965,3 +965,16 @@ Reference: [Lesson 43](lessons/00-foundations/lesson-43-linux-memory-reclaim-com
 7. Correlate memory.events.local, PSI, pool occupancy, IOMMU faults, outstanding descriptors and audio p99/XRUNs. Never add overlapping memory.stat fields.
 
 Reference: [Lesson 44](lessons/00-foundations/lesson-44-memory-cgroups-container-isolation-oom-accounting.md).
+
+
+## Lesson 45 integration — memory accounting and object lifetime
+
+1. Model task membership, charge attribution, allocator ownership, object references and device transaction ownership as separate lifetimes.
+2. Do not infer a leak from post-exit page-cache/slab counters; distinguish dirty/writeback cache, references, per-CPU slab state and RCU-delayed free.
+3. Maintain per-device/per-context pool occupancy, quota, outstanding descriptor, pinned-page, DMA/IOMMU mapping and firmware-handle counters; memcg is not a complete device resource ledger.
+4. On close/remove/reset: reject submissions, revoke user access, quiesce endpoint/firmware, synchronize IRQ/work, drain completions, invalidate mappings, unpin pages and release objects only after final references drain.
+5. Never hold a spinlock across firmware waits or synchronous work cancellation that needs the same lock; make teardown idempotent and generation-aware.
+6. Compare shared bounded pools with per-context pools for memory footprint, allocation jitter, tenant fairness, fragmentation and teardown complexity.
+7. Validate with KUnit state-machine tests, kselftest ABI/lifecycle tests, allocation fault injection, KASAN/KCSAN/lockdep, page_owner/kmem evidence and physical endpoint reset/hot-unplug tests. CPU sanitizers do not prove no late DMA.
+
+Reference: [Lesson 45 — Kernel Memory Accounting, SLUB, Page Cache and Cgroup Lifecycle](lessons/00-foundations/lesson-45-kernel-memory-accounting-slab-page-cache-and-cgroup-lifecycle.md).
