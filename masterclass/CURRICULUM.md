@@ -792,3 +792,20 @@ Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observabili
 **Completed:** [Lesson 58 — BPF Tracing and Production Kernel Observability](lessons/00-foundations/lesson-58-bpf-tracing-production-kernel-observability.md). Source baseline v7.4-rc6. Labs documented only; no trace capture, BPF load/attach, benchmark, selftest, KUnit or hardware validation claimed. Interview Questions 697–706 added.
 
 **Next:** Lesson 59 — BPF CO-RE production tooling and kernel telemetry pipeline.
+
+
+
+## Stage 23 — BPF CO-RE production tooling and kernel telemetry pipeline (Lesson 59)
+
+1. Build a reproducible libbpf application from BPF ELF and generated skeleton; separate open/configure/load/attach/destroy phases.
+2. Define versioned, fixed-width event records with explicit size, timestamp clock domain and stable correlation identifiers; reject malformed/unknown mandatory versions.
+3. Compare shared ringbuf, sharded ringbuf, perf-event arrays and per-CPU aggregates for ordering, contention, memory, loss and fidelity.
+4. Account independently for attempted, submitted, decoded, userspace-queued, exported and persisted records; ringbuf reservation failure is non-blocking.
+5. Stage attach, health gate, canary, rollback and persistent-map schema migration; distinguish FD/link/pin/object references.
+6. Design bounded callback/export queues, privilege separation, bpffs ownership and data minimization.
+7. Correlate IRQ/NAPI, scheduler, block/NVMe and ALSA/DSP without treating timestamp proximity as proof of causality.
+8. Validate partial-load cleanup, consumer stalls, ring exhaustion, daemon crash/restart, schema mismatch, decoder fuzzing and observer effect.
+
+**Completed:** [Lesson 59 — BPF CO-RE Production Tooling and Kernel Telemetry Pipeline](lessons/00-foundations/lesson-59-bpf-core-production-tooling-kernel-telemetry-pipeline.md). Source baseline v7.4-rc6. Labs documented only; no build, BPF load/attach, selftest, decoder fuzz, benchmark or hardware validation claimed. Interview Questions 707–716 added.
+
+**Next:** Lesson 60 — Production eBPF telemetry operations: privilege separation, bpffs ownership, map persistence/migration, service supervision, multi-kernel compatibility matrix, resource quotas, auditability and fleet rollout.
