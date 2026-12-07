@@ -635,3 +635,10 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed:** [Lesson 46 — Page Cache, Writeback, Direct I/O and Filesystem Memory Interactions](lessons/00-foundations/lesson-46-page-cache-writeback-direct-io-filesystem-memory.md). Includes five failure-first scenarios, source-pinned call paths, buffered/direct trade-offs and three bounded labs. No fio, trace-cmd, kernel build, filesystem fault injection, KUnit/kselftest, NVMe reset or power-loss test ran. Interview bank: Questions 1–586.
 
 **Next:** Lesson 47 — Block Layer and NVMe: blk-mq, queue/tag lifecycle, DMA, IRQs, timeout and recovery.
+
+
+## Lesson 47 — Block Layer and NVMe: blk-mq, DMA, Completion and Recovery
+
+[Lesson 47](lessons/00-foundations/lesson-47-linux-block-layer-nvme-blk-mq-hardware-recovery.md) covers bio/request boundaries, blk-mq contexts/tags, NVMe SQ/CQ, DMA address domains, MSI-X/polling, timeout/abort/reset, stale completions, PCIe surprise removal and power/interconnect backpressure. Includes safe observational labs and disposable-file fio instructions. No kernel build, fio, trace-cmd, KUnit, blktests, kselftest, NVMe reset or hardware test is claimed. Interview bank: Questions 1–596.
+
+**Next:** Lesson 48 — NVMe multipath, namespaces, reservations, ANA and fault-tolerant storage.
