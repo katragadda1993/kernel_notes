@@ -590,3 +590,18 @@ Lab: Lesson 29 bounded userspace folio/page-cache model plus safe read-only moun
 **Completed:** [Lesson 43 — Linux Memory Reclaim, Compaction and MGLRU](lessons/00-foundations/lesson-43-linux-memory-reclaim-compaction-mglru-memcg-psi.md). Read-only observer lab added. Shell syntax and one-second execution passed in this environment; memory PSI was unavailable in the container and no reclaim stress or kernel/hardware test was performed.
 
 **Next:** Lesson 44 — Memory cgroups, container memory isolation, OOM behavior and memory accounting internals.
+
+
+## Stage 29 — Memory cgroups, container isolation and OOM (Lesson 44)
+
+1. cgroup v2 hierarchy and memory charge attribution; task membership versus page/object ownership.
+2. memory.min/low/high/max, effective protection, ancestor constraints and overcommit.
+3. memory.current/peak/stat/events/events.local/pressure and swap accounting; avoid overlapping counter sums.
+4. memcg reclaim, allocation context/GFP constraints, direct reclaim and memcg-local OOM versus global OOM.
+5. Kernel memory, page cache, socket/slab accounting caveats and task migration.
+6. Containerized audio/DSP/PCIe accelerator quotas, bounded pools, firmware handles, DMA/IOMMU isolation and teardown.
+7. Validation in disposable cgroup-v2 environments with KUnit, kselftest, fault injection, PSI, OOM and hardware lifecycle matrices.
+
+**Completed:** [Lesson 44 — Memory Cgroups, Container Isolation, OOM and Memory Accounting](lessons/00-foundations/lesson-44-memory-cgroups-container-isolation-oom-accounting.md). Labs are documented; no cgroup limits or OOM experiments were run. Interview bank: Questions 1–566.
+
+**Next:** Lesson 45 — Kernel memory accounting, slab/page-cache ownership and cgroup lifecycle edge cases.
