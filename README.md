@@ -80,3 +80,9 @@ Lesson 56 — XDP, AF_XDP, page_pool and zero-copy packet processing is the late
 ## Current Linux Kernel Masterclass checkpoint — 2026-12-08 02:12 IST
 
 [Lesson 58 — BPF Tracing and Production Kernel Observability](masterclass/lessons/00-foundations/lesson-58-bpf-tracing-production-kernel-observability.md) is the latest sequential lesson. Interview additions: Questions 697–706. Source baseline Linux v7.4-rc6. Labs documented only; no tracing capture, BPF load/attach, selftest, benchmark or physical hardware validation claimed. Six learning paths and the driver lifecycle/capstone track remain active. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md).
+
+
+
+## Latest Linux Kernel Masterclass checkpoint — 2026-12-08 03:14 IST
+
+The latest lesson in `masterclass/` is [Lesson 59 — BPF CO-RE Production Tooling and Kernel Telemetry Pipeline](masterclass/lessons/00-foundations/lesson-59-bpf-core-production-tooling-kernel-telemetry-pipeline.md). Interview additions: Questions 707–716. Source baseline: Linux v7.4-rc6. Labs are documented, not executed; no build, BPF load/attach, selftest, benchmark or hardware validation is claimed. Current kernel.org front-page release snapshot: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194 and linux-next next-20261207. The six learning paths and driver lifecycle/capstone track are maintained under masterclass/. See [masterclass progress](masterclass/PROGRESS.md) and [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md).
