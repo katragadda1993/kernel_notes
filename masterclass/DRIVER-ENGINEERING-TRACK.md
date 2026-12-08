@@ -1401,3 +1401,18 @@ Lesson 75 labs are documented only; no build, firmware call, CPU hotplug stress,
 9. Acceptance gate: no stranded work, stale per-CPU access, lost interrupt, DMA-after-free, queue-order violation or unbounded housekeeping saturation; measure p99 latency, throughput, energy and recovery.
 
 Lesson 76 labs are documented only; no build, hotplug, IRQ mutation, trace, KUnit, kselftest or hardware run is claimed.
+
+
+## Lesson 77 capstone extension — scheduler placement and device completion locality
+
+1. Draw the full pipeline from device interrupt to hard/threaded IRQ, NAPI/workqueue, DMA completion, scheduler wakeup, consumer task and userspace completion.
+2. Record effective IRQ affinity, task affinity/cpuset, CPU capacity, frequency/thermal pressure and CPUHP constraints separately.
+3. For audio/SoundWire/DMIC, measure period IRQ-to-callback and callback-to-userspace latency; correlate DMA residue, DSP mailbox sequence, migrations and XRUNs.
+4. For PCIe/NVMe, map MSI-X vectors, blk-mq queues, completion CPUs, application CPUs and NUMA memory; test cross-CPU wakeups and queue locality.
+5. For DSP/accelerators, separate scheduler delay from firmware queueing, DMA transfer and NoC contention. CPU migration never transfers device ownership.
+6. Compare EAS, capacity-first and explicit affinity/cpuset placement using controlled workload, warm-up, thermal starting condition and repeated runs.
+7. Capture p50/p95/p99 latency, throughput, migrations, context switches, cache misses, CPU frequency, thermal state, energy and fairness; identify which measurements are unavailable.
+8. Stress CPU hotplug, cpuset changes, IRQ affinity changes, runtime PM, device reset and remove while requests are outstanding; synchronize per-CPU state and async callbacks.
+9. Acceptance gate: no DMA-after-free, stale completion, lost period, stranded work or unbalanced PM reference; report scheduler and device latency separately and retain a reproducible configuration.
+
+Lesson 77 labs are documented only; no build, perf, affinity, NUMA, audio/PCIe/DSP hardware or energy test is claimed.
