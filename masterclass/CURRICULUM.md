@@ -946,3 +946,19 @@ Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observabili
 **Completed:** [Lesson 70 — Crypto Accelerator Performance, Side-Channel Analysis, Hardware Fault Handling and Production Qualification](lessons/00-foundations/lesson-70-crypto-accelerator-performance-side-channels-fault-handling-production-qualification.md). Covers end-to-end hardware/software break-even, constant-time versus system side channels, DMA/IRQ/timeout/reset/firmware fault models, generation-tagged exactly-once completion, teardown/quiescence ordering, KUnit/kselftest/sanitizer/fault-injection strategy and production qualification matrix. Questions 817–826 added. Labs documented only; no execution claimed.
 
 **Next:** Lesson 71 — Hardware accelerator power, thermal and interconnect co-design: runtime PM, OPP/devfreq, interconnect bandwidth votes, autosuspend latency, QoS, thermal throttling, queue-aware power policy and recovery validation.
+
+
+## Stage 32 — Hardware accelerator power, thermal and interconnect co-design (Lesson 71)
+
+1. Separate runtime PM, genpd, OPP, devfreq, clocks, regulators, interconnect bandwidth and thermal cooling contracts.
+2. Trace a coordinated performance transition; verify voltage/frequency ordering and provider-specific settle/lock behavior.
+3. Model average/peak ICC demand from workload traffic, not only payload bitrate; account for descriptors, bursts and concurrent clients.
+4. Keep PM, clock and bandwidth ownership across asynchronous DMA/firmware work until documented completion or proven quiescence.
+5. Serialize devfreq target updates against runtime suspend; treat PM QoS, sysfs, thermal, OPP notifiers and governors as concurrent policy sources.
+6. Compare fixed OPP, devfreq governor and workload-class QoS for latency, energy, fairness, thermal response and feedback stability.
+7. Inspect SCMI clock discovery and shared provider sync_state proposals; keep RFC/review status distinct from released API.
+8. Validate regulator/clock/ICC/SCMI errors, thermal cap during resume, firmware delayed DMA, queue pressure and suspend/resume with tracing, KUnit, kselftest and hardware tests.
+
+**Completed:** [Lesson 71 — Hardware Accelerator Power, Thermal and Interconnect Co-design](lessons/00-foundations/lesson-71-hardware-accelerator-power-thermal-interconnect-co-design.md). Source baseline v7.4-rc6. Questions 827–836 added. Labs documented only; no kernel build, devfreq, thermal stress, SCMI measurement, KUnit, kselftest, sanitizer, benchmark or physical hardware validation claimed.
+
+**Next:** Lesson 72 — Runtime PM and system sleep deep dive: PM core ordering, device links, wakeup sources, autosuspend, genpd, suspend-to-idle/deep, async suspend, noirq phases, firmware handoff and resume failure recovery.
