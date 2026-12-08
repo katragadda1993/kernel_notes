@@ -472,3 +472,8 @@ Lessons 01–82 are recorded in the sequential progress ledger. Latest: [Lesson 
 [Lesson 83 — sched_ext, BPF Scheduler Contracts, JIT Portability and Production Safety](lessons/00-foundations/lesson-83-sched-ext-bpf-scheduler-contracts-jit-portability-production-safety.md) is the latest sequential lesson on `main`. Interview bank: Questions 1–956. Six learning paths and the driver lifecycle/capstone track remain active. Source baseline Linux v7.4-rc6. Labs documented only; no build, verifier load, scheduler activation, CPU hotplug, benchmark, KUnit, kselftest or hardware validation is claimed. See [progress](PROGRESS.md), [curriculum](CURRICULUM.md), [upstream trend watch](UPSTREAM-TREND-WATCH.md) and [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
 
 **Next:** Lesson 84 — BPF trampolines, fentry/fexit, iterator programs and typed kernel instrumentation.
+
+
+## Latest Linux Kernel Masterclass lesson — 2026-12-09 04:14 IST
+
+[Lesson 84 — BPF Trampolines, fentry/fexit, Iterators and Typed Kernel Instrumentation](lessons/00-foundations/lesson-84-bpf-trampolines-fentry-fexit-iterators-typed-instrumentation.md) is the latest sequential lesson on `main`. Interview bank extends through Question 966. Source baseline Linux v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364`. Covers BTF attach contracts, trampoline image lifetime, fentry/fexit, iterator consistency, module unload and driver observability. Labs documented only; no BPF load/attach, iterator execution, module stress or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
