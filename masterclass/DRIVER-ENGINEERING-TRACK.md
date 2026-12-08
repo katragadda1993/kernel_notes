@@ -1331,3 +1331,19 @@ Capstone gate: show selected provider identity; measured crossover; negative and
 8. Trace PM refs, OPP target, clock rate, regulator result, ICC votes, thermal state, SCMI latency, DMA ownership and queue depth.
 
 Capstone gate: demonstrate no register access while suspended; no PM/ICC release while DMA can continue; no stale target overriding thermal limits; and explicit handling of every provider error. Lesson 71 labs are documented only; no kernel or hardware execution claimed. Proposed devfreq/shared-sync_state/SCMI series are review material, not assumed baseline APIs.
+
+
+## Lesson 72 capstone extension — PM lifecycle and system-sleep correctness
+
+Use Lesson 72 to add a full PM state machine to the driver capstone. Required states: operational, admission-closed, draining, firmware-quiesced, DMA-quiesced, runtime-suspended, system-suspended, resuming, recovering and removed. Define legal transitions and a single owner for each PM reference, DMA mapping, IRQ, work item, wakeup source and interconnect vote.
+
+Required failure injections:
+- system suspend while a DMA request is in flight;
+- wake IRQ between noirq and resume;
+- supplier/provider resume failure;
+- firmware crash or missing mailbox acknowledgement;
+- PCIe link/reset failure;
+- repeated runtime suspend/resume racing with remove;
+- audio/DSP stream resume with stale period/IPC generation.
+
+Acceptance evidence must include PM trace timelines, balanced usage counts, proof of bus-master quiescence before unmap/free, synchronized IRQ/work teardown, wake-event accounting and recovery-generation checks. A timeout alone is not proof that hardware stopped. Do not mark the capstone validated until the target hardware and matching kernel have actually been exercised.
