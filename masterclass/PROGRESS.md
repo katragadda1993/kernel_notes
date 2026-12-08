@@ -992,3 +992,14 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Upstream at 17:10 IST: kernel.org mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; linux-next next-20261207; 5.15.227 and 5.10.276 EOL. No new mainline merge after 16:11 checkpoint verified. Earlier devfreq, sync_state, SCMI and RTD1625 proposals remain review leads.
 - No kernel build, PM QoS write, system suspend/resume, hibernation, QEMU, wake IRQ, KUnit, kselftest, sanitizer or physical hardware validation was executed.
 - Next: Lesson 74 — Device Power Policy and Wakeup Debugging in Practice.
+
+
+## Lesson 74 — Device Power Policy and Wakeup Debugging (2026-12-08 18:15 IST)
+
+- Inspected live `main`: Lesson 73 latest; interview bank through Question 856; previous upstream checkpoint 17:10 IST.
+- Added [Lesson 74](lessons/00-foundations/lesson-74-device-power-policy-wakeup-debugging-cpuidle-pm-trace.md), pinned to Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Covers PM QoS request ownership, CPUIdle governor versus driver, state latency/residency, wakeup-source correlation, tracefs power events, staged PM test modes, immediate wake diagnosis and per-CPU residency.
+- Added Interview Questions 857–866 (4 fundamentals, 3 source/API, 2 debugging, 1 architecture/design) with answer checkpoints and difficulty labels.
+- Upstream checkpoint: kernel.org 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227/5.10.276 EOL. Mainline merges 530b129 (tracing), bb8d40b (scheduler/CPU hotplug), 55b5356 (x86 SEV), 96a5c14 (VFS) and d14d00a (FireWire) were inspected and are already in v7.4-rc6, not new post-checkpoint merges. Shared provider sync_state and earlier devfreq/SCMI/clock proposals remain review leads.
+- Labs documented only; no build, QoS mutation, suspend/resume, wake IRQ, cpuidle benchmark, KUnit, kselftest, sanitizer or hardware validation claimed.
+- Six learning paths and driver lifecycle/capstone remain active. Next: Lesson 75 — CPUIdle, PSCI/ACPI idle states, tick broadcast and residency validation.
