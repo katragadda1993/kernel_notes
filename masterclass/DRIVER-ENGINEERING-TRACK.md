@@ -1189,3 +1189,15 @@ Use [Lesson 61 — BPF Security, LSM, Capabilities, Delegation and Multi-Tenant 
 6. Bound per-tenant map memory, program/link counts, event rate, collector queues and storage; identify which limits are kernel-enforced versus control-plane policy.
 7. During PCIe reset, NIC removal or audio/DSP runtime PM, prove BPF detach does not substitute for device DMA/IRQ/NAPI/firmware quiescence.
 8. Validate negative authorization, LSM stacking, token reuse/reopen, concurrent policy update/remove, daemon crash and BPF LSM selftests. Labs documented only; no execution claimed.
+
+
+## Driver lifecycle/capstone extension — LSM policy and integrity boundary (Lesson 62)
+
+Use [Lesson 62 — Linux LSM Architecture](lessons/00-foundations/lesson-62-linux-lsm-architecture-selinux-apparmor-landlock-ipe.md).
+1. Inventory CONFIG_LSM, boot lsm=, active order, securityfs and policy revisions on the exact target kernel.
+2. Trace the service-to-device access path through VFS hooks and the relevant LSM policy; test both open-time and post-open file operations.
+3. Define which layer owns system MAC (SELinux/AppArmor), per-task restriction (Landlock), artifact integrity (IPE/IMA) and syscall reduction (seccomp).
+4. For firmware_class, kernel module and DSP firmware, distinguish artifact provenance/integrity from ABI, chip revision, memory layout and boot handshake validation.
+5. For ALSA/device nodes and PCIe control interfaces, review service domain, udev ownership, broker FDs, namespace and inherited task policy.
+6. During reset/remove, prove LSM denial or policy unload is not mistaken for revoking existing FDs, stopping remote firmware or quiescing DMA. Keep hardware teardown independent: stop submissions, mask/synchronize IRQ, stop DMA/firmware, invalidate mappings, then free memory.
+7. Validate staged policy updates, rollback, audit coverage, Landlock ABI and relevant SELinux/AppArmor/IPE selftests. Labs documented only; no execution claimed.
