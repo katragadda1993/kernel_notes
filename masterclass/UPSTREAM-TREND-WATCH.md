@@ -3161,3 +3161,36 @@ Audio/DSP/PCIe drivers must not assume a CPU idle state implies device-domain re
 
 ### Next lesson
 Lesson 76 — CPU hotplug, scheduler idle balance, tick/nohz, IRQ affinity and isolation: how topology, housekeeping, timer placement and workload placement interact with idle residency and latency.
+
+
+
+## Checkpoint — 2026-12-08 20:18 IST — Lesson 76
+
+### Repository comparison
+Inspected live `main` before authoring: Lesson 75 latest; interview bank through Question 876; previous upstream checkpoint 19:18 IST. Read UPSTREAM-TREND-WATCH.md, Lesson 75, interview bank, PROGRESS.md, CURRICULUM.md, DRIVER-ENGINEERING-TRACK.md and README files. Added [Lesson 76](lessons/00-foundations/lesson-76-cpu-hotplug-nohz-irq-affinity-housekeeping-rcu-isolation.md) on CPU hotplug, scheduler/IRQ affinity, NOHZ, housekeeping, RCU callbacks, per-CPU lifetime and isolation trade-offs. Added Questions 877–886. Six learning paths and driver lifecycle/capstone preserved.
+
+### Release and integration status — 2026-12-08
+Kernel.org lists mainline **7.4-rc6** (Dec 6), stable **7.3.8**, LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**, and linux-next **next-20261207**. 5.15.227 and 5.10.276 are marked EOL. Sources: https://www.kernel.org/ and https://cdn.kernel.org/. RC is pre-release; linux-next is integration testing, not released functionality.
+
+### Upstream briefing
+1. **Merged mainline, already present in v7.4-rc6:** [scheduler/CPU-hotplug merge bb8d40b](https://github.com/torvalds/linux/commit/bb8d40b86d3f662f4ada53fcc36853d0f879821a). Ingo Molnar's pull message identifies a race between `set_cpus_allowed_ptr()` and CPU hotplug. The commit context explains IRQ affinity changes waking interrupt threads which subsequently update task affinity while CPUHP can change valid CPUs. New locking/fallback restructuring addresses this. Hardware/driver impact: IRQ thread placement and CPUHP migration must be tested together; backports need scheduler-context review and stress testing.
+2. **Merged mainline, prior checkpoint baseline:** [tracing fixes 530b129](https://github.com/torvalds/linux/commit/530b1298053f061019cf07dc73e77ddd1448e96d) improve ring-buffer locking/lifetime and panic/RCU paths. Relevant because isolation diagnosis relies on tracing; instrumentation itself must be treated as a concurrent subsystem.
+3. **Merged mainline, prior checkpoint baseline:** [scheduler urgent merge bb8d40b](https://github.com/torvalds/linux/commit/bb8d40b86d3f662f4ada53fcc36853d0f879821a) is the directly relevant CPUHP/affinity change. It was already recorded at 18:15/19:18; this checkpoint deepens its call-path impact, not a newly merged commit.
+4. **linux-next:** latest kernel.org listed snapshot remains next-20261207. No later snapshot independently verified.
+5. **Proposed/review:** earlier devfreq suspend-target, shared provider sync_state, SCMI lazy clock discovery and RTD1625 clock series remain leads only; none is promoted to released functionality here.
+6. No new CPU isolation/NOHZ-specific mainline merge or fresh AI-assisted kernel engineering trend was confirmed after the prior checkpoint.
+
+### Evidence-backed observations
+- Scheduler task-affinity and IRQ delivery affinity are distinct mechanisms but interact through threaded IRQs; the bb8d40b merge supplies concrete evidence of their CPUHP race.
+- NOHZ_FULL and CPU isolation shift duties rather than erase them; housekeeping/RCU/timer requirements remain. This is an architectural interpretation grounded in the pinned docs and implementation.
+- Explicit IRQ pinning can improve locality but adds hotplug migration obligations; managed/unbound placement reduces some lifecycle burden but may add latency and cache movement. This is a trade-off, not a universal trend claim.
+- No repeated evidence sufficient to claim a new AI-assisted kernel engineering trend was found.
+
+### Source archaeology and validation limits
+Lesson 76 pins CPUHP, scheduler, IRQ affinity, NOHZ, RCU and CPU isolation sources to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. The scheduler merge message for bb8d40b is used as documented rationale. No local upstream clone/git blame or target firmware source was available. Labs are instructions; no kernel build, hotplug, tracing, KUnit, kselftest, sanitizer or physical hardware validation ran.
+
+### Driver/SoC implications
+For audio/SoundWire/DMIC, PCIe/NVMe, DSP and DMA: map IRQ, threaded handler, NAPI/workqueue, queue and completion CPU placement; migrate before CPU offline; synchronize readers/work before freeing per-CPU state. CPU placement never changes DMA ownership. Validate audio period jitter, PCIe completion tail latency, RCU progress, housekeeping saturation, energy and recovery across repeated CPUHP transitions.
+
+### Next lesson
+Lesson 77 — Scheduler internals, EAS/NUMA topology, load balancing, sched domains and capacity-aware placement: connect task wakeup and migration to IRQ locality, heterogeneous cores, CPU frequency, cache/NUMA costs and power.
