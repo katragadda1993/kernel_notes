@@ -1027,3 +1027,14 @@ Competencies: decompose device-to-userspace latency; interpret sched_wakeup/sche
 Questions 897–906 added. Labs documented only; no execution claimed. Six learning paths and driver lifecycle/capstone remain active.
 
 **Next:** Lesson 79 — PSI, perf counters and BPF-based latency aggregation: pressure attribution, CPU/memory/I/O stalls, histogram design, event loss and reproducible regression analysis.
+
+
+## Stage 39 — PSI, perf counters and BPF latency aggregation (Lesson 79)
+
+**Completed:** [Lesson 79 — PSI, perf Counters and BPF-Based Latency Aggregation](lessons/00-foundations/lesson-79-psi-perf-counters-bpf-latency-aggregation.md).
+
+Competencies: distinguish PSI stall accounting from utilization and per-request timelines; interpret PMU event scope/multiplexing; design bounded shared/per-CPU BPF histograms; account for ring-buffer/map loss; correlate request generations across reset; validate p99 without selection bias; triangulate audio DMA/ALSA/DSP and PCIe/NVMe evidence.
+
+Questions 907–916 added. Labs documented only; no execution claimed.
+
+**Next:** Lesson 80 — eBPF verifier, BTF, CO-RE and safe kernel observability.
