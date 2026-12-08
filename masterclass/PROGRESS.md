@@ -921,3 +921,15 @@ No new AI-assisted kernel engineering trend evidenced. No local upstream clone/g
 
 ### Next lesson
 Lesson 65 — Kernel keyrings and cryptographic API internals.
+
+
+## Checkpoint — 2026-12-08 09:19 IST — Kernel keyrings and Crypto API internals
+
+- Inspected main before authoring: Lesson 64 latest, interview bank through Question 766, previous upstream checkpoint 08:16 IST. Read curriculum, progress, upstream watch, interview bank, root/masterclass README and driver lifecycle track.
+- Added Lesson 65, pinned to Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Covers Crypto API versus key retention versus format parsers; shash/ahash/sig/akcipher; PKCS#7/X.509; trust anchors; keyring restriction and lifetime; hardware crypto and opaque keys; firmware verification and DMA/IPC.
+- Added Questions 767–776: four fundamentals, three source/API, two debugging, one architecture/design; answer checkpoints and cross-links included.
+- Six learning paths retained; driver capstone extended for crypto accelerator request lifetime, reset, DMA and firmware trust.
+- Labs are documented only. No kernel build, crypto selftest, keyctl, module verification, QEMU, hardware accelerator, firmware load, KUnit, kselftest, fuzz or physical hardware validation ran.
+- Kernel.org 2026-12-08: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227/5.10.276 EOL; linux-next next-20261207. Linus HEAD remains prior verified v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364; no newer mainline merge independently established in this pass.
+- KEYCTL_PKEY opt-in split v3 (2026-11-25) is proposed/review, not taught as shipped behavior. Existing PKCS#7 source distinguishes internal signature consistency from external trust-anchor policy. CMH hardware key management discussion illustrates opaque-key UAPI boundary; review status only.
+- Next: Lesson 66 — Crypto API implementation and hardware accelerator driver engineering.

@@ -379,3 +379,8 @@ Lesson 56 — XDP, AF_XDP, page_pool and zero-copy packet processing is the late
 ## Latest verified continuation — 2026-12-08 08:16 IST
 
 [Lesson 64 — Secure Boot, UEFI Trust, Kernel Keyrings, TPM Attestation and SoC Secure Boot](lessons/00-foundations/lesson-64-secure-boot-uefi-tpm-keyrings-soc-secure-boot.md) is latest on main. Interview Questions 757–766 added. Source baseline v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Kernel.org: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227 and 5.10.276 EOL. No new mainline merge since prior 07:18 checkpoint confirmed. Labs documented only; no key enrollment, TPM, QEMU/OVMF, module, kexec, firmware, KUnit or hardware validation. Six learning paths and driver lifecycle/capstone remain active.
+
+
+## Latest verified continuation — 2026-12-08 09:19 IST
+
+[Lesson 65 — Linux Kernel Keyrings and Cryptographic API Internals](lessons/00-foundations/lesson-65-kernel-keyrings-crypto-api-asymmetric-pkcs7-x509.md) is latest on main. Interview Questions 767–776 added. Source baseline v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. KEYCTL_PKEY opt-in factoring v3 remains proposed/review, not assumed shipped. Labs documented only; no kernel build, crypto selftest, keyctl, module verification, QEMU, accelerator, firmware, KUnit, kselftest or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.

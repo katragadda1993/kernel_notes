@@ -1228,3 +1228,16 @@ Use [Lesson 64 — Secure Boot, UEFI, TPM attestation and SoC trust](lessons/00-
 7. On failure/reset/remove, block submissions, stop remote execution, mask/synchronize IRQs, drain work/callbacks, stop DMA, revoke IOMMU mappings after quiescence and only then release buffers.
 8. Protect recovery/update agent and A/B commit against power loss and rollback; test revoked key and compromised signer recovery.
 9. Validate module/kexec/keyring policy, TPM quote/event-log replay, disposable OVMF matrix, firmware crash and DMA reset. Labs documented only; no execution claimed.
+
+
+## Driver lifecycle/capstone extension — keyrings and cryptographic accelerator integration (Lesson 65)
+
+Use [Lesson 65 — Kernel Keyrings and Crypto API Internals](lessons/00-foundations/lesson-65-kernel-keyrings-crypto-api-asymmetric-pkcs7-x509.md).
+1. Inventory required hash/signature/parser config and provider availability for early boot versus runtime; distinguish built-in algorithms from modules and fallback.
+2. Trace module/firmware/IMA consumer call paths through parser, digest, signer selection, asymmetric verification and consumer-selected trusted keyring. Do not equate valid signature with trusted signer.
+3. Review keyring restrictions, key references, revocation and rotation under concurrent verification; never cache a serial/pointer without the documented reference contract.
+4. For a crypto accelerator, use the appropriate Crypto API transform and request model; define async callback ownership, queue backpressure, timeout, cancellation and transform lifetime.
+5. On PCIe error/reset or runtime suspend, stop submissions, quiesce engine/DMA, synchronize IRQs and callbacks, complete/cancel requests exactly once, then release mappings and buffers.
+6. For opaque hardware-held keys, separate provisioning/management authority from generic operations; never export private key material merely to fit a raw-key API.
+7. For DSP firmware, ensure verified immutable bytes equal DMA-visible bytes; bind manifest to payload, target stepping, ABI, segment bounds and rollback floor before IOMMU mapping and remote boot.
+8. Validate provider fallback, malformed signature, missing/untrusted/revoked key, key rotation, async reset, timeout, power transition and teardown races. Labs documented only; no execution claimed.

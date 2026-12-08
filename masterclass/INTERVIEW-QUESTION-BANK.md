@@ -2379,3 +2379,38 @@ Answer: Preserve digest/key/policy result; inspect manifest, chip stepping/ABI, 
 Answer: Authenticate a manifest binding image digests, target/ABI/version; enforce protected monotonic version floor; stage A/B images; verify exact bytes; power-fail-safe commit; validate compatibility; protect recovery and define key rotation/revocation.
 
 Cross-links: Lesson 64 (UEFI/Secure Boot/TPM/SoC trust), Lesson 63 (IMA/EVM/verity), Lesson 62 (LSM/IPE), Lessons 27–30 (audio/DSP/remoteproc/power), driver lifecycle/capstone.
+
+
+## Lesson 65 — Kernel keyrings and Crypto API internals (Questions 767–776)
+
+**767. [Fundamental | Beginner] Distinguish the Crypto API, key retention service and PKCS#7/X.509 parsers.**  
+Answer: Crypto API supplies algorithm transforms; key retention stores typed key objects/keyrings and permissions/lifetime; parsers decode certificate/container formats. Consumer policy selects trust anchors and usage.
+
+**768. [Fundamental | Intermediate] Why does successful PKCS#7 signature verification not prove the signer is trusted?**  
+Answer: It proves mathematical consistency under a selected public key and validates internal chain relationships. The consumer must still match an acceptable trust anchor, usage and revocation/blacklist policy.
+
+**769. [Fundamental | Intermediate] Compare shash, ahash, sig and akcipher transforms.**  
+Answer: shash is synchronous hashing; ahash supports asynchronous hash requests; sig provides signature operations; akcipher handles asymmetric cipher operations. Their request, context, sleep and completion contracts differ.
+
+**770. [Fundamental | Advanced] What is the difference between a key serial and cryptographic key identity?**  
+Answer: A serial is a kernel handle scoped to key service lookup/lifetime; it is not a fingerprint or proof of trust. Identity encodings differ across X.509, PGP and other formats.
+
+**771. [Source/API | Advanced] Trace PKCS#7 verification through digest, signer selection and public-key verification.**  
+Answer: Inspect crypto/asymmetric_keys/pkcs7_verify.c: digest signed content/attributes, locate signer, validate signing-time rules where present, call public_key_verify_signature(), then validate internal chain. External trust-anchor matching is a separate consumer step.
+
+**772. [Source/API | Staff] When would verify_signature() differ architecturally from crypto_sig_verify()?**  
+Answer: verify_signature() operates through a kernel key object/asymmetric subtype and its public_key_signature metadata; crypto_sig_verify() uses an explicit signature transform with key setup and raw operation buffers. Do not substitute without matching algorithm encoding and policy contract.
+
+**773. [Source/API | Staff] How do keyring restrictions affect key linking and why are builtin_trusted and builtin_and_secondary_trusted distinct?**  
+Answer: They constrain which signer keys can authorize links. The latter can include secondary trusted roots; actual availability and ca_keys behavior depend on config/kernel. Inspect the target's key restriction implementation and docs.
+
+**774. [Debugging | Staff] A module's signature verifies with OpenSSL but finit_module() rejects it. What do you inspect?**  
+Answer: Module signature trailer/format, signer certificate, trusted/secondary keyrings, blacklist, usage restriction, digest/provider config, kernel config, lockdown, distro key enrollment and kernel logs. OpenSSL success alone does not establish kernel trust.
+
+**775. [Debugging | Staff] A DSP firmware signature succeeds, but an accelerator reset causes intermittent verification hangs or stale DMA. How investigate?**  
+Answer: Separate CPU verification from hardware offload; trace request ownership, callback completion, DMA map/unmap, reset generation, IRQ synchronization, runtime-PM references and key/transform lifetime. Quiesce engine and callbacks before freeing buffers.
+
+**776. [Architecture/design | Staff] Design secure firmware verification using a hardware key that never leaves its secure datastore.**  
+Answer: Use a generic crypto transform when its set-key contract can represent the operation. If opaque key handles/provisioning cannot be expressed, define a narrowly scoped management UAPI plus registered transforms for operations they can represent. Bind manifest, payload digest, target/ABI and rollback floor; isolate key-management privileges and test reset, revoke and power failure.
+
+Cross-links: Lesson 65 (keyrings, crypto transforms, PKCS#7/X.509), Lesson 64 (Secure Boot/keyrings/TPM), Lesson 63 (IMA/EVM/verity), Lessons 27–30 (firmware/IPC/power), and driver lifecycle/capstone.

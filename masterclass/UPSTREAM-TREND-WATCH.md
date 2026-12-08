@@ -2786,3 +2786,35 @@ No AI-assisted kernel engineering trend evidenced. No local upstream clone/git b
 
 ### Next
 Lesson 65 — Kernel keyrings and cryptographic API internals.
+
+
+## Checkpoint — 2026-12-08 09:19 IST — Kernel keyrings and Crypto API internals
+
+### Repository reconciliation
+Inspected the live main branch before authoring. Lesson 64 is latest; interview bank ends at Question 766; previous dated upstream checkpoint is 08:16 IST. Six learning paths and driver lifecycle/capstone track remain present. Added Lesson 65 and Questions 767–776. Base repository head: 07dbbddef4c10099158e6b690e3b1eeef60c0284.
+
+### Release and integration status
+Kernel.org on 2026-12-08: mainline 7.4-rc6 (2026-12-06), stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 marked EOL; linux-next next-20261207. Sources: https://www.kernel.org/ and https://cdn.kernel.org/. Linus HEAD remains v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364 as last repository-verified mainline baseline; no newer mainline HEAD/merge was independently established in this pass. linux-next is integration, not released functionality.
+
+### Selected upstream briefing
+1. **Proposed/review — KEYCTL_PKEY opt-in split, v3 series posted 2026-11-25.** [Patch 1/9](https://lists.openwall.net/linux-kernel/2026/11/25/2791) proposes factoring CONFIG_KEYCTL_PKEY out of CONFIG_ASYMMETRIC_KEY_TYPE and making the userspace KEYCTL_PKEY operations opt-in/off by default. Motivation stated by author: systems needing asymmetric keys only for in-kernel signature verification should not expose the userspace private-key operation interface; other key types may use it without pulling the asymmetric key implementation. Old configuration couples the UAPI operation option to asymmetric-key support; proposed behavior separates them. Impact: kernel configs, keyctl UAPI availability, distro config and embedded/secure-boot images. Compatibility/backport: config symbols and userspace expectations change; do not treat proposal as v7.4-rc6 behavior. Risk: config dependency/defconfig changes and accidental loss of needed UAPI. Validate built-in/module combinations, keyctl negative tests and in-kernel module/firmware verification with KEYCTL_PKEY disabled. Current review/merge status not independently confirmed beyond the v3 posting.
+2. **Merged mainline baseline — asymmetric key verification and PKCS#7 semantics.** v7.4-rc6 [pkcs7_verify.c](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/crypto/asymmetric_keys/pkcs7_verify.c) calculates digest, locates signer and calls public-key verification, then checks internal chain. The source documentation explicitly distinguishes internal consistency from external trust-anchor matching. This is existing behavior, not a new merge. Compatibility: consumer-specific trust and usage policy remain required. Validate untrusted signer, blacklisted key, malformed chain, unsupported algorithm and valid signature under untrusted cert.
+3. **Merged mainline baseline — key subtype verification contract.** v7.4-rc6 [public_key.c](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/crypto/asymmetric_keys/public_key.c) dispatches through asymmetric key subtype and crypto signature/public-key operations. Hardware implementations may be selected only through supported algorithm interfaces and key contracts. Not a new feature claim.
+4. **Historical merged context — ML-DSA/PKCS#7 integration.** Earlier 2026 PKCS#7 review [v15 series](https://lists.openwall.net/linux-kernel/2026/01/26/1016) documents allowing an algorithm to own its digest processing for signature formats such as ML-DSA. Historical context only; not a new December change.
+5. **Proposed/review — crypto hardware key management.** [CMH key provisioning discussion](https://lkml.iu.edu/hypermail/linux/kernel/2609.2/06005.html) explains a boundary: generic transforms accept raw key material, while a secure hardware datastore may require opaque handles and management verbs (create/import/derive/destroy) not represented by the generic transform API. This is review context, not a claim of merged generic key API.
+
+### Evidence-backed trend observations
+- **Separate algorithm support from userspace private-key UAPI:** the KEYCTL_PKEY proposal explicitly seeks asymmetric verification without enabling userspace key operations.
+- **Trust policy remains distinct from signature mathematics:** the existing PKCS#7 source explicitly says internal consistency does not match the message against external trust anchors.
+- **Hardware-resident keys expose an abstraction boundary:** the CMH discussion describes management/provisioning verbs and opaque private keys that a raw-key transform setup cannot represent. This supports a narrowly scoped management interface plus generic transforms where applicable, not a second private crypto stack.
+
+No new AI-assisted kernel engineering trend was evidenced. No broad trend is inferred from a single patch.
+
+### Source archaeology and validation limits
+Lesson pins Crypto API, asymmetric-key, PKCS#7, X.509 and key-service sources to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Review evidence is explicitly classified. No local kernel clone/git blame, build, crypto selftest, keyctl test, module verification, QEMU, hardware crypto, firmware load, KUnit, kselftest or physical hardware validation ran.
+
+### Driver/SoC implications
+Cryptographic verification can use software or a registered accelerator; acceleration adds DMA, IRQ, reset, runtime-PM and request-lifetime obligations. A private key held in hardware may not fit a raw-key setkey contract. Firmware trust still requires immutable verify/load bytes, signed manifest binding, target/ABI/rollback validation, IOMMU configuration, reset sequencing and IPC handshake. Revoking a key does not cancel already-submitted accelerator work or quiesce DSP DMA.
+
+### Next lesson
+Lesson 66 — Linux Crypto API implementation and hardware accelerator driver engineering: shash/ahash, skcipher/aead, akcipher/sig/KPP, crypto_engine, async request lifecycle, DMA, queueing, fallback, runtime PM and accelerator reset/recovery.

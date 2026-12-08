@@ -888,3 +888,19 @@ Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observabili
 **Completed:** [Lesson 64 — Secure Boot, UEFI Trust, Kernel Keyrings, TPM Attestation and SoC Secure Boot](lessons/00-foundations/lesson-64-secure-boot-uefi-tpm-keyrings-soc-secure-boot.md). Source baseline v7.4-rc6. Interview Questions 757–766 added. Labs documented only; no key enrollment, firmware-variable change, TPM quote, module load, QEMU/OVMF, kexec, firmware, KUnit, kselftest or hardware validation claimed.
 
 **Next:** Lesson 65 — Kernel keyrings and cryptographic API internals: asymmetric keys, trusted keys, PKCS#7, X.509 parsing, crypto API, akcipher, hash, RNG, key rotation and verification call paths.
+
+
+## Stage 29 — Kernel keyrings and cryptographic verification internals (Lesson 65)
+
+1. Separate Crypto API transforms, key retention service, asymmetric key type, X.509/PKCS#7 parsers and consumer trust policy.
+2. Trace digest calculation, signer identification, public-key verification, internal chain checks and external trust-anchor matching.
+3. Compare shash/ahash, sig/akcipher, synchronous/asynchronous requests, software fallback and hardware implementations.
+4. Understand key permissions, keyring links/restrictions, references, revocation and lifetime beyond userspace process lifetime.
+5. Review module, kexec, IMA and firmware verification call paths; distinguish mathematical signature success from consumer authorization.
+6. Evaluate opaque hardware-held keys and why provisioning/management may need a separate narrowly scoped UAPI while operations use generic transforms where possible.
+7. Validate malformed ASN.1, unsupported algorithms, untrusted/revoked signers, provider absence, key rotation, async cancellation and accelerator reset.
+8. For DSP firmware, bind immutable payload bytes to signed manifest, target stepping, ABI, segment bounds and rollback floor before IOMMU/DMA enable and IPC handshake.
+
+**Completed:** [Lesson 65 — Linux Kernel Keyrings and Cryptographic API Internals](lessons/00-foundations/lesson-65-kernel-keyrings-crypto-api-asymmetric-pkcs7-x509.md). Source baseline v7.4-rc6. Questions 767–776 added. Labs documented only; no kernel build, crypto selftest, keyctl, module verification, hardware accelerator, firmware, KUnit, kselftest or physical hardware validation claimed.
+
+**Next:** Lesson 66 — Linux Crypto API implementation and hardware accelerator driver engineering: shash/ahash, skcipher/aead, akcipher/sig/KPP, crypto_engine, async request lifecycle, DMA, queueing, fallback, runtime PM and accelerator reset/recovery.
