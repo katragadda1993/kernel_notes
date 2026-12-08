@@ -1445,3 +1445,14 @@ Lesson 78 labs are documented only; no build, tracefs/perf/BPF execution, KUnit,
 9. Acceptance gate: bounded overhead/memory, explicit loss accounting, no stale generation join, no unbounded map growth and no claims of causality from pressure counters alone.
 
 Lesson 79 labs are documented only; no build, perf, PSI workload, BPF, KUnit, kselftest, sanitizer or hardware execution is claimed.
+
+
+## Lesson 80 integration — BPF observability in the driver lifecycle capstone
+
+Add a bounded observability plane to the capstone without making BPF a correctness dependency:
+
+1. Prefer subsystem tracepoints for semantic boundaries; use fentry/kprobes only where target-kernel support and internal-function fragility are explicitly accepted.
+2. Correlate DMA submit/complete, IRQ, ALSA period, DSP IPC and PCIe queue completion with device-instance and reset-generation identifiers. Never use a DMA address or raw pointer as durable identity.
+3. Compare per-CPU histogram aggregation against selected ring-buffer records. Bound keys, map memory and event rate; count map update and ring-buffer reservation failures.
+4. Define attachment/link ownership, module unload, device remove, reset, CPU hotplug and userspace shutdown behavior. Telemetry loss must not block driver teardown or change device operation.
+5. Validate overhead and data quality independently: disabled/attached/recording modes, event loss, p50/p95/p99, CPU cost, generation reuse and fault injection. Lesson labs are instructional; no results are claimed.
