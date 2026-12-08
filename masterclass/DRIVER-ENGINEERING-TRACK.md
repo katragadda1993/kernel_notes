@@ -1241,3 +1241,22 @@ Use [Lesson 65 — Kernel Keyrings and Crypto API Internals](lessons/00-foundati
 6. For opaque hardware-held keys, separate provisioning/management authority from generic operations; never export private key material merely to fit a raw-key API.
 7. For DSP firmware, ensure verified immutable bytes equal DMA-visible bytes; bind manifest to payload, target stepping, ABI, segment bounds and rollback floor before IOMMU mapping and remote boot.
 8. Validate provider fallback, malformed signature, missing/untrusted/revoked key, key rotation, async reset, timeout, power transition and teardown races. Labs documented only; no execution claimed.
+
+
+## Crypto accelerator lifecycle extension — Lesson 66
+
+Treat a crypto accelerator request as a device I/O transaction, not a function call. The request owns its transform/request context, DMA mappings, descriptor cookie, PM reference, interconnect vote and terminal completion state until hardware is complete or quiesced.
+
+Required review gates:
+1. Validate algorithm-family contract, request lengths, SG shape, alignment and overflow before queue ownership transfer.
+2. Record original SG count and mapped SG count; use DMA API addresses and correct direction.
+3. Publish descriptor memory with correct DMA ordering before doorbell; synchronize output before CPU consumption.
+4. Hold runtime-PM, clocks and interconnect bandwidth through actual in-flight DMA completion, not merely until queue dispatch returns.
+5. Serialize timeout, IRQ completion and reset through one terminal-state transition; callback, unmap and PM put exactly once.
+6. On PCIe fatal error/FLR or SoC reset, stop submissions and prove bus mastering/DMA quiescence before freeing buffers.
+7. During remove, drain queue, synchronize IRQ and completion work, unregister algorithms only after no request can access device state, then release resources.
+8. Validate queue saturation, dispatch failure, PM failure, delayed DMA, timeout, late IRQ, reset, suspend and hot-unplug.
+
+Evidence to study: [QCE runtime-PM review posted 2026-12-07](https://lkml.rescloud.iu.edu/2612.0/17768.html), classified proposed/review; [v7.4-rc6 crypto_engine.c](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/crypto/crypto_engine.c); [QCE core](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/drivers/crypto/qce/core.c).
+
+Capstone extension: implement a userspace request-state model with IRQ/timeout/reset races, then review an upstream accelerator driver. Hardware validation must be separately identified; no accelerator test is claimed by Lesson 66.
