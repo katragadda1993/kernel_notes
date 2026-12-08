@@ -1016,3 +1016,14 @@ Competencies: trace wakeup/enqueue/selection/migration; explain EEVDF eligibilit
 Questions 887–896 added. Labs are read-only/instructional; no kernel build, perf recording, affinity change, NUMA migration, hardware validation or energy measurement claimed. Six learning paths and driver lifecycle/capstone remain active.
 
 **Next:** Lesson 78 — Scheduler tracing and performance diagnosis: perf sched, ftrace scheduler events, PSI, runqueue latency, schedstat, perf counters, BPF observability and reproducible regression analysis.
+
+
+## Stage 38 — Scheduler tracing and performance diagnosis (Lesson 78)
+
+**Completed:** [Lesson 78 — Scheduler Tracing and Performance Diagnosis](lessons/00-foundations/lesson-78-scheduler-tracing-performance-diagnosis-perf-ftrace-psi-bpf.md).
+
+Competencies: decompose device-to-userspace latency; interpret sched_wakeup/sched_switch; use tracefs and perf sched; distinguish PSI from per-task timelines; correlate per-CPU buffers with request IDs and clock domains; account for observer effect, lost events and BPF backpressure; diagnose audio/SoundWire, PCIe/NVMe and DSP/firmware completion pipelines.
+
+Questions 897–906 added. Labs documented only; no execution claimed. Six learning paths and driver lifecycle/capstone remain active.
+
+**Next:** Lesson 79 — PSI, perf counters and BPF-based latency aggregation: pressure attribution, CPU/memory/I/O stalls, histogram design, event loss and reproducible regression analysis.
