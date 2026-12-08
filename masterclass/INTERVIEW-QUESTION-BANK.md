@@ -2657,3 +2657,36 @@ Answer checkpoint: Determine whether the wake IRQ is in an always-on domain; ins
 **846. [Staff] Should system resume restore every device to full power or preserve prior runtime-suspended state?**  
 Answer checkpoint: Full-power restore is simpler and safer where firmware may lose wake events, device state may be uncertain, children need the supplier, or hibernation/reset occurred. Preserving suspended state can reduce energy/latency on tightly kernel-controlled paths only when physical state and dependency conditions are known. Document platform assumptions and test both paths.
 
+
+
+## 15. Lesson 73 — PM QoS, wakeup latency, freezer and hibernation (Questions 847–856)
+
+**847. [Beginner | Fundamentals] What does a PM QoS latency constraint mean?**  
+Answer checkpoint: It expresses the maximum acceptable latency for the relevant PM QoS class. Policy must avoid states whose exit latency violates the active aggregate constraint. It is not itself a wakeup capability or a throughput request.
+
+**848. [Beginner | Fundamentals] Distinguish wakeup-capable, wakeup-enabled and a wakeup event.**  
+Answer checkpoint: Capability describes hardware/platform ability; enabled is policy; an event is an observed signal accounted by the wakeup framework. The functional device may remain powered off while an always-on wake detector is active.
+
+**849. [Intermediate | Fundamentals] Why does freezing userspace not stop a DMA engine?**  
+Answer checkpoint: The freezer controls task execution, not bus masters or remote firmware. Drivers must stop submissions and establish device/firmware quiescence independently before releasing DMA-visible memory.
+
+**850. [Intermediate | Fundamentals] Compare suspend-to-idle, platform deep suspend and hibernation.**  
+Answer checkpoint: s2idle is software-coordinated idle; deep suspend hands more state control to platform/firmware mechanisms; hibernation saves a memory image to persistent storage and restores it during a later boot. Availability and semantics are platform dependent.
+
+**851. [Intermediate | Source/API] Trace a PM QoS request from creation to policy effect and removal.**  
+Answer checkpoint: Identify the exact QoS class, add/update/remove API, aggregate request state and policy consumer. Do not conflate CPU latency QoS, device resume latency, frequency QoS and bandwidth requests.
+
+**852. [Advanced | Source/API] What is the difference between device wakeup configuration and calling pm_wakeup_event()?**  
+Answer checkpoint: Device wakeup configuration establishes capability/policy and wake routing; pm_wakeup_event() reports an event to wakeup-source accounting. Correct hardware IRQ and always-on routing are still required.
+
+**853. [Advanced | Source/API] Why must hibernation restore be treated as a separate boot/restore path rather than ordinary resume?**  
+Answer checkpoint: A restore-capable kernel boots, locates and validates the image, reconstructs snapshot memory and returns to the saved context. Resume device/storage configuration, image compatibility and fallback boot all matter.
+
+**854. [Advanced | Debugging] A system never reaches deep idle after an application exits. How do you investigate?**  
+Answer checkpoint: Inspect active QoS requests and ownership, wakeup-source statistics, device runtime-PM references, pending work, cpuidle residency and policy. Find the request owner; do not globally override the constraint.
+
+**855. [Staff | Debugging] The system freezes tasks, but DSP DMA continues and corrupts memory during hibernation. What is the required fix?**  
+Answer checkpoint: Add a driver/firmware quiescence protocol: close admission, drain/abort requests, wait for documented completion or assert reset/disable bus mastering, synchronize IRQ/work, revoke IOMMU access only after device quiescence, then release buffers. Freezer alone is insufficient.
+
+**856. [Advanced | Architecture/trade-off] When should a platform use global latency QoS versus per-device constraints?**  
+Answer checkpoint: Use global constraints only for genuinely system-wide latency requirements; they can suppress deep idle for unrelated devices. Per-device requests improve ownership and scope but require balanced lifecycle and careful mapping to the policy consumer. Compare measured latency, residency, energy and SLA.
