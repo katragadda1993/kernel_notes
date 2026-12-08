@@ -980,3 +980,15 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 ## Lesson 72 — Runtime PM and System Sleep (2026-12-08 16:11 IST)
 
 [Lesson 72 — Runtime PM and System Sleep: Device Links, Wakeup, GenPD and Recovery](lessons/00-foundations/lesson-72-runtime-pm-system-sleep-device-links-wakeup-genpd-recovery.md) is the latest sequential lesson on `main`. Interview bank additions: Questions 837–846 (4 fundamentals, 3 source/API, 2 debugging, 1 architecture/design). Source baseline Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Covers runtime-PM usage/reference semantics, system sleep phases, supplier/consumer device links, wakeup sources, genpd, async DMA/firmware lifetime, IRQ/noirq constraints and resume recovery. Labs documented only; no kernel build, runtime-PM transition, system suspend/resume, wakeup test, firmware handshake, PCIe/audio recovery, KUnit, kselftest, sanitizer or hardware validation claimed. Kernel.org: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227/5.10.276 EOL. No new mainline merge after prior checkpoint independently confirmed. Six learning paths and driver lifecycle/capstone remain active. See CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+
+## Lesson 73 — PM QoS, Wakeup Latency, Freezer and Hibernation (2026-12-08 17:10 IST)
+
+- Inspected live main before authoring: Lesson 72 latest, interview bank through Question 846, prior upstream checkpoint 16:11 IST.
+- Added [Lesson 73](lessons/00-foundations/lesson-73-pm-qos-wakeup-latency-freezer-hibernation-platform-sleep.md), pinned to Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Covers PM QoS request aggregation and policy consumers; wakeup capability/enablement/event distinctions; freezer task semantics; s2idle versus platform deep sleep; hibernation snapshot/image/restore; ACPI/PSCI/SCMI platform handoff; DSP/audio/PCIe examples; failure-first debugging and validation.
+- Added Interview Questions 847–856 (4 fundamentals, 3 source/API, 2 debugging, 1 architecture/design) with difficulty and answer checkpoints.
+- Six learning paths and dedicated driver lifecycle/capstone retained. Labs documented only.
+- Upstream at 17:10 IST: kernel.org mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; linux-next next-20261207; 5.15.227 and 5.10.276 EOL. No new mainline merge after 16:11 checkpoint verified. Earlier devfreq, sync_state, SCMI and RTD1625 proposals remain review leads.
+- No kernel build, PM QoS write, system suspend/resume, hibernation, QEMU, wake IRQ, KUnit, kselftest, sanitizer or physical hardware validation was executed.
+- Next: Lesson 74 — Device Power Policy and Wakeup Debugging in Practice.
