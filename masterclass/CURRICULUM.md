@@ -1062,3 +1062,14 @@ Labs documented only; no build, BPF map operation, attach/detach, pin/unpin, str
 **Completed:** [Lesson 82 — BPF Production Deployment, CO-RE Compatibility and Service Reliability](lessons/00-foundations/lesson-82-bpf-production-deployment-core-compatibility-service-reliability.md). Competencies: distinguish BTF/CO-RE relocation from runtime feature compatibility; inspect kernel/BTF/attach/security constraints; design compatibility manifests; split privileged loader and collector; manage signed artifact provenance; stage and roll back generations; handle stale pins, schema drift, collector failure and event loss; define compatibility and performance validation across LTS/mainline targets. Questions 937–946 added. Labs are instructional only; no BPF build/load, verifier, attach, CI matrix or hardware run is claimed.
 
 **Next:** Lesson 83 — BPF tracing and programmable scheduling at subsystem boundaries: sched_ext contracts, BPF trampolines, iterator semantics, verifier/JIT portability and production-safe scheduler experiments.
+
+
+## Stage 39 — sched_ext, BPF scheduler contracts and JIT portability (Lesson 83)
+
+**Completed:** [Lesson 83 — sched_ext, BPF Scheduler Contracts, JIT Portability and Production Safety](lessons/00-foundations/lesson-83-sched-ext-bpf-scheduler-contracts-jit-portability-production-safety.md).
+
+Competencies: explain scheduler-class boundaries and struct_ops callback transitions; reason about direct dispatch and local/global/custom DSQs; evaluate BTF/JIT/architecture capability constraints; distinguish policy from core scheduler enforcement; design safe fallback and CPU-hotplug validation; separate runnable-task delay from IRQ/DMA/firmware latency. Includes global-versus-per-CPU queue trade-offs and audio/DSP/PCIe/NVMe integration.
+
+Questions 947–956 added. Labs documented only; no build, BPF verifier load, sched_ext activation, hotplug, benchmark, KUnit, kselftest or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active.
+
+**Next:** Lesson 84 — BPF trampolines, fentry/fexit, iterator programs and typed kernel instrumentation, including module lifetime, recursion, attach failure and tracing overhead.
