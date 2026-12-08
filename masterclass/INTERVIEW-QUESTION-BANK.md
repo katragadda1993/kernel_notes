@@ -2723,3 +2723,34 @@ Answer checkpoint: Route/latch the event through an always-on wake-capable block
 
 **866. [Staff | Architecture/trade-off] Should a SoC use one global latency QoS constraint or per-device constraints?**  
 Answer checkpoint: Global policy is simple but can suppress deep states for unrelated workloads. Per-device ownership scopes impact and improves diagnosis but adds lifecycle/aggregation complexity. Choose using measured latency, residency, energy, fairness and clear reference ownership.
+## 18. Lesson 75 — CPUIdle Architecture and Platform Idle States (Questions 867–876)
+
+**867. [Beginner | Fundamentals] Distinguish CPUIdle governor, core and driver.**  
+Answer checkpoint: Governor chooses policy; core validates/dispatches/accounts; driver describes and executes platform state entry. Firmware/hardware determines actual physical behavior.
+
+**868. [Beginner | Fundamentals] What is target residency and how does it differ from exit latency?**  
+Answer checkpoint: Target residency is the approximate minimum useful idle duration for energy break-even; exit latency is wake-to-execution delay represented by the state. A governor must satisfy both prediction and latency constraints.
+
+**869. [Intermediate | Fundamentals] Why can a CPUIdle state selection fail to produce physical residency?**  
+Answer checkpoint: Driver/firmware can reject or return early; interrupts, timers, sibling coordination and shared-domain constraints may prevent the intended state. Counters are kernel accounting, not direct rail measurement.
+
+**870. [Intermediate | Fundamentals] Why does a timer-stopping idle state need broadcast timer support?**  
+Answer checkpoint: The local timer cannot provide its event while stopped. A broadcast source must deliver the required wake event and be synchronized with entry/exit.
+
+**871. [Advanced | Source/API] Trace governor selection through CPUIdle core to driver entry in v7.4-rc6.**  
+Answer checkpoint: Follow idle-loop call path, governor select callback, core validation/dispatch and driver enter callback. Record state index and distinguish it from platform firmware encoding.
+
+**872. [Advanced | Source/API] How are PSCI CPUIdle states mapped to firmware CPU_SUSPEND parameters?**  
+Answer checkpoint: Inspect the pinned PSCI driver and state description parsing. Do not assume Linux state index equals PSCI power-state parameter; validate affinity level, encoding and firmware return behavior.
+
+**873. [Advanced | Source/API] What must a DT idle-state node describe, and what topology questions remain?**  
+Answer checkpoint: Validate binding-required state properties and CPU references; inspect timer-stop, latency/residency and shared/coupled topology semantics. Schema validity alone does not prove silicon behavior.
+
+**874. [Staff | Debugging] Deep idle selection increases, but package energy does not improve. What do you inspect?**  
+Answer checkpoint: Correlate per-CPU residency with sibling CPUs, cluster/package coordination, memory/NoC, GPU/DSP, PCIe, always-on domains and rail telemetry. CPU state counters are not package energy evidence.
+
+**875. [Staff | Debugging] CPU hotplug intermittently causes coupled idle failures. What race classes matter?**  
+Answer checkpoint: Participant-mask updates, per-CPU state lifetime, governor notifications, concurrent entry/exit and stale CPU pointers. Stress online/offline against idle entry with hotplug-aware synchronization and tracing.
+
+**876. [Staff | Architecture/trade-off] When should a SoC use firmware-mediated PSCI idle versus OS-managed platform entry?**  
+Answer checkpoint: Compare firmware ownership of sequencing/shared domains and portability against observability, firmware latency and opaque decisions. Choose the documented platform contract; never duplicate sequencing or invent a state encoding.
