@@ -3018,3 +3018,40 @@ For DSP/audio, GPU, crypto and camera devices, define the ownership boundary for
 
 ### Next lesson
 Lesson 72 — Runtime PM and system sleep deep dive: PM core ordering, device links, wakeup sources, autosuspend, genpd, suspend-to-idle/deep, async suspend, noirq phases, firmware handoff and resume failure recovery.
+
+
+## Checkpoint — 2026-12-08 16:11 IST — Lesson 72
+
+### Repository comparison
+Inspected live `main` before authoring. Lesson 71 is latest; the interview bank ends at Question 836; the previous checkpoint is 15:12 IST. Read the prior checkpoint, current progress, curriculum, driver track, bank and README files. Added Lesson 72 on runtime PM/system sleep coordination, device links, wakeup sources, genpd, noirq phases, asynchronous DMA/firmware ownership and resume recovery. Added Questions 837–846. Six learning paths and driver lifecycle/capstone retained.
+
+### Release and integration status
+Kernel.org on 2026-12-08 lists mainline **7.4-rc6** (Dec 6), stable **7.3.8**, LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**, and linux-next **next-20261207**. **5.15.227** and **5.10.276** are marked EOL. Sources: https://www.kernel.org/ and https://cdn.kernel.org/. v7.4-rc6 is a release candidate; linux-next is an integration tree, not a released kernel. See also the kernel.org documentation index: https://www.kernel.org/doc/html/.
+
+### Mainline merge comparison
+GitHub Linus history was checked against the prior checkpoint. HEAD remains v7.4-rc6, **292ac9b693fa0ccb541abb54c60a8507507ce364**. Latest dated individual commits remain Dec 7: [36727e3 myri10ge arm64 build/initialization fix](https://github.com/torvalds/linux/commit/36727e33dc6a7655d52370afb22696a0b418d70c), [13781ef QCA6174 hw3.2 restart-disconnect quirk](https://github.com/torvalds/linux/commit/13781efe819fdb9a5f5b786f7711214566dde6f0), and [266bb18 userfaultfd redundant waken flag removal](https://github.com/torvalds/linux/commit/266bb18a180c86e80a4f9fcccbb91cb3b15d1fa2). These were already present in the previous checkpoint; no new mainline merge delta was confirmed. Mainline history: https://github.com/torvalds/linux/commits.
+
+### Brief upstream briefing
+1. **Released:** stable 7.3.8 and LTS 6.18.67/6.12.121/6.6.164/6.1.194, published Dec 6. Mainline 7.4-rc6 remains pre-release.
+2. **linux-next:** next-20261207 remains the latest kernel.org-listed snapshot; no next-20261208 tag was listed.
+3. **Merged mainline context, not a new delta:** Dec 7 myri10ge, ath10k and userfaultfd commits listed above. Their specific behavior is documented in prior checkpoint; do not re-report as newly merged.
+4. **PM source behavior:** v7.4-rc6 runtime-PM docs and PM core show four runtime meta-states, usage/dependency accounting, serialized callbacks, autosuspend and system-sleep coordination. A successful runtime suspend means the device will not process data or communicate with CPU/RAM until resume; it is stronger than a cosmetic low-power status.
+5. **System-sleep ordering:** documentation describes prepare/suspend/suspend_late/suspend_noirq and corresponding resume phases. Prepare prevents new children from being registered; suspend ordering is bottom-up to keep suppliers/bridges available. See pinned source links in Lesson 72.
+6. **No new PM-specific merge/review transition independently confirmed:** the prior devfreq suspended-target v7, shared clock/ICC/genpd sync_state v4, SCMI lazy clock discovery RFC and RTD1625 clock v17 remain proposed/review leads from the previous checkpoint. No status promotion is claimed.
+
+### Evidence-backed observations
+- **Runtime PM is a contract, not a frequency knob:** PM core's suspended state promises no device processing or CPU/RAM communication. This requires quiescing DMA and firmware activity before power removal.
+- **Dependency ordering is necessary but not sufficient:** device links and genpd can order suppliers/consumers; device-specific DMA completion, firmware protocol and stale IRQ handling remain the driver's responsibility.
+- **Wakeup is a separate hardware path:** an always-on wake detector may remain powered while the functional block is inaccessible. The IRQ handler must not read unpowered registers.
+- **System resume policy is a correctness/energy trade-off:** restoring all devices is robust when firmware/physical state is uncertain; preserving runtime-suspended descendants is only valid on constrained kernel-controlled paths where hierarchy state is known.
+
+These are source-grounded design observations and engineering interpretation, not claims of a new broad upstream trend. No new AI-assisted kernel engineering evidence was verified.
+
+### Source archaeology and validation limits
+Lesson 72 pins PM APIs, PM core, runtime PM, device links and genpd to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. References include Documentation/power/runtime_pm.rst, Documentation/driver-api/pm/devices.rst, drivers/base/power/runtime.c, drivers/base/power/main.c, drivers/base/core.c and drivers/base/power/domain.c. No local upstream clone/git blame or PM hardware experiment was available. Labs are instructions only; no kernel build, suspend/resume, wakeup, runtime-PM, firmware, PCIe, audio, KUnit, kselftest, sanitizer or hardware validation ran.
+
+### Driver/SoC implications
+For DSP/audio, PCIe, crypto, camera and GPU devices, hold PM/clock/regulator/interconnect references until the last hardware memory transaction is complete. Treat mailbox acknowledgement and DMA completion as distinct unless firmware contract proves otherwise. On crash/reset, invalidate old IPC generations and reject stale completions. Restore supplier power and IOMMU context before enabling consumer traffic. Keep wake IRQ handling independent of inaccessible functional registers.
+
+### Next lesson
+Lesson 73 — PM QoS, wakeup latency, suspend blockers, freezer, suspend-to-idle versus deep sleep, hibernation and platform firmware handoff.
