@@ -2858,3 +2858,36 @@ Answer checkpoint: Not without accounting for missing samples and selection bias
 Answer checkpoint: Correlate IRQ/vector/CPU, queue/tag/request identity, block issue/complete, task wakeup/switch and userspace completion. Choose tracepoint-first versus BPF aggregation; include generation for reset/reuse, privacy, bounded overhead, drop accounting and CPU/NUMA affinity evidence.
 
 Cross-link: [Lesson 78 — Scheduler Tracing and Performance Diagnosis](lessons/00-foundations/lesson-78-scheduler-tracing-performance-diagnosis-perf-ftrace-psi-bpf.md).
+
+
+## 22. Lesson 79 — PSI, perf Counters and BPF-Based Latency Aggregation (Questions 907–916)
+
+**907. [Beginner | Fundamentals] What does PSI measure, and how does it differ from CPU utilization?**  
+Answer checkpoint: PSI accounts time tasks are stalled on CPU, memory or I/O resources at a scope; utilization measures execution/busy time. They answer different questions and neither identifies a root cause alone.
+
+**908. [Beginner | Fundamentals] Explain PSI `some` and `full`.**  
+Answer checkpoint: `some` accounts periods when at least some non-idle tasks are stalled on the resource; `full` accounts periods when all non-idle tasks in scope are stalled, subject to documented per-resource accounting semantics.
+
+**909. [Intermediate | Fundamentals] Why can cache-miss counts not prove DRAM bandwidth saturation?**  
+Answer checkpoint: Misses may hit lower cache levels, be overlapped, or be satisfied without saturating memory channels. Use platform-specific PMU events, bandwidth counters where available, latency and workload evidence.
+
+**910. [Intermediate | Fundamentals] What is the danger of reporting p99 from a lossy event stream?**  
+Answer checkpoint: Missing events can be non-random and preferentially omit slow/bursty samples, biasing the tail. Report drops, bound loss and corroborate independently.
+
+**911. [Advanced | Source/API] How does a PSI trigger differ from reading a pressure file periodically?**  
+Answer checkpoint: A trigger requests notification for a configured stall threshold/window through a pollable FD; periodic reads are snapshots/cumulative averages and can miss short episodes. Handle FD lifetime and write errors.
+
+**912. [Advanced | Source/API] Compare shared BPF hash aggregation with per-CPU maps for latency histograms.**  
+Answer checkpoint: Shared maps simplify aggregation but contend; per-CPU maps reduce contention at memory and userspace merge cost. Bound keys and define overflow/saturation semantics.
+
+**913. [Advanced | Source/API] What metadata must accompany perf counter results for reproducibility?**  
+Answer checkpoint: CPU/PMU model, event encoding, kernel/tool versions, permissions, task/CPU scope, enabled/running time, multiplexing, sampling period, workload, frequency/thermal conditions and repetitions.
+
+**914. [Staff | Debugging] PSI I/O pressure rises while NVMe device latency appears low. How do you investigate?**  
+Answer checkpoint: Trace filesystem/block queueing, other devices, writeback, reclaim interactions and application wait. Separate issue-to-complete device time from time queued or stalled elsewhere.
+
+**915. [Staff | Debugging] A BPF histogram reports better p99 after PCIe reset, but map update failures and ring-buffer drops increase. Can you accept the result?**  
+Answer checkpoint: No. Establish loss bounds, count all observations/failures, add reset generation to keys, repeat with adequate capacity and corroborate using independent trace/perf data.
+
+**916. [Staff | Architecture/trade-off] Design bounded observability for audio DMA periods and DSP mailbox completions on a shared SoC.**  
+Answer checkpoint: Correlate stable request/generation IDs across IRQ, DMA period, ALSA callback and firmware IPC; aggregate histograms in per-CPU maps or selected ring records; bound memory/overhead, count drops, handle reset/remove lifetime and protect sensitive identifiers. Cross-link: [Lesson 79](lessons/00-foundations/lesson-79-psi-perf-counters-bpf-latency-aggregation.md).
