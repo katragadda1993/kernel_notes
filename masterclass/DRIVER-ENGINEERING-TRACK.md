@@ -1288,3 +1288,18 @@ Capstone extension: compare generic, optimized software and hardware providers a
 8. Add KUnit ownership/state tests, testmgr known-answer and negative vectors, kselftest/AF_ALG coverage, KASAN/KCSAN and lockdep where available.
 
 Capstone review gate: prove one terminal completion per request, one release per reference, no partially published instance, no child freed while reachable, and no DMA-visible memory released before hardware quiescence. Lesson 68 labs are documented only; no kernel or hardware execution claimed.
+
+## Crypto provider verification and regression capstone — Lesson 69
+
+1. Establish a reproducible provider identity and environment record: kernel commit/config, architecture, compiler, algorithm and driver name, device revision and request shape.
+2. Cover KAT plus negative vectors; do not substitute round trips for independent expected outputs.
+3. Exercise in-place/out-of-place, fragmented/page-crossing/unaligned SG, key/IV/authsize boundaries and SIMD/context constraints as applicable.
+4. Confirm testmgr is enabled: in pinned v7.4-rc6, CONFIG_CRYPTO_SELFTESTS gates alg_test(); CONFIG_CRYPTO_SELFTESTS_FULL enables slow/fuzz coverage and fuzz_iterations controls iterations.
+5. Exercise poison/overrun and SG metadata checks; inspect the exact target testmgr implementation before relying on version-specific details.
+6. Inject DMA-map failure, queue full, timeout/late IRQ, reset, suspend, firmware crash and remove; require exactly-once completion and DMA quiescence before unmap/free.
+7. Run KUnit for isolated state/ownership logic, kselftest/AF_ALG for user-visible behavior, KASAN/KCSAN/lockdep and fuzzing where configured; report what actually ran.
+8. Benchmark size/concurrency regimes with p50/p99, throughput, CPU cycles/byte, queue depth, PM transitions and energy/op; hardware is not assumed faster.
+9. Keep logs secret-safe; never emit keys or plaintext.
+10. Treat testmgr/selftests as engineering validation, not FIPS certification or proof of side-channel resistance.
+
+Capstone gate: show that the tested implementation is the selected provider, the vector suite includes negative/boundary/SG cases, asynchronous failure paths complete exactly once, and reset/remove cannot free DMA-visible state early. Lesson 69 labs are documented only; no build/test/benchmark/hardware run is claimed.
