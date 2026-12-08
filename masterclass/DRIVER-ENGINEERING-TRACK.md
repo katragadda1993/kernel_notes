@@ -1494,3 +1494,14 @@ Lesson 81 labs are instructional only; no BPF build/load, attach/pin lifecycle, 
 6. Preserve a documented scheduler fallback path before experiments. Never enable a broad scheduler policy on a remote-only production target without out-of-band recovery.
 7. Test policy changes, fork/exit storms, CPU offline/online, RT contention and scheduler abort. Use tracepoints/perf and report observer overhead.
 8. Acceptance gate: no runnable task starvation, no unexpected RT regression, no DMA-after-free, stale firmware completion, lost ALSA period or telemetry-induced scheduler contention. Labs remain unexecuted until a target is explicitly tested.
+
+
+## Lesson 84 capstone extension — typed instrumentation must respect driver lifetime
+
+1. Select semantic tracepoints for stable hardware events; use fentry/fexit only after runtime target BTF/prototype and attach capability checks. Treat kprobe fallback as explicitly fragile.
+2. Build a generation-aware correlation record for DMA submit/complete, IRQ vector, firmware response, ALSA period and userspace wakeup. Never export kernel pointers or durable DMA addresses as IDs.
+3. Stress concurrent link close/detach while target functions execute. Verify trampoline image and BPF program reclamation only after required quiescence/reference barriers.
+4. Test module unload with active links, device reset/remove during observer execution, CPU hotplug and collector restart. A BTF-visible driver-private pointer is not a lifetime guarantee.
+5. Test iterator reads while devices are added/removed and userspace interrupts/reopens the stream. Define duplicate/skip semantics and reference/RCU ownership.
+6. Compare no observer, attached-idle and sampled modes. Include p99 completion/period latency, CPU overhead and event loss; do not block IRQ/DMA progress on telemetry.
+7. Acceptance gate: no use-after-free, no module text execution after unload, no recursive deadlock, bounded observer overhead, explicit fallback and idempotent detach/cleanup. Lesson 84 labs remain unexecuted.
