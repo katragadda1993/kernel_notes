@@ -233,3 +233,16 @@ Side-channel testing, fault attacks, key custody, entropy quality, secure boot, 
 - [Crypto mailing list](https://lore.kernel.org/linux-crypto/)
 
 **Next:** Lesson 70 — Linux Crypto Accelerator Performance, Side-Channel Analysis, Hardware Fault Handling and Production Qualification.
+
+## Source-verified implementation notes (v7.4-rc6)
+
+A closer inspection of the pinned `crypto/testmgr.c` adds several concrete details to the labs above:
+- `CONFIG_CRYPTO_SELFTESTS` controls whether `alg_test()` dispatches into the test implementation; when it is absent, the source provides a no-op `alg_test()`. A registered algorithm therefore does not imply that testmgr actually ran.
+- `CONFIG_CRYPTO_SELFTESTS_FULL` controls slow/full coverage. The source exposes `notests`, `noslowtests` and `fuzz_iterations` module parameters in the relevant configurations; the full-test default shown in this pinned source is 100 fuzz iterations.
+- Test configurations deliberately vary in-place one-SG, in-place two-SG, out-of-place, unaligned key/IV/data, split scatterlists, page-crossing layouts and SIMD-disabled execution where allowed by request flags.
+- Test buffers are poisoned; output verification checks expected bytes and can detect writes beyond the expected region. The code saves SG metadata and checks whether the implementation modified SG structure unexpectedly.
+- The built-in fuzz path uses a non-cryptographic PRNG because test data generation does not need secrecy; this is not the production RNG and must not be substituted for cryptographic randomness.
+
+Inspect exact config and code before relying on these behaviors in another kernel release. These are observed v7.4-rc6 source facts, not claims that this repository's labs ran.
+
+Pinned source: [crypto/testmgr.c at v7.4-rc6](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/crypto/testmgr.c).
