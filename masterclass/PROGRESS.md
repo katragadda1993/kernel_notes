@@ -1101,3 +1101,15 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Upstream: kernel.org 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261208; 5.15.227/5.10.276 EOL. No new sched_ext-specific mainline merge after 02:13 independently verified. Existing Dec 6 scheduler/BPF merges and Dec 7 myri10ge/ath10k/userfaultfd commits are not presented as new changes.
 - Labs are instructional only. No kernel/sched_ext build, BPF verifier load, scheduler enable/disable, CPU hotplug, perf, tracefs, KUnit, kselftest, sanitizer, benchmark or hardware validation claimed.
 - Six learning paths and dedicated driver lifecycle/capstone remain active. Next: Lesson 84 — BPF trampolines, fentry/fexit, iterators and typed kernel instrumentation.
+
+
+## Lesson 84 — BPF trampolines, fentry/fexit, iterators and typed instrumentation (2026-12-09 04:14 IST)
+
+- Inspected live `main`: Lesson 83 latest; interview bank through Question 956; previous upstream checkpoint 03:17 IST. Read Lesson 83, upstream watch, interview bank, curriculum, progress and driver capstone before authoring.
+- Added [Lesson 84](lessons/00-foundations/lesson-84-bpf-trampolines-fentry-fexit-iterators-typed-instrumentation.md), pinned to Linux v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364`.
+- Covers BTF attach contracts, fentry/fexit/fmod_ret, trampoline publication and retirement, RCU/percpu-reference lifetime, module unload, iterator/seq_file consistency, recursion, sleepability, driver correlation and tracepoint/kprobe alternatives.
+- Added Interview Questions 957–966: 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/design trade-off, with answer checkpoints.
+- Upstream check at 04:14 IST: kernel.org still lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 EOL. Latest indexed linux-next remains next-20261208; no next-20261209 snapshot was verified. Linus history shows Dec 7 as newest visible entries; no post-03:17 mainline BPF/trampoline/iterator merge was established. Existing Dec 6 trace/BPF/scheduler merges are baseline, not new delta.
+- The 7.4-rc6 BPF trampoline source was inspected. No fresh fentry/fexit feature merge or independently verified new lore review rationale was found. Do not assert an AI-assisted kernel engineering trend from isolated mentions.
+- Labs are instructions only. No BPF build/load/attach, iterator execution, module unload stress, perf benchmark, KUnit, kselftest, KASAN/KCSAN/lockdep or hardware validation claimed.
+- Six learning paths and dedicated driver lifecycle/capstone remain active. Next: Lesson 85 — BPF iterators, seq_file semantics, RCU, namespace filtering and safe kernel object export.
