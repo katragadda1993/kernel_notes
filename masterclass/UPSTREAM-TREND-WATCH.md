@@ -2761,3 +2761,28 @@ A verified signature does not establish DSP ABI, chip stepping, memory map, roll
 
 ### Next lesson
 Lesson 64 — Secure Boot, UEFI trust, shim/MOK, kernel keyrings, module signing, kexec verification, measured boot, TPM attestation and end-to-end SoC secure boot.
+
+## Checkpoint — 2026-12-08 08:16 IST — Secure Boot and SoC trust
+
+### Repository reconciliation
+Inspected main: Lesson 63 latest, Questions 747–756 present, prior checkpoint 07:18 IST. Added Lesson 64 and Questions 757–766. Six learning paths and driver lifecycle/capstone retained.
+
+### Release/tree status
+Kernel.org: mainline 7.4-rc6 (2026-12-06); stable 7.3.8; LTS 6.18.67/6.12.121/6.6.164/6.1.194; EOL 5.15.227/5.10.276; linux-next next-20261207. Linus HEAD 292ac9b693fa0ccb541abb54c60a8507507ce364. https://www.kernel.org/ and https://cdn.kernel.org/
+
+### Upstream briefing
+- No material new mainline delta since 07:18 IST independently confirmed.
+- Existing merged v7.4-rc6 context: trace 530b129, x86 urgent 55b5356, scheduler bb8d40b8, perf 7ec04510, locking 0086c6d, VFS 96a5c14, BPF f675d60, block b95a6d4. Prior context, not new changes.
+- Stable/LTS versions are released status. linux-next next-20261207 is integration, not released functionality.
+- No UEFI/TPM-specific PR/review status transition independently confirmed; no speculative patch promoted.
+
+### Trend observations
+1. Trust is not transitive: firmware Secure Boot, shim/MOK, kernel keyrings, module verification, kexec and IMA/TPM are separate paths.
+2. Signatures prove authenticity, not freshness; anti-rollback needs protected monotonic state.
+3. Verified firmware still requires SoC/ABI/bounds validation, IOMMU/DMA setup, reset sequencing and IPC handshake.
+4. Measured boot supplies evidence, not enforcement by itself.
+
+No AI-assisted kernel engineering trend evidenced. No local upstream clone/git blame, firmware spec or proprietary boot details available.
+
+### Next
+Lesson 65 — Kernel keyrings and cryptographic API internals.
