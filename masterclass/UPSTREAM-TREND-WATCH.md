@@ -2983,3 +2983,38 @@ For crypto, DSP and PCIe accelerators, keep DMA mappings, PM/interconnect votes 
 
 ### Next lesson
 Lesson 71 — Hardware accelerator power, thermal and interconnect co-design: runtime PM, OPP/devfreq, ICC bandwidth votes, autosuspend latency, QoS, thermal throttling, queue-aware power policy and recovery validation.
+
+
+## Checkpoint — 2026-12-08 15:12 IST — Lesson 71
+
+### Repository comparison
+Inspected live `main` before authoring: Lesson 70 latest; interview bank through Question 826; prior checkpoint 14:16 IST. Read UPSTREAM-TREND-WATCH, Lesson 70, PROGRESS, CURRICULUM, DRIVER-ENGINEERING-TRACK and both README files. Added Lesson 71 on runtime PM, OPP/devfreq, clocks, regulators, interconnect votes, thermal constraints, SCMI and queue-aware performance. Added Questions 827–836. Six learning paths and driver lifecycle/capstone retained.
+
+### Release and integration status
+Kernel.org on 2026-12-08 lists mainline 7.4-rc6 (Dec 6), stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, 5.15.227 and 5.10.276 marked EOL, and linux-next next-20261207. Sources: https://www.kernel.org/ and https://cdn.kernel.org/. RC is a pre-release; linux-next is an integration snapshot, not released functionality.
+
+GitHub mainline history retrieved in this run still shows Dec 7 individual commits 36727e3 (myri10ge arm64 initialization/build fix), 13781ef (QCA6174 hw3.2 restart-disconnect quirk) and 266bb18 (remove redundant userfaultfd waken flag). Dec 6 merge commits visible include trace 530b129, x86 55b5356, sched bb8d40b, perf 7ec0451, locking 0086c6d, VFS 96a5c14, FireWire d14d00a, BPF f675d60 and I2C 9d6d8bd. These commits predate the 14:16 checkpoint and are reconciliation/context, not post-checkpoint deltas. No new Dec 8 Linus merge was confirmed in the retrieved commit history.
+
+### Brief upstream briefing
+1. **Proposed/review — devfreq suspended-device target serialization (v7, Dec 5):** https://lkml.indiana.edu/hypermail/linux/kernel/2612.0/14508.html. The patch describes PM QoS, sysfs, cooling, OPP notifiers and governors reaching ->target() while hardware may be powered off. It proposes locking suspend state, deferring eligible updates and applying them on resume with passive-governor exceptions. Includes failure semantics and an RK3588 example. Not treated as merged v7.4-rc6 behavior.
+2. **Proposed/review — shared sync_state helper for clocks/ICC/genpd (v4, Dec 6–7):** https://lkml.indiana.edu/hypermail/linux/kernel/2612.0/16802.html. One device can provide multiple resource frameworks but driver core exposes one sync_state callback slot. Series proposes a shared callback fan-out after consumers probe. Not baseline API.
+3. **Proposed/review — SCMI clock discovery on demand (RFC):** https://lkml.rescloud.iu.edu/2612.0/04231.html. Reports synchronous discovery of 432 clocks where four are DT-referenced, with about 129 ms SCMI traffic in the cited platform example. Lazy/DT-only discovery could reduce boot critical path but sacrifices full clk_summary visibility and some dynamic DT/notifier behavior. Author notes lookup errno and notifier refcount issues requiring correction. Not merged.
+4. **Proposed/review — Realtek RTD1625 clock/reset v17:** https://lists.openwall.net/linux-kernel/2026/11/24/257. Shared clock/reset register space is split using auxiliary devices. PLL wait up to 500 us moves from atomic enable to sleepable prepare with regmap_read_poll_timeout; prepare_lock serializes relevant operations. Review activity remains distinct from released support.
+5. **Merged mainline, pre-existing at previous checkpoint:** Dec 6 trace/x86/sched/perf/locking/VFS/FireWire/BPF/I2C merges listed above; Dec 7 individual commits 36727e3, 13781ef and 266bb18. Do not call them new changes after 14:16.
+6. **Released/stable:** 7.3.8 and LTS 6.18.67/6.12.121/6.6.164/6.1.194 published Dec 6; 7.4-rc6 remains pre-release. 5.15.227/5.10.276 EOL.
+
+### Evidence-backed trend observations
+- **Resource-provider synchronization is an active integration problem (medium confidence):** shared sync_state v4 spans clock, ICC and genpd; SCMI RFC separately highlights firmware-backed provider discovery and fw_devlink boot dependencies. Related concerns, distinct proposals; no merged generic solution inferred.
+- **Power-state races recur across policy entry points (medium confidence):** devfreq v7 proposal explicitly lists PM QoS, sysfs, cooling, OPP notifier and governors. All can outlive hardware register accessibility; target callbacks need a synchronized suspended-state contract.
+- **Execution-context correctness in clock drivers (strong evidence for cited review):** RTD1625 series moved a potentially 500-us wait to sleepable prepare context. Do not generalize its specific timing to other PLLs.
+- **Firmware protocol latency can dominate boot (platform-specific emerging evidence):** SCMI RFC quantifies a 432-clock example and the cost of serial protocol discovery. One RFC is not a broad adoption trend.
+- **AI-assisted kernel engineering:** no new evidence in this checkpoint changes the previous assessment.
+
+### Source archaeology and validation limits
+Lesson 71 pins framework references to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364 and links dated maintainer discussions for proposed work. Observed maintainer rationale is distinguished from engineering interpretation. No local upstream clone/git blame, kernel build, devfreq operation, thermal stress, SCMI measurement, KUnit, kselftest, sanitizer, benchmark or hardware experiment was executed.
+
+### Driver/SoC implications
+For DSP/audio, GPU, crypto and camera devices, define the ownership boundary for runtime-PM refs, clocks, voltage and interconnect votes across asynchronous work. Treat thermal caps and policy updates as concurrent sources. Verify firmware command accepted/processed/DMA-complete semantics before dropping resources. Never access registers after suspend or release votes while hardware can still issue memory traffic.
+
+### Next lesson
+Lesson 72 — Runtime PM and system sleep deep dive: PM core ordering, device links, wakeup sources, autosuspend, genpd, suspend-to-idle/deep, async suspend, noirq phases, firmware handoff and resume failure recovery.
