@@ -2449,3 +2449,27 @@ Answer: Use a serialized terminal-state transition/generation, stop submissions,
 Answer: Compare request-size distribution, throughput/tail latency, CPU cycles, energy, queue contention, ordering, retry semantics, memory, multi-channel capability, reset complexity and upstream maintainability. Benchmark rather than assume hardware is faster.
 
 Cross-links: Lesson 66 (Crypto API, crypto_engine, DMA/PM accelerator lifecycle), Lesson 65 (keyrings and signature verification), Lessons 63–64 (integrity/Secure Boot), Lessons 27–30 (audio/DSP/remoteproc/power), and driver lifecycle/capstone.
+
+## Lesson 67 — Crypto provider selection (Questions 787–796)
+
+**787. [Fundamental | Beginner] Distinguish algorithm name, driver name, transform and request.** Answer: Algorithm name identifies requested semantics; driver name identifies implementation; tfm is configured per-consumer state; request represents one operation and its buffers/state.
+
+**788. [Fundamental | Intermediate] What does provider priority mean?** Answer: It participates in choosing among eligible implementations; it is not a benchmark, security rating or guarantee that every request shape is supported.
+
+**789. [Fundamental | Intermediate] What is a Crypto API template?** Answer: A template composes or parameterizes child algorithms into an instance; child references, configuration and teardown have their own lifetime.
+
+**790. [Fundamental | Advanced] Distinguish selection fallback from retry after an in-flight hardware failure.** Answer: Selection may choose another eligible provider. Replay requires proof that output, nonce, state and side effects are safe; AEAD and opaque keys make blind replay unsafe.
+
+**791. [Source/API | Advanced] Trace crypto_alloc_skcipher to the selected implementation.** Answer: Follow API wrapper, type/mask matching, core lookup and manager/larval/module request behavior in the pinned source; inspect selected tfm metadata. Do not assume every release has an identical internal call graph.
+
+**792. [Source/API | Staff] Which registration and capability constraints must a hardware provider advertise?** Answer: Algorithm/driver identity, priority, flags, context sizing, key/IV/auth limits, semantics and request capabilities; validate SG, alignment and execution-context restrictions.
+
+**793. [Source/API | Staff] How do you review template instance lifetime?** Answer: Trace allocation, child references/transforms, parameter validation, registration unwind, unregister and free. Ensure child providers cannot disappear while used.
+
+**794. [Debugging | Staff] Generic and hardware providers appear in /proc/crypto, but hardware is not selected. What do you inspect?** Answer: Names, priorities, flags/type-mask constraints, config/autoload, registration errors and allocator arguments. Log selected tfm metadata.
+
+**795. [Debugging | Staff] Hardware fails on fragmented large requests and software fallback differs. How investigate?** Answer: Check SG/alignment/length limits, mapped versus original SG counts, IV/nonce/tag semantics and partial output. Never replay blindly; use trusted vectors and protect unauthenticated plaintext.
+
+**796. [Architecture/design | Staff] Choose high-priority hardware, explicit driver-name selection or size-aware dispatch.** Answer: Compare portability, workload distribution, latency, throughput, CPU/energy, PM/queue overhead, failure semantics, opaque-key policy and maintainability; measure rather than assume.
+
+Cross-links: Lesson 67 (provider selection, templates, fallback and testmgr), Lesson 66 (crypto_engine, DMA/PM), Lesson 65 (keyrings), Lessons 63–64 (integrity/Secure Boot), driver lifecycle/capstone.
