@@ -2345,3 +2345,37 @@ Answer: Record digest/key/policy result, firmware version and target chip revisi
 Answer: dm-verity for immutable root block image; fs-verity for individual model files on writable storage; authenticate fs-verity digest through IMA/IPE or trusted userspace; define firmware signature, rollback and chip/ABI checks. Compare update granularity, read cost, key management and recovery.
 
 Cross-links: Lesson 63 (IMA/EVM/fs-verity/dm-verity/firmware trust), Lesson 62 (LSM/IPE), Lesson 61 (BPF/LSM authority), driver lifecycle/capstone (firmware verification and DMA-safe recovery).
+
+## Lesson 64 — Secure Boot and SoC trust chain (Questions 757–766)
+
+**757. [Fundamental | Beginner] What are UEFI PK, KEK, db and dbx?**  
+Answer: PK establishes platform owner authority; KEK authorizes signature-database updates; db contains allowed image signatures/hashes; dbx contains revoked/forbidden signatures/hashes. Exact authenticated-variable semantics are defined by UEFI.
+
+**758. [Fundamental | Intermediate] Secure Boot versus measured boot?**  
+Answer: Secure Boot authorizes/rejects images before execution; measured boot extends measurements into TPM PCRs and records events. Measurement alone does not block execution; verification alone does not provide the same remote event history.
+
+**759. [Fundamental | Intermediate] Does MOK enrollment make a certificate trusted by every Linux verifier?**  
+Answer: No. Propagation into kernel keyrings is explicit and config/distribution dependent. Module signing, kexec, IMA appraisal and firmware verification can use different trust sources.
+
+**760. [Fundamental | Advanced] Why does a valid DSP firmware signature not prove safe execution?**  
+Answer: It proves authenticity under a key/policy, not chip stepping, ABI, segment bounds, rollback freshness, memory map, IOMMU isolation, cache visibility or successful boot/IPC handshake.
+
+**761. [Source/API | Advanced] Trace module-signature verification during finit_module().**  
+Answer: The loader parses module ELF/signature trailer, verifies against configured trusted keyrings/blacklist and applies enforcement before normal module initialization. Inspect kernel/module/main.c and target config.
+
+**762. [Source/API | Staff] Why analyze kexec_file_load() separately from legacy kexec_load()?**  
+Answer: Image formats, kernel-side file access, signature checks, architecture support, lockdown and distro policy differ. Secure Boot does not imply identical enforcement for every kexec route.
+
+**763. [Source/API | Staff] How should a remote verifier validate a TPM quote?**  
+Answer: Verify attestation-key signature and fresh nonce, selected PCRs/bank, replay event log, compare reconstructed PCRs with quote, then evaluate expected measurements, device identity and policy.
+
+**764. [Debugging | Staff] A MOK-enrolled module is still rejected. What do you inspect?**  
+Answer: Signer/hash algorithm, kernel config/enforcement, actual keyring contents, shim-to-kernel propagation, blacklist/revocation, lockdown and distro patches. Enrollment UI is not proof of verifier trust.
+
+**765. [Debugging | Staff] DSP signature succeeds but remote processor times out after reset release. How investigate?**  
+Answer: Preserve digest/key/policy result; inspect manifest, chip stepping/ABI, segment bounds, reserved memory, clocks/reset, IOMMU, cache sync, boot vector/status and mailbox handshake. Prove quiescence before freeing DMA-visible memory.
+
+**766. [Architecture/design | Staff] Design anti-rollback for a multi-image Linux/DSP SoC.**  
+Answer: Authenticate a manifest binding image digests, target/ABI/version; enforce protected monotonic version floor; stage A/B images; verify exact bytes; power-fail-safe commit; validate compatibility; protect recovery and define key rotation/revocation.
+
+Cross-links: Lesson 64 (UEFI/Secure Boot/TPM/SoC trust), Lesson 63 (IMA/EVM/verity), Lesson 62 (LSM/IPE), Lessons 27–30 (audio/DSP/remoteproc/power), driver lifecycle/capstone.
