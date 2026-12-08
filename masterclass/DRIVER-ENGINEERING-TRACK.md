@@ -1273,3 +1273,18 @@ Capstone extension: implement a userspace request-state model with IRQ/timeout/r
 8. Test built-in/module, autoload, provider absence, queue saturation, reset, PM, suspend and remove.
 
 Capstone extension: compare generic, optimized software and hardware providers across realistic request sizes; report p50/p99 latency, throughput, CPU cycles/byte, energy/op, PM transitions, failures and recovery. Lesson 67 labs are documented only; no benchmark or hardware test is claimed.
+
+
+
+## Crypto template and composed-algorithm lifecycle capstone — Lesson 68
+
+1. Draw ownership graph: template -> instance -> child spawn -> child tfm -> request.
+2. Validate template arguments and child algorithm eligibility before expensive allocations.
+3. Initialize every instance field/dependency before publication; unwind in exact reverse acquisition order.
+4. Ensure parent tfm exit cannot race active child requests/callbacks; drain before child tfm release.
+5. Preserve AEAD AAD/IV/nonce/tag/SG semantics; never expose unauthenticated plaintext as successful output.
+6. Compare child composition with fused implementation for context memory, copies, latency, throughput, CPU/energy and maintainability.
+7. Inject allocation failure at every stage, child unregister, queue saturation, async callback during teardown, runtime suspend and PCIe reset.
+8. Add KUnit ownership/state tests, testmgr known-answer and negative vectors, kselftest/AF_ALG coverage, KASAN/KCSAN and lockdep where available.
+
+Capstone review gate: prove one terminal completion per request, one release per reference, no partially published instance, no child freed while reachable, and no DMA-visible memory released before hardware quiescence. Lesson 68 labs are documented only; no kernel or hardware execution claimed.
