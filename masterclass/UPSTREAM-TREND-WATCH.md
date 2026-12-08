@@ -2726,3 +2726,38 @@ These are scoped observations based on multiple review revisions plus a merged f
 
 ### Next lesson
 Lesson 63 — Linux Integrity Architecture: IMA, EVM, fs-verity, dm-verity, module/firmware signatures, keyrings and measured/verified boot.
+
+
+## Checkpoint — 2026-12-08 07:18 IST — IMA/EVM, fs-verity and firmware trust
+
+### Repository reconciliation
+Inspected main before authoring. Lesson 62 was latest; Questions 737–746 were present; previous upstream checkpoint was 06:18 IST. Added Lesson 63 and Questions 747–756. Six learning paths and driver lifecycle/capstone retained.
+
+### Release/tree status
+Kernel.org lists mainline 7.4-rc6 (2026-12-06), stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194 (2026-12-06), linux-next next-20261207. 5.15.227 and 5.10.276 marked EOL. Linus HEAD remains v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. No new integrity-specific Linus merge after 06:18 was independently verified. Sources: https://www.kernel.org/ and https://cdn.kernel.org/.
+
+### Selected briefing (3–8 items)
+
+1. **Released/stable — fs-verity/IPE notification ordering correction.** Upstream [28d74059fddbd8ae83c7715056b303c402071f6f](https://github.com/torvalds/linux/commit/28d74059fddbd8ae83c7715056b303c402071f6f), stable backport [5f0436428b871b2cc800228837ea49a44d5169ec](https://kernel.googlesource.com/pub/scm/linux/kernel/git/stable/linux/%2B/5f0436428b871b2cc800228837ea49a44d5169ec). Old behavior notified LSM integrity state before fs-verity enablement had irrevocably succeeded; enablement could fail (e.g. insufficient xattr space), leaving stale trusted state. New behavior moves notification to successful enablement paths. Call path: FS_IOC_ENABLE_VERITY -> filesystem enable -> LSM integrity notification -> IPE evaluation. Driver relevance: same commit-point discipline applies when publishing firmware trust state. Compatibility: stable backport exists; verify vendor tree. Validate xattr failure injection, retry and IPE decision.
+2. **Released/stable development-tree fix; verify exact target inclusion — IPE dm-verity root-hash RCU.** [Commit 2776e9c28513a1c855a94792b292cbcc533418c8](https://kernel.googlesource.com/pub/scm/linux/kernel/git/jack/linux-fs/%2B/2776e9c28513a1c855a94792b292cbcc533418c8). Old root hash could be freed during ->preresume while policy evaluation dereferenced it. New RCU reclamation matches an evaluation path already under rcu_read_lock(). Risk: resume/reconfiguration race; validate concurrent readers and target resume under KASAN/KCSAN/lockdep. Do not assume every stable/vendor kernel includes it.
+3. **Merged mainline historical context — IMA/EVM ML-DSA sigv3.** Mimi Zohar's [v7.2 integrity pull](https://lists.openwall.net/linux-kernel/2026/06/18/1150) documents post-quantum ML-DSA signatures limited to sigv3 for IMA/EVM. This is prior merged development, not a new v7.4-rc6 delta. Validate config, signature format and key support.
+4. **Merged mainline historical context — TPM init ordering and IMA policy measurement.** [v7.3 integrity pull](https://www.mail-archive.com/linux-kernel%40vger.kernel.org/msg2650983.html) explains CONFIG_IMA_INIT_LATE_SYNC to avoid TPM-bypass mode when TPM init is delayed, trading away possible early measurements; raw policy rules are also measured. This is historical merged context.
+5. **Documentation baseline — fs-verity trust anchors.** Current docs distinguish integrity from authenticity and describe IMA, IPE, trusted userspace and built-in signatures. Built-in PKCS#7 support has limitations/attack-surface implications; not a new patch. https://www.kernel.org/doc/html/next/filesystems/fsverity.html
+
+### Evidence-backed trend observations
+- Integrity state must be published only after the underlying filesystem state commits (fs-verity/IPE ordering correction).
+- Root-hash/object lifetime across resume/reconfiguration requires RCU/refcount discipline (IPE dm-verity fix).
+- IMA/EVM signature and TPM ordering support continues to evolve, while early-measurement coverage and key/config compatibility remain deployment trade-offs.
+No single commit is presented as a broad trend. No new AI-assisted kernel engineering trend was evidenced.
+
+### Source archaeology and validation limits
+- fs-verity fix documents failure after early LSM notification (e.g. xattr-space failure) and moves notification to successful enablement paths.
+- IPE dm-verity fix explicitly relies on an existing RCU read-side evaluation path.
+- v7.2/v7.3 integrity maintainer pulls document ML-DSA, TPM init ordering and policy measurement rationale.
+- No local upstream clone/git blame, kernel build, IMA/EVM appraisal, fs-verity/dm-verity test, TPM attestation, module/firmware load, KUnit, kselftest, fuzzing or physical hardware validation ran.
+
+### Driver/SoC implications
+A verified signature does not establish DSP ABI, chip stepping, memory map, rollback policy, IOMMU protection or successful IPC handshake. After verification, validate manifest/target, configure DMA/IOMMU, boot firmware, complete IPC handshake, and keep teardown independent of policy denial. Integrity failure must not leave a remote processor executing partially loaded memory.
+
+### Next lesson
+Lesson 64 — Secure Boot, UEFI trust, shim/MOK, kernel keyrings, module signing, kexec verification, measured boot, TPM attestation and end-to-end SoC secure boot.
