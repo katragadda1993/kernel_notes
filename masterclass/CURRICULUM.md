@@ -976,3 +976,19 @@ Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observabili
 Competencies: distinguish latency constraints from wakeup policy; trace QoS aggregation; understand freezer semantics; compare s2idle/deep/hibernation; trace snapshot and restore; reason about firmware wake routing, image integrity, DMA quiescence and safe fallback. Includes beginner/intermediate/advanced/staff exercises and read-only/VM labs.
 
 Six learning paths remain active: foundations/architecture; core kernel and concurrency; device/driver engineering; SoC buses/DMA/power; multimedia/firmware; advanced kernel operations/security/testing/upstream. Dedicated driver lifecycle/capstone continues across all paths.
+
+
+## Stage 34 — Device power policy and wakeup debugging (Lesson 74)
+
+1. Separate CPUIdle from system suspend and policy from hardware mechanism.
+2. Trace PM QoS request creation, aggregation, consumer and balanced removal; identify the class before interpreting a value.
+3. Compare cpuidle governor prediction with driver state entry and measured per-CPU residency.
+4. Correlate wakeup-source counters, IRQs, GPIO/always-on routing and PM trace events; do not infer causality from counters alone.
+5. Use tracefs and PM test stages on a disposable target; preserve existing tracing settings and use a known recovery route.
+6. Distinguish policy rejection, failed entry, immediate wake and low residency.
+7. Validate QoS teardown races, wake IRQ during power sequencing, CPU hotplug and async DSP/DMA ownership.
+8. Measure energy, exit latency, residency and wake reliability before tuning policy.
+
+**Completed:** [Lesson 74 — Device Power Policy and Wakeup Debugging](lessons/00-foundations/lesson-74-device-power-policy-wakeup-debugging-cpuidle-pm-trace.md). Questions 857–866 added. Labs documented only; no execution/hardware validation claimed.
+
+**Next:** Lesson 75 — CPUIdle architecture, governors, PSCI/ACPI idle states, hierarchical idle, tick broadcast and core/package residency validation.
