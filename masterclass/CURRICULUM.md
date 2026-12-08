@@ -857,3 +857,19 @@ Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observabili
 **Completed:** [Lesson 62 — Linux LSM Architecture: SELinux, AppArmor, Landlock, IPE, Stacking and Policy Lifecycle](lessons/00-foundations/lesson-62-linux-lsm-architecture-selinux-apparmor-landlock-ipe.md). Source baseline v7.4-rc6. Questions 737–746 added. Labs documented only; no kernel build, policy enforcement, LSM selftests, KUnit, sanitizer, QEMU or hardware validation claimed.
 
 **Next:** Lesson 63 — Linux Integrity Architecture: IMA, EVM, fs-verity, dm-verity, module/firmware signatures, keyrings and measured/verified boot.
+
+
+## Stage 27 — Linux integrity architecture (Lesson 63)
+
+1. Separate IMA measurement, IMA appraisal, EVM metadata protection, fs-verity per-file Merkle verification, dm-verity block verification, module/firmware signature verification and TPM measured boot.
+2. Trace IMA policy hooks and measurement/appraisal; understand PCR extension, event log and remote verifier responsibilities.
+3. Explain EVM HMAC/signature coverage and why metadata integrity complements content appraisal.
+4. Compare fs-verity and dm-verity trust anchors, read paths, update granularity and recovery.
+5. Trace fs-verity enablement commit point and LSM integrity notification; reproduce failure/retry reasoning from upstream ordering fix.
+6. Design module/DSP firmware trust with keyrings, signed manifest, chip/ABI validation, anti-rollback, IOMMU mapping and IPC handshake.
+7. Validate TPM late-init, missing/revoked keys, xattr failure, Merkle corruption, root-hash lifetime, firmware mismatch and recovery.
+8. Measure boot impact, IMA digest cost, TPM command rate, page-in verification and dm-verity read amplification.
+
+**Completed:** [Lesson 63 — Linux Integrity Architecture: IMA, EVM, fs-verity, dm-verity and Firmware Trust](lessons/00-foundations/lesson-63-linux-integrity-ima-evm-fsverity-dmverity-firmware-trust.md). Source baseline v7.4-rc6. Interview Questions 747–756 added. Labs documented only; no build, IMA/EVM, verity, TPM, module/firmware, KUnit, kselftest or hardware validation claimed.
+
+**Next:** Lesson 64 — Secure Boot, UEFI trust, shim/MOK, kernel keyrings, module signing, kexec verification, measured boot, TPM attestation and end-to-end SoC secure boot.
