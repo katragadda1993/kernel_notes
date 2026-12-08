@@ -877,3 +877,16 @@ Repository inspection before authoring:
 
 ### Next lesson
 Lesson 62 — Linux LSM architecture in depth: SELinux, AppArmor, Landlock, IPE, integrity, audit, stacking and policy lifecycle.
+
+
+## Checkpoint — 2026-12-08 06:18 IST
+
+- Inspected main before authoring: Lesson 61 is the latest sequential lesson; Lesson 62 did not exist. Read the prior upstream checkpoint (2026-12-08 05:12 IST), curriculum, interview bank, masterclass README, root README and driver lifecycle track.
+- Added Lesson 62 — Linux LSM Architecture: SELinux, AppArmor, Landlock, IPE, Stacking and Policy Lifecycle, pinned to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Lesson covers hook registration/dispatch, VFS call paths, LSM ordering/stacking, SELinux/AppArmor/Landlock/IPE policy models, audit, policy lifecycle, firmware/module/audio/PCIe examples, capability mediation proposal analysis, failure-first cases and staged validation.
+- Added Questions 737–746 (4 fundamentals, 3 source/API, 2 debugging, 1 architecture/design) with answer checkpoints and cross-links.
+- Six learning paths retained; driver lifecycle/capstone extended with LSM policy, integrity, userspace/device boundary and hardware-quiescence requirements.
+- Labs are documented only. No kernel build, LSM policy enforcement/reload, Landlock selftest, SELinux/AppArmor/IPE test, KUnit, KASAN/KCSAN, QEMU or physical hardware validation ran.
+- Upstream snapshot at 06:18 IST: kernel.org mainline 7.4-rc6 (2026-12-06), stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 EOL; linux-next next-20261207. Linus HEAD remains 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- No new mainline LSM merge since the 05:12 checkpoint was verified. The November 17/18 Landlock capability-mediation series remains proposed/review in the evidence inspected; do not teach security_capable_lsm() as shipped v7.4-rc6 API.
+- Next sequential lesson: Lesson 63 — Linux Integrity Architecture: IMA, EVM, fs-verity, dm-verity, module/firmware signatures, keyrings and measured/verified boot.
