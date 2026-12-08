@@ -1215,3 +1215,16 @@ Use [Lesson 63 — Linux Integrity Architecture](lessons/00-foundations/lesson-6
 7. On any failure/reset/remove, stop submissions, halt remote processor, mask/synchronize IRQ/work, revoke DMA/IOMMU access, invalidate mappings and only then free buffers. Policy denial alone does not quiesce hardware.
 8. Stress dm-verity resume/root-hash updates against IPE evaluation; test RCU lifetime, TPM unavailable/late, revoked keys, malformed signatures and recovery image trust.
 9. Record verification outcome separately from hardware compatibility and runtime health. Never log private keys or sensitive firmware payloads.
+
+## Driver lifecycle/capstone extension — Secure Boot and SoC trust chain (Lesson 64)
+
+Use [Lesson 64 — Secure Boot, UEFI, TPM attestation and SoC trust](lessons/00-foundations/lesson-64-secure-boot-uefi-tpm-keyrings-soc-secure-boot.md).
+1. Inventory trust edges for ROM, bootloader, UEFI db/dbx, shim/MOK, kernel keyrings, modules, kexec, rootfs and DSP firmware; identify verifier and key source at each edge.
+2. Verify actual keyring lookup paths and target CONFIG/lockdown/distro policy; MOK enrollment does not imply every verifier trusts the certificate.
+3. Separate signature authenticity, anti-rollback freshness, target stepping/ABI compatibility and runtime health.
+4. Bind DSP digest, target, ABI, segment bounds, entry point and version floor in signed manifest; ensure exact immutable bytes verified are loaded.
+5. Keep remote processor reset asserted during verification/staging; configure least-privilege IOMMU/DMA mappings before bus mastering.
+6. Sequence clocks/regulators/reset, boot status and mailbox/RPMsg readiness; expose services only after successful bounded handshake.
+7. On failure/reset/remove, block submissions, stop remote execution, mask/synchronize IRQs, drain work/callbacks, stop DMA, revoke IOMMU mappings after quiescence and only then release buffers.
+8. Protect recovery/update agent and A/B commit against power loss and rollback; test revoked key and compromised signer recovery.
+9. Validate module/kexec/keyring policy, TPM quote/event-log replay, disposable OVMF matrix, firmware crash and DMA reset. Labs documented only; no execution claimed.
