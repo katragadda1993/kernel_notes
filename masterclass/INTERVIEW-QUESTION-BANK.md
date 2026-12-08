@@ -2414,3 +2414,38 @@ Answer: Separate CPU verification from hardware offload; trace request ownership
 Answer: Use a generic crypto transform when its set-key contract can represent the operation. If opaque key handles/provisioning cannot be expressed, define a narrowly scoped management UAPI plus registered transforms for operations they can represent. Bind manifest, payload digest, target/ABI and rollback floor; isolate key-management privileges and test reset, revoke and power failure.
 
 Cross-links: Lesson 65 (keyrings, crypto transforms, PKCS#7/X.509), Lesson 64 (Secure Boot/keyrings/TPM), Lesson 63 (IMA/EVM/verity), Lessons 27–30 (firmware/IPC/power), and driver lifecycle/capstone.
+
+
+## Lesson 66 — Crypto API implementation and hardware accelerator drivers (Questions 777–786)
+
+**777. [Fundamental | Beginner] What is the distinction between a Crypto API algorithm, transform and request?**  
+Answer: An algorithm is a registered implementation/contract; a transform is a consumer's configured instance; a request carries one operation's buffers, parameters and callback state.
+
+**778. [Fundamental | Intermediate] Why is crypto_engine not a DMA engine?**  
+Answer: It queues generic asynchronous requests and invokes driver operations. The driver still maps SG data, programs descriptors, handles IRQ/completion, PM, reset and hardware lifetime.
+
+**779. [Fundamental | Intermediate] Compare shash and ahash.**  
+Answer: shash is synchronous and runs in caller context; ahash supports asynchronous requests and completion. Context, flags, scatterlist handling and callback lifetime differ.
+
+**780. [Fundamental | Advanced] Why must runtime PM span asynchronous hardware completion?**  
+Answer: The device may access registers, clocks and interconnect while DMA remains active after dispatch returns. Releasing PM at submit return can gate hardware prematurely.
+
+**781. [Source/API | Advanced] Trace crypto_engine request dispatch and completion.**  
+Answer: Inspect crypto/crypto_engine.c: transfer enqueues crypto_async_request; pump selects request and invokes do_one_request; driver completion calls matching crypto_finalize_*; engine completes consumer request and schedules more work.
+
+**782. [Source/API | Staff] What ownership must a DMA-backed AEAD request retain?**  
+Answer: Request/transform/device refs, SG mappings and direction, descriptor cookie, IV/AAD/tag buffers, PM and interconnect refs, deadline/work state and a single terminal-completion claim.
+
+**783. [Source/API | Staff] How should an accelerator handle -ENOSPC and backlog?**  
+Answer: Bound queue depth; honor the selected Crypto API backlog/retry contract; do not spin or drop requests. Preserve order where required and report completion exactly once.
+
+**784. [Debugging | Staff] A QCE request hangs only when autosuspend is enabled. What do you inspect?**  
+Answer: Correlate queue dispatch, runtime-PM usage, autosuspend, clocks/interconnect vote, DMA submit/completion and callback. Hold the PM reference through hardware completion and verify every failure path balances it.
+
+**785. [Debugging | Staff] Timeout and IRQ completion race during PCIe reset, producing double callbacks. How fix and validate?**  
+Answer: Use a serialized terminal-state transition/generation, stop submissions, quiesce bus mastering, synchronize IRQ/work, claim each request once, unmap and release PM exactly once; stress injected timeout/reset/late IRQ under KASAN/KCSAN.
+
+**786. [Architecture/design | Staff] Choose between crypto_engine, a driver-owned multi-queue and software fallback.**  
+Answer: Compare request-size distribution, throughput/tail latency, CPU cycles, energy, queue contention, ordering, retry semantics, memory, multi-channel capability, reset complexity and upstream maintainability. Benchmark rather than assume hardware is faster.
+
+Cross-links: Lesson 66 (Crypto API, crypto_engine, DMA/PM accelerator lifecycle), Lesson 65 (keyrings and signature verification), Lessons 63–64 (integrity/Secure Boot), Lessons 27–30 (audio/DSP/remoteproc/power), and driver lifecycle/capstone.
