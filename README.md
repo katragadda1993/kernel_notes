@@ -186,3 +186,8 @@ Lesson 67 — Linux Crypto API Algorithm Implementation, Provider Selection and 
 ## Latest Linux Kernel Masterclass lesson — 2026-12-09 00:16 IST
 
 [Lesson 80 — eBPF Verifier, BTF, CO-RE and Safe Kernel Observability](masterclass/lessons/00-foundations/lesson-80-ebpf-verifier-btf-core-safe-kernel-observability.md) is the latest sequential lesson on `main`. Interview bank extends through Question 926. The lesson covers verifier safety, BTF/CO-RE portability limits, attachment choices, map/event lifetime, bounded observability and safe driver reset/teardown correlation. Labs are documented only; no BPF build/load or hardware validation claimed. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md).
+
+
+## Latest Linux Kernel Masterclass lesson — 2026-12-09 01:13 IST
+
+[Lesson 81 — BPF Maps, Ring Buffers, Links, Pinning and Production Lifecycle](masterclass/lessons/00-foundations/lesson-81-bpf-maps-ringbuf-links-pinning-production-lifecycle.md) is the latest sequential lesson on `main`. Interview bank extends through Question 936. Covers map selection, ring/perf transport, link and bpffs ownership, map schema migration, upgrade/rollback and resilient BPF observer deployment for audio/DSP and PCIe. Labs are documented only; no BPF build/load, map lifecycle execution or hardware validation claimed. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md).
