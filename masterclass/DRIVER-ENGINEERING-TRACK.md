@@ -1317,3 +1317,17 @@ Qualification gates:
 8. Report executed tests separately from planned tests and unsupported hardware cases.
 
 Capstone gate: show selected provider identity; measured crossover; negative and SG coverage; no stale completion across reset; balanced PM/DMA ownership; recovery evidence; secret-safe telemetry. Lesson 70 labs are instructions only; no build, benchmark, side-channel, fault-injection, sanitizer or hardware run is claimed.
+
+
+## Accelerator power / thermal / interconnect lifecycle capstone — Lesson 71
+
+1. Draw the dependency/ownership graph for device, genpd, clocks, regulators, OPP/devfreq, ICC paths, thermal cooling and SCMI firmware resources.
+2. Define a request-owned runtime-PM and bandwidth reference for asynchronous DMA; release only after final firmware/DMA completion or proven abort.
+3. Serialize devfreq suspend/resume and target updates from governor, PM QoS, sysfs, cooling and OPP notifier paths; never touch powered-off registers.
+4. Specify voltage/frequency transition ordering from regulator and clock provider contracts; inject regulator failure and PLL lock timeout.
+5. Derive average/peak ICC votes from payload plus hardware-specific descriptor/burst traffic; test shared-client contention and vote failure.
+6. Add queue-aware policy with hysteresis, bounded residency and thermal caps; compare fixed OPP, devfreq and workload QoS using p50/p99 latency, throughput and energy.
+7. Test delayed mailbox completion, firmware crash, stale generation, runtime suspend, system suspend, thermal emergency and provider unbind.
+8. Trace PM refs, OPP target, clock rate, regulator result, ICC votes, thermal state, SCMI latency, DMA ownership and queue depth.
+
+Capstone gate: demonstrate no register access while suspended; no PM/ICC release while DMA can continue; no stale target overriding thermal limits; and explicit handling of every provider error. Lesson 71 labs are documented only; no kernel or hardware execution claimed. Proposed devfreq/shared-sync_state/SCMI series are review material, not assumed baseline APIs.
