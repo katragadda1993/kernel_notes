@@ -1347,3 +1347,16 @@ Required failure injections:
 - audio/DSP stream resume with stale period/IPC generation.
 
 Acceptance evidence must include PM trace timelines, balanced usage counts, proof of bus-master quiescence before unmap/free, synchronized IRQ/work teardown, wake-event accounting and recovery-generation checks. A timeout alone is not proof that hardware stopped. Do not mark the capstone validated until the target hardware and matching kernel have actually been exercised.
+
+
+## Driver lifecycle/capstone extension — PM QoS, wakeup and hibernation (Lesson 73)
+
+1. Inventory each PM QoS class/request and its owner; define add/update/remove points and prove no latency request leaks after failure, close or remove.
+2. Separate device wake capability, enabled policy, physical wake route and event accounting. Document always-on controller, IRQ domain and retained power dependencies.
+3. Draw the wake path from pin/device event through always-on logic and interrupt controller to PM core; ensure no powered-off functional MMIO is touched in the early wake handler.
+4. Define freezer participation for each worker/kernel thread; prove no frozen task owns progress required by suspend, and never assume task freezing stops DMA or remote firmware.
+5. For DSP/audio/crypto/PCIe, close request admission, drain/abort, obtain device/firmware quiescence, synchronize IRQ/work/callbacks and only then release DMA buffers or IOMMU mappings.
+6. Compare s2idle and platform deep sleep using measured exit latency, residency, energy and wake reliability; do not infer platform support from a generic kernel interface.
+7. For hibernation, qualify resume-device discovery, image storage availability, encryption/integrity policy, kernel/firmware compatibility, restore failure and normal-boot fallback.
+8. Test QoS request leaks, wake IRQ during noirq, wake storms, freezer deadlocks, firmware timeout, PCIe link loss, corrupted image and repeated cycles. Collect PM/IRQ/scheduler trace evidence and balanced-reference accounting.
+9. Keep the capstone's acceptance gate explicit: no DMA-after-free, no stale completion after reset, no unbalanced PM/QoS/wakeup reference, and a documented recovery route. Lesson 73 labs are documented only; no execution claimed.
