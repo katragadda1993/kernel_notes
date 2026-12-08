@@ -393,3 +393,9 @@ Lesson 56 — XDP, AF_XDP, page_pool and zero-copy packet processing is the late
 ## Latest verified continuation — 2026-12-08 11:17 IST
 
 Lesson 67 — Linux Crypto API Algorithm Implementation, Provider Selection and Fallback is latest on main. Interview Questions 787–796 added. Source baseline v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Kernel.org: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227 and 5.10.276 EOL. No new mainline merge after 10:14 checkpoint established. QCE v15 PM lifetime series remains proposed/review. Labs documented only; no build, provider test, testmgr, benchmark, KUnit, kselftest, sanitizer or accelerator hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active.
+
+
+
+## Latest verified lesson — 2026-12-08 12:17 IST
+
+[Lesson 68 — Crypto Templates and Composed Constructions](lessons/00-foundations/lesson-68-linux-crypto-templates-composed-constructions-aead-lifecycle.md) is latest on main. Interview bank through Question 806. Source baseline v7.4-rc6. Upstream checkpoint records Dec 7 mainline commits 36727e3, 13781ef and 266bb18; crypto-specific new merge not confirmed. Kernel.org: 7.4-rc6 mainline, 7.3.8 stable, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227/5.10.276 EOL. Labs documented only; no build/test/hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
