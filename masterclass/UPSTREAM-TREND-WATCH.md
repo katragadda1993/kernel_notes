@@ -3368,3 +3368,37 @@ Lesson 81 — BPF maps, ring buffers, links, pinning and production lifecycle: m
 
 ### Next lesson
 Lesson 82 — BPF production deployment, CO-RE compatibility testing, capability boundaries and observability service reliability: kernel/BTF matrix testing, signed artifacts and provenance, least-privilege loader/collector split, bpffs namespace design, health checks, audit and reproducible upgrade/rollback testing.
+
+## Checkpoint 2026-12-09 — 02:13 IST (Lesson 82)
+
+### Repository comparison
+- Inspected live main before authoring: Lesson 81 latest; interview bank through Question 936; prior checkpoint 2026-12-09 01:13 IST. Added Lesson 82 and Questions 937–946. Existing lesson and six-path/driver-capstone material preserved.
+- Lesson 82 source baseline remains Linux v7.4-rc6 commit [292ac9b693fa0ccb541abb54c60a8507507ce364](https://github.com/torvalds/linux/commit/292ac9b693fa0ccb541abb54c60a8507507ce364).
+
+### Release and integration status checked
+- [kernel.org](https://www.kernel.org/) currently indexes mainline **7.4-rc6** (2026-12-06), stable **7.3.8**, longterm **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194** (2026-12-06). **5.15.227** and **5.10.276** are marked EOL (2026-12-01). See [release categories and policy](https://www.kernel.org/releases.html).
+- The latest indexed linux-next snapshot is now **next-20261208** (2026-12-08), one day newer than the previous checkpoint's next-20261207. This is an integration snapshot only; it is not a release and no specific BPF change is inferred from the tag date.
+- Linus mainline history was checked through the current visible Dec 9 history. The visible head/recent commits include [36727e33dc6a7655d52370afb22696a0b418d70c](https://github.com/torvalds/linux/commit/36727e33dc6a7655d52370afb22696a0b418d70c) and [266bb18a180c86e80a4f9fcccbb91cb3b15d1fa2](https://github.com/torvalds/linux/commit/266bb18a180c86e80a4f9fcccbb91cb3b15d1fa2); both were already noted in earlier checkpoints, so neither is counted as a new post-01:13 delta.
+
+### Upstream briefing (3 items; no new BPF feature claimed)
+1. **Released/stable:** kernel.org still lists stable 7.3.8 and LTS 6.18.67/6.12.121/6.6.164/6.1.194. This is release-channel status, not a new BPF API. The 5.15 and 5.10 longterm entries are explicitly EOL in the current index.
+2. **Merged mainline — portability baseline, not a new delta:** [myri10ge arm64 build fix 36727e3](https://github.com/torvalds/linux/commit/36727e33dc6a7655d52370afb22696a0b418d70c). Linus's commit message records an uninitialized tail in a 16-word I/O buffer diagnosed by an arm64 build; initializing the whole array and moving the first six fields into the initializer resolves the compiler warning. This is a build/initialization correctness fix, not evidence of changed runtime PCIe behavior. It was already recorded before this checkpoint. Driver lesson: initialize every word consumed by an I/O copy primitive and keep cross-architecture W=1/build coverage; validate on actual target configs before backporting.
+3. **Merged mainline — BPF baseline, no new delta:** the Dec 6 BPF fixes merge [f675d60c148fd68d967d27270c79c75ad665d9c1](https://github.com/torvalds/linux/commit/f675d60c148fd68d967d27270c79c75ad665d9c1) and associated skb transport-header fixes were already visible at the prior checkpoint. No new BPF map, ring-buffer, link, CO-RE or deployment API merge was verified after 01:13 IST.
+
+### Trend observations and confidence
+- **No new trend asserted.** The only newly indexed tree fact is next-20261208. A newer linux-next date alone does not establish a feature trend.
+- **Engineering interpretation:** production BPF compatibility is a capability graph (BTF + program type + attach target + helper/kfunc + config + policy), not a kernel-version comparison. This is the teaching synthesis of existing documented interfaces, not a newly merged feature.
+- **Engineering interpretation:** a two-generation rollout must coordinate kernel links, map/event schema, collector readiness and reader drain; BPF link creation alone is not a transaction over the service.
+- **AI-assisted kernel engineering:** no new repeated maintainer evidence was independently confirmed in this interval; no trend claim added.
+
+### Proposed/review and source archaeology
+- The BPF global-variable BTF series noted at the 00:16 checkpoint remains historical review context only; this run did not establish a new accepted merge or release status for it. It is not taught as released functionality.
+- The public Linus commit diff for 36727e3 was inspected. No local upstream clone/git blame was available. No new full lore review thread or subsystem pull-request rationale was independently verified in this interval. No proprietary firmware or target SoC source was available.
+
+### Lesson 82 validation boundaries
+- Lesson 82 includes BTF/feature preflight, CO-RE compilation, skeleton generation, loader/collector separation, compatibility manifests, rollout/rollback and failure-injection labs.
+- Commands are instructions only. No clang/BPF compile, verifier/load, attach/detach, bpffs mutation, compatibility CI, KUnit, kselftest, sanitizer, performance measurement or hardware test was run.
+- The BPF observer is explicitly optional: DMA, IRQ, ALSA, PCIe and firmware correctness must not depend on event collection or userspace availability.
+
+### Next checkpoint
+Compare against linux-next next-20261208 and the current Linus mainline head; do not repeat 36727e3, 266bb18 or the Dec 6 BPF merge as fresh unless their status or implementation changes. Next lesson: Lesson 83 — BPF tracing and programmable scheduling at subsystem boundaries, including sched_ext contracts, BPF trampolines, iterator semantics and JIT/verifier portability.
