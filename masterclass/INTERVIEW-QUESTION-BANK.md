@@ -2542,3 +2542,37 @@ Answer: Add deterministic fault injection for IRQ/timeout/reset order, generatio
 Answer: Fast KAT/negative coverage at registration/CI, slower randomized/fuzz coverage in dedicated test jobs, and device-specific stress/PM/reset/performance qualification on hardware. Bound boot-time cost while retaining reproducible coverage and explicit gaps.
 
 Cross-links: Lesson 69 (testmgr, fuzzing, provider validation and performance), Lesson 68 (templates/AEAD), Lesson 67 (provider selection/fallback), Lesson 66 (DMA/PM/async accelerator), Lesson 65 (keyrings), driver lifecycle/capstone.
+
+## Lesson 70 — Crypto accelerator production qualification (Questions 817–826)
+
+**817. [Fundamentals | Intermediate] Why can hardware AES-GCM be slower than software for small buffers?**  
+Answer: Submission, runtime-PM wakeup, DMA mapping, queueing, interrupt and completion overhead can exceed the engine's compute time. Measure end-to-end latency by size.
+
+**818. [Fundamentals | Intermediate] Does constant-time source prove a crypto accelerator is side-channel safe?**  
+Answer: No. Shared caches/interconnects, queue timing, power/EM, errors, debug interfaces and provider microarchitecture remain in scope. State an explicit threat model.
+
+**819. [Fundamentals | Advanced] Why is a timeout not proof that DMA has stopped?**  
+Answer: It is a software deadline, not a hardware ownership transition. Halt/reset using documented semantics, establish bus-master quiescence and synchronize IRQ/work before unmapping/freeing.
+
+**820. [Fundamentals | Advanced] What does a production qualification matrix add beyond KATs?**  
+Answer: It covers SG layouts, boundaries, concurrency, PM, reset, IOMMU, PCIe recovery, security, performance distributions and failure injection; KATs prove only selected functional vectors.
+
+**821. [Source/API | Advanced] What responsibilities remain with a driver when using crypto_engine?**  
+Answer: DMA mapping, descriptors, device programming, PM/interconnect lifetime, IRQ/error handling, timeout/reset, quiescence and exactly-once completion remain driver responsibilities.
+
+**822. [Source/API | Staff] How would you measure the hardware/software crossover point correctly?**  
+Answer: Verify selected provider, bucket sizes and concurrency; measure p50/p95/p99, throughput, CPU cycles/byte, queue depth, PM transitions and energy under controlled frequency/thermal conditions.
+
+**823. [Source/API | Staff] What must be synchronized before freeing a request after PCIe reset?**  
+Answer: Stop submissions, stop hardware, prove DMA quiescence, synchronize IRQs/work/callbacks, resolve every request once, unmap DMA and release PM before freeing state.
+
+**824. [Debugging | Staff] Hardware passes contiguous tests but corrupts page-crossing scatterlists. What is your investigation?**  
+Answer: Compare original and mapped nents, SG offsets, DMA direction, descriptor lengths/alignment, cache synchronization and IOMMU faults; reproduce with fragmented/page-crossing vectors and sanitizers.
+
+**825. [Debugging | Staff] A late IRQ arrives after timeout and a new request reused the slot. What is the likely design defect?**  
+Answer: Missing generation/cookie validation or premature slot reuse. Serialize terminal state, reject stale generation completions and prove callback/DMA lifetime before reuse.
+
+**826. [Architecture/design | Staff] Should a platform use always-hardware, always-software or size-aware dispatch?**  
+Answer: Decide from measured workload crossover, key portability, error semantics, queueing, power and maintenance cost. Size-aware policy adds complexity and must never replay partially executed stateful operations unsafely.
+
+Cross-links: Lesson 70 (performance, side channels, fault recovery and qualification), Lesson 69 (testmgr/fuzzing), Lesson 68 (AEAD/template lifetime), Lesson 66 (DMA/PM/async), driver lifecycle/capstone.
