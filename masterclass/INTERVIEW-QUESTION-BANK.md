@@ -2823,3 +2823,38 @@ Answer checkpoint: Cross-CPU wakeups, cache-line movement, queue mapping mismatc
 Answer checkpoint: EAS can reduce modeled energy but depends on model accuracy; capacity-first emphasizes performance with simpler policy; explicit partitioning provides predictability but reduces flexibility and complicates hotplug/thermal adaptation. Compare latency tails, throughput, fairness, energy, thermal response and maintainability.
 
 Cross-link: [Lesson 77 — Scheduler Internals, EEVDF, EAS, NUMA and Capacity-Aware Placement](lessons/00-foundations/lesson-77-scheduler-internals-eevdf-eas-numa-capacity-aware-placement.md).
+
+
+## 21. Lesson 78 — Scheduler Tracing and Performance Diagnosis (Questions 897–906)
+
+**897. [Beginner | Fundamentals] What does `sched_wakeup` tell you, and what does it not tell you?**  
+Answer checkpoint: It records a task becoming runnable through the tracepoint path. It does not prove the task ran immediately, that a device IRQ caused it, or that all earlier device service time is represented.
+
+**898. [Beginner | Fundamentals] Distinguish wake-to-run delay from on-CPU execution time.**  
+Answer checkpoint: Wake-to-run is the interval from runnable/wakeup event to switch-in; execution time is the time actually scheduled on CPU, requiring switch-in/out intervals and accounting for preemption and blocking.
+
+**899. [Intermediate | Fundamentals] Why inspect each trace event's `format` file before writing filters or parsers?**  
+Answer checkpoint: Field names, offsets, types and layouts are the runtime event schema; assumptions copied from another kernel/configuration can silently misparse data.
+
+**900. [Intermediate | Fundamentals] What does PSI tell you that scheduler tracepoints do not?**  
+Answer checkpoint: PSI summarizes time tasks are stalled under CPU, memory or I/O pressure for a scope. It is not a per-task causal timeline and cannot identify one driver or task by itself.
+
+**901. [Advanced | Source/API] Trace a task from `try_to_wake_up()` to a context switch. Which source files and tracepoints would you inspect?**  
+Answer checkpoint: Inspect `kernel/sched/core.c`, class-specific paths in `kernel/sched/fair.c`, `sched_wakeup`/related wake events and `sched_switch` in `include/trace/events/sched.h`. Conditional paths depend on state, affinity, class, flags and CPU availability.
+
+**902. [Advanced | Source/API] Explain why per-CPU ring buffers and cross-CPU timestamps complicate causal reconstruction.**  
+Answer checkpoint: Events are produced on different CPUs and buffers; sorting timestamps alone does not establish happens-before. Use task/request IDs, event semantics, clock discipline and explicit synchronization edges; account for lost/overwritten events.
+
+**903. [Advanced | Source/API] When would you choose tracepoints, function-graph tracing, perf sampling or BPF aggregation?**  
+Answer checkpoint: Tracepoints for semantic boundaries; function graph for narrowed call-path detail; perf sampling/counters for statistical CPU behavior; BPF for targeted aggregation/correlation. Compare overhead, event loss, verifier/attach constraints and observability needs.
+
+**904. [Staff | Debugging] ALSA period jitter rises, but scheduler wake-to-run remains low. How do you avoid blaming the scheduler incorrectly?**  
+Answer checkpoint: Correlate controller IRQ, DMA residue/period completion, threaded IRQ, ALSA callback, DSP mailbox and userspace consumption. The delay may be hardware service, bus/NoC contention, firmware or callback execution rather than runnable delay.
+
+**905. [Staff | Debugging] A BPF latency histogram shows improved p99 after a driver reset, but ring-buffer drop counters rose sharply. Is the improvement credible?**  
+Answer checkpoint: Not without accounting for missing samples and selection bias. Bound and report drops, increase capacity or aggregate in maps, repeat under controlled load and compare independent trace/perf counters.
+
+**906. [Staff | Architecture/trade-off] Design observability for PCIe/NVMe completion from MSI-X through blk-mq to userspace.**  
+Answer checkpoint: Correlate IRQ/vector/CPU, queue/tag/request identity, block issue/complete, task wakeup/switch and userspace completion. Choose tracepoint-first versus BPF aggregation; include generation for reset/reuse, privacy, bounded overhead, drop accounting and CPU/NUMA affinity evidence.
+
+Cross-link: [Lesson 78 — Scheduler Tracing and Performance Diagnosis](lessons/00-foundations/lesson-78-scheduler-tracing-performance-diagnosis-perf-ftrace-psi-bpf.md).
