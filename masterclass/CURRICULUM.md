@@ -1056,3 +1056,9 @@ Competencies: select map types by semantics and contention; compare shared/per-C
 Labs documented only; no build, BPF map operation, attach/detach, pin/unpin, stress, KUnit, kselftest, sanitizer, benchmark or hardware execution claimed. Six learning paths and driver lifecycle/capstone remain active.
 
 **Next:** Lesson 82 — BPF production deployment, CO-RE compatibility testing, capability boundaries and observability service reliability.
+
+## Stage 42 — BPF production deployment and CO-RE compatibility (Lesson 82)
+
+**Completed:** [Lesson 82 — BPF Production Deployment, CO-RE Compatibility and Service Reliability](lessons/00-foundations/lesson-82-bpf-production-deployment-core-compatibility-service-reliability.md). Competencies: distinguish BTF/CO-RE relocation from runtime feature compatibility; inspect kernel/BTF/attach/security constraints; design compatibility manifests; split privileged loader and collector; manage signed artifact provenance; stage and roll back generations; handle stale pins, schema drift, collector failure and event loss; define compatibility and performance validation across LTS/mainline targets. Questions 937–946 added. Labs are instructional only; no BPF build/load, verifier, attach, CI matrix or hardware run is claimed.
+
+**Next:** Lesson 83 — BPF tracing and programmable scheduling at subsystem boundaries: sched_ext contracts, BPF trampolines, iterator semantics, verifier/JIT portability and production-safe scheduler experiments.
