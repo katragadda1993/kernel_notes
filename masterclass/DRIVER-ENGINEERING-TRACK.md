@@ -1505,3 +1505,15 @@ Lesson 81 labs are instructional only; no BPF build/load, attach/pin lifecycle, 
 5. Test iterator reads while devices are added/removed and userspace interrupts/reopens the stream. Define duplicate/skip semantics and reference/RCU ownership.
 6. Compare no observer, attached-idle and sampled modes. Include p99 completion/period latency, CPU overhead and event loss; do not block IRQ/DMA progress on telemetry.
 7. Acceptance gate: no use-after-free, no module text execution after unload, no recursive deadlock, bounded observer overhead, explicit fallback and idempotent detach/cleanup. Lesson 84 labs remain unexecuted.
+
+
+## Lesson 85 capstone extension — safe kernel object introspection
+
+1. Use BPF iterators for low-rate inventory only after inspecting target-specific RCU/reference/lock rules; BTF visibility is not lifetime.
+2. Separate object allocation from device-operational lifetime. A referenced PCIe object can be offline; never touch MMIO after remove/reset invalidates hardware access.
+3. For coherent output, acquire a valid reference, copy bounded scalar state under subsystem synchronization, then format after releasing hot locks.
+4. Define partial-read, seek/restart and concurrent mutation semantics; live traversal is not automatically a snapshot.
+5. Enforce namespace and reader authorization separately from privileged BPF loading. Never export pointers, DMA addresses, firmware buffers or secrets.
+6. Correlate audio/DSP/PCIe records with device instance, reset generation and request sequence.
+7. Test hot-unplug, reset, concurrent mutation, short reads, seek/reopen, slow readers, namespace isolation and allocation failure. Use KASAN/KCSAN/lockdep.
+8. Acceptance: no UAF, no MMIO after teardown, no cross-namespace disclosure, bounded memory, no lock held across userspace faults and no cross-generation join. Labs remain unexecuted.
