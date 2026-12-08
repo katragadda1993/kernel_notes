@@ -1456,3 +1456,17 @@ Add a bounded observability plane to the capstone without making BPF a correctne
 3. Compare per-CPU histogram aggregation against selected ring-buffer records. Bound keys, map memory and event rate; count map update and ring-buffer reservation failures.
 4. Define attachment/link ownership, module unload, device remove, reset, CPU hotplug and userspace shutdown behavior. Telemetry loss must not block driver teardown or change device operation.
 5. Validate overhead and data quality independently: disabled/attached/recording modes, event loss, p50/p95/p99, CPU cost, generation reuse and fault injection. Lesson labs are instructional; no results are claimed.
+
+
+## Lesson 81 capstone extension — BPF observer lifecycle and recovery
+
+1. Maintain an explicit ownership manifest for map/program/link IDs, bpffs paths, schema version, kernel/BTF identity and active generation.
+2. Keep correctness state in the driver; telemetry maps are bounded, lossy observers and must never gate DMA completion, IRQ service or ALSA period acknowledgement.
+3. Use per-CPU maps for high-rate aggregation where memory permits; use ring-buffer records selectively and count reservation failures independently.
+4. Treat a bpffs pin as a kernel reference, not a reboot backup or schema guarantee. Reconcile stale pins after service crash and never delete unowned objects.
+5. Upgrade by preparing a new generation, validating attach and event flow, switching, draining old readers and only then cleaning old links/maps. Roll back idempotently on partial failure.
+6. Add device/firmware reset generation plus request sequence to SoundWire/DMIC/DSP and PCIe/NVMe event correlation. Do not use DMA addresses or raw pointers as durable IDs.
+7. Stress collector death, duplicate supervisor start, schema mismatch, module unload, device reset, CPU hotplug, ring-buffer pressure and partial cleanup.
+8. Acceptance gate: bounded memory/rate, explicit event-loss reporting, no cross-generation joins, no telemetry-induced driver stall, least-privilege read path and repeatable rollback.
+
+Lesson 81 labs are instructional only; no BPF build/load, attach/pin lifecycle, KUnit, kselftest, sanitizer, benchmark or hardware test is claimed.
