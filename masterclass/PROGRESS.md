@@ -1012,3 +1012,15 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Upstream at 19:18 IST: kernel.org mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227/5.10.276 EOL. No mainline merge after the 18:15 checkpoint independently verified; no new CPUIdle-specific merge established. Older Dec 6/7 merges remain historical baseline, not new deltas.
 - Labs documented only; no build, cpuidle experiment, CPU hotplug stress, firmware call, KUnit, kselftest, energy or hardware validation claimed.
 - Six learning paths and driver lifecycle/capstone preserved. Next: Lesson 76 — CPU hotplug, scheduler idle balance, tick/nohz, IRQ affinity and isolation.
+
+
+
+## Lesson 76 — CPU hotplug, NOHZ, IRQ affinity and isolation (2026-12-08 20:18 IST)
+
+- Inspected live `main`: Lesson 75 latest; interview bank through Question 876; prior checkpoint 19:18 IST.
+- Added [Lesson 76](lessons/00-foundations/lesson-76-cpu-hotplug-nohz-irq-affinity-housekeeping-rcu-isolation.md), pinned to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Covers CPUHP state ordering, possible/present/online masks, task versus IRQ affinity, NOHZ_IDLE/NOHZ_FULL, housekeeping, RCU callback offload, per-CPU driver lifetime, hotplug rollback and audio/PCIe/DSP examples.
+- Added Questions 877–886 (4 fundamentals, 3 source/API, 2 debugging, 1 architecture/design).
+- Upstream: kernel.org 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227/5.10.276 EOL. Scheduler merge bb8d40b fixes task-affinity/CPUHP race and is already merged in baseline. No newer mainline delta confirmed after 19:18.
+- Labs documented only; no build, hotplug, IRQ mutation, tracing, KUnit, kselftest, sanitizer or hardware validation claimed.
+- Six learning paths and driver lifecycle/capstone preserved. Next: Lesson 77 — scheduler internals, EAS/NUMA topology, load balancing and capacity-aware placement.
