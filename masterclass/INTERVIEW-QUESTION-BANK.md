@@ -2924,3 +2924,36 @@ Answer checkpoint: No. Correlation must include device/firmware generation and s
 
 **926. [Staff | Architecture/trade-off] Design safe, bounded observability for PCIe/NVMe and audio DMA across reset, hot-unplug and CPU hotplug.**  
 Answer checkpoint: Use tracepoint-first semantic boundaries where possible; add generation-aware request/queue IDs, CPU/time metadata and payload-free status. Compare per-CPU aggregation maps with shared maps/ring records; bound memory/rate, expose loss counters, define link/map ownership and detach/remove rollback. Cross-link: [Lesson 80](lessons/00-foundations/lesson-80-ebpf-verifier-btf-core-safe-kernel-observability.md).
+
+
+## 24. Lesson 81 — BPF Maps, Ring Buffers, Links, Pinning and Production Lifecycle (Questions 927–936)
+
+**927. [Beginner | Fundamentals] Why can a BPF map remain alive after the process that created it exits?**  
+Answer checkpoint: Kernel references can remain through programs, FDs held by other processes or bpffs pins. Process lifetime is not the same as kernel-object lifetime.
+
+**928. [Beginner | Fundamentals] Compare a BPF ring buffer with a perf event buffer.**  
+Answer checkpoint: The BPF ring buffer is shared across producers and provides a common reservation order; perf event buffers are per-CPU and require userspace to merge streams. Neither provides an application-level causal guarantee.
+
+**929. [Intermediate | Fundamentals] Why is an LRU hash map unsafe as authoritative in-flight request state?**  
+Answer checkpoint: Entries may be evicted under pressure without corresponding completion/cancel semantics. Losing a record must not change driver correctness or permit stale request acceptance.
+
+**930. [Intermediate | Fundamentals] What does pinning an object in bpffs guarantee, and what does it not guarantee?**  
+Answer checkpoint: It creates a persistent kernel reference addressable by a filesystem path, allowing survival beyond one process's FD lifetime. It does not serialize an object across reboot, guarantee schema compatibility or prove the pin is owned by the current service.
+
+**931. [Advanced | Source/API] Walk through BPF_MAP_CREATE, BPF_OBJ_PIN and BPF_OBJ_GET. What state should a supervisor validate before reusing a pin?**  
+Answer checkpoint: Create allocates a typed map; pin adds a bpffs reference; get obtains a new FD reference. Validate type, key/value sizes, flags, BTF/schema version, owner, expected generation and permissions rather than trusting the path alone.
+
+**932. [Advanced | Source/API] Explain the producer-side reserve/submit/discard contract for bpf_ringbuf_reserve().**  
+Answer checkpoint: A successful reservation must be completed by submit or discard on every path; a NULL reservation means no record slot was obtained. Count failures independently, initialize all fields before publication and never retain the reservation pointer beyond its valid lifetime.
+
+**933. [Advanced | Source/API] How does a BPF link change attachment lifetime compared with a legacy attach handle?**  
+Answer checkpoint: A link is a kernel object represented by an FD and can be pinned where supported, making attachment ownership explicit. Closing one FD does not detach if another reference/pin remains; target/module invalidation rules still apply.
+
+**934. [Staff | Debugging] A collector crashes, but pinned BPF links continue generating events. An operator wants to remove every object under bpffs. What is the safe recovery procedure?**  
+Answer checkpoint: Reconcile object IDs, paths and generation against an ownership manifest; restart or deliberately detach only owned stale links; preserve shared/foreign pins; account for event loss during the outage; make cleanup idempotent.
+
+**935. [Staff | Debugging] During a map-schema upgrade, an old producer and new collector concurrently access a pinned map. How do you avoid interpreting old bytes as the new struct?**  
+Answer checkpoint: Version the schema, reject incompatible reuse, create a new map generation or perform an explicit migration, tag events with generation, drain old readers/producers and retain rollback state until health checks pass.
+
+**936. [Staff | Architecture/trade-off] Design a production BPF observer for SoundWire/DMIC and PCIe/NVMe that survives collector restart, device reset and CPU hotplug.**  
+Answer checkpoint: Use per-CPU aggregation for hot counters and ring-buffer records selectively; bound memory/rate and expose loss counters; use device/firmware generation plus sequence IDs; define link/map ownership, bpffs permissions, upgrade/rollback and cleanup; keep driver correctness independent of telemetry. Cross-link: [Lesson 81](lessons/00-foundations/lesson-81-bpf-maps-ringbuf-links-pinning-production-lifecycle.md).
