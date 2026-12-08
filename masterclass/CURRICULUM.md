@@ -1005,3 +1005,14 @@ Six learning paths remain active: foundations/architecture; core kernel and conc
 **Completed:** [Lesson 76 — CPU Hotplug, Scheduler Idle Balance, NOHZ, IRQ Affinity and Isolation](lessons/00-foundations/lesson-76-cpu-hotplug-nohz-irq-affinity-housekeeping-rcu-isolation.md). Competencies: CPUHP lifecycle/rollback; distinct CPU/task/IRQ masks; threaded IRQ affinity races; NOHZ_IDLE/NOHZ_FULL; housekeeping and RCU callback progress; per-CPU timer/work/resource migration; audio/PCIe/DSP placement. Questions 877–886 added. Labs documented only; no execution claimed.
 
 **Next:** Lesson 77 — scheduler internals, EAS/NUMA topology, load balancing, sched domains and capacity-aware placement.
+
+
+## Stage 37 — Scheduler internals, EEVDF, EAS, NUMA and capacity-aware placement (Lesson 77)
+
+**Completed:** [Lesson 77 — Scheduler Internals, EEVDF, EAS, NUMA and Capacity-Aware Placement](lessons/00-foundations/lesson-77-scheduler-internals-eevdf-eas-numa-capacity-aware-placement.md).
+
+Competencies: trace wakeup/enqueue/selection/migration; explain EEVDF eligibility and virtual deadlines; distinguish CPU capacity/utilization/frequency/thermal pressure; reason about EAS model constraints; coordinate CPU and memory locality; correlate IRQ, DMA, audio, DSP and PCIe completion placement; design reproducible latency/energy experiments.
+
+Questions 887–896 added. Labs are read-only/instructional; no kernel build, perf recording, affinity change, NUMA migration, hardware validation or energy measurement claimed. Six learning paths and driver lifecycle/capstone remain active.
+
+**Next:** Lesson 78 — Scheduler tracing and performance diagnosis: perf sched, ftrace scheduler events, PSI, runqueue latency, schedstat, perf counters, BPF observability and reproducible regression analysis.
