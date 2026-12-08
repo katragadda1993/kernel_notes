@@ -3096,3 +3096,40 @@ For audio/DSP/PCIe/crypto, task freezing does not stop DMA or firmware. Close ad
 
 ### Next lesson
 Lesson 74 — Linux Device Power Policy and Wakeup Debugging in Practice: PM QoS internals, cpuidle governor decisions, wakeup-source tracing, suspend statistics, PM test modes, ACPI/PSCI/SCMI state selection and reproducible latency/energy experiments.
+
+
+## Checkpoint — 2026-12-08 18:15 IST — Lesson 74
+
+### Repository comparison
+Inspected live `main` before authoring: Lesson 73 latest; interview bank through Question 856; previous checkpoint 17:10 IST. Read trend watch, Lesson 73, interview bank, progress, curriculum, driver track and README files. Lesson 74 focuses on practical power-policy diagnosis: PM QoS ownership, cpuidle governor/driver separation, wakeup-source correlation, tracefs, PM test stages, immediate wake and residency analysis. Added Questions 857–866. Six learning paths and driver lifecycle/capstone preserved.
+
+### Release and integration status
+Kernel.org lists mainline **7.4-rc6** (2026-12-06), stable **7.3.8**, LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**, linux-next **next-20261207**; 5.15.227 and 5.10.276 are EOL. Sources: https://www.kernel.org/ and https://cdn.kernel.org/. RC is pre-release; linux-next is integration testing, not a release.
+
+### Mainline comparison and briefing
+Compared the previous checkpoint with Linus' visible commit history. No newer mainline merge after the prior checkpoint was verified. The v7.4-rc6 baseline already includes:
+1. [Trace fixes merge 530b129](https://github.com/torvalds/linux/commit/530b1298053f061019cf07dc73e77ddd1448e96d): fixes include ring-buffer reader locking with IRQ state, panic-path deadlock avoidance, RCU-safe filter freeing and trace instance/file lifetime races. This matters because PM diagnosis depends on trustworthy tracing; validate trace-buffer behavior and avoid treating trace instrumentation as timing-neutral.
+2. [Scheduler urgent merge bb8d40b](https://github.com/torvalds/linux/commit/bb8d40b86d3f662f4ada53fcc36853d0f879821a): fixes race between set_cpus_allowed_ptr() and CPU hotplug, with fallback-CPU selection/locking restructuring. CPU hotplug and per-CPU idle policy/debug tooling must be tested together; backports need scheduler-context review.
+3. [x86 urgent merge 55b5356](https://github.com/torvalds/linux/commit/55b53566aca7ffffa2b0447ffc02e6b1dabca634): SEV #VC handler handles DR7 accesses after GHCB teardown. Relevant to VM/firmware transition robustness, not a generic PM API change.
+4. [VFS fixes merge 96a5c14](https://github.com/torvalds/linux/commit/96a5c140c94b2ffddc7396ad04190161c6caa87a): fixes include kernfs active-reference recheck, chroot namespace checks, direct-I/O polling and filesystem lifetime. Indirect relevance: debugfs/sysfs and PM diagnostic interfaces rely on correct object lifetime.
+5. [FireWire fixes merge d14d00a](https://github.com/torvalds/linux/commit/d14d00a5fea1ee2540be6a2238314b7ba1e41f86): use-after-free error path and allocation retry fixes. Illustrates error-unwind correctness in bus/device teardown.
+
+These are **merged mainline in the v7.4-rc6 baseline**, not post-checkpoint deltas. The three Dec 7 individual commits (myri10ge 36727e3, ath10k 13781ef, userfaultfd 266bb18) are older and already checkpointed. Exact commit links above permit source/diff inspection.
+
+### Review and integration leads
+The shared clock/interconnect/genpd `sync_state` v4 series remains review material: [linux-pm archive](https://lore-kernel.gnuweeb.org/linux-pm/?t=20261207015115). Do not assume it is released. The earlier devfreq suspend-target v7, SCMI lazy clock discovery RFC and RTD1625 clock v17 remain proposed/review leads. Kernel.org's next-20261207 remains the latest listed linux-next snapshot; no later tag independently verified.
+
+### Evidence-backed engineering observations
+- Trace infrastructure lifetime/locking fixes matter to PM diagnosis: a tracing UAF/deadlock can corrupt the evidence used to explain a power transition. This is an integration observation, not a new tracing feature.
+- CPU hotplug and per-CPU idle-state observations share lifecycle boundaries; sample/aggregate per-CPU data with online-state awareness.
+- Policy rejection, failed entry and immediate wake are distinct failure classes; only a correlated timeline distinguishes them.
+- No repeated evidence sufficient to claim a new AI-assisted kernel engineering trend was identified.
+
+### Source archaeology and validation limits
+Lesson 74 pins PM QoS, CPUIdle governor/core, wakeup and trace interfaces to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Merge messages for the selected upstream changes document the races/lifetime motivations summarized above. No local upstream clone/git blame or target firmware source was available. Labs are read-only or disposable-VM instructions; no kernel build, QoS mutation, suspend/resume, wake IRQ, cpuidle benchmark, KUnit, kselftest, sanitizer or physical hardware validation ran.
+
+### Driver/SoC implications
+For DSP/audio/PCIe, correlate IRQ/wakeup-source events with PM callbacks and CPUIdle residency; keep wake routing in an always-on domain where required. Do not use global QoS removal as a workaround. Close admission, drain work, prove DMA/firmware quiescence, synchronize IRQ/work and release PM/ICC references only after completion.
+
+### Next lesson
+Lesson 75 — CPUIdle, cpuidle governors, PSCI/ACPI idle states, hierarchical idle, tick broadcast, timer wakeups and package/core residency validation.
