@@ -3133,3 +3133,31 @@ For DSP/audio/PCIe, correlate IRQ/wakeup-source events with PM callbacks and CPU
 
 ### Next lesson
 Lesson 75 — CPUIdle, cpuidle governors, PSCI/ACPI idle states, hierarchical idle, tick broadcast, timer wakeups and package/core residency validation.
+## Checkpoint — 2026-12-08 19:18 IST — Lesson 75
+
+### Repository comparison
+Inspected live `main` before authoring: Lesson 74 latest, interview bank through Question 866, previous upstream checkpoint 18:15 IST. Read trend watch, Lesson 74, bank, README, curriculum, progress and driver track. Added Lesson 75 on CPUIdle governor/core/driver separation, PSCI/ACPI/DT state descriptions, target residency/exit latency, timer broadcast, coupled/hierarchical idle, CPU hotplug, IRQ topology and SoC validation. Added Questions 867–876. Six learning paths and driver lifecycle/capstone remain preserved.
+
+### Release and integration status
+Kernel.org at 2026-12-08: mainline **7.4-rc6** (Dec 6), stable **7.3.8**, LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194** (Dec 6), linux-next **next-20261207** (Dec 7); 5.15.227 and 5.10.276 marked EOL. Sources: https://www.kernel.org/ and https://cdn.kernel.org/. v7.4-rc6 is pre-release; linux-next is integration testing.
+
+### Upstream briefing
+1. No newer Linus mainline commit after the 18:15 checkpoint was verified. GitHub's visible history still shows Dec 7 individual commits and Dec 6 v7.4-rc6 merges: https://github.com/torvalds/linux/commits.
+2. Relevant merged baseline changes remain trace-v7.4-rc5 (530b129), sched-urgent (bb8d40b), x86-urgent (55b5356), VFS fixes (96a5c14), FireWire fixes (d14d00a), plus BPF fixes (f675d60) visible in the v7.4-rc6 history. They predate this checkpoint and are not new deltas.
+3. No new CPUIdle/PSCI/ACPI idle-specific mainline merge or newly confirmed subsystem pull request was established in this run.
+4. linux-next latest listed remains next-20261207; no later snapshot independently verified.
+5. No new review item was promoted to a confirmed release. Earlier PM/devfreq/sync_state/SCMI proposals remain proposals unless merged evidence appears.
+
+### Evidence-backed observations
+- The mainline history includes multiple cross-subsystem correctness merges (tracing, scheduler/hotplug, BPF, VFS, bus fixes); this reinforces lifetime/concurrency review but is not evidence of a single new CPUIdle trend.
+- CPUIdle selection, driver entry and physical package residency are separate observability layers; this is a framework interpretation grounded in the pinned core/driver interfaces, not a claim about a particular SoC.
+- No repeated maintainer evidence sufficient to assert a new AI-assisted kernel engineering trend was found.
+
+### Source archaeology and validation limits
+Lesson 75 pins CPUIdle documentation, core, governor, PSCI driver, ACPI processor idle, DT binding and tick-broadcast source to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Exact links are included. Public merge history was checked; no local upstream clone/git blame or target firmware sources were available. Labs are read-only instructions. No kernel build, counter experiment, CPU hotplug stress, firmware call, KUnit, kselftest, energy measurement or physical hardware validation ran.
+
+### Driver/SoC implications
+Audio/DSP/PCIe drivers must not assume a CPU idle state implies device-domain retention or package sleep. Correlate IRQ/timer routing, runtime PM, firmware state, DMA ownership and shared cluster dependencies. Keep always-on wake routing independent of functional MMIO; measure package energy separately from CPUIdle counters.
+
+### Next lesson
+Lesson 76 — CPU hotplug, scheduler idle balance, tick/nohz, IRQ affinity and isolation: how topology, housekeeping, timer placement and workload placement interact with idle residency and latency.
