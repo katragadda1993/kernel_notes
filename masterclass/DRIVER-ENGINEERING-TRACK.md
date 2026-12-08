@@ -1482,3 +1482,15 @@ Lesson 81 labs are instructional only; no BPF build/load, attach/pin lifecycle, 
 7. Test missing BTF, relocation failure, verifier rejection, attach denial, schema mismatch, collector crash, ring-buffer pressure, CPU hotplug, device reset/remove and partial upgrade failure.
 8. Measure observer-disabled, attached-idle and full-rate overhead. Record event loss and exporter backpressure. Never block a hardware critical path on telemetry.
 9. Acceptance gate: least privilege, bounded memory/CPU, visible health and loss, generation-safe correlation, safe rollback, and a documented no-BPF fallback. No Lesson 82 runtime or hardware tests are claimed.
+
+
+## Lesson 83 capstone extension — scheduler policy must not own device correctness
+
+1. Trace the pipeline separately: hardware completion -> IRQ/threaded IRQ/NAPI -> DMA/ALSA/block completion -> task wakeup -> scheduler runnable-to-running -> userspace consumption.
+2. Record scheduler class, task affinity/cpuset, IRQ affinity, CPU capacity/frequency/thermal pressure and NUMA placement as separate variables.
+3. Compare global DSQ and per-CPU DSQ designs; account for queue contention, locality, fairness, load balance, hotplug and migration-disabled tasks.
+4. For SoundWire/DMIC/DSP, measure IRQ-to-period callback, runnable-to-running and firmware mailbox response independently. Do not attribute an XRUN to scheduling until DMA residue and firmware sequence evidence are checked.
+5. For PCIe/NVMe, correlate MSI-X vector, blk-mq queue/tag, completion CPU and application CPU; test queue remapping during CPU hotplug and device reset.
+6. Preserve a documented scheduler fallback path before experiments. Never enable a broad scheduler policy on a remote-only production target without out-of-band recovery.
+7. Test policy changes, fork/exit storms, CPU offline/online, RT contention and scheduler abort. Use tracepoints/perf and report observer overhead.
+8. Acceptance gate: no runnable task starvation, no unexpected RT regression, no DMA-after-free, stale firmware completion, lost ALSA period or telemetry-induced scheduler contention. Labs remain unexecuted until a target is explicitly tested.
