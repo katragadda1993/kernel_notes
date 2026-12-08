@@ -934,3 +934,9 @@ Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observabili
 **Completed:** [Lesson 68 — Linux Crypto Templates and Composed Cryptographic Constructions](lessons/00-foundations/lesson-68-linux-crypto-templates-composed-constructions-aead-lifecycle.md). Covers template/instance/spawn/tfm/request ownership, child dependency acquisition, AEAD semantics, composed versus fused design, parameter validation, registration unwind, asynchronous completion, unregister and child lifetime, fault injection and test strategy. Questions 797–806 added. Labs documented only; no execution claimed.
 
 **Next:** Lesson 69 — Crypto API test infrastructure, fuzzing, compliance, performance and provider regression engineering: testmgr vectors, negative testing, algorithm coverage, fuzzing, KUnit/kselftest, sanitizers, benchmarks, provider selection verification and regression matrices.
+
+## Stage 30 — Crypto testing, fuzzing and provider regression engineering
+
+**Completed:** [Lesson 69 — Crypto API Testing, Fuzzing, Compliance, Performance and Provider Regression Engineering](lessons/00-foundations/lesson-69-crypto-api-testing-fuzzing-compliance-performance-provider-regression.md). Covers testmgr gating, KAT/negative/differential testing, provider identity, fragmented/misaligned SG layouts, poison checks, randomized fuzzing, KUnit/kselftest/sanitizer strategy, async/DMA/timeout/reset faults, performance methodology and compliance boundaries. Questions 807–816 added. Labs documented only; no execution claimed.
+
+**Next:** Lesson 70 — Crypto accelerator performance, side-channel analysis, hardware fault handling and production qualification: latency/throughput/energy, constant-time considerations, fault detection, key isolation, reset/recovery, production telemetry and qualification matrix.
