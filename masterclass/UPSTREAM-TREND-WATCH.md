@@ -3228,3 +3228,43 @@ Audio/SoundWire/DMIC completion, PCIe MSI-X/blk-mq queues, DSP mailbox workers a
 
 ### Next lesson
 Lesson 78 — Scheduler tracing and performance diagnosis: perf sched, ftrace scheduler events, PSI, runqueue latency, schedstat, perf counters, BPF observability and reproducible regression analysis.
+
+
+## Checkpoint 2026-12-08 — 22:11 IST (Lesson 78)
+
+### Repository comparison
+- Inspected live `main` before authoring: Lesson 77 exists; Lesson 78 did not exist. Interview bank is continuously numbered through Question 896. Prior checkpoint: 2026-12-08 21:19 IST. Current repository head before this lesson: `9415bf37d93364cc0d4e96c3f749ba9b8ebf8a95`.
+- Added Lesson 78: scheduler tracing and performance diagnosis. It is pinned to v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364`.
+- Added Questions 897–906.
+
+### Release/tree status checked
+- kernel.org: mainline **7.4-rc6** (2026-12-06), stable **7.3.8**, longterm **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**. The index also lists 5.15.227 and 5.10.276 as end-of-life branches.
+- Latest indexed linux-next snapshot: **next-20261207**. No newer snapshot was established at check time.
+- Linus mainline history: latest visible commit set remains Dec 7; no additional merge after the previous 21:19 checkpoint was verified. Do not interpret an unchanged tree as a new upstream delta.
+
+### Mainline briefing (selected relevant existing changes; not new post-checkpoint deltas)
+1. **Merged mainline — tracing fixes, 530b1298053f061019cf07dc73e77ddd1448e96d:** [merge and maintainer rationale](https://github.com/torvalds/linux/commit/530b1298053f061019cf07dc73e77ddd1448e96d). Steven Rostedt's merge description covers IRQ-safe ring-buffer reader locking, panic-time best-effort dump behavior, RCU-safe event-filter reclamation after a delayed-free allocation failure, trace event file lifetime, and event filter semantics. Old failure modes include a filter being freed without the needed RCU grace period when descriptor allocation failed, and reader-lock deadlock risk in interrupt/panic contexts. Driver impact: tracing used to debug IRQ/DMA/PM must not create a second deadlock or UAF. Validate with trace event enable/disable churn, IRQ-context polling and panic-path review; do not trigger panic tests on production systems.
+2. **Merged mainline — scheduler/CPUHP affinity race, bb8d40b86d3f662f4ada53fcc36853d0f879821a:** [commit](https://github.com/torvalds/linux/commit/bb8d40b86d3f662f4ada53fcc36853d0f879821a). Already analyzed in Lesson 76: IRQ-thread affinity updates can race CPU hotplug while task affinity is changed. Relevant when correlating IRQ placement with wake-to-run.
+3. **Merged mainline — perf cgroup reference/error-path fix, 7ec0451069a65a7cd6d9b2d1db2cbf3888064dfd:** [merge](https://github.com/torvalds/linux/commit/7ec0451069a65a7cd6d9b2d1db2cbf3888064dfd). The error path drops the CSS reference when perf cgroup storage allocation fails; the merge also includes profiling permission validation. Instrumentation must balance references and respect access controls.
+4. **Merged mainline — BPF lifetime and packet metadata fixes, f675d60c148fd68d967d27270c79c75ad665d9c1:** [merge](https://github.com/torvalds/linux/commit/f675d60c148fd68d967d27270c79c75ad665d9c1). Covers module/inode storage lifetime and packet metadata/checksum paths. Relevant to BPF-based observability and packet tracing.
+5. **Merged mainline — AI-generated BPF regression tests, 3f3cec96f838bb02b3b831cfa9cbf112c2b23741:** [merge](https://github.com/torvalds/linux/commit/3f3cec96f838bb02b3b831cfa9cbf112c2b23741). The merge message explicitly credits AI-generated tests for reproducing skb decapsulation regressions. This is evidence of AI-assisted test generation, not autonomous patch acceptance.
+
+### Trend observations
+- **Instrumentation must be concurrency-safe (high confidence):** tracing merge fixes cover IRQ locking, panic behavior, RCU reclamation and event-file lifetime. These are concrete changes within one tracing pull; treat as correctness themes, not a multi-release trend claim.
+- **Lifetime/error-unwind remains cross-subsystem (high confidence):** perf CSS references, BPF RCU/module lifetime and tracing filter reclamation show repeated independent examples.
+- **AI-assisted regression reproduction is emerging (medium confidence):** the BPF merge message documents generated tests; normal review, test evidence and maintainer acceptance remain mandatory.
+- **Device pipeline diagnosis requires correlation (engineering interpretation):** scheduler wake-to-run, IRQ delivery, DMA/firmware completion and userspace completion are distinct intervals; no single trace source proves the full chain.
+
+### Proposed/review and linux-next
+No new tracing/scheduler series was independently verified as merged after the prior checkpoint. No proposed patch is presented as released functionality. linux-next remains an integration/testing tree, not a release.
+
+### Lesson 78 source archaeology and limitations
+- Pinned source: `include/trace/events/sched.h`, `kernel/sched/core.c`, `kernel/sched/fair.c`, `kernel/trace/trace.c`, `kernel/trace/ring_buffer.c`, trace/ftrace docs and PSI docs at v7.4-rc6.
+- Public merge message for 530b129 was inspected. GitHub repository contents and history were inspected, but no local upstream clone/git blame or target-specific firmware source was available.
+- Labs are instructions only. No build, perf recording, tracefs mutation, BPF program, KUnit, kselftest, sanitizer, audio/PCIe/DSP test or benchmark was run.
+
+### Driver/SoC implications
+For audio/SoundWire/DMIC, correlate controller IRQ, DMA period, ALSA callback, DSP mailbox and userspace consumer. For PCIe/NVMe, correlate MSI-X, blk-mq tag/request, block completion and task wakeup. For DSP reset, include request generation IDs so stale completions cannot be joined to a new request. Count trace/BPF drops; incomplete tail samples can bias p99.
+
+### Next lesson
+Lesson 79 — PSI, perf counters and BPF-based latency aggregation: pressure attribution, CPU/memory/I/O stalls, histogram design, event loss, and reproducible performance regression analysis.
