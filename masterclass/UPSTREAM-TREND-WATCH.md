@@ -2951,3 +2951,35 @@ For crypto/DSP/PCIe engines, regression must include fragmented DMA, alignment, 
 
 ### Next lesson
 Lesson 70 — Crypto accelerator performance, side-channel analysis, hardware fault handling and production qualification.
+
+## Checkpoint — 2026-12-08 14:16 IST — Lesson 70
+
+### Repository comparison
+Inspected live main before authoring: Lesson 69 latest; interview bank through Question 816; previous checkpoint 13:18 IST. Read UPSTREAM-TREND-WATCH, Lesson 69, interview bank, PROGRESS, CURRICULUM, DRIVER-ENGINEERING-TRACK and both README files. Added Lesson 70 on accelerator performance, side-channel threat modeling, DMA/IRQ/timeout/reset/firmware fault handling, exactly-once completion, quiescence and production qualification. Added Questions 817–826. Six learning paths and driver lifecycle/capstone retained.
+
+### Release and tree status — checked 2026-12-08
+Kernel.org lists mainline 7.4-rc6 (Dec 6), stable 7.3.8, LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194; 5.15.227 and 5.10.276 are marked EOL; latest listed linux-next is next-20261207. Sources: https://www.kernel.org/ and https://cdn.kernel.org/. Release lifecycle: https://www.kernel.org/releases.html. RC is a pre-release; linux-next is an integration tree, not released functionality.
+
+Linus mainline history still shows Dec 7 commits 36727e3 (myri10ge arm64 build fix), 13781ef (QCA6174 hw3.2 restart-disconnect quirk) and 266bb18 (remove unused userfaultfd waken flag); v7.4-rc6 tag is 292ac9b. No later mainline merge was verified relative to the 13:18 checkpoint. Sources: https://github.com/torvalds/linux/commits and https://linux.googlesource.com/linux/kernel/git/torvalds/linux/.
+
+### Brief upstream briefing
+1. Released: 7.3.8 stable and LTS 6.18.67/6.12.121/6.6.164/6.1.194; 7.4-rc6 remains mainline pre-release.
+2. EOL: 5.15.227 and 5.10.276 are marked EOL by kernel.org.
+3. linux-next: next-20261207 remains the latest listed integration snapshot.
+4. Merged mainline, already present at prior checkpoint: 36727e3 initializes the complete myri10ge dummy DMA/MMIO transfer image, avoiding an uninitialized wide-copy read; 13781ef applies a device-specific QCA6174 hw3.2 firmware-restart disconnect quirk; 266bb18 removes state made redundant by the revised userfaultfd retry path. Do not report these as new deltas.
+5. Crypto-specific: no new crypto accelerator/performance merge or fresh maintainer pull was independently verified in this pass. The QCE runtime-PM v15 posting remains proposed/review, not confirmed merged: https://lkml.rescloud.iu.edu/2612.0/17768.html.
+
+### Evidence-backed engineering observations
+- End-to-end accelerator performance must include PM, DMA mapping, queue, IRQ and completion overhead; provider priority is not a benchmark.
+- A timeout is not proof of DMA quiescence. Teardown must synchronize device ownership, IRQ/work/callback lifetime and PM references.
+- Constant-time implementation is not a complete system side-channel proof; queue timing, shared resources, power and observability are separate threat surfaces.
+These are engineering interpretations supported by the Crypto API/DMA/PM architecture, not claims of a new broad upstream trend.
+
+### Source archaeology and validation limits
+Lesson 70 pins Crypto API, crypto_engine, DMA, runtime-PM and PCI error-recovery references to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. The C11 exactly-once sample is a userspace state model, not a kernel or DMA proof. No local upstream clone/git blame, kernel build, accelerator benchmark, side-channel experiment, DMA/IRQ/PM fault injection, KUnit, kselftest, sanitizer, energy measurement or physical hardware qualification was executed. Labs are instructions only.
+
+### Driver/SoC implications
+For crypto, DSP and PCIe accelerators, keep DMA mappings, PM/interconnect votes and callback state alive until completion or proven quiescence. Use generation-tagged completions across reset. On firmware crash, invalidate stale handles and reject old-generation completions. Do not log keys/plaintext. Qualify page-crossing SG, queue saturation, suspend, reset, hot-unplug and recovery.
+
+### Next lesson
+Lesson 71 — Hardware accelerator power, thermal and interconnect co-design: runtime PM, OPP/devfreq, ICC bandwidth votes, autosuspend latency, QoS, thermal throttling, queue-aware power policy and recovery validation.
