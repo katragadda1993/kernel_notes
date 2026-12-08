@@ -842,3 +842,18 @@ Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observabili
 **Completed:** [Lesson 61 — BPF Security, LSM, Capabilities, Delegation and Multi-Tenant Isolation](lessons/00-foundations/lesson-61-bpf-security-lsm-capabilities-delegation-multi-tenant-isolation.md). Source baseline v7.4-rc6. Labs documented only; no BPF load/attach, policy test, KUnit, kselftest, fuzz, benchmark or hardware validation claimed. Interview Questions 727–736 added.
 
 **Next:** Lesson 62 — Linux LSM architecture in depth: SELinux, AppArmor, Landlock, IPE, integrity, audit, stacking and policy lifecycle.
+
+
+## Stage 26 — LSM architecture and policy composition
+
+1. Trace LSM initialization, CONFIG_LSM, boot-time lsm=, hook registration and dispatch.
+2. Walk VFS access checks through inode/file/mmap hooks; distinguish open-time authorization from operations on existing file descriptors.
+3. Compare SELinux labels/types, AppArmor profiles/path mediation, Landlock task-scoped monotonic restrictions and IPE integrity properties.
+4. Understand LSM stacking: hook-specific contracts, denial aggregation, side effects, audit and ordering.
+5. Inspect policy deployment/reload, audit, namespace/mount/idmap context and object lifetime.
+6. Integrate MAC/integrity policy with firmware_class, kernel modules, ALSA device nodes, PCIe control interfaces and DSP services without confusing policy with DMA quiescence.
+7. Validate Landlock/SELinux/AppArmor/IPE tests, policy update races, RCU/security-blob lifetime and KASAN/KCSAN/lockdep.
+
+**Completed:** [Lesson 62 — Linux LSM Architecture: SELinux, AppArmor, Landlock, IPE, Stacking and Policy Lifecycle](lessons/00-foundations/lesson-62-linux-lsm-architecture-selinux-apparmor-landlock-ipe.md). Source baseline v7.4-rc6. Questions 737–746 added. Labs documented only; no kernel build, policy enforcement, LSM selftests, KUnit, sanitizer, QEMU or hardware validation claimed.
+
+**Next:** Lesson 63 — Linux Integrity Architecture: IMA, EVM, fs-verity, dm-verity, module/firmware signatures, keyrings and measured/verified boot.
