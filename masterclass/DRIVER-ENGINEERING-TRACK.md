@@ -1201,3 +1201,17 @@ Use [Lesson 62 — Linux LSM Architecture](lessons/00-foundations/lesson-62-linu
 5. For ALSA/device nodes and PCIe control interfaces, review service domain, udev ownership, broker FDs, namespace and inherited task policy.
 6. During reset/remove, prove LSM denial or policy unload is not mistaken for revoking existing FDs, stopping remote firmware or quiescing DMA. Keep hardware teardown independent: stop submissions, mask/synchronize IRQ, stop DMA/firmware, invalidate mappings, then free memory.
 7. Validate staged policy updates, rollback, audit coverage, Landlock ABI and relevant SELinux/AppArmor/IPE selftests. Labs documented only; no execution claimed.
+
+
+## Driver lifecycle/capstone extension — integrity and firmware trust (Lesson 63)
+
+Use [Lesson 63 — Linux Integrity Architecture](lessons/00-foundations/lesson-63-linux-integrity-ima-evm-fsverity-dmverity-firmware-trust.md).
+1. Identify the trust anchor for bootloader, kernel, initramfs, rootfs, modules and DSP firmware; record keyrings, revocation and rollback policy.
+2. Choose dm-verity for immutable root block images and fs-verity for independently updated immutable files; authenticate the root digest with IMA/IPE or trusted userspace.
+3. Distinguish IMA measurement from appraisal and EVM metadata protection; capture audit/measurement evidence for module and firmware operations.
+4. Treat fs-verity enablement as a transaction: publish LSM/IPE integrity state only after filesystem success; inject xattr/metadata failure and verify no stale trusted state.
+5. For DSP/remoteproc firmware, verify signature and signed manifest, chip stepping, ABI, version/rollback, memory map and load address before programming hardware.
+6. Configure IOMMU permissions and DMA mappings before remote execution; complete reset/clock/boot and mailbox/RPMsg handshake before exposing services.
+7. On any failure/reset/remove, stop submissions, halt remote processor, mask/synchronize IRQ/work, revoke DMA/IOMMU access, invalidate mappings and only then free buffers. Policy denial alone does not quiesce hardware.
+8. Stress dm-verity resume/root-hash updates against IPE evaluation; test RCU lifetime, TPM unavailable/late, revoked keys, malformed signatures and recovery image trust.
+9. Record verification outcome separately from hardware compatibility and runtime health. Never log private keys or sensitive firmware payloads.
