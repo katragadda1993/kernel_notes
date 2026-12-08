@@ -992,3 +992,8 @@ Six learning paths remain active: foundations/architecture; core kernel and conc
 **Completed:** [Lesson 74 — Device Power Policy and Wakeup Debugging](lessons/00-foundations/lesson-74-device-power-policy-wakeup-debugging-cpuidle-pm-trace.md). Questions 857–866 added. Labs documented only; no execution/hardware validation claimed.
 
 **Next:** Lesson 75 — CPUIdle architecture, governors, PSCI/ACPI idle states, hierarchical idle, tick broadcast and core/package residency validation.
+## Stage 35 — CPUIdle architecture and platform idle states (Lesson 75)
+
+**Completed:** [Lesson 75 — CPUIdle Architecture, Governors and Platform Idle States](lessons/00-foundations/lesson-75-cpuidle-architecture-governors-platform-idle-states.md). Covers governor/core/driver contracts, target residency and exit latency, PSCI/ACPI/DT descriptions, timer broadcast, coupled/hierarchical idle, CPU hotplug, IRQ topology, residency measurement and firmware failure analysis. Questions 867–876 added. Labs documented only; no execution claimed.
+
+**Next:** Lesson 76 — CPU hotplug, scheduler idle balance, tick/nohz, IRQ affinity and isolation, with workload placement and housekeeping trade-offs.
