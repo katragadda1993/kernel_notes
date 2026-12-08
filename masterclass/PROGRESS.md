@@ -1067,3 +1067,15 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Added Questions 917–926 (4 fundamentals, 3 source/API, 2 debugging, 1 architecture/trade-off) with answer checkpoints.
 - Upstream: kernel.org mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; linux-next next-20261207; 5.15.227/5.10.276 EOL. Linus mainline accepted EROFS fixes merge `a881f0a88e12fc971c84ea699875540ecc3681e0` after prior checkpoint; the pull fixes fsoffset alignment/metadata bounds, remount option preservation and rejects enabling inode_share on remount to avoid NULL dereference. BPF-next global-variable BTF series posted 2026-12-08 remains proposed/review, not merged or released.
 - Labs are instructions only. No kernel/BPF build, verifier load, attach/detach, BTF/CO-RE runtime test, KUnit, kselftest, sanitizer, performance or hardware validation claimed. No local upstream clone/git blame or target firmware source available.
+
+
+## Lesson 81 — BPF Maps, Ring Buffers, Links, Pinning and Production Lifecycle (2026-12-09 01:13 IST)
+
+- Inspected live `main`: Lesson 80 latest; interview bank through Question 926; previous checkpoint 00:16 IST; prior head `2585d4279d11411258e92f6eff8a0b469dc4b845`.
+- Added [Lesson 81](lessons/00-foundations/lesson-81-bpf-maps-ringbuf-links-pinning-production-lifecycle.md), pinned to Linux v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364`.
+- Covers map selection and memory/concurrency trade-offs, per-CPU aggregation, ring buffer versus perf buffer, BPF FD/pin/link references, bpffs object ownership, map-in-map generation swaps, schema migration, two-phase upgrade/rollback, collector crash recovery, CPU hotplug, module/device reset and security.
+- Adds practical labs and a production lifecycle capstone for SoundWire/DMIC/DSP and PCIe/NVMe. Commands and expected interpretations are instructional; no execution result is claimed.
+- Added Interview Questions 927–936: 4 fundamentals, 3 source/API, 2 staff debugging, 1 architecture/design.
+- Upstream at 01:13 IST: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227/5.10.276 EOL. No new relevant mainline merge after the 00:16 checkpoint verified; previous EROFS and BPF items remain historical baseline. No new trend claimed.
+- Labs documented only; no kernel/BPF build, map/ring-buffer execution, attach/detach, pin/unpin, KUnit, kselftest, sanitizer, benchmark or hardware validation claimed.
+- Six learning paths and driver lifecycle/capstone preserved. Next: Lesson 82 — BPF production deployment, CO-RE compatibility testing, capability boundaries and observability service reliability.
