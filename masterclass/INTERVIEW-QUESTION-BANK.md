@@ -2754,3 +2754,37 @@ Answer checkpoint: Participant-mask updates, per-CPU state lifetime, governor no
 
 **876. [Staff | Architecture/trade-off] When should a SoC use firmware-mediated PSCI idle versus OS-managed platform entry?**  
 Answer checkpoint: Compare firmware ownership of sequencing/shared domains and portability against observability, firmware latency and opaque decisions. Choose the documented platform contract; never duplicate sequencing or invent a state encoding.
+
+
+
+## 19. Lesson 76 — CPU Hotplug, NOHZ, IRQ Affinity and Isolation (Questions 877–886)
+
+**877. [Beginner | Fundamentals] Distinguish possible, present and online CPU masks.**  
+Answer checkpoint: Possible is the kernel's possible CPU set; present reflects CPUs physically available to the system; online CPUs participate in normal scheduling. Exact platform discovery and hotplug support determine relationships.
+
+**878. [Beginner | Fundamentals] How do task affinity and IRQ affinity differ?**  
+Answer checkpoint: Task affinity constrains scheduler placement; IRQ affinity controls interrupt delivery subject to irqchip/managed-IRQ constraints. A threaded IRQ has a schedulable thread, but hardirq routing and thread placement are separate.
+
+**879. [Intermediate | Fundamentals] What does NOHZ_FULL provide, and what does it not guarantee?**  
+Answer checkpoint: It suppresses selected scheduler-tick activity for suitable isolated workloads. It does not eliminate device IRQs, IPIs, kernel entries, firmware noise, SMT/cache contention or shared-fabric interference.
+
+**880. [Intermediate | Fundamentals] Why are housekeeping CPUs required?**  
+Answer checkpoint: Some timers, work, scheduler, tick and RCU duties need execution elsewhere when CPUs are isolated. Housekeeping duties/masks are not one universal CPU0 designation.
+
+**881. [Advanced | Source/API] Explain CPUHP callback ordering and rollback considerations.**  
+Answer checkpoint: CPUHP executes registered state callbacks in ordered transitions; failure unwinds completed states according to framework semantics. Callback context depends on the selected state/API. Audit exact registration and teardown paths.
+
+**882. [Advanced | Source/API] Trace IRQ affinity change into a threaded IRQ's task-affinity update.**  
+Answer checkpoint: IRQ core marks affinity work and wakes the thread; the thread updates its task affinity through scheduler APIs. CPU hotplug can race with that update; inspect effective masks and scheduler fallback/locking.
+
+**883. [Advanced | Source/API] How should per-CPU driver work be migrated before CPU offline?**  
+Answer checkpoint: Stop new submissions, redirect producers, cancel/flush or migrate timers/work, synchronize IRQ/callback readers, transfer protected state and provide rollback. Never free per-CPU memory while callbacks can still reference it.
+
+**884. [Staff | Debugging] An audio period IRQ is moved off an isolated CPU and p99 jitter increases. How do you investigate?**  
+Answer checkpoint: Correlate IRQ delivery, threaded handler scheduling, ALSA period callback, DSP mailbox sequence, workqueue placement, CPU utilization, cache locality and shared NoC contention. Compare managed/unbound placement and dedicated/shared housekeeping using repeatable workload and energy measurements.
+
+**885. [Staff | Debugging] CPU offline races with PCIe MSI-X affinity update and queue teardown. What must be serialized?**  
+Answer checkpoint: Quiesce queue submissions/completions, coordinate IRQ effective affinity and threaded handler migration, stop/migrate NAPI/work, synchronize IRQs, preserve queue/CPU mappings and handle reset/hot-unplug generation. Do not release vectors or queue memory until all users are quiescent.
+
+**886. [Staff | Architecture/trade-off] Compare dedicated housekeeping CPUs with shared housekeeping and explicit IRQ pinning.**  
+Answer checkpoint: Dedicated CPUs reduce interference but consume capacity and can bottleneck; shared housekeeping improves utilization but introduces noisy-neighbor effects; explicit pinning improves locality but complicates hotplug and recovery. Compare tail latency, throughput, power, fairness, cache behavior and maintainability.
