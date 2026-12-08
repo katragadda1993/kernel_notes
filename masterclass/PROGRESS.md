@@ -890,3 +890,8 @@ Lesson 62 — Linux LSM architecture in depth: SELinux, AppArmor, Landlock, IPE,
 - Upstream snapshot at 06:18 IST: kernel.org mainline 7.4-rc6 (2026-12-06), stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 EOL; linux-next next-20261207. Linus HEAD remains 292ac9b693fa0ccb541abb54c60a8507507ce364.
 - No new mainline LSM merge since the 05:12 checkpoint was verified. The November 17/18 Landlock capability-mediation series remains proposed/review in the evidence inspected; do not teach security_capable_lsm() as shipped v7.4-rc6 API.
 - Next sequential lesson: Lesson 63 — Linux Integrity Architecture: IMA, EVM, fs-verity, dm-verity, module/firmware signatures, keyrings and measured/verified boot.
+
+
+## Latest verified continuation — 2026-12-08 07:18 IST
+
+[Lesson 63 — Linux Integrity Architecture: IMA, EVM, fs-verity, dm-verity and Firmware Trust](lessons/00-foundations/lesson-63-linux-integrity-ima-evm-fsverity-dmverity-firmware-trust.md) is the latest sequential lesson on main. Interview Questions 747–756 were appended. Source baseline Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Kernel.org: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227 and 5.10.276 marked EOL. The fs-verity/IPE notification-order fix 28d74059 and stable backport 5f043642 are documented; IPE dm-verity root-hash RCU fix 2776e9c is tracked with target-tree inclusion to verify. Labs documented only; no build, IMA/EVM appraisal, fs-verity/dm-verity, TPM, module/firmware, KUnit, kselftest, fuzz or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
