@@ -873,3 +873,18 @@ Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observabili
 **Completed:** [Lesson 63 — Linux Integrity Architecture: IMA, EVM, fs-verity, dm-verity and Firmware Trust](lessons/00-foundations/lesson-63-linux-integrity-ima-evm-fsverity-dmverity-firmware-trust.md). Source baseline v7.4-rc6. Interview Questions 747–756 added. Labs documented only; no build, IMA/EVM, verity, TPM, module/firmware, KUnit, kselftest or hardware validation claimed.
 
 **Next:** Lesson 64 — Secure Boot, UEFI trust, shim/MOK, kernel keyrings, module signing, kexec verification, measured boot, TPM attestation and end-to-end SoC secure boot.
+
+## Stage 28 — Secure Boot, keyrings and hardware root of trust (Lesson 64)
+
+1. Explain UEFI PK/KEK/db/dbx roles, revocation and update authority; do not conflate firmware variables with Linux keyrings.
+2. Trace shim/MOK certificate propagation and verify which kernel keyrings each verifier consults.
+3. Walk module signature verification; compare kexec_file_load() with legacy kexec paths under architecture/config/lockdown constraints.
+4. Explain TPM PCR extension, event-log replay, quote nonce freshness and remote attestation.
+5. Compare verified boot, measured boot, anti-rollback and recovery-chain trust.
+6. Design signed SoC/DSP manifests binding digest, target stepping, ABI, segment bounds and version; verify exact bytes consumed.
+7. Configure IOMMU/DMA permissions before remote execution; sequence clocks/reset, boot status and mailbox/RPMsg handshake.
+8. Validate key rotation/revocation, late TPM, A/B power failure, firmware crash/reset and stale DMA/IRQ teardown.
+
+**Completed:** [Lesson 64 — Secure Boot, UEFI Trust, Kernel Keyrings, TPM Attestation and SoC Secure Boot](lessons/00-foundations/lesson-64-secure-boot-uefi-tpm-keyrings-soc-secure-boot.md). Source baseline v7.4-rc6. Interview Questions 757–766 added. Labs documented only; no key enrollment, firmware-variable change, TPM quote, module load, QEMU/OVMF, kexec, firmware, KUnit, kselftest or hardware validation claimed.
+
+**Next:** Lesson 65 — Kernel keyrings and cryptographic API internals: asymmetric keys, trusted keys, PKCS#7, X.509 parsing, crypto API, akcipher, hash, RNG, key rotation and verification call paths.
