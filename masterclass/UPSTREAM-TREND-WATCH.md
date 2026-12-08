@@ -3055,3 +3055,44 @@ For DSP/audio, PCIe, crypto, camera and GPU devices, hold PM/clock/regulator/int
 
 ### Next lesson
 Lesson 73 — PM QoS, wakeup latency, suspend blockers, freezer, suspend-to-idle versus deep sleep, hibernation and platform firmware handoff.
+
+
+## Checkpoint — 2026-12-08 17:10 IST — Lesson 73
+
+### Repository comparison
+Inspected live `main` before authoring: Lesson 72 is latest; interview bank ends at Question 846; prior checkpoint is 16:11 IST. Read this trend watch, Lesson 72, interview bank, progress, curriculum, driver lifecycle track and both README files. Added Lesson 73 on PM QoS, wakeup latency, freezer, suspend-to-idle, platform deep sleep, hibernation image/restore and SoC wake/recovery. Added Questions 847–856. Six learning paths and driver lifecycle/capstone retained.
+
+### Release and integration status — 2026-12-08
+Kernel.org currently lists mainline **7.4-rc6** (2026-12-06), stable **7.3.8**, LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**, and linux-next **next-20261207**. **5.15.227** and **5.10.276** are marked EOL. Sources: https://www.kernel.org/ and https://cdn.kernel.org/. Kernel.org release policy distinguishes pre-release RC, stable and longterm branches: https://www.kernel.org/releases.html. The latest linux-next snapshot is an integration tree, not a release.
+
+### Mainline merge comparison
+Compared with the 16:11 checkpoint, GitHub's Linus master commit page still shows Dec 7 as the newest individual commit date. Latest individual commits remain:
+- [36727e3 — myri10ge arm64 build/initialization fix](https://github.com/torvalds/linux/commit/36727e33dc6a7655d52370afb22696a0b418d70c)
+- [13781ef — QCA6174 hw3.2 firmware-restart disconnect quirk](https://github.com/torvalds/linux/commit/13781efe819fdb9a5f5b786f7711214566dde6f0)
+- [266bb18 — remove redundant userfaultfd waken flag](https://github.com/torvalds/linux/commit/266bb18a180c86e80a4f9fcccbb91cb3b15d1fa2)
+
+The v7.4-rc6 tag is [292ac9b693fa0ccb541abb54c60a8507507ce364](https://github.com/torvalds/linux/commit/292ac9b693fa0ccb541abb54c60a8507507ce364). No post-16:11 mainline merge was independently confirmed. Dec 6 trace, x86, scheduler, perf, locking, VFS, BPF, I2C and block merges were already in the previous baseline; they are not repeated as new deltas. Mainline history: https://github.com/torvalds/linux/commits.
+
+### Brief upstream briefing
+1. **Released stable:** 7.3.8 (2026-12-06).
+2. **Released LTS:** 6.18.67, 6.12.121, 6.6.164 and 6.1.194 (2026-12-06).
+3. **Mainline pre-release:** 7.4-rc6 (2026-12-06); not a stable release.
+4. **linux-next integration:** next-20261207 remains the latest kernel.org-listed snapshot; no next-20261208 tag was listed.
+5. **EOL:** kernel.org marks 5.15.227 and 5.10.276 EOL.
+6. **Merged mainline:** no new merge delta after the previous checkpoint was confirmed; Dec 7 myri10ge, ath10k and userfaultfd commits remain the newest visible individual commits.
+7. **PM-specific review:** no new PM QoS/freezer/hibernation pull or status transition was independently confirmed in this pass. Earlier devfreq suspended-target v7, shared clock/ICC/genpd sync_state v4, SCMI lazy clock discovery RFC and RTD1625 clock v17 remain review leads, not assumed v7.4-rc6 APIs.
+
+### Evidence-backed observations (trend interpretation, not new feature claims)
+- **Latency policy and power-state choice are separate from wake capability.** The v7.4-rc6 PM QoS and wakeup frameworks have separate request/event ownership and consumers. A latency request can constrain state selection but does not create an always-on wake route.
+- **Task quiescence is not hardware quiescence.** The freezer operates on tasks; DMA engines and remote processors need their own stop/acknowledgement/reset protocol. This repeats the resource-lifetime pattern already evidenced in the IOMMU, crypto accelerator and runtime-PM checkpoints.
+- **Restore is a distinct reliability boundary.** Hibernation snapshot/image I/O and the restore kernel introduce compatibility, integrity, storage availability and fallback concerns beyond ordinary device resume.
+- **No new AI-assisted kernel engineering evidence** was confirmed in this checkpoint.
+
+### Source archaeology and validation limits
+Lesson 73 pins PM QoS, wakeup, freezer, suspend, hibernation, snapshot and swap/image I/O sources to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. The lesson separates documented framework contracts from platform-specific state behavior and engineering interpretation. No local upstream clone/git blame or target firmware source was available; no proprietary platform sleep behavior inferred. Labs are read-only instructions or disposable-VM plans. No kernel build, PM QoS mutation, suspend/resume, hibernation, QEMU, wake IRQ, KUnit, kselftest, sanitizer or physical hardware validation ran.
+
+### Driver/SoC implications
+For audio/DSP/PCIe/crypto, task freezing does not stop DMA or firmware. Close admission, drain/abort requests, prove bus-master quiescence, synchronize IRQ/work, preserve wake path and keep PM/QoS references balanced. On resume restore suppliers before consumers and validate firmware generation before publishing interfaces.
+
+### Next lesson
+Lesson 74 — Linux Device Power Policy and Wakeup Debugging in Practice: PM QoS internals, cpuidle governor decisions, wakeup-source tracing, suspend statistics, PM test modes, ACPI/PSCI/SCMI state selection and reproducible latency/energy experiments.
