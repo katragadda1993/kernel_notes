@@ -967,3 +967,12 @@ Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observabili
 ## Completed lesson — Runtime PM and system sleep
 
 **[Lesson 72 — Runtime PM and System Sleep: Device Links, Wakeup, GenPD and Recovery](lessons/00-foundations/lesson-72-runtime-pm-system-sleep-device-links-wakeup-genpd-recovery.md)** deepens Stage 8 with PM-core runtime meta-states and usage accounting, get/put semantics, autosuspend, system-sleep prepare/suspend/late/noirq/resume phases, device-link supplier ordering, wakeup-source races, genpd, firmware/DMA quiescence and recovery. Labs are documented; execution and hardware validation are explicitly unverified. Continue with PM QoS, freezer, suspend-to-idle/deep sleep, hibernation and firmware handoff.
+
+
+## Stage 33 — PM QoS, wakeup policy, freezer and hibernation
+
+**Lesson 73:** [PM QoS, Wakeup Latency, Freezer, Hibernation and Platform Sleep](lessons/00-foundations/lesson-73-pm-qos-wakeup-latency-freezer-hibernation-platform-sleep.md)
+
+Competencies: distinguish latency constraints from wakeup policy; trace QoS aggregation; understand freezer semantics; compare s2idle/deep/hibernation; trace snapshot and restore; reason about firmware wake routing, image integrity, DMA quiescence and safe fallback. Includes beginner/intermediate/advanced/staff exercises and read-only/VM labs.
+
+Six learning paths remain active: foundations/architecture; core kernel and concurrency; device/driver engineering; SoC buses/DMA/power; multimedia/firmware; advanced kernel operations/security/testing/upstream. Dedicated driver lifecycle/capstone continues across all paths.
