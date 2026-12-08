@@ -1090,3 +1090,14 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Linus history checked against the prior 01:13 checkpoint. No new BPF-specific merge or material BPF deployment API change was verified. The already recorded myri10ge arm64 build fix 36727e3 remains a useful portability baseline, not a new finding for this lesson. Existing BPF skb transport-header fixes and trace/scheduler/perf merges remain historical baseline.
 - Labs are instructions only. No clang/BPF build, BTF dump, verifier load, attach/detach, bpffs mutation, CI matrix, KUnit, kselftest, sanitizer, performance or physical hardware validation was run.
 - Six learning paths and dedicated driver lifecycle/capstone remain active. Next: Lesson 83 — BPF tracing and programmable scheduling at subsystem boundaries: sched_ext contracts, BPF trampolines, iterator semantics, verifier/JIT portability and production-safe scheduler experiments.
+
+
+## Lesson 83 — sched_ext, BPF scheduler contracts and JIT portability (2026-12-09 03:17 IST)
+
+- Inspected live `main`: Lesson 82 latest; interview bank through Question 946; previous upstream checkpoint 02:13 IST. Read existing Lesson 82, upstream watch, interview bank, curriculum and driver track before authoring.
+- Added [Lesson 83](lessons/00-foundations/lesson-83-sched-ext-bpf-scheduler-contracts-jit-portability-production-safety.md), pinned to Linux v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364`.
+- Covers sched_ext class position, struct_ops callback transitions, direct dispatch, local/global/custom DSQs, verifier/JIT/BTF capability constraints, unstable API contract, scheduler abort/fallback, CPU hotplug, affinity changes, RT starvation, observer overhead and audio/DSP/PCIe/NVMe integration.
+- Added Interview Questions 947–956: 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off, with answer checkpoints and difficulty labels.
+- Upstream: kernel.org 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261208; 5.15.227/5.10.276 EOL. No new sched_ext-specific mainline merge after 02:13 independently verified. Existing Dec 6 scheduler/BPF merges and Dec 7 myri10ge/ath10k/userfaultfd commits are not presented as new changes.
+- Labs are instructional only. No kernel/sched_ext build, BPF verifier load, scheduler enable/disable, CPU hotplug, perf, tracefs, KUnit, kselftest, sanitizer, benchmark or hardware validation claimed.
+- Six learning paths and dedicated driver lifecycle/capstone remain active. Next: Lesson 84 — BPF trampolines, fentry/fexit, iterators and typed kernel instrumentation.
