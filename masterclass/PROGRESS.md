@@ -1079,3 +1079,14 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Upstream at 01:13 IST: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227/5.10.276 EOL. No new relevant mainline merge after the 00:16 checkpoint verified; previous EROFS and BPF items remain historical baseline. No new trend claimed.
 - Labs documented only; no kernel/BPF build, map/ring-buffer execution, attach/detach, pin/unpin, KUnit, kselftest, sanitizer, benchmark or hardware validation claimed.
 - Six learning paths and driver lifecycle/capstone preserved. Next: Lesson 82 — BPF production deployment, CO-RE compatibility testing, capability boundaries and observability service reliability.
+
+## Lesson 82 — BPF production deployment, CO-RE compatibility and service reliability (2026-12-09 02:13 IST)
+
+- Inspected live main before authoring: Lesson 81 latest; interview bank through Question 936; previous checkpoint 01:13 IST; Lesson 81 and progress/trend/track files read before adding the next sequential lesson.
+- Added [Lesson 82](lessons/00-foundations/lesson-82-bpf-production-deployment-core-compatibility-service-reliability.md), pinned to Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Covers CO-RE limits, BTF and feature compatibility, kernel capability graphs, libbpf load/attach path, compatibility manifests, loader/collector privilege split, signed provenance, bpffs ownership, two-generation rollout/rollback, event schema, health/loss/freshness, failure injection and SoC audio/PCIe/firmware observer examples.
+- Added Questions 937–946: 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off, with answer checkpoints.
+- Upstream at 02:13 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194 and linux-next next-20261208. 5.15.227 and 5.10.276 are marked EOL. The new indexed linux-next date is a tree checkpoint, not released functionality.
+- Linus history checked against the prior 01:13 checkpoint. No new BPF-specific merge or material BPF deployment API change was verified. The already recorded myri10ge arm64 build fix 36727e3 remains a useful portability baseline, not a new finding for this lesson. Existing BPF skb transport-header fixes and trace/scheduler/perf merges remain historical baseline.
+- Labs are instructions only. No clang/BPF build, BTF dump, verifier load, attach/detach, bpffs mutation, CI matrix, KUnit, kselftest, sanitizer, performance or physical hardware validation was run.
+- Six learning paths and dedicated driver lifecycle/capstone remain active. Next: Lesson 83 — BPF tracing and programmable scheduling at subsystem boundaries: sched_ext contracts, BPF trampolines, iterator semantics, verifier/JIT portability and production-safe scheduler experiments.
