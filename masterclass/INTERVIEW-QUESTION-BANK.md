@@ -2576,3 +2576,38 @@ Answer: Missing generation/cookie validation or premature slot reuse. Serialize 
 Answer: Decide from measured workload crossover, key portability, error semantics, queueing, power and maintenance cost. Size-aware policy adds complexity and must never replay partially executed stateful operations unsafely.
 
 Cross-links: Lesson 70 (performance, side channels, fault recovery and qualification), Lesson 69 (testmgr/fuzzing), Lesson 68 (AEAD/template lifetime), Lesson 66 (DMA/PM/async), driver lifecycle/capstone.
+
+
+## Lesson 71 — Hardware accelerator power, thermal and interconnect co-design (Questions 827–836)
+
+**827. [Fundamental | Beginner] How are runtime PM, OPP/devfreq, interconnect and thermal cooling different?**  
+Answer: Runtime PM controls device active/suspended lifetime; OPP describes valid performance states; devfreq selects device performance; interconnect votes describe shared-fabric demand; thermal cooling constrains allowed performance. They coordinate but are not interchangeable.
+
+**828. [Fundamental | Intermediate] Why can a runtime-active accelerator still operate below its maximum frequency?**  
+Answer: Thermal caps, QoS limits, governor policy, regulator constraints, firmware permissions or unavailable OPPs may restrict the selected state. Active only means the runtime-PM state is active.
+
+**829. [Fundamental | Intermediate] What is the difference between average and peak interconnect bandwidth votes?**  
+Answer: Average represents sustained traffic demand; peak represents burst requirement. Exact units and provider interpretation must be checked in the target framework/provider. A vote is not automatically a hard reservation.
+
+**830. [Fundamental | Advanced] Why must an asynchronous request retain PM and bandwidth ownership after submit returns?**  
+Answer: Hardware/firmware may continue DMA or fetch descriptors after the submit function exits. Release resources only after the documented completion or proven abort/quiescence point.
+
+**831. [Source/API | Advanced] When should a driver use pm_runtime_resume_and_get() versus pm_runtime_get_if_active()?**  
+Answer: Use resume_and_get when the caller may sleep and must ensure the device is active; get_if_active only acquires a reference if already active and avoids initiating a resume. Context and exact API contract matter.
+
+**832. [Source/API | Staff] How should a devfreq driver handle target updates racing runtime suspend?**  
+Answer: Serialize suspend state and target updates, prevent register access while powered down, define pending-update behavior and apply/re-evaluate constraints on resume. Do not rely on an unsynchronized driver-private boolean.
+
+**833. [Source/API | Staff] What is the purpose of an interconnect path vote, and what evidence proves the vote is effective?**  
+Answer: It communicates average/peak bandwidth demand to the provider. Verify path acquisition, units, provider aggregation, return errors and observable hardware/provider state; do not infer a physical reservation from a successful API call alone.
+
+**834. [Debugging | Staff] A GPU gets an SError when userspace changes devfreq limits during runtime suspend. How investigate?**  
+Answer: Trace sysfs/governor/PM-QoS/cooling/OPP notifier callers into ->target(), correlate runtime-PM state and register accesses, then serialize or defer updates. Compare against the proposed devfreq suspend/update series; do not assume it is merged.
+
+**835. [Debugging | Staff] Audio underruns occur only when a DSP mailbox reports command completion. The driver drops its ICC vote immediately. What do you verify?**  
+Answer: Establish whether mailbox completion means accepted, processed, DMA complete or buffer reusable. Trace firmware queue and DMA ownership; retain bandwidth/PM resources until the documented final completion event.
+
+**836. [Architecture/design | Staff] Compare fixed OPP, devfreq governor and workload-class QoS for a shared DSP/crypto/DRAM fabric.**  
+Answer: Compare latency determinism, energy, fairness, transition overhead, thermal response, feedback stability, complexity and debuggability. Avoid per-client over-voting; use bounded votes, hysteresis and measured workloads. State the arbitration contract across shared consumers.
+
+Cross-links: Lesson 71 (runtime PM, OPP/devfreq, clocks/regulators, ICC and thermal), Lesson 70 (accelerator qualification), Lesson 66 (async DMA/PM ownership), SoC power path and driver lifecycle/capstone.
