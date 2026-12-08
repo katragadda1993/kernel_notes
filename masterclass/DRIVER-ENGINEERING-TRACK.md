@@ -1360,3 +1360,17 @@ Acceptance evidence must include PM trace timelines, balanced usage counts, proo
 7. For hibernation, qualify resume-device discovery, image storage availability, encryption/integrity policy, kernel/firmware compatibility, restore failure and normal-boot fallback.
 8. Test QoS request leaks, wake IRQ during noirq, wake storms, freezer deadlocks, firmware timeout, PCIe link loss, corrupted image and repeated cycles. Collect PM/IRQ/scheduler trace evidence and balanced-reference accounting.
 9. Keep the capstone's acceptance gate explicit: no DMA-after-free, no stale completion after reset, no unbalanced PM/QoS/wakeup reference, and a documented recovery route. Lesson 73 labs are documented only; no execution claimed.
+
+
+## Lesson 74 capstone extension — power-policy and wakeup observability
+
+1. Inventory every QoS request by class, owner, add/update/remove call site and teardown path; inject probe failure, stream close, reset and remove.
+2. Map cpuidle state selection separately from driver entry and platform/firmware physical state. Capture per-CPU usage/time deltas with CPU online/offline awareness.
+3. Correlate wakeup-source counters with IRQ, GPIO, PM callback and trace timestamps; identify always-on routing and status-clear order.
+4. Test a wake event at each suspend/resume phase; ensure early handlers never touch inaccessible functional MMIO.
+5. For DSP/audio, correlate period IRQ, mailbox activity, firmware generation, runtime-PM reference, QoS request and interconnect vote.
+6. Compare global and per-device latency constraints using measured p50/p99 latency, idle residency, energy and fairness.
+7. Use PM test modes only as phase-isolation tools; they do not qualify actual platform deep sleep.
+8. Acceptance gate: no leaked QoS/wakeup/PM reference; no DMA-after-free; no unpowered MMIO; evidence distinguishes policy rejection, failed entry and immediate wake.
+
+Lesson 74 labs are documented only; no kernel or hardware execution claimed.
