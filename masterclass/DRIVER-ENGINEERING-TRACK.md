@@ -1430,3 +1430,18 @@ Lesson 77 labs are documented only; no build, perf, affinity, NUMA, audio/PCIe/D
 8. Acceptance gate: bounded overhead, explicit lost-event accounting, no trace-object UAF/deadlock, reproducible p50/p99/p99.9 and independent corroboration.
 
 Lesson 78 labs are documented only; no build, tracefs/perf/BPF execution, KUnit, kselftest, sanitizer or hardware run is claimed.
+
+
+## Lesson 79 capstone extension — pressure and bounded latency telemetry
+
+1. Define independent intervals for hardware completion, IRQ, DMA/firmware completion, runnable-to-running and userspace consumption.
+2. Capture PSI scope and time window; never treat PSI as a per-device or per-request diagnosis.
+3. Discover PMU events on the target; record CPU model, event encoding, enabled/running time, multiplexing, frequency and thermal conditions.
+4. Use bounded BPF map histograms for high-rate aggregates; use ring buffers only for selected forensic records and count reserve/drop failures.
+5. Key asynchronous requests by stable ID plus reset generation; clean up on completion, timeout, cancellation, reset and remove.
+6. For audio/SoundWire/DMIC, correlate DMA period, IRQ, ALSA callback, DSP mailbox and userspace consumer. For PCIe/NVMe, correlate MSI-X, blk-mq tag, block completion and task wake.
+7. Validate histogram counts against independent trace/perf data; report p50/p95/p99, total observations, loss, overhead and reproducibility metadata.
+8. Stress reset, hot-unplug, ID reuse, map capacity, producer bursts and consumer stalls. Use KUnit for bucket/key helpers and KASAN/KCSAN/lockdep on test builds.
+9. Acceptance gate: bounded overhead/memory, explicit loss accounting, no stale generation join, no unbounded map growth and no claims of causality from pressure counters alone.
+
+Lesson 79 labs are documented only; no build, perf, PSI workload, BPF, KUnit, kselftest, sanitizer or hardware execution is claimed.
