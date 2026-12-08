@@ -940,3 +940,9 @@ Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observabili
 **Completed:** [Lesson 69 — Crypto API Testing, Fuzzing, Compliance, Performance and Provider Regression Engineering](lessons/00-foundations/lesson-69-crypto-api-testing-fuzzing-compliance-performance-provider-regression.md). Covers testmgr gating, KAT/negative/differential testing, provider identity, fragmented/misaligned SG layouts, poison checks, randomized fuzzing, KUnit/kselftest/sanitizer strategy, async/DMA/timeout/reset faults, performance methodology and compliance boundaries. Questions 807–816 added. Labs documented only; no execution claimed.
 
 **Next:** Lesson 70 — Crypto accelerator performance, side-channel analysis, hardware fault handling and production qualification: latency/throughput/energy, constant-time considerations, fault detection, key isolation, reset/recovery, production telemetry and qualification matrix.
+
+## Stage 31 — Crypto accelerator production qualification
+
+**Completed:** [Lesson 70 — Crypto Accelerator Performance, Side-Channel Analysis, Hardware Fault Handling and Production Qualification](lessons/00-foundations/lesson-70-crypto-accelerator-performance-side-channels-fault-handling-production-qualification.md). Covers end-to-end hardware/software break-even, constant-time versus system side channels, DMA/IRQ/timeout/reset/firmware fault models, generation-tagged exactly-once completion, teardown/quiescence ordering, KUnit/kselftest/sanitizer/fault-injection strategy and production qualification matrix. Questions 817–826 added. Labs documented only; no execution claimed.
+
+**Next:** Lesson 71 — Hardware accelerator power, thermal and interconnect co-design: runtime PM, OPP/devfreq, interconnect bandwidth votes, autosuspend latency, QoS, thermal throttling, queue-aware power policy and recovery validation.
