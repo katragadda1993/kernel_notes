@@ -3402,3 +3402,40 @@ Lesson 82 — BPF production deployment, CO-RE compatibility testing, capability
 
 ### Next checkpoint
 Compare against linux-next next-20261208 and the current Linus mainline head; do not repeat 36727e3, 266bb18 or the Dec 6 BPF merge as fresh unless their status or implementation changes. Next lesson: Lesson 83 — BPF tracing and programmable scheduling at subsystem boundaries, including sched_ext contracts, BPF trampolines, iterator semantics and JIT/verifier portability.
+
+
+## Checkpoint 2026-12-09 — 03:17 IST (Lesson 83)
+
+### Repository comparison
+- Inspected live `main`: Lesson 82 latest; interview bank through Question 946; prior upstream checkpoint 02:13 IST. Read Lesson 82, progress, curriculum, interview bank, driver capstone and prior trend checkpoint before authoring.
+- Added [Lesson 83](lessons/00-foundations/lesson-83-sched-ext-bpf-scheduler-contracts-jit-portability-production-safety.md), pinned to Linux v7.4-rc6 commit [292ac9b693fa0ccb541abb54c60a8507507ce364](https://github.com/torvalds/linux/commit/292ac9b693fa0ccb541abb54c60a8507507ce364). Added Questions 947–956.
+- Six learning paths and the dedicated driver lifecycle/capstone remain active.
+
+### Release and integration status
+- [kernel.org](https://www.kernel.org/) checked 2026-12-09: mainline **7.4-rc6** (2026-12-06); stable **7.3.8** (2026-12-06); longterm **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194** (2026-12-06). **5.15.227** and **5.10.276** are marked EOL (2026-12-01). Release channel meanings are documented in [kernel.org releases](https://www.kernel.org/releases.html).
+- Latest indexed linux-next is **next-20261208** (2026-12-08). It is an integration snapshot, not a released kernel. No commit hash for that snapshot was independently established in this run.
+- Linus's visible mainline history was checked. Recent entries include Dec 7 commits [36727e33dc6a7655d52370afb22696a0b418d70c](https://github.com/torvalds/linux/commit/36727e33dc6a7655d52370afb22696a0b418d70c) (myri10ge arm64 build fix), [13781ef](https://github.com/torvalds/linux/commit/13781ef) (ath10k restart-disconnect handling) and [266bb18](https://github.com/torvalds/linux/commit/266bb18) (userfaultfd unused flag removal), plus Dec 6 BPF/scheduler/trace/locking/VFS/I2C merges already in v7.4-rc6. These were already visible at or before the previous checkpoint; no newer sched_ext-specific mainline merge was verified after 02:13 IST.
+- Mainline recent merge index: [Linus commit history](https://github.com/torvalds/linux/commits/master).
+
+### Upstream briefing — no new sched_ext delta
+1. **Released/stable:** 7.3.8; LTS 6.18.67/6.12.121/6.6.164/6.1.194. 5.15.227 and 5.10.276 are marked EOL. This is release status, not a scheduler feature.
+2. **Mainline:** 7.4-rc6 remains the pre-release source baseline. The Dec 6 scheduler merge [bb8d40b](https://github.com/torvalds/linux/commit/bb8d40b) (CPU hotplug/task-affinity race fixes) and BPF fixes [f675d60](https://github.com/torvalds/linux/commit/f675d60) are already part of this baseline and are not new post-02:13 changes.
+3. **linux-next:** next-20261208 is newer than next-20261207. No sched_ext feature is inferred from the snapshot date; no relevant patch was promoted from linux-next to released status in this check.
+4. **Proposed/review:** no new sched_ext series with a verified technical diff and maintainer rationale was selected in this interval. The earlier BPF global-variable BTF series remains a review lead only, not functionality claimed by Lesson 83.
+
+### Evidence-backed observations
+- **Documented contract, not a new trend:** sched_ext is dynamically switchable and has fallback to fair scheduling on error/stalled runnable tasks. The pinned documentation explicitly marks struct_ops/kfunc API as unstable.
+- **Engineering interpretation:** CPU placement policy and device completion ownership are separate domains. A scheduler cannot fix lost DMA completion, stale firmware response or broken IRQ acknowledgement.
+- **Engineering interpretation:** global versus per-CPU DSQs is a locality/contention trade-off, not a universally superior queue architecture.
+- **No AI-assisted engineering trend asserted:** no new repeated maintainer evidence was confirmed in this interval.
+
+### Source and validation boundaries
+- Lesson links pin documentation, core, header, examples and selftests to v7.4-rc6.
+- GitHub public history and repository files were inspected. No local upstream git clone was available for git blame or local merge-graph analysis. No full new lore review thread or subsystem pull-request rationale was verified in this interval; no proprietary firmware/SoC sources were available.
+- Labs are instructions only. No sched_ext build, verifier load, scheduler enable/disable, CPU hotplug, perf/ftrace capture, KUnit, kselftest, sanitizer, benchmark, audio/DSP/PCIe/NVMe or hardware validation was run.
+
+### Driver/SoC implications
+For audio, measure IRQ-to-thread, DMA-to-ALSA period, runnable-to-running, firmware response and userspace consumption separately. For PCIe/NVMe, account for MSI-X affinity, blk-mq queue mapping, completion CPU and NUMA placement. Reset generation, DMA ownership and firmware request lifetime remain driver contracts independent of scheduler policy.
+
+### Next lesson
+Lesson 84 — BPF trampolines, fentry/fexit, iterator programs and typed kernel instrumentation: attach mechanics, module/function lifetime, recursion, error paths, verifier constraints and tracing overhead.
