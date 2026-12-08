@@ -2275,3 +2275,38 @@ Answer: Examine multi-key update windows, generation selection, RCU/refcount lif
 Answer: Use a trusted package/admission plane, narrowly scoped supported delegation, attach-target validation, tenant-owned maps/links, bounded memory/event budgets, unprivileged collectors, audit and generation-safe rollback. Explicitly separate kernel-enforced constraints from control-plane policy.
 
 Cross-links: Lesson 61 (BPF authorization, LSM, capabilities, tokens, policy and isolation), Lessons 57–60 (verifier, tracing, CO-RE and operations), Lesson 35 (security foundations) and driver lifecycle/capstone.
+
+
+## Lesson 62 — Linux LSM architecture, SELinux, AppArmor, Landlock and IPE (Questions 737–746)
+
+**737. [Fundamental | Beginner] What problem does the Linux Security Modules framework solve?**  
+Answer: It provides common security hook points so MAC, sandbox and integrity systems can mediate kernel operations without hard-coding each policy engine into every subsystem. LSMs are built-in/configured and initialized, not ordinary unloadable modules.
+
+**738. [Fundamental | Intermediate] How does LSM stacking combine access-control decisions?**  
+Answer: For common integer-returning hooks, a denial remains a denial; a later allow does not grant authority denied by another LSM. Hook ordering can still affect side effects, audit and hook-specific behavior. Inspect the dispatcher and exact hook contract.
+
+**739. [Fundamental | Intermediate] Compare SELinux, AppArmor, Landlock and IPE.**  
+Answer: SELinux uses labels/types and policy; AppArmor uses profiles and path-aware mediation; Landlock lets tasks add scoped restrictions; IPE evaluates integrity properties such as verity/boot provenance. They solve different policy problems.
+
+**740. [Fundamental | Advanced] Why is an LSM hook not necessarily called for every operation on an already-open file?**  
+Answer: Authorization can occur at multiple lifecycle points. Open-time checks do not automatically revoke an existing file descriptor; later read/write/mmap/ioctl paths may have their own checks. Trace the actual VFS and subsystem call paths.
+
+**741. [Source/API | Advanced] Trace how an LSM registers and dispatches a hook.**  
+Answer: Inspect the module's hook array, security_add_hooks(), hook signatures in include/linux/lsm_hook_defs.h and wrappers/dispatch in security/security.c. Registration occurs during LSM initialization; hook lists are not ordinary runtime unload targets.
+
+**742. [Source/API | Staff] Explain the distinction between security_inode_permission(), security_file_open() and security_file_permission().**  
+Answer: They mediate different phases/objects in VFS access. Their invocation depends on the operation and cache/path semantics. Do not substitute one for another; inspect the exact v7.4-rc6 call sites and hook contracts.
+
+**743. [Source/API | Staff] What is IPE's policy activation model and why is it not the same as SELinux policy reload?**  
+Answer: IPE deploys policies through its securityfs interface and explicitly activates one policy; policy properties and integrity operations differ from SELinux labels/types and policy semantics. Use each module's documented lifecycle and rollback contract.
+
+**744. [Debugging | Staff] A service gets EACCES after adding Landlock while SELinux reports allow. How isolate the cause?**  
+Answer: Reproduce in the same task/domain and mount namespace; inspect inherited Landlock ruleset/ABI, DAC, active LSM list/order, AppArmor/SELinux audit, mount flags, object identity and exact syscall. One LSM's allow does not override another restriction.
+
+**745. [Debugging | Staff] A signed DSP firmware image passes IPE but the DSP refuses to boot. What next?**  
+Answer: Check chip revision, firmware ABI, segment/entry-point bounds, reserved memory, clock/reset sequence, mailbox handshake and device logs. Integrity provenance does not prove hardware compatibility or DMA safety.
+
+**746. [Architecture/design | Staff] Design defense in depth for a multi-tenant SoC gateway with PCIe and audio DSP devices.**  
+Answer: Combine system MAC for service/device access, Landlock task restrictions, seccomp for syscall surface, IPE/module/firmware integrity, IOMMU/device isolation and driver-level reset/DMA quiescence. Define audit, policy generation, staged rollout, failure behavior and recovery; do not treat any LSM as a hardware DMA firewall.
+
+Cross-links: Lesson 62 (LSM architecture and policy lifecycle), Lesson 61 (BPF security/delegation), Lesson 35 (security foundations), Lessons 16–18 (device model/IRQ lifecycle), Lessons 27–30 (audio/firmware/power) and driver lifecycle/capstone.
