@@ -2473,3 +2473,38 @@ Cross-links: Lesson 66 (Crypto API, crypto_engine, DMA/PM accelerator lifecycle)
 **796. [Architecture/design | Staff] Choose high-priority hardware, explicit driver-name selection or size-aware dispatch.** Answer: Compare portability, workload distribution, latency, throughput, CPU/energy, PM/queue overhead, failure semantics, opaque-key policy and maintainability; measure rather than assume.
 
 Cross-links: Lesson 67 (provider selection, templates, fallback and testmgr), Lesson 66 (crypto_engine, DMA/PM), Lesson 65 (keyrings), Lessons 63–64 (integrity/Secure Boot), driver lifecycle/capstone.
+
+
+## Lesson 68 — Crypto templates and composed constructions (Questions 797–806)
+
+**797. [Fundamental | Beginner] Distinguish a crypto template, instance, spawn, tfm and request.**  
+Answer: Template is a factory; instance is a registered composed algorithm; spawn holds a child-algorithm dependency; tfm is configured per-consumer runtime state; request is one operation and callback lifetime.
+
+**798. [Fundamental | Intermediate] Why is an instance not the same object as a transform?**  
+Answer: Instance describes/registers an algorithm construction. Each consumer allocates a tfm with its own child transforms and runtime context. Their lifetimes and failure paths differ.
+
+**799. [Fundamental | Intermediate] What does AEAD require beyond encrypting bytes?**  
+Answer: Correct AAD authentication, nonce/IV rules, tag length/placement, SG offsets/lengths, and no trusted plaintext release on authentication failure.
+
+**800. [Fundamental | Advanced] Why can a composed construction be less efficient than a fused implementation?**  
+Answer: Child dispatch, nested request/context, copies, SG walking and async completion add overhead; fused code can exploit hardware but duplicates logic and narrows portability.
+
+**801. [Source/API | Advanced] Trace a template from parameter parsing through child acquisition to instance registration.**  
+Answer: Inspect the concrete template plus crypto/algapi.c and algapi.h. Identify parser, spawn acquisition, initialized fields, registration point, error unwind and matching drop/free path. Do not assume all templates use identical helpers.
+
+**802. [Source/API | Staff] How do child algorithm references protect a composed instance?**  
+Answer: Spawn/dependency APIs hold the required algorithm relationship; tfm init creates child runtime state. Verify exact reference and teardown behavior in target tree; unregister must prevent new use and drain existing users.
+
+**803. [Source/API | Staff] What must a composed AEAD implementation propagate and validate?**  
+Answer: Key and child key constraints, authsize, IV/nonce contract, AAD/data/tag lengths, SG layout, request flags, alignment/context size and async completion semantics.
+
+**804. [Debugging | Staff] Template allocation intermittently returns ENOENT after module load. What do you inspect?**  
+Answer: Requested name/type/mask, template registration, manager/larval/module autoload, child name availability, dependency registration errors and kernel logs. /proc/crypto listing alone does not prove the requested composed instance can be built.
+
+**805. [Debugging | Staff] Unload races with a child async completion and causes UAF. How fix?**  
+Answer: Stop new allocation/submission, retain spawn/tfm/request ownership, drain outstanding work, synchronize callback/work/IRQ paths, then release child tfms and instance references. Stress with KASAN/KCSAN and fault injection.
+
+**806. [Architecture/design | Staff] Choose child composition or dedicated fused AEAD implementation.**  
+Answer: Compare semantic reuse, provider flexibility, latency/throughput, CPU/energy, copies, context/memory, async complexity, portability and upstream review burden. Measure realistic message sizes; fused hardware is not automatically faster or safer.
+
+Cross-links: Lesson 68 (templates, spawns, AEAD and lifetime), Lesson 67 (provider selection/fallback), Lesson 66 (crypto_engine/DMA/PM), Lesson 65 (keyrings), Lessons 63–64 (integrity/Secure Boot), driver lifecycle/capstone.
