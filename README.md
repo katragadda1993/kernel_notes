@@ -161,3 +161,8 @@ Lesson 67 — Linux Crypto API Algorithm Implementation, Provider Selection and 
 ## Latest Linux Kernel Masterclass checkpoint — 2026-12-08 19:18 IST
 
 [Lesson 75 — CPUIdle Architecture, Governors and Platform Idle States](masterclass/lessons/00-foundations/lesson-75-cpuidle-architecture-governors-platform-idle-states.md) is the latest sequential lesson on `main`. Interview bank through Question 876. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone](masterclass/DRIVER-ENGINEERING-TRACK.md). Labs are documented only; no kernel or hardware validation claimed.
+
+
+## Latest Linux Kernel Masterclass checkpoint — 2026-12-08 20:18 IST
+
+[Lesson 76 — CPU Hotplug, Scheduler Idle Balance, NOHZ, IRQ Affinity and Isolation](masterclass/lessons/00-foundations/lesson-76-cpu-hotplug-nohz-irq-affinity-housekeeping-rcu-isolation.md) is latest on main. Interview bank through Question 886. Kernel.org: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227/5.10.276 EOL. The scheduler CPUHP/affinity race fix bb8d40b is merged in v7.4-rc6 and was already known at the prior checkpoint; no newer merge verified. Labs documented only; no build, hotplug, IRQ mutation, tracing, KUnit, kselftest, sanitizer or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See masterclass/PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
