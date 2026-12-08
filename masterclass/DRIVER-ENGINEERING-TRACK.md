@@ -1416,3 +1416,17 @@ Lesson 76 labs are documented only; no build, hotplug, IRQ mutation, trace, KUni
 9. Acceptance gate: no DMA-after-free, stale completion, lost period, stranded work or unbalanced PM reference; report scheduler and device latency separately and retain a reproducible configuration.
 
 Lesson 77 labs are documented only; no build, perf, affinity, NUMA, audio/PCIe/DSP hardware or energy test is claimed.
+
+
+## Lesson 78 capstone extension — end-to-end scheduler and device latency observability
+
+1. Define distinct timestamps for device completion, IRQ entry, threaded IRQ/NAPI/work, completion publication, task runnable, switch-in and userspace consumption.
+2. Use scheduler tracepoints first; inspect runtime event format and preserve trace settings. Keep captures bounded and report event loss.
+3. Correlate audio/DMIC/SoundWire DMA period, ALSA callback, DSP mailbox sequence and consumer wake; do not label scheduler delay as hardware latency.
+4. For PCIe/NVMe, join MSI-X/vector, blk-mq queue/tag, block request, task wake and userspace completion; include reset generation to prevent stale joins.
+5. Compare tracepoint, function-graph, perf sampling/counters and BPF aggregation; quantify observer overhead and drop bias.
+6. Respect per-CPU buffers and clock domains; timestamp sorting alone does not prove cross-CPU causality.
+7. Test tracing during CPU hotplug, driver reset/remove, IRQ concurrency and request reuse; event state must not outlive its referenced objects.
+8. Acceptance gate: bounded overhead, explicit lost-event accounting, no trace-object UAF/deadlock, reproducible p50/p99/p99.9 and independent corroboration.
+
+Lesson 78 labs are documented only; no build, tracefs/perf/BPF execution, KUnit, kselftest, sanitizer or hardware run is claimed.
