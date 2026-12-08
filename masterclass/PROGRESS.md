@@ -895,3 +895,29 @@ Lesson 62 — Linux LSM architecture in depth: SELinux, AppArmor, Landlock, IPE,
 ## Latest verified continuation — 2026-12-08 07:18 IST
 
 [Lesson 63 — Linux Integrity Architecture: IMA, EVM, fs-verity, dm-verity and Firmware Trust](lessons/00-foundations/lesson-63-linux-integrity-ima-evm-fsverity-dmverity-firmware-trust.md) is the latest sequential lesson on main. Interview Questions 747–756 were appended. Source baseline Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Kernel.org: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227 and 5.10.276 marked EOL. The fs-verity/IPE notification-order fix 28d74059 and stable backport 5f043642 are documented; IPE dm-verity root-hash RCU fix 2776e9c is tracked with target-tree inclusion to verify. Labs documented only; no build, IMA/EVM appraisal, fs-verity/dm-verity, TPM, module/firmware, KUnit, kselftest, fuzz or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+## Lesson 64 — Secure Boot, UEFI, TPM attestation and SoC trust (2026-12-08 08:16 IST)
+
+- Inspected main before authoring: Lesson 63 latest; interview bank ends at Question 756; previous upstream checkpoint 07:18 IST. Six learning paths and driver lifecycle/capstone retained.
+- Added Lesson 64, pinned to Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Covers UEFI PK/KEK/db/dbx, shim/MOK, kernel keyrings, module signatures, kexec file verification, TPM PCR/event-log/quote, verified vs measured boot, anti-rollback and SoC/DSP trust.
+- Includes source/API walkthroughs, read-only host labs, disposable OVMF exercise, TOCTOU/DMA/IOMMU/remoteproc lifecycle, trade-offs and validation plans.
+- Added Questions 757–766: four fundamentals, three source/API, two debugging and one architecture/design; answer checkpoints and cross-links included.
+- Labs documented only. No kernel build, key enrollment, firmware-variable change, TPM quote, module load, QEMU/OVMF, kexec, firmware load, KUnit, kselftest, fuzz or hardware validation ran.
+
+### Upstream checkpoint — 2026-12-08 08:16 IST
+- kernel.org: mainline 7.4-rc6 (2026-12-06); stable 7.3.8; LTS 6.18.67, 6.12.121, 6.6.164, 6.1.194; 5.15.227 and 5.10.276 EOL; linux-next next-20261207. https://www.kernel.org/ and https://cdn.kernel.org/
+- Linus HEAD remains v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. No new Linus mainline merge after the 07:18 checkpoint observed.
+- Existing merged v7.4-rc6 context includes trace 530b129, x86 urgent 55b5356, scheduler bb8d40b8, perf 7ec04510, locking 0086c6d, VFS 96a5c14, BPF f675d60 and block b95a6d4. These are not new since previous checkpoint and not new Secure Boot features.
+- Stable/LTS versions are released status; linux-next next-20261207 is integration, not release. No UEFI/TPM-specific PR/review status transition independently confirmed in this pass.
+
+### Evidence-backed trend observations
+1. Trust is not transitive: firmware db/dbx, shim/MOK, kernel keyrings, module verifier, kexec and IMA/TPM have separate admission/measurement paths.
+2. Authenticity is not freshness: anti-rollback requires protected monotonic policy; a signed old vulnerable image remains authentic.
+3. Artifact trust is not device safety: DSP firmware still needs target/ABI/bounds validation, IOMMU/DMA setup, cache correctness, reset sequencing and IPC handshake.
+4. Measured boot supplies evidence, not enforcement by itself.
+
+No new AI-assisted kernel engineering trend evidenced. No local upstream clone/git blame or hardware boot specification was available; no proprietary ROM behavior inferred. Validation matrix covers key rotation/revocation, MOK propagation, module/kexec policy, TPM quote/event-log replay, A/B power failure, firmware mismatch and reset during DMA; none executed.
+
+### Next lesson
+Lesson 65 — Kernel keyrings and cryptographic API internals.
