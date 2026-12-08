@@ -2508,3 +2508,37 @@ Answer: Stop new allocation/submission, retain spawn/tfm/request ownership, drai
 Answer: Compare semantic reuse, provider flexibility, latency/throughput, CPU/energy, copies, context/memory, async complexity, portability and upstream review burden. Measure realistic message sizes; fused hardware is not automatically faster or safer.
 
 Cross-links: Lesson 68 (templates, spawns, AEAD and lifetime), Lesson 67 (provider selection/fallback), Lesson 66 (crypto_engine/DMA/PM), Lesson 65 (keyrings), Lessons 63–64 (integrity/Secure Boot), driver lifecycle/capstone.
+
+## Lesson 69 — Crypto API testing, fuzzing, compliance and provider regression (Questions 807–816)
+
+**807. [Fundamental | Beginner] Why is a known-answer test stronger than an encrypt/decrypt round trip?**  
+Answer: A round trip can pass when encrypt and decrypt share the same defect. A KAT compares output against an independently specified expected value.
+
+**808. [Fundamental | Intermediate] What does CONFIG_CRYPTO_SELFTESTS change in testmgr?**  
+Answer: In the pinned v7.4-rc6 source, without it alg_test() is a no-op; registration does not prove self-tests ran.
+
+**809. [Fundamental | Intermediate] Why does testmgr construct fragmented and misaligned scatterlists?**  
+Answer: Providers must obey the API for SG segmentation, offsets, alignment and in-place/out-of-place layouts, not just a contiguous happy path.
+
+**810. [Fundamental | Advanced] Why does a passing testmgr result not establish FIPS certification or side-channel resistance?**  
+Answer: It covers selected functional vectors/configurations. Certification has formal module, environment and process requirements; side-channel resistance needs separate analysis and testing.
+
+**811. [Source/API | Advanced] How does testmgr detect output overruns in the pinned source?**  
+Answer: It poisons bytes beyond expected output and verifies the poison remains intact; it also compares output against vectors and checks SG metadata integrity.
+
+**812. [Source/API | Staff] Explain the significance of CONFIG_CRYPTO_SELFTESTS_FULL and fuzz_iterations.**  
+Answer: Full/slow coverage is conditional; the pinned source exposes a fuzz iteration parameter in that configuration (default 100). Check Kconfig and runtime parameters for the target build.
+
+**813. [Source/API | Staff] How would you prove a test exercised the hardware provider rather than a generic implementation?**  
+Answer: Record selected transform driver identity, registration/config, request flags/shape and device telemetry; algorithm presence or a successful generic KAT is insufficient.
+
+**814. [Debugging | Staff] A crypto provider passes contiguous KATs but corrupts fragmented input crossing a page boundary. What next?**  
+Answer: Reproduce with testmgr SG layouts; inspect mapped versus original nents, DMA direction, offsets, alignment, descriptor lengths and synchronization; use poison/KASAN and IOMMU fault logs.
+
+**815. [Debugging | Staff] A request passes tests but hangs only when timeout races a late IRQ during reset. How investigate?**  
+Answer: Add deterministic fault injection for IRQ/timeout/reset order, generation-tag cookies, exactly-once terminal state, DMA quiescence and callback/refcount assertions; run KCSAN/KASAN/lockdep where supported.
+
+**816. [Architecture/design | Staff] How should a project balance fast selftests, full fuzzing and hardware regression?**  
+Answer: Fast KAT/negative coverage at registration/CI, slower randomized/fuzz coverage in dedicated test jobs, and device-specific stress/PM/reset/performance qualification on hardware. Bound boot-time cost while retaining reproducible coverage and explicit gaps.
+
+Cross-links: Lesson 69 (testmgr, fuzzing, provider validation and performance), Lesson 68 (templates/AEAD), Lesson 67 (provider selection/fallback), Lesson 66 (DMA/PM/async accelerator), Lesson 65 (keyrings), driver lifecycle/capstone.
