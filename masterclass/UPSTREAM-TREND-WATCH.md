@@ -3268,3 +3268,36 @@ For audio/SoundWire/DMIC, correlate controller IRQ, DMA period, ALSA callback, D
 
 ### Next lesson
 Lesson 79 — PSI, perf counters and BPF-based latency aggregation: pressure attribution, CPU/memory/I/O stalls, histogram design, event loss, and reproducible performance regression analysis.
+
+
+## Checkpoint 2026-12-08 — 23:14 IST (Lesson 79)
+
+### Repository comparison
+- Inspected live `main` before authoring: Lesson 78 latest; interview bank through Question 906; prior checkpoint 22:11 IST. Added Lesson 79 and Questions 907–916. Existing lessons were preserved.
+- Lesson 79: PSI, perf counters and BPF-based latency aggregation. Source baseline Linux v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364`.
+
+### Release/tree status
+- kernel.org at 23:14 IST: mainline **7.4-rc6**; stable **7.3.8**; longterm **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**. **5.15.227** and **5.10.276** are marked EOL.
+- Latest linux-next snapshot listed: **next-20261207**. No newer Dec 8 snapshot was confirmed.
+- Linus history now includes two commits after the 22:11 checkpoint: `266bb18` (userfaultfd unused `waken` flag removal) and `36727e3` (myri10ge arm64 build fix). These are merged mainline, not release claims about stable/LTS.
+
+### Briefing (3 selected items)
+1. **Merged mainline — userfaultfd cleanup, [266bb18](https://github.com/torvalds/linux/commit/266bb18a180c86e80a4f9fcccbb91cb3b15d1fa2):** removes an unused wake-state flag from userfaultfd wait-queue handling. The relevant path is the userfaultfd fault wait/wake handling in `mm/userfaultfd.c`; inspect the exact diff before backporting because waitqueue ordering and task wakeup semantics are concurrency-sensitive. Impact is VM/userfaultfd consumers rather than PSI directly. Regression validation should stress concurrent fault, wake, unregister and release; no test was run here.
+2. **Merged mainline — myri10ge arm64 build fix, [36727e3](https://github.com/torvalds/linux/commit/36727e33dc6a7655d52370afb22696a0b418d70c):** fixes an architecture-specific build failure in a network driver. Hardware runtime behavior is not inferred from a build fix. Validate relevant arm64 config/build and driver compile coverage; no build was run here.
+3. **No material new PSI/perf/BPF merge verified:** tracing, scheduler, perf and BPF merges already described in the 22:11 checkpoint remain historical baseline. Do not relabel them as new. Kernel.org still lists linux-next next-20261207.
+
+### Evidence-backed observations
+- **Lifetime/concurrency remains cross-subsystem:** userfaultfd wake/wait semantics and the earlier tracing/perf/BPF lifetime fixes demonstrate why observability and VM paths require explicit synchronization and ownership review. This is a recurring correctness theme, not a claim of a new unified trend.
+- **Architecture build coverage matters:** the myri10ge arm64 fix is a concrete reminder that generic driver code may fail on a less-tested architecture; cross-builds belong in validation.
+- **Measurement triangulation:** PSI, PMU counters and BPF histograms measure different layers. Combining them is an engineering method, not proof that any one metric identifies causality.
+
+### Proposed/review, linux-next and AI-assisted engineering
+- No new relevant PSI/perf/BPF proposal or subsystem review thread was independently confirmed in this checkpoint. No linux-next item is presented as merged/released.
+- No new AI-assisted kernel engineering evidence was confirmed after the previous checkpoint.
+
+### Lesson 79 validation status
+- Labs are instructional only. No kernel build, PSI workload, perf run, BPF compilation/execution, KUnit, kselftest, sanitizer, benchmark or hardware test was performed.
+- Public source references are pinned to v7.4-rc6. No local upstream clone/git blame was available; source archaeology is based on pinned source and public commit history. Do not claim target-specific firmware behavior.
+
+### Next lesson
+Lesson 80 — eBPF verifier, BTF, CO-RE and safe kernel observability: verifier state, program types, helper/kfunc contracts, attach mechanisms, map lifetime, ring-buffer backpressure and production deployment.
