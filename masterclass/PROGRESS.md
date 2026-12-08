@@ -933,3 +933,10 @@ Lesson 65 — Kernel keyrings and cryptographic API internals.
 - Kernel.org 2026-12-08: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227/5.10.276 EOL; linux-next next-20261207. Linus HEAD remains prior verified v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364; no newer mainline merge independently established in this pass.
 - KEYCTL_PKEY opt-in split v3 (2026-11-25) is proposed/review, not taught as shipped behavior. Existing PKCS#7 source distinguishes internal signature consistency from external trust-anchor policy. CMH hardware key management discussion illustrates opaque-key UAPI boundary; review status only.
 - Next: Lesson 66 — Crypto API implementation and hardware accelerator driver engineering.
+
+
+## Latest verified continuation — 2026-12-08 10:14 IST
+
+[Lesson 66 — Linux Crypto API Implementation and Hardware Accelerator Driver Engineering](lessons/00-foundations/lesson-66-linux-crypto-api-hardware-accelerator-driver-engineering.md) is the latest sequential lesson on main. Repository was inspected before authoring: Lesson 65 was latest, interview bank ended at Question 776 and prior upstream checkpoint was 09:19 IST. Lesson 66 is pinned to Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. It covers Crypto API algorithm families, crypto_engine, async request lifecycle, DMA SG ownership, PM/interconnect lifetime, QCE, queue/backpressure, timeout/reset arbitration and driver validation. Added Questions 777–786 with answer checkpoints and cross-links. Six learning paths and driver lifecycle/capstone retained.
+
+Upstream at 10:14 IST: kernel.org mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 EOL; linux-next next-20261207. Linus HEAD 292ac9b693fa0ccb541abb54c60a8507507ce364. No new mainline merge since 09:19 checkpoint independently verified. QCE runtime-PM lifetime v15 posted 2026-12-07 remains proposed/review; do not claim merged or shipped. Labs documented only; no kernel build, crypto selftest, QCE device, DMA/IRQ/PM, KUnit, kselftest, sanitizer, benchmark or hardware validation was executed.
