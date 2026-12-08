@@ -195,3 +195,8 @@ Lesson 67 — Linux Crypto API Algorithm Implementation, Provider Selection and 
 ## Latest Linux Kernel Masterclass lesson — 2026-12-09 02:13 IST
 
 [Lesson 82 — BPF Production Deployment, CO-RE Compatibility and Service Reliability](masterclass/lessons/00-foundations/lesson-82-bpf-production-deployment-core-compatibility-service-reliability.md) is the latest sequential lesson on main. Interview bank extends through Question 946. Source baseline Linux v7.4-rc6. Labs are instructional; no BPF compilation, verifier/load/attach, CI matrix, KUnit, kselftest or hardware validation is claimed. Six learning paths and the driver lifecycle/capstone remain active. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md).
+
+
+## Latest Linux Kernel Masterclass lesson — 2026-12-09
+
+[Lesson 83 — sched_ext, BPF Scheduler Contracts, JIT Portability and Production Safety](masterclass/lessons/00-foundations/lesson-83-sched-ext-bpf-scheduler-contracts-jit-portability-production-safety.md) is the latest sequential lesson on `main`. Interview bank extends through Question 956. Source baseline Linux v7.4-rc6. Labs are documented only; no sched_ext build/load, scheduler activation, hotplug, benchmark or hardware validation is claimed. See [masterclass progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone](masterclass/DRIVER-ENGINEERING-TRACK.md).
