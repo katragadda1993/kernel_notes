@@ -1073,3 +1073,14 @@ Competencies: explain scheduler-class boundaries and struct_ops callback transit
 Questions 947–956 added. Labs documented only; no build, BPF verifier load, sched_ext activation, hotplug, benchmark, KUnit, kselftest or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active.
 
 **Next:** Lesson 84 — BPF trampolines, fentry/fexit, iterator programs and typed kernel instrumentation, including module lifetime, recursion, attach failure and tracing overhead.
+
+
+## Stage 43 — BPF trampolines and typed kernel instrumentation (Lesson 84)
+
+**Completed:** [Lesson 84 — BPF Trampolines, fentry/fexit, Iterators and Typed Kernel Instrumentation](lessons/00-foundations/lesson-84-bpf-trampolines-fentry-fexit-iterators-typed-instrumentation.md).
+
+Competencies: distinguish tracepoint/fentry/fexit/kprobe semantics; validate BTF target prototypes and runtime attach capability; trace BPF link and trampoline lifecycle; explain executable image publication and deferred retirement; reason about RCU/percpu-reference protection, module unload, recursion, sleepability and iterator consistency; build a tracepoint-first/fentry-next fallback plan; correlate DMA/audio/PCIe/firmware stages without making telemetry critical to device progress.
+
+Questions 957–966 added. Labs documented only; no BPF load/attach, iterator run, module churn, performance, KUnit, kselftest, sanitizer or hardware execution claimed. Six learning paths and driver lifecycle/capstone remain active.
+
+**Next:** Lesson 85 — BPF iterators and kernel object introspection in depth: seq_file semantics, RCU, per-subsystem consistency, namespace filtering and safe export contracts.
