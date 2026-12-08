@@ -1045,3 +1045,14 @@ Questions 907–916 added. Labs documented only; no execution claimed.
 **Completed:** [Lesson 80 — eBPF Verifier, BTF, CO-RE and Safe Kernel Observability](lessons/00-foundations/lesson-80-ebpf-verifier-btf-core-safe-kernel-observability.md). Competencies: understand BPF load/verifier path; reason about register/stack/bounds/reference state; distinguish BTF, BTF.ext and CO-RE; select tracepoint/fentry/kprobe hooks; design bounded maps and event transport with explicit loss; handle module/device/firmware generations and teardown; assess BPF privilege and deployment constraints. Questions 917–926 added. Labs documented only; no BPF build/load/attach or hardware validation claimed.
 
 **Next:** Lesson 81 — BPF maps, ring buffers, links, pinning and production lifecycle: map ABI, per-CPU versus shared contention, link ownership, bpffs, upgrades, rollback, memory accounting and service supervision.
+
+
+## Stage 41 — BPF maps, event transport and production lifecycle (Lesson 81)
+
+**Completed:** [Lesson 81 — BPF Maps, Ring Buffers, Links, Pinning and Production Lifecycle](lessons/00-foundations/lesson-81-bpf-maps-ringbuf-links-pinning-production-lifecycle.md).
+
+Competencies: select map types by semantics and contention; compare shared/per-CPU aggregation; reason about ring-buffer/perf-buffer ordering and loss; track map/program/link FD and bpffs references; version map schemas; perform generation-based upgrades and rollback; reconcile stale pins after collector crash; handle module/device reset and CPU hotplug; separate privileged loading from read-only collection. Questions 927–936 added.
+
+Labs documented only; no build, BPF map operation, attach/detach, pin/unpin, stress, KUnit, kselftest, sanitizer, benchmark or hardware execution claimed. Six learning paths and driver lifecycle/capstone remain active.
+
+**Next:** Lesson 82 — BPF production deployment, CO-RE compatibility testing, capability boundaries and observability service reliability.
