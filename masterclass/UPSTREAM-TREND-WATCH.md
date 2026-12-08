@@ -2818,3 +2818,36 @@ Cryptographic verification can use software or a registered accelerator; acceler
 
 ### Next lesson
 Lesson 66 — Linux Crypto API implementation and hardware accelerator driver engineering: shash/ahash, skcipher/aead, akcipher/sig/KPP, crypto_engine, async request lifecycle, DMA, queueing, fallback, runtime PM and accelerator reset/recovery.
+
+
+
+
+## Checkpoint — 2026-12-08 10:14 IST — Crypto API hardware accelerator drivers
+
+### Repository reconciliation
+Inspected live main before authoring: Lesson 65 exists at masterclass/lessons/00-foundations/lesson-65-kernel-keyrings-crypto-api-asymmetric-pkcs7-x509.md; interview bank ends at Question 776; latest upstream checkpoint was 2026-12-08 09:19 IST. Added Lesson 66 and Questions 777–786. Six learning paths and driver lifecycle/capstone remain present. The repository's root README and some masterclass README/progress top summaries still contain older historical lesson counts; this checkpoint is authoritative and those older entries are retained as history rather than silently rewritten.
+
+### Release and tree status
+Kernel.org checked 2026-12-08: mainline 7.4-rc6 (2026-12-06); stable 7.3.8; LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194; 5.15.227 and 5.10.276 marked EOL; linux-next next-20261207. Sources: https://www.kernel.org/ and https://cdn.kernel.org/. Linus mainline HEAD remains v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Recent trace/x86/sched/perf/locking/VFS/BPF/block merges are already included in the 09:19 checkpoint; no new mainline merge since that checkpoint was verified. linux-next is an integration tree, not released functionality.
+
+### Selected upstream briefing
+1. **Proposed/review — QCE runtime-PM reference spans asynchronous DMA completion.** [Bartosz Golaszewski, QCE v15 patch, posted 2026-12-07](https://lkml.rescloud.iu.edu/2612.0/17768.html). The report says qce_handle_queue() previously held a runtime-PM reference only until dispatch returned, although the request completed later in a DMA callback. Autosuspend could gate clocks/drop interconnect vote during active transfer. The proposal acquires the PM ref for dispatch and releases it from async completion or dispatch-failure path. Call path: queue handler -> request setup -> DMA -> qce_async_request_done() -> completion work. Driver impact: clock/interconnect lifetime must cover actual hardware use, not the software submit call. Compatibility: targeted QCE lifecycle fix; no generic Crypto API contract change claimed. Risk: leaked refs on rare error paths versus premature suspend if put occurs too early. Validate delayed DMA, queue errors, autosuspend, timeout/reset and balanced runtime-PM usage. Patch v15 posting is proposed/review evidence, not proof of merge or inclusion in v7.4-rc6.
+2. **Merged mainline baseline — crypto_engine queue contract.** [crypto/crypto_engine.c at v7.4-rc6](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/crypto/crypto_engine.c). The engine queues generic async requests, pumps driver operations and provides typed finalization helpers. It does not own DMA mapping, device reset, runtime-PM references or hardware quiescence. This is existing framework behavior, not a new merge.
+3. **Merged mainline baseline — QCE implementation.** [QCE core at v7.4-rc6](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/drivers/crypto/qce/core.c) and [common request path](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/drivers/crypto/qce/common.c) show the concrete queue/dispatch/completion boundary used for source archaeology.
+4. **Documented architecture — crypto_engine lifecycle.** [Crypto Engine documentation](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/Documentation/crypto/crypto_engine.rst) documents allocation/start/stop/exit and per-request prepare/execute/finalize hooks. It does not promise hardware-specific cancellation or DMA teardown.
+
+### Engineering observations (not broad trend claims)
+- An asynchronous operation's resource lifetime extends beyond dispatch return. The QCE v15 review is a concrete proposed correction; the source architecture explains why drivers must own the device-side lifetime.
+- Queue frameworks centralize scheduling mechanics but do not eliminate hardware ownership. Treat DMA, PM, IRQ, reset and exactly-once completion as separate contracts.
+- Hardware acceleration must be measured against software for real request-size distributions; queueing, DMA mapping, wakeups and PM transitions can dominate small operations.
+
+No new AI-assisted kernel engineering trend was evidenced. A single QCE patch series is not generalized into a subsystem-wide trend.
+
+### Source archaeology and validation limits
+Lesson 66 pins Crypto API architecture, crypto_engine, QCE core/common, DMA API and runtime-PM sources to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Mailing-list evidence is explicitly proposed/review. No local upstream clone/git blame, kernel build, crypto selftest, QCE hardware test, DMA/IRQ/PM experiment, KUnit, kselftest, sanitizer, benchmark or physical hardware validation ran.
+
+### Driver/SoC implications
+For a PCIe or SoC crypto accelerator, keep the PM/interconnect vote and DMA mappings alive until completion or proven quiescence. A timeout/IRQ/reset race needs a single terminal transition. On reset/removal, stop submissions, quiesce bus mastering, synchronize IRQ/work/callbacks, complete outstanding requests once, then unmap/free. The same lifetime discipline applies to DSP firmware loading, SoundWire/HDA DMA and firmware IPC.
+
+### Next lesson
+Lesson 67 — Linux Crypto API algorithm implementation and provider selection: algorithm registration, templates, priorities, fallback, SIMD constraints, selftests, testmgr, crypto manager, provider autoloading, and compatibility/security validation.
