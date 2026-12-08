@@ -2668,3 +2668,61 @@ Lesson 61 — BPF security, LSM interaction, capabilities, lockdown, delegation 
 
 ### Next lesson
 Lesson 62 — Linux LSM architecture in depth: SELinux, AppArmor, Landlock, IPE, integrity, audit, stacking and policy lifecycle.
+
+
+## Checkpoint 2026-12-08 06:18 IST — LSM architecture and policy composition
+
+### Repository reconciliation
+main was inspected before this run. Lesson 61 and Questions 727–736 were the latest lesson/bank checkpoint; Lesson 62 was absent. Previous checkpoint: 2026-12-08 05:12 IST.
+
+### Release and tree status
+- kernel.org archive/front page: mainline **7.4-rc6** (2026-12-06), stable **7.3.8** (2026-12-06), LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194** (2026-12-06).
+- **5.15.227** and **5.10.276** are marked EOL.
+- Latest linux-next listed: **next-20261207** (2026-12-07).
+- Linus mainline HEAD: **292ac9b693fa0ccb541abb54c60a8507507ce364**, v7.4-rc6. No new LSM-specific Linus merge after the 05:12 checkpoint was verified.
+
+Sources: [kernel.org archive](https://cdn.kernel.org/), [release lifecycle](https://www.kernel.org/releases.html), [Linus mainline commits](https://github.com/torvalds/linux/commits/master).
+
+### Selected briefing
+
+1. **Released/mainline baseline — Landlock task-scoped restrictions.** Landlock is a stackable LSM intended to let even unprivileged tasks add restrictions without relaxing existing DAC/LSM controls. ABI/config/boot enablement is target-kernel dependent. [v7.4-rc6 userspace ABI](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/Documentation/userspace-api/landlock.rst).
+2. **Released/mainline baseline — LSM build-time composition.** LSMs are selected through CONFIG_LSM and boot-time lsm=, not ordinary dynamically loaded modules. The configured list/order and framework constraints are part of the deployed security configuration. [Security Kconfig](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/security/Kconfig) and [LSM initialization](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/security/lsm_init.c).
+3. **Merged mainline context — BPF fixes pull f675d60.** The December 6 BPF pull includes token inode reopen prevention and inode-storage RCU lifetime corrections. The latter matters when BPF LSM runs during an RCU path walk. [Maintainer pull rationale](https://lore-kernel.gnuweeb.org/bpf/20261206013621.3015100-1-alexei.starovoitov%40gmail.com/) and [inode-storage fix f6f85b59](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/%2B/f6f85b59efbda05fcc03472f57012759879f9875). Already in v7.4-rc6, not new since 05:12.
+4. **Proposed/review — Landlock mediation of capabilities guarding LSM policies.** [v2 six-patch series, 2026-11-17](https://lists.openwall.net/linux-kernel/2026/11/17/1380), with [v3 follow-up, 2026-11-18](https://lists.openwall.net/linux-kernel/2026/11/18/2155). It proposes security_capable_lsm() and a capable_lsm hook to prevent Landlock capability-use restrictions being bypassed by internal cap_capable() checks guarding SELinux/AppArmor/Smack policy. The series explicitly discusses atomic context, other-task credentials and avoiding behavior changes for existing capable consumers including BPF LSM. No merge into Linus mainline confirmed in this pass.
+5. **Proposed/review context — Landlock namespace-use restrictions.** [v6 series, 2026-10-14](https://lists.openwall.net/linux-kernel/2026/10/14/775) proposes mediation of namespace create/join/acquire through new hooks and per-type rules. Treat as review context; current merge status not independently confirmed.
+6. **Released/documented behavior — IPE integrity policy.** IPE evaluates immutable integrity properties for operations such as execution, firmware and module loading; policy deployment/activation and audit are documented separately from SELinux/AppArmor MAC. [IPE docs](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/Documentation/admin-guide/LSM/ipe.rst).
+
+### Old versus proposed behavior: capable_lsm
+
+The November proposal explains a composition gap: some LSMs guard their own policy management with cap_capable() to avoid asking every other LSM to authorize the capability. A Landlock domain that denies general capability use may therefore fail to constrain those policy-management checks.
+
+Proposed design: a dedicated LSM-aware capability hook identifies the policy-owning LSM. This avoids changing the semantics observed by all existing generic capable hook consumers (including BPF LSM), but means a capability-restricting LSM may need to implement both general and LSM-specific capability mediation.
+
+Impact: policy-management operations for SELinux/AppArmor/Smack and Landlock composition. Risk: hook context can be atomic and credentials may belong to a different task; implementations must not sleep or assume current_cred(). Compatibility: proposed API only until merged; do not use in released driver/policy code without target-tree verification. Validation: Landlock selftests under Landlock+Smack/AppArmor, SELinux loaded policy, non-root UID/GID, atomic-context call paths and audit expectations.
+
+### Evidence-backed trend observations
+
+- **Policy composition is an active correctness concern:** multiple November revisions of Landlock capability mediation show that restricting a capability at the generic hook is insufficient if policy-management paths deliberately use lower-level checks.
+- **LSM hook contracts need explicit policy-owner identity:** the proposed dedicated capable hook aims to avoid changing semantics observed by every existing generic capability hook consumer.
+- **Security and lifetime intersect:** merged BPF inode-storage/RCU correction is a concrete example of an LSM program executing while object lifetime cleanup is in progress.
+
+These are scoped observations based on multiple review revisions plus a merged fix, not claims of a newly shipped LSM feature.
+
+### Driver/SoC impact and validation
+- MAC policy may constrain which service opens ALSA/device-control nodes or requests firmware, but does not validate firmware compatibility or stop DMA.
+- IPE integrity of a firmware/module artifact does not replace chip-revision/ABI checks, signature-policy design, IOMMU isolation or driver reset sequencing.
+- Policy denial does not revoke an already-open FD or quiesce an active device. Driver remove/reset must independently stop submissions, synchronize IRQ/work, stop DMA/firmware and only then release memory.
+- Test VFS hooks, inherited Landlock domains, mount namespaces/idmapped mounts, policy update concurrency, IPE firmware/module operations, LSM ordering and audit. Use KASAN/KCSAN/lockdep and relevant Landlock/SELinux/AppArmor/IPE tests.
+- No local upstream clone/git blame, kernel build, policy test, selftest, KUnit, sanitizer, QEMU or hardware validation ran in this authoring pass.
+
+### Sources
+- [LSM dispatcher, v7.4-rc6](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/security/security.c)
+- [LSM hook definitions, v7.4-rc6](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/include/linux/lsm_hook_defs.h)
+- [SELinux hooks](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/security/selinux/hooks.c)
+- [AppArmor source](https://github.com/torvalds/linux/tree/292ac9b693fa0ccb541abb54c60a8507507ce364/security/apparmor)
+- [Landlock source](https://github.com/torvalds/linux/tree/292ac9b693fa0ccb541abb54c60a8507507ce364/security/landlock)
+- [IPE documentation](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/Documentation/admin-guide/LSM/ipe.rst)
+- [Landlock capability mediation review](https://lists.openwall.net/linux-kernel/2026/11/17/1380)
+
+### Next lesson
+Lesson 63 — Linux Integrity Architecture: IMA, EVM, fs-verity, dm-verity, module/firmware signatures, keyrings and measured/verified boot.
