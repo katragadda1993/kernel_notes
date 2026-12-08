@@ -1374,3 +1374,14 @@ Acceptance evidence must include PM trace timelines, balanced usage counts, proo
 8. Acceptance gate: no leaked QoS/wakeup/PM reference; no DMA-after-free; no unpowered MMIO; evidence distinguishes policy rejection, failed entry and immediate wake.
 
 Lesson 74 labs are documented only; no kernel or hardware execution claimed.
+## Lesson 75 capstone extension — CPUIdle and device/SoC coordination
+
+1. Map each CPUIdle state to governor-visible latency/residency, driver entry and firmware/platform state; keep Linux index distinct from firmware encoding.
+2. Document timer-stop and broadcast wakeup requirements; inject timer/IRQ activity at entry and exit boundaries.
+3. Map CPU, cluster, package and device power domains. Identify shared cache/NoC, DSP/audio, PCIe and always-on dependencies.
+4. Stress CPU hotplug against idle entry and coupled-state coordination; validate per-CPU state lifetime and participant masks.
+5. Correlate per-CPU usage/time counters with scheduler, IRQ, timer, firmware and package-energy telemetry; never equate CPU counters with rail energy.
+6. Test firmware rejection/early return, wake storms, IRQ affinity changes, runtime PM and system suspend.
+7. Acceptance gate: no lost timer/wakeup event, no stale per-CPU state access, correct firmware mapping, audio/DSP data integrity and measured latency/energy evidence.
+
+Lesson 75 labs are documented only; no build, firmware call, CPU hotplug stress, KUnit, kselftest, energy measurement or physical hardware run is claimed.
