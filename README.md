@@ -200,3 +200,8 @@ Lesson 67 — Linux Crypto API Algorithm Implementation, Provider Selection and 
 ## Latest Linux Kernel Masterclass lesson — 2026-12-09
 
 [Lesson 83 — sched_ext, BPF Scheduler Contracts, JIT Portability and Production Safety](masterclass/lessons/00-foundations/lesson-83-sched-ext-bpf-scheduler-contracts-jit-portability-production-safety.md) is the latest sequential lesson on `main`. Interview bank extends through Question 956. Source baseline Linux v7.4-rc6. Labs are documented only; no sched_ext build/load, scheduler activation, hotplug, benchmark or hardware validation is claimed. See [masterclass progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone](masterclass/DRIVER-ENGINEERING-TRACK.md).
+
+
+## Latest Linux Kernel Masterclass lesson — 2026-12-09 04:14 IST
+
+[Lesson 84 — BPF Trampolines, fentry/fexit, Iterators and Typed Kernel Instrumentation](masterclass/lessons/00-foundations/lesson-84-bpf-trampolines-fentry-fexit-iterators-typed-instrumentation.md) is the latest sequential lesson on `main`. Interview bank extends through Question 966. Source baseline Linux v7.4-rc6. Labs are instructional only; no BPF build/load/attach, iterator run, module churn, KUnit, kselftest, sanitizer or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See masterclass/PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
