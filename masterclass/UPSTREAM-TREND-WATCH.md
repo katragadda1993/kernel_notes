@@ -2851,3 +2851,34 @@ For a PCIe or SoC crypto accelerator, keep the PM/interconnect vote and DMA mapp
 
 ### Next lesson
 Lesson 67 — Linux Crypto API algorithm implementation and provider selection: algorithm registration, templates, priorities, fallback, SIMD constraints, selftests, testmgr, crypto manager, provider autoloading, and compatibility/security validation.
+
+## Checkpoint — 2026-12-08 11:17 IST — Lesson 67
+
+### Repository comparison
+Inspected main before authoring: Lesson 66 latest, interview bank through Question 786, previous checkpoint 10:14 IST. Read this watch, Lesson 66, interview bank, progress, curriculum, README files and driver engineering track. Added Lesson 67 on algorithm/driver identity, registration/allocation, manager lookup, priority/eligibility, templates, fallback, execution context and testmgr. Added Questions 787–796. Six learning paths retained.
+
+### Release and tree status
+Kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194; 5.15.227 and 5.10.276 are EOL. Latest listed linux-next is next-20261207. Linus HEAD remains 292ac9b693fa0ccb541abb54c60a8507507ce364. Sources: https://www.kernel.org/ and https://github.com/torvalds/linux/commits.
+
+### Brief upstream briefing
+1. Released/mainline: 7.4-rc6 is a pre-release, not stable; stable is 7.3.8.
+2. Released/LTS: 6.18.67, 6.12.121, 6.6.164 and 6.1.194.
+3. EOL: 5.15.227 and 5.10.276 marked EOL on kernel.org.
+4. linux-next: next-20261207 is the latest listed integration snapshot, not released functionality.
+5. Merged mainline context: Dec 6 history includes tracing 530b129, x86 urgent 55b5356, scheduler urgent bb8d40b, perf urgent 7ec0451, locking urgent 0086c6d, VFS fixes 96a5c14, BPF fixes f675d60 and I2C fixes 9d6d8bd. These predate this checkpoint and are not newly reported. https://github.com/torvalds/linux/commits
+6. Proposed/review: QCE v15 runtime-PM lifetime correction posted Dec 7 remains proposed/review based on the inspected posting: https://lkml.rescloud.iu.edu/2612.0/17768.html. Not assumed merged or present in v7.4-rc6.
+
+### Evidence-backed observations
+- Provider priority is selection metadata among eligible implementations, not proof of performance. Verify selected driver and benchmark realistic workloads.
+- Fallback is semantic: in-flight replay can be unsafe for nonce/stateful operations, AEAD and non-exportable keys.
+- Provider lifetime is distinct from transform/request lifetime; unregister/remove must drain active work before freeing provider-private state.
+- QCE PM/DMA lifetime is a concrete proposed fix, not enough evidence for a broad trend claim.
+
+### Source archaeology and validation
+Lesson 67 pins Crypto API architecture, headers, crypto manager/core and QCE references to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Exact allocator/manager call paths must be checked in the target tree; no oversimplified universal call graph asserted. No local upstream clone/git blame, build, provider test, testmgr run, benchmark, KUnit, kselftest, sanitizer or hardware experiment ran.
+
+### Driver/SoC impact
+For crypto, DSP and other pluggable engines, distinguish advertised provider capability from silicon capability. Reject unsupported SG/length/alignment, define fallback explicitly, keep key semantics intact, and drain callbacks before freeing device state.
+
+### Next lesson
+Lesson 68 — Crypto templates and composed constructions: instance/child-transform lifetime, parameter validation, AEAD composition, autoload/dependencies, registration unwind and test vectors.
