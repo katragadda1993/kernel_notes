@@ -1058,3 +1058,12 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Labs documented only; no build, PSI workload, perf, BPF, KUnit, kselftest, sanitizer, benchmark or hardware test claimed. Six learning paths and driver lifecycle/capstone remain active.
 
 **Next:** Lesson 80 — eBPF verifier, BTF, CO-RE and safe kernel observability.
+
+
+## Lesson 80 — eBPF verifier, BTF, CO-RE and safe kernel observability (2026-12-09 00:16 IST)
+
+- Inspected live `main` before authoring: Lesson 79 latest; interview bank through Question 916; previous checkpoint 2026-12-08 23:14 IST; repository head `53cf9a54c4ddb0bdbeb2e069f347b68ddded1434`.
+- Added [Lesson 80](lessons/00-foundations/lesson-80-ebpf-verifier-btf-core-safe-kernel-observability.md), pinned to Linux v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364`. Covers verifier state reasoning, BTF/BTF.ext, CO-RE, attach-point selection, map/ring-buffer bounds and loss, reference/lifetime rules, security, module/device reset, CPU hotplug and audio/PCIe/DSP correlation.
+- Added Questions 917–926 (4 fundamentals, 3 source/API, 2 debugging, 1 architecture/trade-off) with answer checkpoints.
+- Upstream: kernel.org mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; linux-next next-20261207; 5.15.227/5.10.276 EOL. Linus mainline accepted EROFS fixes merge `a881f0a88e12fc971c84ea699875540ecc3681e0` after prior checkpoint; the pull fixes fsoffset alignment/metadata bounds, remount option preservation and rejects enabling inode_share on remount to avoid NULL dereference. BPF-next global-variable BTF series posted 2026-12-08 remains proposed/review, not merged or released.
+- Labs are instructions only. No kernel/BPF build, verifier load, attach/detach, BTF/CO-RE runtime test, KUnit, kselftest, sanitizer, performance or hardware validation claimed. No local upstream clone/git blame or target firmware source available.
