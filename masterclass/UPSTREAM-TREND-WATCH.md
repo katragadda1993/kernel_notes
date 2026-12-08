@@ -3334,3 +3334,37 @@ BPF telemetry must remain optional and must not become a driver correctness depe
 
 ### Next lesson
 Lesson 81 — BPF maps, ring buffers, links, pinning and production lifecycle: map ABI, per-CPU versus shared contention, link ownership, bpffs, upgrades, rollback, memory accounting and service supervision.
+
+
+## Checkpoint 2026-12-09 — 01:13 IST (Lesson 81)
+
+### Repository comparison
+- Inspected live `main` before authoring: Lesson 80 latest; interview bank through Question 926; previous checkpoint 2026-12-09 00:16 IST; prior head `2585d4279d11411258e92f6eff8a0b469dc4b845`.
+- Added [Lesson 81](lessons/00-foundations/lesson-81-bpf-maps-ringbuf-links-pinning-production-lifecycle.md), pinned to Linux v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364`. Added Questions 927–936.
+- Six learning paths and the dedicated driver lifecycle/capstone remain active.
+
+### Release and tree status
+- kernel.org checked 2026-12-09 01:13 IST: mainline **7.4-rc6** (2026-12-06); stable **7.3.8**; longterm **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194** (2026-12-06). **5.15.227** and **5.10.276** remain marked EOL (2026-12-01).
+- Latest indexed linux-next snapshot remains **next-20261207** (2026-12-07); no newer snapshot confirmed on kernel.org.
+- Linus mainline history checked against the previous checkpoint. No new relevant merge after the already recorded EROFS merge `a881f0a88e12fc971c84ea699875540ecc3681e0` was independently established in this interval. Do not count older BPF fixes or Dec 8 commits as fresh deltas.
+
+### Briefing — no material new delta
+1. **Released/stable:** kernel.org still lists stable 7.3.8 and LTS 6.18.67/6.12.121/6.6.164/6.1.194. Release channel semantics: [kernel.org release policy](https://www.kernel.org/releases.html).
+2. **Mainline:** 7.4-rc6 remains the current pre-release baseline. Existing EROFS fixes `a881f0a` and BPF fixes from the preceding checkpoint remain part of historical baseline, not new merges for this checkpoint.
+3. **linux-next:** next-20261207 remains the newest indexed snapshot. No new relevant BPF maps/ring-buffer/link lifecycle merge was verified.
+4. **Proposed/review:** the BPF global-variable BTF series noted at 00:16 remains review-only in this checkpoint; it is not treated as merged or released. No new proposal with sufficiently verified technical detail was selected.
+
+### Trend observations (evidence classification)
+- **No new trend asserted.** Lesson 81 focuses on established map/link/pinning contracts, not a newly merged feature.
+- **Engineering interpretation:** explicit ownership and idempotent cleanup are essential because kernel-object references can outlive a loader process. This is a lifecycle design conclusion, not a new upstream trend.
+- **Engineering interpretation:** ring-buffer backpressure must be represented as observable data loss; a telemetry consumer must never become a dependency of DMA/IRQ completion.
+- **No AI-assisted kernel engineering trend claimed:** no new repeated evidence or maintainer discussion was verified in this interval.
+
+### Source and validation boundaries
+- Lesson source links are pinned to v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364`, including BPF syscall, ringbuf, map implementation, UAPI, documentation and selftests.
+- GitHub repository history and lesson/progress/interview/checkpoint files were inspected. No local upstream clone was available for git blame or local merge-graph archaeology. Public kernel.org and Linus history were checked; no full new lore review thread was confirmed.
+- Labs are instructions only. No kernel/BPF build, map creation, ring-buffer run, link attach/detach, pin/unpin, stress, KUnit, kselftest, sanitizer, benchmark or physical hardware test was executed.
+- Lesson 81 covers map choice, shared/per-CPU aggregation, ring/perf transport, FD/pin/link ownership, map schema versioning, upgrade/rollback, supervisor recovery and device-generation correlation for audio/DSP/PCIe.
+
+### Next lesson
+Lesson 82 — BPF production deployment, CO-RE compatibility testing, capability boundaries and observability service reliability: kernel/BTF matrix testing, signed artifacts and provenance, least-privilege loader/collector split, bpffs namespace design, health checks, audit and reproducible upgrade/rollback testing.
