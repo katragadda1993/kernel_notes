@@ -1385,3 +1385,19 @@ Lesson 74 labs are documented only; no kernel or hardware execution claimed.
 7. Acceptance gate: no lost timer/wakeup event, no stale per-CPU state access, correct firmware mapping, audio/DSP data integrity and measured latency/energy evidence.
 
 Lesson 75 labs are documented only; no build, firmware call, CPU hotplug stress, KUnit, kselftest, energy measurement or physical hardware run is claimed.
+
+
+
+## Lesson 76 capstone extension — CPUHP-safe interrupt, queue and per-CPU state lifecycle
+
+1. Inventory every per-CPU allocation, timer, work item, threaded IRQ, queue and callback; identify readers and ownership.
+2. Define CPUHP migration ordering: stop admission, redirect producers, migrate IRQ/task placement, drain work/timers, synchronize callbacks, transfer state and rollback on failure.
+3. Distinguish requested/effective IRQ affinity from task affinity and cpuset placement; account for managed IRQ and irqchip constraints.
+4. For PCIe/NVMe, coordinate MSI-X vectors with blk-mq queue mapping, NAPI/work and completion CPUs; test CPU offline during reset and queue teardown.
+5. For audio/SoundWire/DMIC/DSP, preserve period ordering and mailbox sequence while moving threaded IRQ/work; correlate jitter with CPU contention and NoC/cache locality.
+6. Keep DMA ownership independent of CPU placement; prove device quiescence before unmapping/freeing descriptors or buffers.
+7. Define NOHZ/housekeeping/RCU policy per duty (tick, timer, workqueue, scheduler, RCU, managed IRQ); do not assume one housekeeping CPU serves every role.
+8. Validate repeated CPUHP/affinity changes, timer rearm, RCU progress, hotplug rollback, firmware completion and driver remove/reset races with tracing, lockdep, KCSAN and targeted KUnit/kselftest.
+9. Acceptance gate: no stranded work, stale per-CPU access, lost interrupt, DMA-after-free, queue-order violation or unbounded housekeeping saturation; measure p99 latency, throughput, energy and recovery.
+
+Lesson 76 labs are documented only; no build, hotplug, IRQ mutation, trace, KUnit, kselftest or hardware run is claimed.
