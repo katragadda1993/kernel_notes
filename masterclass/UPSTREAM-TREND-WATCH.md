@@ -2882,3 +2882,38 @@ For crypto, DSP and other pluggable engines, distinguish advertised provider cap
 
 ### Next lesson
 Lesson 68 — Crypto templates and composed constructions: instance/child-transform lifetime, parameter validation, AEAD composition, autoload/dependencies, registration unwind and test vectors.
+
+
+
+## Checkpoint — 2026-12-08 12:17 IST — Lesson 68
+
+### Repository reconciliation
+Inspected live main before authoring: Lesson 67 exists; interview bank ends at Question 796; previous checkpoint is 11:17 IST. Read the trend watch, Lesson 67, bank, progress, curriculum and driver track. Added Lesson 68 on template/instance/spawn/tfm/request distinctions, child dependency lifetime, AEAD composition, registration unwind, async teardown and test strategy. Added Questions 797–806. Six learning paths and driver lifecycle/capstone remain maintained.
+
+### Release and tree status
+Kernel.org front page on 2026-12-08: mainline 7.4-rc6 (2026-12-06), stable 7.3.8, LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194; 5.15.227 and 5.10.276 marked EOL; linux-next next-20261207. Sources: https://www.kernel.org/ and https://cdn.kernel.org/. Linus GitHub mainline history now shows Dec 7 commits after v7.4-rc6; the latest observed commit is [36727e33dc6a7655d52370afb22696a0b418d70c](https://github.com/torvalds/linux/commit/36727e33dc6a7655d52370afb22696a0b418d70c). The prior v7.4-rc6 base 292ac9b693fa0ccb541abb54c60a8507507ce364 is therefore no longer the latest observed mainline commit. linux-next remains an integration tree, not released functionality.
+
+### Brief upstream briefing
+1. **Merged mainline — arm64 build-warning fix, 36727e3 (Dec 7).** The orphaned myri10ge driver's dummy RDMA buffer was partially initialized before an aligned 64-bit MMIO copy; arm64 compiler diagnostics reported an uninitialized u64 read. The patch initializes the whole buffer at declaration and moves DMA-address field setup into the initializer. Call path: myri10ge_dummy_rdma() -> myri10ge_pio_copy() -> __iowrite64_copy(). Hardware/driver implication: compiler-visible initialization matters even when a device protocol only consumes selected words; initialize the full transfer image. Compatibility: narrowly scoped driver build fix; validate arm64 GCC/Clang and ensure exact MMIO payload remains correct. Evidence: https://github.com/torvalds/linux/commit/36727e33dc6a7655d52370afb22696a0b418d70c
+2. **Merged mainline — ath10k restart disconnect quirk, 13781ef (Dec 7).** Sets hw_restart_disconnect for QCA6174 hw3.2. Commit message reports firmware restart can reset a MAC sequence number while association appears intact, leaving traffic stalled until disconnect/reconnect. Call path: hardware restart -> reconfig completion -> station disconnect/reassociation. This is a specific hardware-parameter quirk; the commit explicitly says broader applicability needs driver maintainer judgment. Do not generalize to all ath10k devices. Evidence: https://github.com/torvalds/linux/commit/13781efe819fdb9a5f5b786f7711214566dde6f0
+3. **Merged mainline — userfaultfd wait-state simplification, 266bb18 (Dec 7).** After an earlier change made handle_userfault() schedule at most once and return VM_FAULT_RETRY, the waken flag and associated stores/order comment were no longer consumed and were removed. This is a focused cleanup reflecting the new fault retry contract, not a generic memory-management redesign. Evidence: https://github.com/torvalds/linux/commit/266bb18a180c86e80a4f9fcccbb91cb3b15d1fa2
+4. **Merged mainline context — block/NVMe fixes in v7.4-rc6, b95a6d4 (Dec 5).** Maintainer pull message groups NVMe-FC UAF/reconnect fixes, NVMe-TCP socket/poll and length/alignment fixes, multipath timer teardown, missed doorbell handling, DMA-BUF SG bounds validation and MMIO-after-resume wait. This was already part of the prior v7.4-rc6 baseline, so it is recorded as important baseline context, not a new post-11:17 delta. Evidence: https://github.com/torvalds/linux/commit/b95a6d4916b4ac6812a0d7b848b04d3bff185d83
+5. **Crypto subsystem:** no new crypto-template/AEAD-specific mainline merge or fresh subsystem pull request was independently verified in this pass. The QCE runtime-PM v15 series remains proposed/review as recorded in the 10:14 checkpoint; do not treat it as merged.
+6. **linux-next:** next-20261207 is the latest kernel.org listed snapshot. No specific crypto-template change was confirmed from that snapshot during this pass.
+
+### Evidence-backed observations (interpretation, not claims of broad trend)
+- Full initialization of data passed to wide MMIO-copy primitives prevents compiler-visible uninitialized reads and makes the complete transfer image deterministic.
+- Firmware restart recovery may need protocol-level disconnect/reassociation, not just register reinitialization; the ath10k fix is hardware-specific evidence, not a universal rule.
+- Fault-handler simplification can remove state that became redundant after a call-path contract changed; validate the complete wait/retry protocol before deleting ordering state.
+- NVMe fixes in the v7.4-rc6 baseline repeatedly emphasize lifetime, bounds, reconnect and resume ordering. This is a cluster in one pull, not enough alone to claim a multi-release trend.
+
+No AI-assisted kernel engineering trend was evidenced. No crypto-specific new merge was invented.
+
+### Source archaeology and validation limits
+Lesson 68 pins Crypto API architecture, api docs, algapi infrastructure, crypto core, authenc, GCM and testmgr to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. New mainline commits are linked individually. GitHub commit pages and merge messages were inspected; no local upstream clone/git blame, build, crypto testmgr, AF_ALG experiment, KUnit, kselftest, KASAN/KCSAN, fuzzing or hardware validation ran. Labs are reproducible instructions only.
+
+### Driver/SoC implications
+Composed crypto algorithms add a dependency graph above provider/request lifetimes. For SoC crypto, DSP and firmware pipelines, ensure child provider, DMA mappings, PM/interconnect votes, IRQ/work and callback state outlive in-flight operations. Reset/FLR must quiesce DMA before releasing child/request buffers. AEAD fallback must not replay partially executed nonce-bearing operations blindly.
+
+### Next lesson
+Lesson 69 — Crypto API test infrastructure, fuzzing, compliance, performance and provider regression engineering.
