@@ -1113,3 +1113,15 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - The 7.4-rc6 BPF trampoline source was inspected. No fresh fentry/fexit feature merge or independently verified new lore review rationale was found. Do not assert an AI-assisted kernel engineering trend from isolated mentions.
 - Labs are instructions only. No BPF build/load/attach, iterator execution, module unload stress, perf benchmark, KUnit, kselftest, KASAN/KCSAN/lockdep or hardware validation claimed.
 - Six learning paths and dedicated driver lifecycle/capstone remain active. Next: Lesson 85 — BPF iterators, seq_file semantics, RCU, namespace filtering and safe kernel object export.
+
+
+## Lesson 85 — BPF iterators, seq_file, RCU and safe kernel object export (2026-12-09 05:15 IST)
+
+- Inspected live main: Lesson 84 latest; interview bank through Question 966; previous checkpoint 04:14 IST. Read Lesson 84, progress, curriculum, interview bank, trend watch and driver capstone.
+- Added Lesson 85, pinned to Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Covers seq_file partial-read/seek lifecycle, target-specific BPF iterator context, RCU versus references versus snapshots, namespace/security boundaries, hot-unplug, reset generations and driver diagnostic export.
+- Added Questions 967–976: 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off.
+- Upstream at 05:15 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 EOL. Latest indexed linux-next next-20261208. Linus history still shows Dec 7 as newest visible date. No post-04:14 BPF iterator/seq_file change verified; prior Dec 6 merges are baseline.
+- No new iterator-specific PR/lore rationale verified. No AI-assisted engineering trend claimed.
+- Labs are instructions only. No BPF build/load, iterator execution, selftests, KUnit, sanitizers, benchmark or hardware validation claimed.
+- Six learning paths and driver lifecycle/capstone remain active. Next: Lesson 86 — tracing architecture: tracepoints, ftrace, perf, tracefs, filters, triggers, histograms and driver latency analysis.
