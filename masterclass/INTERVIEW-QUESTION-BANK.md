@@ -2891,3 +2891,36 @@ Answer checkpoint: No. Establish loss bounds, count all observations/failures, a
 
 **916. [Staff | Architecture/trade-off] Design bounded observability for audio DMA periods and DSP mailbox completions on a shared SoC.**  
 Answer checkpoint: Correlate stable request/generation IDs across IRQ, DMA period, ALSA callback and firmware IPC; aggregate histograms in per-CPU maps or selected ring records; bound memory/overhead, count drops, handle reset/remove lifetime and protect sensitive identifiers. Cross-link: [Lesson 79](lessons/00-foundations/lesson-79-psi-perf-counters-bpf-latency-aggregation.md).
+
+
+## 23. Lesson 80 — eBPF verifier, BTF, CO-RE and safe kernel observability (Questions 917–926)
+
+**917. [Beginner | Fundamentals] What does the eBPF verifier establish, and what does successful verification not establish?**  
+Answer checkpoint: It checks safety properties modeled for the program type: register/stack state, bounds, control flow, pointer provenance, helper/kfunc contracts and references. It does not prove business correctness, low overhead, correct event semantics, absence of application-level races or portability of internal kernel functions.
+
+**918. [Beginner | Fundamentals] Distinguish BTF, BTF.ext and CO-RE.**  
+Answer checkpoint: BTF is type metadata; BTF.ext carries function/line information and CO-RE relocation records; CO-RE uses target BTF to adjust selected instruction operands/layout references. None guarantees helper, kfunc or semantic compatibility.
+
+**919. [Intermediate | Fundamentals] Why can a CO-RE program load successfully but still report incorrect values on another kernel?**  
+Answer checkpoint: Layout relocation can succeed while field meaning, locking, lifetime, attach timing or event semantics changed. CO-RE adapts selected layout references, not behavioral contracts.
+
+**920. [Intermediate | Fundamentals] Compare tracepoint, fentry/fexit and kprobe attachment for observing a driver completion.**  
+Answer checkpoint: Tracepoints offer named semantic events; fentry/fexit use BTF-backed function attachment where supported but target internal functions; kprobes are flexible but sensitive to symbol/optimization details. Select the narrowest supported semantic boundary and validate lifecycle.
+
+**921. [Advanced | Source/API] Walk from a userspace BPF_PROG_LOAD request to verifier acceptance. Which pinned source areas should be inspected?**  
+Answer checkpoint: Follow BPF syscall dispatch/attribute validation in kernel/bpf/syscall.c into program setup and verification in kernel/bpf/verifier.c; inspect BTF parsing/validation in kernel/bpf/btf.c and program-type/helper/kfunc contracts. Exact ordering is release-specific.
+
+**922. [Advanced | Source/API] What does the verifier track when proving a packet or map-value access safe?**  
+Answer checkpoint: Pointer type/provenance, fixed and variable offsets, scalar ranges/known bits, access size and bounds, initialized stack state and path refinements. A check for one byte does not prove a later variable-length access safe.
+
+**923. [Advanced | Source/API] Explain how BTF and CO-RE participate in a portable libbpf object load.**  
+Answer checkpoint: Compiler emits ELF sections, BTF and relocation metadata; libbpf reads target BTF and applies supported relocations before program load; kernel verifier validates resulting instructions and contracts. Target BTF, program type, helper/kfunc, attach and config availability still need checking.
+
+**924. [Staff | Debugging] A BPF fentry observer stops working during a driver module unload/reload. How do you diagnose and prevent stale attachment state?**  
+Answer checkpoint: Identify link/FD/pinning ownership, target module lifetime and attach failure; detach before unload where required, handle link invalidation and reattach to the new module instance. Stress load/unload and process exit; do not assume an internal function is a stable ABI.
+
+**925. [Staff | Debugging] A SoundWire/DMIC latency histogram looks better after DSP reset, but request IDs were reused and ring-buffer reserve failures rose. Is the result valid?**  
+Answer checkpoint: No. Correlation must include device/firmware generation and stream/request sequence; count reserve failures and bound missing-sample bias. Repeat with adequate capacity and corroborate controller IRQ, DMA period, ALSA callback and firmware telemetry.
+
+**926. [Staff | Architecture/trade-off] Design safe, bounded observability for PCIe/NVMe and audio DMA across reset, hot-unplug and CPU hotplug.**  
+Answer checkpoint: Use tracepoint-first semantic boundaries where possible; add generation-aware request/queue IDs, CPU/time metadata and payload-free status. Compare per-CPU aggregation maps with shared maps/ring records; bound memory/rate, expose loss counters, define link/map ownership and detach/remove rollback. Cross-link: [Lesson 80](lessons/00-foundations/lesson-80-ebpf-verifier-btf-core-safe-kernel-observability.md).
