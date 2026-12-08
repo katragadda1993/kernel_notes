@@ -1035,3 +1035,14 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Upstream: kernel.org mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227/5.10.276 EOL. No newer mainline commit after the previous checkpoint was established. Reconciled merged Dec 6–7 perf cgroup refcount/permission fix (7ec0451), futex PI waiter/hash lifetime fix (0086c6d), parisc uaccess/BSS/IRQ fixes (3056a4a), BPF module/inode/packet metadata fixes (f675d60), and AI-generated BPF regression tests/fixes (3f3cec9, b940234). These are already merged in current mainline, not newly merged after 20:18. Earlier scheduler CPUHP race bb8d40b remains key lesson evidence.
 - Labs documented only; no build, perf, affinity mutation, NUMA migration, KUnit, kselftest, sanitizer, audio/PCIe/DSP hardware or energy validation claimed.
 - Six learning paths and driver lifecycle/capstone remain active. Next: Lesson 78 — scheduler tracing and performance diagnosis with perf sched, ftrace, PSI, schedstat, BPF and reproducible regression analysis.
+
+
+## Lesson 78 — Scheduler tracing and performance diagnosis (2026-12-08 22:11 IST)
+
+- Inspected live `main`: Lesson 77 latest; interview bank through Question 896; prior upstream checkpoint 21:19 IST; repository head `9415bf37d93364cc0d4e96c3f749ba9b8ebf8a95`.
+- Added [Lesson 78](lessons/00-foundations/lesson-78-scheduler-tracing-performance-diagnosis-perf-ftrace-psi-bpf.md), pinned to v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364`.
+- Covers latency decomposition, scheduler tracepoints, tracefs/ftrace, perf sched, PSI, schedstat, BPF aggregation, cross-CPU clock/correlation, trace loss, observer effect, audio/DMIC/SoundWire, PCIe/NVMe and DSP/firmware IPC.
+- Added Questions 897–906 (4 fundamentals, 3 source/API, 2 debugging, 1 architecture/trade-off).
+- Upstream at 22:11 IST: mainline 7.4-rc6; stable 7.3.8; LTS 6.18.67/6.12.121/6.6.164/6.1.194; latest indexed linux-next next-20261207; 5.15.227/5.10.276 EOL. No new merge after 21:19 independently verified. Reconciled existing trace merge 530b129, scheduler/CPUHP  bb8d40b, perf 7ec0451, BPF f675d60 and AI-generated BPF regression tests 3f3cec9; these are not new deltas.
+- Labs documented only. No build, perf, tracefs mutation, BPF, KUnit, kselftest, sanitizer, audio/PCIe/DSP hardware test or benchmark claimed.
+- Six learning paths and driver lifecycle/capstone remain active. Next: Lesson 79 — PSI, perf counters and BPF-based latency aggregation.
