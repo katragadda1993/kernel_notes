@@ -3439,3 +3439,43 @@ For audio, measure IRQ-to-thread, DMA-to-ALSA period, runnable-to-running, firmw
 
 ### Next lesson
 Lesson 84 — BPF trampolines, fentry/fexit, iterator programs and typed kernel instrumentation: attach mechanics, module/function lifetime, recursion, error paths, verifier constraints and tracing overhead.
+
+
+## Checkpoint 2026-12-09 — 04:14 IST (Lesson 84)
+
+### Repository comparison
+- Inspected live `main`: Lesson 83 latest; bank through Question 956; prior checkpoint 03:17 IST. Read the previous checkpoint and current Lesson 83, progress, curriculum, interview bank and driver engineering track.
+- Added [Lesson 84](lessons/00-foundations/lesson-84-bpf-trampolines-fentry-fexit-iterators-typed-instrumentation.md); added Questions 957–966.
+- Six learning paths and dedicated driver lifecycle/capstone remain active.
+
+### Release and integration status
+- [kernel.org](https://www.kernel.org/) current indexed page at this check: mainline **7.4-rc6** (2026-12-06), stable **7.3.8**, longterm **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194** (2026-12-06). **5.15.227** and **5.10.276** are marked EOL (2026-12-01). See [release channel definitions](https://www.kernel.org/releases.html).
+- Latest indexed linux-next is **next-20261208** (2026-12-08). No next-20261209 snapshot was verified. linux-next is integration testing, not a released kernel.
+- Linus public history still shows Dec 7 as the newest visible commit date. Dec 6 merges include trace `530b129`, scheduler `bb8d40b`, perf `7ec0451`, locking `0086c6d`, and BPF fixes `f675d60`; these were already in the Lesson 83 baseline. Dec 7 commits `36727e3` (myri10ge arm64 build fix), `13781ef` (ath10k restart/disconnect handling) and `266bb18` (userfaultfd flag cleanup) are also pre-existing checkpoint context, not new changes since 03:17.
+- Public history: [Linus mainline commits](https://github.com/torvalds/linux/commits/master).
+
+### Upstream briefing — no material new BPF/trampoline delta
+1. **Released/stable:** 7.3.8 and the listed LTS point releases remain the indexed stable baseline; 5.15/5.10 are EOL.
+2. **Merged mainline:** no post-03:17 mainline commit specific to BPF trampoline, fentry/fexit or BPF iterator was independently established. The trace/BPF/scheduler merges from Dec 6 are not repeated as new.
+3. **linux-next:** next-20261208 remains the latest indexed integration snapshot; no new status promotion is inferred.
+4. **Proposed/review:** no new fentry/fexit/iterator series with a verified diff and maintainer rationale was selected. No unverified proposal is taught as functionality.
+5. **AI-assisted kernel engineering:** no repeated maintainer evidence sufficient to claim a trend was verified in this interval.
+
+### Evidence-backed observations
+- **Source behavior (pinned v7.4-rc6):** `kernel/bpf/trampoline.c` maintains trampoline structures, updates images and uses multiple lifetime mechanisms during detach/reclamation. It includes comments describing why tasks may remain in old images and why patching skip sites plus grace/reference handling is required.
+- **Source behavior:** `kernel/trace/bpf_trace.c` contains tracing/probe integration and module-related bookkeeping; `kernel/bpf/syscall.c` owns BPF object operations. These are not interchangeable with a stable userspace ABI guarantee.
+- **Engineering interpretation:** typed fentry/fexit is a useful middle ground between semantic tracepoints and instruction-level kprobes, but it depends on the deployed kernel's BTF/prototype/attach contract.
+- **Engineering interpretation:** BPF iterator output is a traversal, not automatically a global atomic snapshot; subsystem lifetime rules determine safe object references.
+- **Trend rule:** no trend is inferred from a single commit or from an unchanged release/index.
+
+### Source archaeology and validation boundaries
+- Inspected pinned `kernel/bpf/trampoline.c`, `kernel/bpf/syscall.c`, `kernel/trace/bpf_trace.c` and `include/linux/bpf.h` at commit `292ac9b693fa0ccb541abb54c60a8507507ce364`. Trampoline source contains explicit locking and deferred retirement paths. No local upstream clone/git blame was available.
+- No fresh lore review thread or subsystem pull request with a verified technical rationale was found in this interval. Do not claim a new design motivation beyond source comments.
+- Labs are instructions only. No BPF compile/load/attach, iterator read, module unload stress, KUnit, kselftest, sanitizer, perf benchmark or hardware test was run.
+- No proprietary firmware or target SoC source was available.
+
+### Driver/SoC implications
+For audio, use semantic period/IRQ events where available and fentry only for validated internal gaps; separately timestamp DMA completion, DSP mailbox response and runnable-to-running. For PCIe/NVMe, correlate queue/tag, vector, completion CPU and generation while avoiding per-descriptor event floods. Observability must not extend runtime-PM residency or outlive device/module state.
+
+### Next lesson
+Lesson 85 — BPF iterators and kernel object introspection in depth: seq_file semantics, RCU, per-subsystem consistency, namespace filtering and safe export contracts.
