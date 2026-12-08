@@ -1038,3 +1038,10 @@ Competencies: distinguish PSI stall accounting from utilization and per-request 
 Questions 907–916 added. Labs documented only; no execution claimed.
 
 **Next:** Lesson 80 — eBPF verifier, BTF, CO-RE and safe kernel observability.
+
+
+## Stage 40 — eBPF verifier, BTF, CO-RE and safe kernel observability (Lesson 80)
+
+**Completed:** [Lesson 80 — eBPF Verifier, BTF, CO-RE and Safe Kernel Observability](lessons/00-foundations/lesson-80-ebpf-verifier-btf-core-safe-kernel-observability.md). Competencies: understand BPF load/verifier path; reason about register/stack/bounds/reference state; distinguish BTF, BTF.ext and CO-RE; select tracepoint/fentry/kprobe hooks; design bounded maps and event transport with explicit loss; handle module/device/firmware generations and teardown; assess BPF privilege and deployment constraints. Questions 917–926 added. Labs documented only; no BPF build/load/attach or hardware validation claimed.
+
+**Next:** Lesson 81 — BPF maps, ring buffers, links, pinning and production lifecycle: map ABI, per-CPU versus shared contention, link ownership, bpffs, upgrades, rollback, memory accounting and service supervision.
