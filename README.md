@@ -124,3 +124,9 @@ The latest lesson in `masterclass/` is [Lesson 59 — BPF CO-RE Production Tooli
 ## Latest verified Linux Kernel Masterclass continuation — 2026-12-08 11:17 IST
 
 Lesson 67 — Linux Crypto API Algorithm Implementation, Provider Selection and Fallback is latest on main. Interview Questions 787–796 added. Source baseline Linux v7.4-rc6. Kernel.org: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227/5.10.276 EOL. No new mainline merge after previous 10:14 checkpoint established. QCE v15 runtime-PM patch remains proposed/review. Labs documented only; no build, testmgr, benchmark, KUnit, kselftest, sanitizer or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See masterclass/PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+
+
+## Latest Linux Kernel Masterclass checkpoint — 2026-12-08 12:17 IST
+
+[Lesson 68 — Crypto Templates and Composed Constructions](masterclass/lessons/00-foundations/lesson-68-linux-crypto-templates-composed-constructions-aead-lifecycle.md) is latest on main. Interview bank through Question 806. See [masterclass progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone track](masterclass/DRIVER-ENGINEERING-TRACK.md). Historical checkpoints are preserved.
