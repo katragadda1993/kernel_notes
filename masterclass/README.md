@@ -412,3 +412,8 @@ Lesson 67 — Linux Crypto API Algorithm Implementation, Provider Selection and 
 ## Latest verified continuation — 2026-12-08 15:12 IST
 
 [Lesson 71 — Hardware Accelerator Power, Thermal and Interconnect Co-design](lessons/00-foundations/lesson-71-hardware-accelerator-power-thermal-interconnect-co-design.md) is latest on main. Interview bank through Question 836. Source baseline Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Kernel.org: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227/5.10.276 EOL. Devfreq suspended-target v7, shared clock/ICC/genpd sync_state v4 and SCMI lazy clock discovery RFC remain proposed/review; RTD1625 clock v17 remains review. Labs documented only; no build, devfreq, thermal, SCMI, KUnit, kselftest, sanitizer, benchmark or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+
+## Latest verified continuation — 2026-12-08 16:11 IST
+
+[Lesson 72 — Runtime PM and System Sleep: Device Links, Wakeup, GenPD and Recovery](lessons/00-foundations/lesson-72-runtime-pm-system-sleep-device-links-wakeup-genpd-recovery.md) is latest on `main`. Interview bank extends through Question 846. Source baseline Linux v7.4-rc6. Labs documented only; no kernel build, runtime/system PM, suspend/resume, wakeup, firmware, PCIe/audio, KUnit, kselftest or physical hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
