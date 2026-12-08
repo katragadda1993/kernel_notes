@@ -3301,3 +3301,36 @@ Lesson 79 — PSI, perf counters and BPF-based latency aggregation: pressure att
 
 ### Next lesson
 Lesson 80 — eBPF verifier, BTF, CO-RE and safe kernel observability: verifier state, program types, helper/kfunc contracts, attach mechanisms, map lifetime, ring-buffer backpressure and production deployment.
+
+
+## Checkpoint 2026-12-09 — 00:16 IST (Lesson 80)
+
+### Repository comparison
+- Inspected live `main`: Lesson 79 latest; interview bank through Question 916; prior checkpoint 2026-12-08 23:14 IST; HEAD `53cf9a54c4ddb0bdbeb2e069f347b68ddded1434`.
+- Added Lesson 80: eBPF verifier, BTF, CO-RE and safe kernel observability. Pinned source baseline v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364`. Added Questions 917–926.
+
+### Release and tree status
+- kernel.org checked 2026-12-09 00:16 IST: mainline **7.4-rc6** (2026-12-06); stable **7.3.8**; longterm **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194** (2026-12-06). **5.15.227** and **5.10.276** are marked EOL (2026-12-01).
+- Latest indexed linux-next: **next-20261207**. No newer snapshot was visible in the kernel.org index at check time.
+- Queried Linus mainline commits since prior checkpoint (2026-12-08 17:44 UTC). One new merge was returned: `a881f0a88e12fc971c84ea699875540ecc3681e0`, EROFS fixes for 7.4-rc7. This is merged into mainline, not a claim that 7.4-rc7 has been released.
+
+### Briefing
+1. **Merged mainline — EROFS 7.4-rc7 fixes, [a881f0a](https://github.com/torvalds/linux/commit/a881f0a88e12fc971c84ea699875540ecc3681e0), 2026-12-08 17:59:55 UTC.** Gao Xiang's merge description lists out-of-bounds metadata access for certain block-backed `fsoffset=` values, preserving unspecified options on remount, and rejecting enabling `inode_share` on remount to avoid a NULL dereference. The diff validates alignment, adjusts metadata-read boundary calculation using the base offset, preserves existing options for reconfigure, and rejects the unsupported transition. Relevant path: fs_context parse/reconfigure -> EROFS superblock/metadata reads. Driver/storage impact: malformed image/mount metadata and remount state are trust boundaries; block-backed image parsing needs offset+length overflow/bounds tests. Backport only with matching fs_context/EROFS context and test the exact stable tree. Validate malformed offsets, remount option preservation, inode_share transition rejection and read error paths. No test run here.
+2. **Proposed/review — BPF global-variable BTF completeness, [PATCH bpf-next 0/6, 2026-12-08 01:49 UTC](https://lore-kernel.gnuweeb.org/lkml/?t=20261208022826).** The series proposes including all global variables in vmlinux/module BTF; its patches touch libbpf VAR/DATASEC deduplication, read-only data-section overlap, resolve_btfids, kallsyms placement and a tristate Kbuild option. Potential impact: richer BTF visibility for global data and CO-RE/tooling, with build/link/BTF-size and symbol-layout compatibility implications. It is a proposal, not merged or released functionality. Review and validate BTF generation, dedup correctness, module/vmlinux consistency, endian handling and CO-RE consumers if it progresses.
+3. **No new BPF verifier/CO-RE mainline merge verified in the queried interval.** The BPF global-variable BTF series is review-only. Do not present it as available on v7.4-rc6.
+
+### Evidence-backed trend observations
+- **BTF metadata scope is an active tooling topic (early signal, not yet a trend):** the six-patch bpf-next series proposes expanding global-variable coverage across vmlinux and modules. One series alone is not enough to claim a sustained trend.
+- **Bounds validation and state-preserving reconfiguration recur in storage fixes (interpretation):** EROFS fixes address offset alignment/metadata bounds and preserving options across remount. This reinforces validating untrusted offsets and state transitions in parsers; it is not evidence of a new kernel-wide policy.
+- **Verifier acceptance is not semantic portability (engineering guidance):** BTF/CO-RE can adapt supported layout relocations but cannot guarantee internal function, helper/kfunc or field-meaning stability. This follows from the documented verifier/BTF model, not a new feature claim.
+
+### Lesson 80 source and validation limits
+- Pinned sources: v7.4-rc6 `kernel/bpf/verifier.c`, `kernel/bpf/syscall.c`, `kernel/bpf/btf.c`, UAPI BTF/BPF headers and BPF selftests/docs. Source links are in Lesson 80.
+- GitHub public commit metadata and diff for EROFS merge inspected; lore index confirms the BPF-next series subject/date. Full review-thread discussion and local upstream git blame were not inspected. No proprietary firmware or target SoC sources available.
+- Labs are instructions only. No BPF compile/load, verifier run, attach/detach, BTF/CO-RE runtime test, kernel build, KUnit, kselftest, sanitizer, performance or hardware test was executed.
+
+### Driver/SoC implications
+BPF telemetry must remain optional and must not become a driver correctness dependency. For audio/DSP, correlate DMA period, IRQ, ALSA callback and firmware response using device and reset generation IDs. For PCIe/NVMe, correlate vector, queue, tag and request generation. Bound maps/ring buffers, count losses, avoid raw DMA addresses/pointers as durable identities, and test module unload/device remove/reset/CPU hotplug with the observer attached.
+
+### Next lesson
+Lesson 81 — BPF maps, ring buffers, links, pinning and production lifecycle: map ABI, per-CPU versus shared contention, link ownership, bpffs, upgrades, rollback, memory accounting and service supervision.
