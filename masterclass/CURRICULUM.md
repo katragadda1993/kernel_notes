@@ -904,3 +904,19 @@ Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observabili
 **Completed:** [Lesson 65 — Linux Kernel Keyrings and Cryptographic API Internals](lessons/00-foundations/lesson-65-kernel-keyrings-crypto-api-asymmetric-pkcs7-x509.md). Source baseline v7.4-rc6. Questions 767–776 added. Labs documented only; no kernel build, crypto selftest, keyctl, module verification, hardware accelerator, firmware, KUnit, kselftest or physical hardware validation claimed.
 
 **Next:** Lesson 66 — Linux Crypto API implementation and hardware accelerator driver engineering: shash/ahash, skcipher/aead, akcipher/sig/KPP, crypto_engine, async request lifecycle, DMA, queueing, fallback, runtime PM and accelerator reset/recovery.
+
+
+## Stage 30 — Crypto API implementation and accelerator drivers
+
+1. Crypto API algorithm, transform and request model
+2. shash/ahash, skcipher, AEAD, akcipher, sig, KPP and RNG contracts
+3. Algorithm registration, priorities, templates and provider selection
+4. crypto_engine queue/pump/finalization lifecycle
+5. DMA scatter-gather mapping, descriptor ownership and ordering
+6. Async completion, backlog, queue-full and exactly-once callback
+7. Runtime PM, clocks and interconnect votes across in-flight requests
+8. Timeout, reset, PCIe recovery and remove-path quiescence
+9. Software fallback versus hardware acceleration and measurable break-even
+10. Crypto selftests, KUnit, fault injection, tracing and upstream review
+
+**Completed lesson:** [Lesson 66 — Linux Crypto API Implementation and Hardware Accelerator Driver Engineering](lessons/00-foundations/lesson-66-linux-crypto-api-hardware-accelerator-driver-engineering.md). Labs are documented; execution and physical hardware validation are explicitly unverified. Next: Lesson 67 — algorithm implementation, provider selection, priorities, fallback and test infrastructure.
