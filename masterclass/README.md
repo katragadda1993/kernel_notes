@@ -477,3 +477,8 @@ Lessons 01–82 are recorded in the sequential progress ledger. Latest: [Lesson 
 ## Latest Linux Kernel Masterclass lesson — 2026-12-09 04:14 IST
 
 [Lesson 84 — BPF Trampolines, fentry/fexit, Iterators and Typed Kernel Instrumentation](lessons/00-foundations/lesson-84-bpf-trampolines-fentry-fexit-iterators-typed-instrumentation.md) is the latest sequential lesson on `main`. Interview bank extends through Question 966. Source baseline Linux v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364`. Covers BTF attach contracts, trampoline image lifetime, fentry/fexit, iterator consistency, module unload and driver observability. Labs documented only; no BPF load/attach, iterator execution, module stress or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+
+## Latest Linux Kernel Masterclass lesson — 2026-12-09 05:15 IST
+
+[Lesson 85 — BPF Iterators, seq_file, RCU and Safe Kernel Object Export](lessons/00-foundations/lesson-85-bpf-iterators-seq-file-rcu-namespaces-safe-export.md) is latest on main. Interview bank extends through Question 976. Source baseline Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Covers seq_file partial reads, target-specific iterator lifetime, RCU/refcount/snapshot distinctions, namespace security, hot-unplug and safe driver diagnostics. Labs documented only; no BPF build/load, iterator execution, KUnit, kselftest, sanitizer or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
