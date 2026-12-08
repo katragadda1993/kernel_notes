@@ -1260,3 +1260,16 @@ Required review gates:
 Evidence to study: [QCE runtime-PM review posted 2026-12-07](https://lkml.rescloud.iu.edu/2612.0/17768.html), classified proposed/review; [v7.4-rc6 crypto_engine.c](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/crypto/crypto_engine.c); [QCE core](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/drivers/crypto/qce/core.c).
 
 Capstone extension: implement a userspace request-state model with IRQ/timeout/reset races, then review an upstream accelerator driver. Hardware validation must be separately identified; no accelerator test is claimed by Lesson 66.
+
+## Crypto provider registration and lifecycle capstone — Lesson 67
+
+1. Separate semantic algorithm name, driver name, tfm and request.
+2. Advertise only verified key/IV/auth/length/SG/context capabilities.
+3. Treat priority as selection metadata, never performance proof.
+4. Review template instance and child-transform references, autoload and failure unwind.
+5. Define software fallback explicitly; prohibit unsafe replay for nonce/stateful/AEAD operations and opaque keys.
+6. Test selected provider identity, not merely algorithm presence in /proc/crypto.
+7. Prevent new selection during unregister and drain outstanding transforms/requests/callbacks before freeing device-private state.
+8. Test built-in/module, autoload, provider absence, queue saturation, reset, PM, suspend and remove.
+
+Capstone extension: compare generic, optimized software and hardware providers across realistic request sizes; report p50/p99 latency, throughput, CPU cycles/byte, energy/op, PM transitions, failures and recovery. Lesson 67 labs are documented only; no benchmark or hardware test is claimed.
