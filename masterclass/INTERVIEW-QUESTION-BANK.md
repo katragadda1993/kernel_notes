@@ -2310,3 +2310,38 @@ Answer: Check chip revision, firmware ABI, segment/entry-point bounds, reserved 
 Answer: Combine system MAC for service/device access, Landlock task restrictions, seccomp for syscall surface, IPE/module/firmware integrity, IOMMU/device isolation and driver-level reset/DMA quiescence. Define audit, policy generation, staged rollout, failure behavior and recovery; do not treat any LSM as a hardware DMA firewall.
 
 Cross-links: Lesson 62 (LSM architecture and policy lifecycle), Lesson 61 (BPF security/delegation), Lesson 35 (security foundations), Lessons 16–18 (device model/IRQ lifecycle), Lessons 27–30 (audio/firmware/power) and driver lifecycle/capstone.
+
+
+## Lesson 63 — Linux integrity architecture (Questions 747–756)
+
+**747. [Fundamental | Beginner] Distinguish IMA measurement from IMA appraisal.**  
+Answer: Measurement records file/event digests and may extend TPM PCRs; appraisal evaluates a policy and can deny an operation. A measurement-only rule is not enforcement.
+
+**748. [Fundamental | Intermediate] What does EVM protect, and why is it complementary to IMA?**  
+Answer: EVM protects selected security-relevant metadata/xattrs (including integrity and MAC metadata) using HMAC or signatures. IMA addresses file content measurement/appraisal. Neither replaces the other.
+
+**749. [Fundamental | Intermediate] Compare fs-verity and dm-verity.**  
+Answer: fs-verity verifies individual immutable files via Merkle trees on supported filesystems; dm-verity verifies blocks of a read-only block device. Both require a trusted/authenticated root digest.
+
+**750. [Fundamental | Advanced] Why is a TPM measurement not itself a policy decision?**  
+Answer: PCR extension records what was measured; a relying-party verifier evaluates quote, nonce, event log and expected state. IMA appraisal/IPE or another enforcement mechanism makes local access decisions.
+
+**751. [Source/API | Advanced] Trace FS_IOC_ENABLE_VERITY and explain the LSM notification commit point.**  
+Answer: Filesystem enablement builds/persists verity metadata and transitions the inode to verity-protected state. Notify LSM integrity state only after success; earlier notification can leave stale trusted state if enablement fails.
+
+**752. [Source/API | Staff] Explain how IMA, EVM and IPE can consume fs-verity information without being the same subsystem.**  
+Answer: fs-verity provides per-file digest/read verification; IMA can measure/appraise its digest; EVM protects metadata; IPE can authorize based on fs-verity digest/signature properties. Their policy and trust-anchor responsibilities remain distinct.
+
+**753. [Source/API | Staff] Why is RCU appropriate for the IPE dm-verity root-hash fix?**  
+Answer: The policy evaluation reader already executes under an RCU read-side critical section; publishing a new pointer and deferring old-object reclamation until a grace period prevents concurrent readers dereferencing freed memory.
+
+**754. [Debugging | Staff] IPE reports a signed fs-verity file as trusted after FS_IOC_ENABLE_VERITY failed. What is the likely class of bug?**  
+Answer: Integrity notification occurred before the filesystem operation committed. Inspect enablement error paths, xattr-space failure, inode state and security_inode_setintegrity() ordering; test failure/retry.
+
+**755. [Debugging | Staff] DSP firmware signature verifies but remoteproc boot fails. What evidence is needed?**  
+Answer: Record digest/key/policy result, firmware version and target chip revision, ABI, memory layout, IOMMU mappings, reset/clock sequencing, boot status and mailbox/RPMsg handshake. Signature validity proves neither compatibility nor successful execution.
+
+**756. [Architecture/design | Staff] Choose fs-verity, dm-verity, IMA appraisal and userspace verification for an immutable rootfs plus independently updated DSP models.**  
+Answer: dm-verity for immutable root block image; fs-verity for individual model files on writable storage; authenticate fs-verity digest through IMA/IPE or trusted userspace; define firmware signature, rollback and chip/ABI checks. Compare update granularity, read cost, key management and recovery.
+
+Cross-links: Lesson 63 (IMA/EVM/fs-verity/dm-verity/firmware trust), Lesson 62 (LSM/IPE), Lesson 61 (BPF/LSM authority), driver lifecycle/capstone (firmware verification and DMA-safe recovery).
