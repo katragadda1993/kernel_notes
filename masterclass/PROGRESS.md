@@ -1003,3 +1003,12 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Upstream checkpoint: kernel.org 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227/5.10.276 EOL. Mainline merges 530b129 (tracing), bb8d40b (scheduler/CPU hotplug), 55b5356 (x86 SEV), 96a5c14 (VFS) and d14d00a (FireWire) were inspected and are already in v7.4-rc6, not new post-checkpoint merges. Shared provider sync_state and earlier devfreq/SCMI/clock proposals remain review leads.
 - Labs documented only; no build, QoS mutation, suspend/resume, wake IRQ, cpuidle benchmark, KUnit, kselftest, sanitizer or hardware validation claimed.
 - Six learning paths and driver lifecycle/capstone remain active. Next: Lesson 75 — CPUIdle, PSCI/ACPI idle states, tick broadcast and residency validation.
+## Lesson 75 — CPUIdle Architecture and Platform Idle States (2026-12-08 19:18 IST)
+
+- Inspected live `main`: Lesson 74 latest; interview bank through Question 866; prior upstream checkpoint 18:15 IST.
+- Added [Lesson 75](lessons/00-foundations/lesson-75-cpuidle-architecture-governors-platform-idle-states.md), pinned to Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Covers governor/core/driver separation, state selection, target residency/exit latency, PSCI/ACPI/DT descriptions, coupled/hierarchical idle, timer broadcast, IRQ/topology/CPU-hotplug interactions, counter-delta labs and failure analysis.
+- Added Questions 867–876 (4 fundamentals, 3 source/API, 2 debugging, 1 architecture/design) with difficulty and answer checkpoints.
+- Upstream at 19:18 IST: kernel.org mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227/5.10.276 EOL. No mainline merge after the 18:15 checkpoint independently verified; no new CPUIdle-specific merge established. Older Dec 6/7 merges remain historical baseline, not new deltas.
+- Labs documented only; no build, cpuidle experiment, CPU hotplug stress, firmware call, KUnit, kselftest, energy or hardware validation claimed.
+- Six learning paths and driver lifecycle/capstone preserved. Next: Lesson 76 — CPU hotplug, scheduler idle balance, tick/nohz, IRQ affinity and isolation.
