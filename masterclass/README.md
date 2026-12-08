@@ -422,3 +422,10 @@ Lesson 67 — Linux Crypto API Algorithm Implementation, Provider Selection and 
 ## Latest verified continuation — 2026-12-08 17:10 IST
 
 [Lesson 73 — PM QoS, Wakeup Latency, Freezer, Hibernation and Platform Sleep](lessons/00-foundations/lesson-73-pm-qos-wakeup-latency-freezer-hibernation-platform-sleep.md) is latest on main. Interview bank through Question 856. Source baseline Linux v7.4-rc6. Kernel.org: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227/5.10.276 EOL. No new mainline merge after 16:11 checkpoint confirmed. Lesson covers PM QoS, wakeup sources, freezer, s2idle/deep sleep, hibernation image/restore and SoC wake/recovery. Labs documented only; no build, suspend/resume, hibernation, QEMU, wake IRQ, KUnit, kselftest or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See [progress](PROGRESS.md), [curriculum](CURRICULUM.md), [upstream trend watch](UPSTREAM-TREND-WATCH.md) and [driver track](DRIVER-ENGINEERING-TRACK.md).
+
+
+
+## Latest Linux Kernel Masterclass checkpoint — 2026-12-08 18:15 IST
+
+[Lesson 74 — Device Power Policy and Wakeup Debugging in Practice](lessons/00-foundations/lesson-74-device-power-policy-wakeup-debugging-cpuidle-pm-trace.md) is the latest sequential lesson on `main`. Interview bank extends through Question 866. Source baseline Linux v7.4-rc6. Upstream checkpoint includes merged tracing (530b129), scheduler/CPU-hotplug (bb8d40b), x86 SEV (55b5356), VFS (96a5c14) and FireWire (d14d00a) merges already present in the v7.4-rc6 baseline; none are new post-17:10 checkpoint deltas. Kernel.org lists 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227/5.10.276 EOL. Labs documented only; no build, PM QoS mutation, suspend/resume, wake IRQ, cpuidle benchmark, KUnit, kselftest, sanitizer or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+ 
