@@ -926,3 +926,11 @@ Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observabili
 **Completed:** Lesson 67 — Algorithm Implementation, Provider Selection and Fallback. Covers algorithm/driver identity, allocation and manager lookup, priority/eligibility, templates, fallback semantics, execution context, testmgr and provider validation. Questions 787–796 added. No build/test execution claimed.
 
 **Next:** Lesson 68 — Crypto templates and composed constructions: instance/child-transform lifetime, parameter validation, AEAD composition, dependency/autoload behavior, registration unwind and security review.
+
+
+
+## Stage 30 — Crypto templates and composed constructions
+
+**Completed:** [Lesson 68 — Linux Crypto Templates and Composed Cryptographic Constructions](lessons/00-foundations/lesson-68-linux-crypto-templates-composed-constructions-aead-lifecycle.md). Covers template/instance/spawn/tfm/request ownership, child dependency acquisition, AEAD semantics, composed versus fused design, parameter validation, registration unwind, asynchronous completion, unregister and child lifetime, fault injection and test strategy. Questions 797–806 added. Labs documented only; no execution claimed.
+
+**Next:** Lesson 69 — Crypto API test infrastructure, fuzzing, compliance, performance and provider regression engineering: testmgr vectors, negative testing, algorithm coverage, fuzzing, KUnit/kselftest, sanitizers, benchmarks, provider selection verification and regression matrices.
