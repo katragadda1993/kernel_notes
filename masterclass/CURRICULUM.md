@@ -962,3 +962,8 @@ Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observabili
 **Completed:** [Lesson 71 — Hardware Accelerator Power, Thermal and Interconnect Co-design](lessons/00-foundations/lesson-71-hardware-accelerator-power-thermal-interconnect-co-design.md). Source baseline v7.4-rc6. Questions 827–836 added. Labs documented only; no kernel build, devfreq, thermal stress, SCMI measurement, KUnit, kselftest, sanitizer, benchmark or physical hardware validation claimed.
 
 **Next:** Lesson 72 — Runtime PM and system sleep deep dive: PM core ordering, device links, wakeup sources, autosuspend, genpd, suspend-to-idle/deep, async suspend, noirq phases, firmware handoff and resume failure recovery.
+
+
+## Completed lesson — Runtime PM and system sleep
+
+**[Lesson 72 — Runtime PM and System Sleep: Device Links, Wakeup, GenPD and Recovery](lessons/00-foundations/lesson-72-runtime-pm-system-sleep-device-links-wakeup-genpd-recovery.md)** deepens Stage 8 with PM-core runtime meta-states and usage accounting, get/put semantics, autosuspend, system-sleep prepare/suspend/late/noirq/resume phases, device-link supplier ordering, wakeup-source races, genpd, firmware/DMA quiescence and recovery. Labs are documented; execution and hardware validation are explicitly unverified. Continue with PM QoS, freezer, suspend-to-idle/deep sleep, hibernation and firmware handoff.
