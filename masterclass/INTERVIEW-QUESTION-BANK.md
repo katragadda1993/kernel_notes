@@ -2788,3 +2788,38 @@ Answer checkpoint: Quiesce queue submissions/completions, coordinate IRQ effecti
 
 **886. [Staff | Architecture/trade-off] Compare dedicated housekeeping CPUs with shared housekeeping and explicit IRQ pinning.**  
 Answer checkpoint: Dedicated CPUs reduce interference but consume capacity and can bottleneck; shared housekeeping improves utilization but introduces noisy-neighbor effects; explicit pinning improves locality but complicates hotplug and recovery. Compare tail latency, throughput, power, fairness, cache behavior and maintainability.
+
+
+## 20. Lesson 77 — Scheduler Internals, EEVDF, EAS, NUMA and Capacity-Aware Placement (Questions 887–896)
+
+**887. [Beginner | Fundamentals] What changed conceptually from the traditional CFS vruntime description to EEVDF?**  
+Answer checkpoint: EEVDF separates eligibility (lag/service owed relative to virtual time) from ordering by virtual deadline. "Always pick the smallest vruntime" is not a complete description of current fair scheduling.
+
+**888. [Beginner | Fundamentals] Distinguish CPU capacity, utilization, frequency and thermal pressure.**  
+Answer checkpoint: Capacity is the scheduler's relative compute model; utilization estimates demand; frequency is an operating point; thermal pressure represents capacity unavailable due to thermal constraints. They interact but are not interchangeable.
+
+**889. [Intermediate | Fundamentals] What is the role of a scheduling domain?**  
+Answer checkpoint: It describes CPU topology and balancing relationships so scheduler load balancing can operate at appropriate levels. Domain topology is not a driver API and may differ with cpuset/isolation/configuration.
+
+**890. [Intermediate | Fundamentals] Why can a task on a faster CPU run slower than on a smaller CPU?**  
+Answer checkpoint: Migration cost, cold caches, remote NUMA memory, frequency ramp, thermal pressure, IRQ contention and shared LLC/NoC traffic can outweigh nominal capacity.
+
+**891. [Advanced | Source/API] Trace a fair-task wakeup through scheduler core into fair placement in v7.4-rc6.**  
+Answer checkpoint: Follow try_to_wake_up(), class-specific select_task_rq, runqueue locking/enqueue and reschedule decisions in core.c/fair.c. Conditional paths depend on task state, flags, affinity, class and CPU availability.
+
+**892. [Advanced | Source/API] Explain EEVDF eligibility and virtual-deadline selection.**  
+Answer checkpoint: Eligibility represents service/lag relative to virtual time; among eligible entities, virtual deadline orders selection. Weight and slice influence service and latency; group scheduling adds hierarchy.
+
+**893. [Advanced | Source/API] What conditions make EAS useful, and what if the energy model is missing or inaccurate?**  
+Answer checkpoint: EAS requires supported topology/capacity and energy-model data/configuration. It estimates modeled energy, not arbitrary board power. Missing/inaccurate data limits availability or decision quality; fallback behavior must be inspected.
+
+**894. [Staff | Debugging] Audio p99 period latency worsens after moving a DMIC IRQ and ALSA worker to a big CPU. What do you measure?**  
+Answer checkpoint: Correlate IRQ arrival, DMA completion/residue, period callback, task wakeup/switch, CPU migration, cache/NUMA locality, frequency/thermal pressure, DSP mailbox and NoC contention. Separate device completion latency from scheduler delay.
+
+**895. [Staff | Debugging] An NVMe workload regresses after MSI-X vectors are pinned to CPUs different from blk-mq consumers. Explain likely mechanisms and validation.**  
+Answer checkpoint: Cross-CPU wakeups, cache-line movement, queue mapping mismatch, softirq/NAPI contention and NUMA memory locality can raise tail latency. Capture effective IRQ affinity, queue maps, sched/irq/block traces, perf counters and p99 under controlled load.
+
+**896. [Staff | Architecture/trade-off] Compare EAS, capacity-first placement and explicit cpuset/affinity partitioning for an audio-plus-accelerator SoC.**  
+Answer checkpoint: EAS can reduce modeled energy but depends on model accuracy; capacity-first emphasizes performance with simpler policy; explicit partitioning provides predictability but reduces flexibility and complicates hotplug/thermal adaptation. Compare latency tails, throughput, fairness, energy, thermal response and maintainability.
+
+Cross-link: [Lesson 77 — Scheduler Internals, EEVDF, EAS, NUMA and Capacity-Aware Placement](lessons/00-foundations/lesson-77-scheduler-internals-eevdf-eas-numa-capacity-aware-placement.md).
