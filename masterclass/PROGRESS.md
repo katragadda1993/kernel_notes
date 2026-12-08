@@ -946,3 +946,13 @@ Upstream at 10:14 IST: kernel.org mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.
 Lesson 67 — Linux Crypto API Algorithm Implementation, Provider Selection and Fallback is latest on main. Repository inspected before authoring: Lesson 66 latest, bank through Question 786, previous checkpoint 10:14 IST. Source baseline v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Covers algorithm versus driver identity, transform/request, allocation and manager lookup, registration, priorities, templates, fallback semantics, execution context and testmgr. Questions 787–796 added. Six learning paths and driver lifecycle/capstone retained.
 
 Kernel.org 2026-12-08: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 EOL; linux-next next-20261207. Linus HEAD 292ac9b693fa0ccb541abb54c60a8507507ce364. No new mainline merge after 10:14 checkpoint established. QCE v15 runtime-PM review remains proposed/review. Labs documented only; no build, provider test, testmgr, benchmark, KUnit, kselftest, sanitizer or accelerator hardware validation executed.
+
+
+
+## Latest verified continuation — 2026-12-08 12:17 IST
+
+[Lesson 68 — Linux Crypto Templates and Composed Cryptographic Constructions](lessons/00-foundations/lesson-68-linux-crypto-templates-composed-constructions-aead-lifecycle.md) is latest on main. Repository was inspected before authoring: Lesson 67 latest, interview bank through Question 796, previous upstream checkpoint 11:17 IST. Added Questions 797–806 with difficulty, answer checkpoints and cross-links. Lesson covers template/instance/spawn/tfm/request ownership, child dependencies, AEAD composition, parameter validation, registration unwind, async completion, teardown, failure injection and test strategy. Source references pinned to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+
+Upstream at 12:17 IST: kernel.org mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 EOL; linux-next next-20261207. Dec 7 mainline commits 36727e3 (myri10ge arm64 initialization/build fix), 13781ef (ath10k QCA6174 restart disconnect quirk) and 266bb18 (remove redundant userfaultfd waken state) were inspected and classified merged mainline. NVMe/block fixes merge b95a6d4 is prior v7.4-rc6 baseline context, not a new delta. No new crypto-specific merge confirmed. QCE runtime-PM v15 remains proposed/review.
+
+Labs documented only; no kernel build, AF_ALG, testmgr, KUnit, kselftest, KASAN/KCSAN, fuzzing, benchmark or hardware validation claimed. Six learning paths and driver lifecycle/capstone retained. Next: Lesson 69 — crypto test infrastructure, fuzzing, compliance, performance and provider regression engineering.
