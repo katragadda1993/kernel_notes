@@ -920,3 +920,9 @@ Next: Lesson 57 — BPF verifier, maps, CO-RE/BTF and production XDP observabili
 10. Crypto selftests, KUnit, fault injection, tracing and upstream review
 
 **Completed lesson:** [Lesson 66 — Linux Crypto API Implementation and Hardware Accelerator Driver Engineering](lessons/00-foundations/lesson-66-linux-crypto-api-hardware-accelerator-driver-engineering.md). Labs are documented; execution and physical hardware validation are explicitly unverified. Next: Lesson 67 — algorithm implementation, provider selection, priorities, fallback and test infrastructure.
+
+## Stage 30 — Crypto API provider selection and validation
+
+**Completed:** Lesson 67 — Algorithm Implementation, Provider Selection and Fallback. Covers algorithm/driver identity, allocation and manager lookup, priority/eligibility, templates, fallback semantics, execution context, testmgr and provider validation. Questions 787–796 added. No build/test execution claimed.
+
+**Next:** Lesson 68 — Crypto templates and composed constructions: instance/child-transform lifetime, parameter validation, AEAD composition, dependency/autoload behavior, registration unwind and security review.
