@@ -1024,3 +1024,14 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Upstream: kernel.org 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227/5.10.276 EOL. Scheduler merge bb8d40b fixes task-affinity/CPUHP race and is already merged in baseline. No newer mainline delta confirmed after 19:18.
 - Labs documented only; no build, hotplug, IRQ mutation, tracing, KUnit, kselftest, sanitizer or hardware validation claimed.
 - Six learning paths and driver lifecycle/capstone preserved. Next: Lesson 77 — scheduler internals, EAS/NUMA topology, load balancing and capacity-aware placement.
+
+
+## Lesson 77 — Scheduler internals, EEVDF, EAS, NUMA and capacity-aware placement (2026-12-08 21:19 IST)
+
+- Inspected live `main`: Lesson 76 latest; interview bank through Question 886; previous upstream checkpoint 20:18 IST.
+- Added [Lesson 77](lessons/00-foundations/lesson-77-scheduler-internals-eevdf-eas-numa-capacity-aware-placement.md), pinned to Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Covers scheduler wakeup/enqueue/pick/migration flow, per-CPU runqueues and scheduling classes, EEVDF eligibility/virtual deadlines, asymmetric CPU capacity, EAS and energy-model limits, NUMA CPU/page locality, IRQ/device completion placement, audio/PCIe/DSP/DMA examples and measurement methodology.
+- Added Interview Questions 887–896 (4 fundamentals, 3 source/API, 2 debugging, 1 architecture/design), with difficulty and answer checkpoints.
+- Upstream: kernel.org mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261207; 5.15.227/5.10.276 EOL. No newer mainline commit after the previous checkpoint was established. Reconciled merged Dec 6–7 perf cgroup refcount/permission fix (7ec0451), futex PI waiter/hash lifetime fix (0086c6d), parisc uaccess/BSS/IRQ fixes (3056a4a), BPF module/inode/packet metadata fixes (f675d60), and AI-generated BPF regression tests/fixes (3f3cec9, b940234). These are already merged in current mainline, not newly merged after 20:18. Earlier scheduler CPUHP race bb8d40b remains key lesson evidence.
+- Labs documented only; no build, perf, affinity mutation, NUMA migration, KUnit, kselftest, sanitizer, audio/PCIe/DSP hardware or energy validation claimed.
+- Six learning paths and driver lifecycle/capstone remain active. Next: Lesson 78 — scheduler tracing and performance diagnosis with perf sched, ftrace, PSI, schedstat, BPF and reproducible regression analysis.
