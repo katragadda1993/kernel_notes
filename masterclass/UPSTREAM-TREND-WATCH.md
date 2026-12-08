@@ -2917,3 +2917,37 @@ Composed crypto algorithms add a dependency graph above provider/request lifetim
 
 ### Next lesson
 Lesson 69 — Crypto API test infrastructure, fuzzing, compliance, performance and provider regression engineering.
+
+## Checkpoint — 2026-12-08 13:18 IST — Lesson 69
+
+### Repository comparison
+Inspected live `main` before authoring: Lesson 68 is latest; interview bank ends at Question 806; previous checkpoint is 12:17 IST. Read this watch, Lesson 68, question bank, PROGRESS, CURRICULUM, DRIVER-ENGINEERING-TRACK and both README files. Added Lesson 69 on testmgr, KAT/negative/differential testing, provider identity, fuzzing, async/DMA fault injection, compliance boundaries and reproducible performance. Added Questions 807–816. Six learning paths and driver lifecycle/capstone retained.
+
+### Release and tree status
+Kernel.org front page on 2026-12-08: mainline 7.4-rc6 (Dec 6), stable 7.3.8, LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194; 5.15.227 and 5.10.276 marked EOL; latest listed linux-next next-20261207. Sources: https://www.kernel.org/ and https://cdn.kernel.org/. Kernel.org explains RC versus stable/longterm lifecycle at https://www.kernel.org/releases.html.
+
+GitHub Linus mainline history still shows Dec 7 as newest visible commit date; no post-12:17 mainline commit was verified in this pass. Latest observed commits remain 36727e3 (myri10ge arm64 initialization/build fix), 13781ef (QCA6174-specific ath10k restart disconnect quirk) and 266bb18 (remove redundant userfaultfd waken state). These are merged mainline and already recorded in the previous checkpoint, not new deltas. https://github.com/torvalds/linux/commits
+
+### Brief upstream briefing
+1. **Released:** 7.3.8 stable and LTS 6.18.67/6.12.121/6.6.164/6.1.194; mainline 7.4-rc6 remains a pre-release.
+2. **EOL:** kernel.org marks 5.15.227 and 5.10.276 EOL.
+3. **linux-next:** next-20261207 is latest listed integration snapshot; not a release.
+4. **Merged mainline context:** Dec 7 commits 36727e3, 13781ef and 266bb18 remain the newest visible mainline commits; no new delta since last checkpoint.
+5. **Crypto subsystem:** no new crypto/testmgr-specific merge or fresh maintainer pull was independently verified in this pass. No proposed patch is promoted to shipped functionality.
+6. **Source observation:** pinned v7.4-rc6 crypto/testmgr.c has CONFIG_CRYPTO_SELFTESTS gating alg_test(), CONFIG_CRYPTO_SELFTESTS_FULL slow/fuzz coverage, configurable fuzz_iterations, poisoned output buffers, SG-layout variants and checks for SG metadata mutation. This is code archaeology, not a new merge.
+
+### Evidence-backed engineering observations
+- Test configuration is part of the result: without CONFIG_CRYPTO_SELFTESTS, alg_test() is a no-op in the pinned source.
+- KATs, SG-layout/poison checks and randomized fuzzing cover different failure classes; no one class proves correctness.
+- Provider identity must be observed explicitly; /proc/crypto inventory and algorithm name alone do not prove a given request used hardware.
+- Compliance certification and side-channel resistance are separate claims from testmgr success.
+These are testing-design observations from the pinned implementation and engineering interpretation, not broad new subsystem trends.
+
+### Source archaeology and validation limits
+Lesson 69 pins crypto/testmgr.c, crypto/algapi.c, Crypto API docs and KUnit/testing docs to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Observed testmgr details include no-op alg_test() without CONFIG_CRYPTO_SELFTESTS, full-test controls and fuzz_iterations, SG configurations (in-place/out-of-place, split/page-crossing/unaligned), poison checks and SG metadata integrity checks. No local upstream clone/git blame, kernel build, testmgr invocation, AF_ALG known-answer test, fuzz run, KUnit, kselftest, KASAN/KCSAN, benchmark or hardware validation was executed.
+
+### Driver/SoC implications
+For crypto/DSP/PCIe engines, regression must include fragmented DMA, alignment, queue saturation, async completion, timeout/late IRQ, reset, PM and remove. A software KAT cannot validate descriptor ownership or bus-master quiescence. Keep telemetry secret-safe: provider, sizes, sequence, queue depth and status are useful; keys/plaintext are not.
+
+### Next lesson
+Lesson 70 — Crypto accelerator performance, side-channel analysis, hardware fault handling and production qualification.
