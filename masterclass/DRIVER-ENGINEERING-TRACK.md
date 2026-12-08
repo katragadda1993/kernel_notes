@@ -1303,3 +1303,17 @@ Capstone review gate: prove one terminal completion per request, one release per
 10. Treat testmgr/selftests as engineering validation, not FIPS certification or proof of side-channel resistance.
 
 Capstone gate: show that the tested implementation is the selected provider, the vector suite includes negative/boundary/SG cases, asynchronous failure paths complete exactly once, and reset/remove cannot free DMA-visible state early. Lesson 69 labs are documented only; no build/test/benchmark/hardware run is claimed.
+
+## Crypto accelerator production qualification — Lesson 70
+
+Qualification gates:
+1. Measure provider-specific end-to-end latency/throughput by request-size and concurrency buckets; include PM, DMA, queue, IRQ and completion overhead.
+2. Record p50/p95/p99, CPU cycles/byte, queue depth, PM/interconnect transitions and energy where measurable.
+3. Threat-model timing/cache/queue/power/debug surfaces; never log keys or plaintext. Do not claim constant-time or key isolation from KAT/benchmark evidence.
+4. Inject DMA-map failure, IOMMU fault, queue full, lost/duplicate IRQ, timeout, reset, firmware crash, suspend and remove.
+5. Require generation validation, exactly-once terminal transition and proof of DMA quiescence before unmap/free.
+6. Run KUnit for state/descriptor/unwind, kselftest/AF_ALG and testmgr for API/functional behavior, KASAN/KCSAN/lockdep and stress where configured.
+7. Qualify fragmented/page-crossing SG, concurrency, hot reset, PCIe recovery and PM under hardware-specific conditions.
+8. Report executed tests separately from planned tests and unsupported hardware cases.
+
+Capstone gate: show selected provider identity; measured crossover; negative and SG coverage; no stale completion across reset; balanced PM/DMA ownership; recovery evidence; secret-safe telemetry. Lesson 70 labs are instructions only; no build, benchmark, side-channel, fault-injection, sanitizer or hardware run is claimed.
