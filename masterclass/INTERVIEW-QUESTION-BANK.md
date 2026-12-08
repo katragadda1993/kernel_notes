@@ -3061,3 +3061,29 @@ Cross-link: [Lesson 83 — sched_ext, BPF Scheduler Contracts, JIT Portability a
    **Answer checkpoint:** Prefer maintained semantic tracepoints; use fentry/fexit only after runtime BTF/prototype/attach capability validation; use kprobe as explicit opt-in fallback with documented fragility. Do not silently substitute mechanisms with different semantics.
 
 Cross-link: [Lesson 84 — BPF Trampolines, fentry/fexit, Iterators and Typed Kernel Instrumentation](lessons/00-foundations/lesson-84-bpf-trampolines-fentry-fexit-iterators-typed-instrumentation.md). Questions 957–966 satisfy the 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off requirement.
+
+
+## Lesson 85 — BPF Iterators, seq_file, RCU and Safe Kernel Object Export (Questions 967–976)
+
+967. **[Fundamentals · Beginner]** What problem does seq_file solve?  
+   **Answer checkpoint:** Reusable iterator-backed large textual output with partial reads and seeking.
+968. **[Fundamentals · Intermediate]** Why is a userspace read not necessarily one iterator element or snapshot?  
+   **Answer checkpoint:** seq_file can split output across reads; objects can mutate between calls. Target synchronization defines consistency.
+969. **[Fundamentals · Intermediate]** Does RCU make every field a coherent snapshot?  
+   **Answer checkpoint:** No. RCU can protect lifetime; field coherence needs locks, sequence protocols or copied state.
+970. **[Fundamentals · Advanced]** Why does a device reference not guarantee MMIO remains safe?  
+   **Answer checkpoint:** The software object may remain allocated after remove/reset has disabled hardware or unmapped resources.
+971. **[Source/API · Advanced]** Explain seq_file start/show/next/stop.  
+   **Answer checkpoint:** Establish traversal, format current element, advance position, and release traversal resources on normal/error paths.
+972. **[Source/API · Advanced]** What defines a BPF iterator element pointer's lifetime?  
+   **Answer checkpoint:** Target-specific implementation and its RCU/refcount/lock protocol, not BTF visibility.
+973. **[Source/API · Advanced]** How can a snapshot avoid holding a subsystem lock across userspace output?  
+   **Answer checkpoint:** Acquire valid reference, copy bounded scalar state under subsystem synchronization, release protection, then format the copy.
+974. **[Debugging · Senior]** PCIe hot-unplug races with iterator output. What do you inspect?  
+   **Answer checkpoint:** Target lifetime, device reference, remove synchronization, MMIO access and whether state was copied before teardown.
+975. **[Debugging · Staff]** Duplicate queue entries and stale DSP completions appear during reset. How do you debug?  
+   **Answer checkpoint:** Establish live traversal consistency semantics; correlate events with device instance, reset generation and request sequence.
+976. **[Architecture / trade-off · Staff]** Choose iterator, copied snapshot or trace stream for driver diagnostics.  
+   **Answer checkpoint:** Iterator is low-memory but weakly consistent; snapshot costs copy/memory but is repeatable; trace stream captures causality but needs bounded buffering and loss accounting.
+
+Cross-link: [Lesson 85](lessons/00-foundations/lesson-85-bpf-iterators-seq-file-rcu-namespaces-safe-export.md). Questions 967–976 meet the 4 fundamentals, 3 source/API, 2 debugging and 1 architecture requirement.
