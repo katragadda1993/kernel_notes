@@ -2957,3 +2957,37 @@ Answer checkpoint: Version the schema, reject incompatible reuse, create a new m
 
 **936. [Staff | Architecture/trade-off] Design a production BPF observer for SoundWire/DMIC and PCIe/NVMe that survives collector restart, device reset and CPU hotplug.**  
 Answer checkpoint: Use per-CPU aggregation for hot counters and ring-buffer records selectively; bound memory/rate and expose loss counters; use device/firmware generation plus sequence IDs; define link/map ownership, bpffs permissions, upgrade/rollback and cleanup; keep driver correctness independent of telemetry. Cross-link: [Lesson 81](lessons/00-foundations/lesson-81-bpf-maps-ringbuf-links-pinning-production-lifecycle.md).
+
+## Lesson 82 — BPF production deployment and CO-RE reliability (Questions 937–946)
+
+937. **[Fundamentals · Intermediate]** What does CO-RE actually relocate, and what does it not guarantee?  
+   **Answer checkpoint:** It resolves supported type/field/enum/type-size relocations against target BTF. It does not guarantee helper/kfunc availability, attach target existence, semantic stability, policy permission or acceptable runtime cost.
+
+938. **[Fundamentals · Intermediate]** Why is uname -r insufficient as a BPF compatibility key?  
+   **Answer checkpoint:** Vendor kernels backport features independently; configuration, architecture, BTF, program types, helpers, kfuncs, attach points and security policy differ. Probe the actual target.
+
+939. **[Fundamentals · Intermediate]** Distinguish BTF, BTF.ext and a libbpf CO-RE relocation.  
+   **Answer checkpoint:** BTF describes types; BTF.ext carries object metadata such as function/line/CO-RE relocation records; libbpf applies supported relocations using target BTF before load.
+
+940. **[Fundamentals · Advanced]** Why split a privileged loader from a collector?  
+   **Answer checkpoint:** Loading/attaching requires elevated authority; reading selected maps/events and exporting aggregates usually needs less. Separation reduces blast radius and keeps network credentials away from loader privileges.
+
+941. **[Source/API · Advanced]** Walk through a libbpf load from ELF object to an attached link.  
+   **Answer checkpoint:** Parse ELF/BTF/BTF.ext, resolve CO-RE, configure maps/programs, create/load through BPF syscall, pass verifier and policy checks, attach using the selected mechanism, retain/pin link ownership, then validate collector schema and freshness. Exact order depends on libbpf configuration/version.
+
+942. **[Source/API · Advanced]** Which kernel source areas should be inspected for BPF load, verifier, BTF and ring-buffer behavior?  
+   **Answer checkpoint:** kernel/bpf/syscall.c, verifier.c, btf.c, ringbuf.c, tracing attach code and tools/lib/bpf; use a pinned tag and inspect the matching selftests.
+
+943. **[Source/API · Advanced]** What should a compatibility manifest record?  
+   **Answer checkpoint:** Immutable artifact/source/build identity, compiler/libbpf versions, architecture/endianness, tested kernel tags, BTF requirement, program/attach types, helper/kfunc requirements and map/event schema versions. Runtime checks remain authoritative.
+
+944. **[Debugging · Senior]** A program compiles and CO-RE relocation succeeds, but attach returns EPERM. How do you triage?  
+   **Answer checkpoint:** Preserve stage and errno; inspect capabilities, LSM/lockdown, unprivileged-BPF policy, namespace/mount constraints, program type and attach-specific authorization. Do not misdiagnose as a relocation failure.
+
+945. **[Debugging · Staff]** During a two-generation upgrade, the new link is attached but the collector rejects records while the old generation is active. What is the safe response?  
+   **Answer checkpoint:** Do not switch active generation; retain old link/maps, diagnose schema/version mismatch, roll back or fix candidate, and clean only candidate-owned objects idempotently after readers drain.
+
+946. **[Architecture / trade-off · Staff]** Compare one runtime-probed CO-RE artifact with per-kernel-family artifacts.  
+   **Answer checkpoint:** Runtime probing reduces packaging but expands the combinatorial test matrix; family-specific artifacts simplify runtime decisions but increase maintenance and are brittle under vendor backports. Prefer capability profiles plus runtime verification.
+
+Cross-link: [Lesson 82 — BPF Production Deployment, CO-RE Compatibility and Service Reliability](lessons/00-foundations/lesson-82-bpf-production-deployment-core-compatibility-service-reliability.md). Questions 937–946 satisfy the 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off requirement.
