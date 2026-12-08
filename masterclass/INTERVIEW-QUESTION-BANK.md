@@ -2690,3 +2690,36 @@ Answer checkpoint: Add a driver/firmware quiescence protocol: close admission, d
 
 **856. [Advanced | Architecture/trade-off] When should a platform use global latency QoS versus per-device constraints?**  
 Answer checkpoint: Use global constraints only for genuinely system-wide latency requirements; they can suppress deep idle for unrelated devices. Per-device requests improve ownership and scope but require balanced lifecycle and careful mapping to the policy consumer. Compare measured latency, residency, energy and SLA.
+
+
+## 17. Lesson 74 — Device Power Policy and Wakeup Debugging (Questions 857–866)
+
+**857. [Beginner | Fundamentals] What is the difference between a cpuidle governor and cpuidle driver?**  
+Answer checkpoint: The governor selects a state based on predicted idle duration and constraints; the driver implements entry/exit for platform states. A selected logical state is not proof of physical residency.
+
+**858. [Beginner | Fundamentals] Why are CPUIdle and system suspend different?**  
+Answer checkpoint: CPUIdle handles per-CPU idle during normal system operation. System suspend coordinates device PM callbacks, dependencies and platform/firmware sleep entry. Their state spaces and ordering are not interchangeable.
+
+**859. [Intermediate | Fundamentals] What does an active CPU latency QoS request do, and what does it not do?**  
+Answer checkpoint: It constrains policy choices to meet a latency bound for the relevant consumer. It does not configure a wake IRQ, guarantee device resume or directly command a physical power state.
+
+**860. [Intermediate | Fundamentals] Why can wakeup_sources show activity without proving which event aborted a particular suspend?**  
+Answer checkpoint: Counters aggregate events and may span time windows. Correlate timestamped PM/IRQ trace events, device identity, event timing and platform logs; counters alone are evidence leads.
+
+**861. [Advanced | Source/API] Trace CPUIdle state selection from governor to driver entry.**  
+Answer checkpoint: Start at the governor's select callback and state constraints, follow cpuidle core validation/dispatch, then the driver enter callback and accounting. Pin exact source revision and distinguish prediction from actual residency.
+
+**862. [Advanced | Source/API] How do you audit PM QoS request lifetime in a driver?**  
+Answer checkpoint: Locate request initialization/add/update/remove; enumerate probe failure, open/close, runtime suspend, timeout, reset and remove. Ensure serialization and exactly one teardown owner; inspect the policy consumer of the specific QoS class.
+
+**863. [Advanced | Source/API] What can /sys/power/pm_test prove?**  
+Answer checkpoint: It can isolate selected suspend phases exposed by that kernel, helping locate software callback failures. It does not prove physical deep-state entry, wake routing or board firmware behavior.
+
+**864. [Staff | Debugging] Deep CPUIdle residency collapses after an audio stream closes. How do you investigate?**  
+Answer checkpoint: Compare per-CPU state usage/time deltas, pending period/timer IRQs, wakeup-source activity, QoS request ownership, runtime-PM references, DSP mailbox traffic and workqueue activity. Find the remaining owner; do not globally remove constraints.
+
+**865. [Staff | Debugging] A wake IRQ arrives while the audio/DSP functional domain is off and the handler faults reading MMIO. What is the architectural correction?**  
+Answer checkpoint: Route/latch the event through an always-on wake-capable block and defer functional register access until supplier power/clocks are restored. Verify IRQ polarity, parent routing, status-clear order and wake accounting against platform documentation.
+
+**866. [Staff | Architecture/trade-off] Should a SoC use one global latency QoS constraint or per-device constraints?**  
+Answer checkpoint: Global policy is simple but can suppress deep states for unrelated workloads. Per-device ownership scopes impact and improves diagnosis but adds lifecycle/aggregation complexity. Choose using measured latency, residency, energy, fairness and clear reference ownership.
