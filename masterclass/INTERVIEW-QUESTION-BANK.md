@@ -3026,3 +3026,38 @@ Cross-link: [Lesson 82 — BPF Production Deployment, CO-RE Compatibility and Se
    **Answer checkpoint:** Global FIFO simplifies order but creates contention and weak locality; per-CPU queues improve cache/NUMA locality but complicate balancing, fairness and CPU hotplug. Benchmark scheduler delay separately from IRQ, DMA and firmware latency; preserve default-scheduler fallback.  
    
 Cross-link: [Lesson 83 — sched_ext, BPF Scheduler Contracts, JIT Portability and Production Safety](lessons/00-foundations/lesson-83-sched-ext-bpf-scheduler-contracts-jit-portability-production-safety.md). Questions 947–956 satisfy the 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off requirement.
+
+
+## Lesson 84 — BPF Trampolines, fentry/fexit, Iterators and Typed Instrumentation (Questions 957–966)
+
+957. **[Fundamentals · Beginner]** What does BTF contribute to fentry/fexit attachment?  
+   **Answer checkpoint:** It supplies function/type metadata used to resolve and validate the target prototype/context. It does not guarantee a target exists in every build.
+
+958. **[Fundamentals · Intermediate]** Why is fentry generally less instruction-fragile than a kprobe?  
+   **Answer checkpoint:** fentry attaches at a function boundary through the tracing/trampoline infrastructure and uses typed argument context; a kprobe may depend on an instruction address and register state.
+
+959. **[Fundamentals · Intermediate]** Does CO-RE guarantee an internal kernel function remains attachable across releases?  
+   **Answer checkpoint:** No. CO-RE relocates supported type/field accesses; it does not stabilize internal function names, prototypes, inlining or attach contracts.
+
+960. **[Fundamentals · Advanced]** Why is a BPF iterator not automatically a consistent point-in-time snapshot?  
+   **Answer checkpoint:** Reads can span multiple seq_file operations while objects change. Consistency and lifetime depend on the subsystem's locking, RCU and reference contract.
+
+961. **[Source/API · Advanced]** What responsibilities are visible in kernel/bpf/trampoline.c?  
+   **Answer checkpoint:** Trampoline lookup/update, attached program nodes, executable image construction/publication, detach handling and deferred image reclamation.
+
+962. **[Source/API · Advanced]** Why does trampoline teardown use more than one lifetime mechanism?  
+   **Answer checkpoint:** Different instruction windows and executing tasks require distinct quiescence/reference protection. The pinned implementation combines RCU variants and percpu references rather than assuming list removal means no CPU can execute old code.
+
+963. **[Source/API · Advanced]** Separate BPF load failure from attach failure.  
+   **Answer checkpoint:** Load performs program-type/context/verifier and policy checks. Attach additionally resolves target BTF/function, validates attach type and creates/updates link/trampoline state. Preserve errno and verifier/loader logs for the failing stage.
+
+964. **[Debugging · Senior]** fentry attach succeeds, then a driver module is unloaded while the BPF link remains open. What invariants must hold?  
+   **Answer checkpoint:** Target text and module metadata cannot disappear while an attachment can invoke it; module/link references and detach ordering must prevent execution after unload. Stress load/unload and link close; inspect exact target-kernel behavior.
+
+965. **[Debugging · Staff]** A BPF observer on a DMA completion function correlates with increased audio XRUNs. How do you determine whether instrumentation is causal?  
+   **Answer checkpoint:** Compare observer-off, attached-idle and sampled modes; measure callback duration, IRQ/thread scheduling, period deadline and event loss. Check recursion, helper/context legality and per-event transport cost; correlate hardware DMA and firmware evidence separately.
+
+966. **[Architecture / trade-off · Staff]** Design a portable instrumentation fallback hierarchy for a driver function across LTS and mainline.  
+   **Answer checkpoint:** Prefer maintained semantic tracepoints; use fentry/fexit only after runtime BTF/prototype/attach capability validation; use kprobe as explicit opt-in fallback with documented fragility. Do not silently substitute mechanisms with different semantics.
+
+Cross-link: [Lesson 84 — BPF Trampolines, fentry/fexit, Iterators and Typed Kernel Instrumentation](lessons/00-foundations/lesson-84-bpf-trampolines-fentry-fexit-iterators-typed-instrumentation.md). Questions 957–966 satisfy the 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off requirement.
