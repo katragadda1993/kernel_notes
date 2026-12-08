@@ -2991,3 +2991,38 @@ Answer checkpoint: Use per-CPU aggregation for hot counters and ring-buffer reco
    **Answer checkpoint:** Runtime probing reduces packaging but expands the combinatorial test matrix; family-specific artifacts simplify runtime decisions but increase maintenance and are brittle under vendor backports. Prefer capability profiles plus runtime verification.
 
 Cross-link: [Lesson 82 — BPF Production Deployment, CO-RE Compatibility and Service Reliability](lessons/00-foundations/lesson-82-bpf-production-deployment-core-compatibility-service-reliability.md). Questions 937–946 satisfy the 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off requirement.
+
+
+## Lesson 83 — sched_ext, BPF Scheduler Contracts and JIT Portability (Questions 947–956)
+
+947. **[Fundamentals · Beginner]** What problem does sched_ext solve compared with adding another permanent scheduler class?  
+   **Answer checkpoint:** It allows BPF-defined scheduling policy while the core scheduler retains enforcement and fallback, reducing the need to hard-code every experimental policy in core scheduler code.
+
+948. **[Fundamentals · Intermediate]** Why is sched_ext not a stable userspace ABI even though BPF has CO-RE?  
+   **Answer checkpoint:** CO-RE relocates supported type accesses; it does not stabilize struct_ops callback signatures, kfunc contracts, callback context or scheduler semantics. sched_ext explicitly documents these APIs as unstable.
+
+949. **[Fundamentals · Intermediate]** Explain the difference between a local DSQ, global DSQ and custom DSQ.  
+   **Answer checkpoint:** Local queues target a CPU and favor locality; global queues simplify shared policy but can contend; custom DSQs encode scheduler-specific grouping/order and require explicit balancing/lifetime reasoning.
+
+950. **[Fundamentals · Advanced]** Why might a task skip the normal enqueue callback?  
+   **Answer checkpoint:** select_cpu may use the default CPU-selection helper and directly insert the task into a local DSQ when a suitable idle CPU is found. Callback accounting must not assume every task traverses every callback.
+
+951. **[Source/API · Advanced]** Walk through the conceptual task path from wakeup to execution in sched_ext.  
+   **Answer checkpoint:** Scheduler core enters sched_ext; optional select_cpu; runnable/enqueue or direct dispatch; DSQ placement; dispatch to local DSQ; running/stopping observations. Property changes, retries and direct dispatch alter the sequence.
+
+952. **[Source/API · Advanced]** Which source locations define sched_ext callback contracts and examples?  
+   **Answer checkpoint:** Documentation/scheduler/sched-ext.rst, include/linux/sched/ext.h, kernel/sched/ext/, tools/sched_ext/ and tools/testing/selftests/sched_ext/ at a pinned kernel revision.
+
+953. **[Source/API · Advanced]** What does a successful BPF JIT capability check fail to prove for sched_ext?  
+   **Answer checkpoint:** It does not prove required private-stack behavior, BTF/struct_ops compatibility, callback/kfunc availability, verifier acceptance, policy permission or scheduler forward progress.
+
+954. **[Debugging · Senior]** A scheduler works until a CPU is offlined, after which runnable tasks accumulate in a custom queue. What do you inspect?  
+   **Answer checkpoint:** CPUHP ordering, selected CPU validity, DSQ redirection/fallback, affinity and migration-disabled state, dispatch retry behavior, queue ownership and progress counters. Reproduce with repeated online/offline cycles and scheduler selftests.
+
+955. **[Debugging · Staff]** A task becomes runnable but does not execute; the scheduler later aborts. How do you distinguish policy starvation from a device/firmware delay?  
+   **Answer checkpoint:** Correlate sched_ext enqueue/dispatch/running and scheduler diagnostics with task runnable-to-run traces. Independently inspect IRQ, DMA completion and firmware response timestamps. A device request pending is not the same as a runnable task stalled in a DSQ.
+
+956. **[Architecture / trade-off · Staff]** Compare global FIFO and per-CPU DSQ schedulers for a mixed audio-DSP and NVMe workload.  
+   **Answer checkpoint:** Global FIFO simplifies order but creates contention and weak locality; per-CPU queues improve cache/NUMA locality but complicate balancing, fairness and CPU hotplug. Benchmark scheduler delay separately from IRQ, DMA and firmware latency; preserve default-scheduler fallback.  
+   
+Cross-link: [Lesson 83 — sched_ext, BPF Scheduler Contracts, JIT Portability and Production Safety](lessons/00-foundations/lesson-83-sched-ext-bpf-scheduler-contracts-jit-portability-production-safety.md). Questions 947–956 satisfy the 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off requirement.
