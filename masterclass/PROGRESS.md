@@ -1046,3 +1046,15 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Upstream at 22:11 IST: mainline 7.4-rc6; stable 7.3.8; LTS 6.18.67/6.12.121/6.6.164/6.1.194; latest indexed linux-next next-20261207; 5.15.227/5.10.276 EOL. No new merge after 21:19 independently verified. Reconciled existing trace merge 530b129, scheduler/CPUHP  bb8d40b, perf 7ec0451, BPF f675d60 and AI-generated BPF regression tests 3f3cec9; these are not new deltas.
 - Labs documented only. No build, perf, tracefs mutation, BPF, KUnit, kselftest, sanitizer, audio/PCIe/DSP hardware test or benchmark claimed.
 - Six learning paths and driver lifecycle/capstone remain active. Next: Lesson 79 — PSI, perf counters and BPF-based latency aggregation.
+
+
+## Lesson 79 — PSI, perf counters and BPF latency aggregation (2026-12-08 23:14 IST)
+
+- Inspected live `main`: Lesson 78 latest; interview bank through Question 906; prior upstream checkpoint 22:11 IST.
+- Added [Lesson 79](lessons/00-foundations/lesson-79-psi-perf-counters-bpf-latency-aggregation.md), pinned to Linux v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364`.
+- Covers PSI some/full and triggers, PMU/perf event discovery and multiplexing, bounded BPF histograms, shared versus per-CPU maps, ring-buffer backpressure/loss, generation-aware request correlation and audio/PCIe/DSP examples.
+- Added Questions 907–916 (4 fundamentals, 3 source/API, 2 debugging, 1 architecture/trade-off).
+- Upstream: mainline 7.4-rc6; stable 7.3.8; LTS 6.18.67/6.12.121/6.6.164/6.1.194; latest linux-next next-20261207; 5.15.227/5.10.276 EOL. New post-22:11 mainline commits: userfaultfd cleanup 266bb18 and myri10ge arm64 build fix 36727e3. No new PSI/perf/BPF merge verified.
+- Labs documented only; no build, PSI workload, perf, BPF, KUnit, kselftest, sanitizer, benchmark or hardware test claimed. Six learning paths and driver lifecycle/capstone remain active.
+
+**Next:** Lesson 80 — eBPF verifier, BTF, CO-RE and safe kernel observability.
