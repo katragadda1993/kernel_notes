@@ -1084,3 +1084,12 @@ Competencies: distinguish tracepoint/fentry/fexit/kprobe semantics; validate BTF
 Questions 957–966 added. Labs documented only; no BPF load/attach, iterator run, module churn, performance, KUnit, kselftest, sanitizer or hardware execution claimed. Six learning paths and driver lifecycle/capstone remain active.
 
 **Next:** Lesson 85 — BPF iterators and kernel object introspection in depth: seq_file semantics, RCU, per-subsystem consistency, namespace filtering and safe export contracts.
+
+
+## Stage 44 — BPF iterators and safe kernel object introspection (Lesson 85)
+
+**Completed:** [Lesson 85 — BPF Iterators, seq_file, RCU and Safe Kernel Object Export](lessons/00-foundations/lesson-85-bpf-iterators-seq-file-rcu-namespaces-safe-export.md).
+
+Competencies: seq_file partial-read/seek lifecycle; target-specific iterator lifetime; RCU/reference/snapshot consistency; namespace-safe export; hot-unplug and reset generation; live iterator versus snapshot versus trace stream. Questions 967–976 added. Labs documented only; no build, BPF load, iterator execution, KUnit, kselftest, sanitizer or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active.
+
+**Next:** Lesson 86 — kernel tracing architecture: tracepoints, ftrace, perf, tracefs, filters, triggers, histograms and low-overhead driver latency analysis.
