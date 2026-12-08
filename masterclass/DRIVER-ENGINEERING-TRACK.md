@@ -1470,3 +1470,15 @@ Add a bounded observability plane to the capstone without making BPF a correctne
 8. Acceptance gate: bounded memory/rate, explicit event-loss reporting, no cross-generation joins, no telemetry-induced driver stall, least-privilege read path and repeatable rollback.
 
 Lesson 81 labs are instructional only; no BPF build/load, attach/pin lifecycle, KUnit, kselftest, sanitizer, benchmark or hardware test is claimed.
+
+## Lesson 82 integration — production-safe BPF deployment for the driver capstone
+
+1. Treat BPF as an optional observer. Driver correctness, DMA completion, IRQ acknowledgement, ALSA period delivery and firmware recovery must continue when BPF is unavailable, denied, overloaded or detached.
+2. Define a compatibility profile using target architecture/endianness, kernel config/release, BTF identity, program type, attach target, helper/kfunc set, libbpf/toolchain and security policy. Do not use uname alone.
+3. Keep a privileged, small loader/supervisor separate from the narrow collector/exporter. Do not expose loader authority or export credentials to components that do not need them.
+4. Version map and event schemas. Include device-instance ID, request sequence and reset generation; never use raw DMA addresses or kernel pointers as durable correlation keys.
+5. Roll out a candidate generation while the known-good link remains attached. Validate load, attach, collector decode, heartbeat, freshness and loss before switching; drain old readers before retirement.
+6. Make cleanup and rollback idempotent. Reconcile actual FDs/pins/links after service crash; never unlink an object based only on a familiar bpffs pathname.
+7. Test missing BTF, relocation failure, verifier rejection, attach denial, schema mismatch, collector crash, ring-buffer pressure, CPU hotplug, device reset/remove and partial upgrade failure.
+8. Measure observer-disabled, attached-idle and full-rate overhead. Record event loss and exporter backpressure. Never block a hardware critical path on telemetry.
+9. Acceptance gate: least privilege, bounded memory/CPU, visible health and loss, generation-safe correlation, safe rollback, and a documented no-BPF fallback. No Lesson 82 runtime or hardware tests are claimed.
