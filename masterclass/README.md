@@ -465,3 +465,10 @@ Lesson 67 — Linux Crypto API Algorithm Implementation, Provider Selection and 
 ## Current status — 2026-12-09 02:13 IST
 
 Lessons 01–82 are recorded in the sequential progress ledger. Latest: [Lesson 82 — BPF Production Deployment, CO-RE Compatibility and Service Reliability](lessons/00-foundations/lesson-82-bpf-production-deployment-core-compatibility-service-reliability.md). Interview bank contains 946 numbered questions. Six learning paths and the dedicated driver lifecycle/capstone remain active. Current indexed upstream checkpoint: mainline 7.4-rc6; stable 7.3.8; LTS 6.18.67/6.12.121/6.6.164/6.1.194; linux-next next-20261208. See [PROGRESS.md](PROGRESS.md) and [UPSTREAM-TREND-WATCH.md](UPSTREAM-TREND-WATCH.md).
+
+
+## Latest completed lesson — 2026-12-09
+
+[Lesson 83 — sched_ext, BPF Scheduler Contracts, JIT Portability and Production Safety](lessons/00-foundations/lesson-83-sched-ext-bpf-scheduler-contracts-jit-portability-production-safety.md) is the latest sequential lesson on `main`. Interview bank: Questions 1–956. Six learning paths and the driver lifecycle/capstone track remain active. Source baseline Linux v7.4-rc6. Labs documented only; no build, verifier load, scheduler activation, CPU hotplug, benchmark, KUnit, kselftest or hardware validation is claimed. See [progress](PROGRESS.md), [curriculum](CURRICULUM.md), [upstream trend watch](UPSTREAM-TREND-WATCH.md) and [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
+
+**Next:** Lesson 84 — BPF trampolines, fentry/fexit, iterator programs and typed kernel instrumentation.
