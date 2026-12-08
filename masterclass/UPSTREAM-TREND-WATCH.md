@@ -3479,3 +3479,38 @@ For audio, use semantic period/IRQ events where available and fentry only for va
 
 ### Next lesson
 Lesson 85 — BPF iterators and kernel object introspection in depth: seq_file semantics, RCU, per-subsystem consistency, namespace filtering and safe export contracts.
+
+
+## Checkpoint 2026-12-09 — 05:15 IST (Lesson 85)
+
+### Repository comparison
+- Live main inspected: Lesson 84 latest; bank through Question 966; previous checkpoint 04:14 IST. Added Lesson 85 and Questions 967–976. Six learning paths and driver lifecycle/capstone remain active.
+
+### Release and integration status
+- kernel.org indexes mainline **7.4-rc6** (2026-12-06), stable **7.3.8**, LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**. **5.15.227** and **5.10.276** are EOL. See https://www.kernel.org/ and https://www.kernel.org/releases.html.
+- Latest indexed linux-next: **next-20261208**. No newer snapshot verified; linux-next is integration testing, not released functionality.
+- Linus public history https://github.com/torvalds/linux/commits/master still shows Dec 7 as newest visible date. Dec 6 trace (530b129), scheduler (bb8d40b), perf (7ec0451), locking (0086c6d), VFS (96a5c14), I2C (9d6d8bd), block (b95a6d4) and io_uring (29217cb) merges are prior baseline, not new since 04:14.
+
+### Upstream briefing — no material new iterator delta
+1. **Released/stable:** 7.3.8 and four listed LTS point releases remain indexed; 5.15/5.10 EOL.
+2. **Merged mainline:** no post-04:14 seq_file/BPF iterator change independently verified.
+3. **linux-next:** next-20261208 remains latest indexed snapshot.
+4. **Proposed/review:** no new iterator-specific PR or lore series with verified diff and maintainer rationale selected.
+5. **AI-assisted engineering:** no repeated maintainer evidence; no trend claimed.
+
+### Evidence-backed observations
+- **Source behavior:** seq_file implements read/seek iteration; partial reads do not imply a global snapshot.
+- **Source behavior:** BPF iterator core delegates traversal/context to target-specific implementations; inspect each target's lifetime contract.
+- **Engineering interpretation:** RCU lifetime, refcounted allocation lifetime, device-operational lifetime and multi-field consistency are distinct.
+- No trend inferred from one commit or unchanged index.
+
+### Archaeology and validation boundaries
+- Lesson 85 pins seq_file documentation/implementation, BPF iterator core, UAPI and selftests to 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- No local upstream clone for git blame/full merge graph. Public Linus history and kernel.org index inspected. No fresh iterator-specific lore rationale verified.
+- Labs only; no build, BPF load, iterator read, selftest, KUnit, KASAN/KCSAN/lockdep, performance or hardware validation.
+
+### Driver implications
+A referenced PCIe object does not authorize MMIO after remove/reset. DSP/audio records need device instance, reset generation and request sequence. Use iterators for bounded low-rate inventory and trace streams for temporal causality with explicit loss accounting.
+
+### Next lesson
+Lesson 86 — kernel tracing architecture: tracepoints, ftrace, perf, tracefs, filters, triggers, histograms and low-overhead driver latency analysis.
