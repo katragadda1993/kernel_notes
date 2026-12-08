@@ -2611,3 +2611,49 @@ Answer: Establish whether mailbox completion means accepted, processed, DMA comp
 Answer: Compare latency determinism, energy, fairness, transition overhead, thermal response, feedback stability, complexity and debuggability. Avoid per-client over-voting; use bounded votes, hysteresis and measured workloads. State the arbitration contract across shared consumers.
 
 Cross-links: Lesson 71 (runtime PM, OPP/devfreq, clocks/regulators, ICC and thermal), Lesson 70 (accelerator qualification), Lesson 66 (async DMA/PM ownership), SoC power path and driver lifecycle/capstone.
+
+
+---
+
+## Lesson 72 — Runtime PM and System Sleep (Questions 837–846)
+
+**Cross-link:** [Lesson 72](lessons/00-foundations/lesson-72-runtime-pm-system-sleep-device-links-wakeup-genpd-recovery.md)
+
+### Fundamentals
+
+**837. [Beginner] How do runtime PM and system sleep differ?**  
+Answer checkpoint: Runtime PM independently suspends an idle device while the system remains operational. System sleep coordinates the device hierarchy for a global sleep/hibernate transition; callbacks and wake policy may differ.
+
+**838. [Intermediate] What does a successful runtime_suspend callback promise?**  
+Answer checkpoint: The device must no longer process data or communicate with CPUs/RAM until resumed. “Suspended” is a software contract about accessibility/operation, not merely a label for a low clock frequency.
+
+**839. [Intermediate] Why prefer pm_runtime_resume_and_get() over pm_runtime_get_sync() in new code?**  
+Answer checkpoint: resume_and_get() undoes its usage-count increment on failure. get_sync() historically increments even when resume fails, so callers must explicitly balance the reference.
+
+**840. [Advanced] How do device links affect PM ordering?**  
+Answer checkpoint: Supplier/consumer links express dependencies used by driver core for probe and PM ordering, including runtime and system-sleep sequencing. They do not prove device-internal DMA or firmware work is quiescent.
+
+### Source/API and implementation
+
+**841. [Advanced] Trace a runtime-PM get from public API to callback dispatch.**  
+Answer checkpoint: Start in include/linux/pm_runtime.h, follow the exported helper into drivers/base/power/runtime.c, inspect usage-count/state checks and request serialization, then callback selection/dispatch. State the pinned revision and distinguish helper semantics from subsystem PM-domain callbacks.
+
+**842. [Advanced] Why does the PM core use prepare/suspend/late/noirq phases?**  
+Answer checkpoint: Prepare freezes topology changes and coordinates runtime PM; ordinary suspend quiesces devices; late/noirq phases permit final ordering after IRQ handlers are disabled. Resume phases reverse the dependency ordering. Noirq code must obey strict atomic/context constraints.
+
+**843. [Staff] A DMA request is submitted asynchronously. Where should its PM reference be released?**  
+Answer checkpoint: The request object owns the reference until completion or cancellation after proven hardware quiescence. Submit-return is not completion. Timeout, reset and remove must arbitrate one release owner.
+
+### Real-world debugging
+
+**844. [Staff] A DSP driver never autosuspends after an error. How do you investigate?**  
+Answer checkpoint: Audit every get/put path, especially failed get_sync, async request ownership, timeout/cancel/reset and firmware crash. Inspect runtime_usage, runtime_status, last_busy/autosuspend delay and PM tracepoints. Check active child/device-link references; do not force suspend to hide a leak.
+
+**845. [Staff] A wake event is lost when an audio controller resumes. What race do you investigate?**  
+Answer checkpoint: Determine whether the wake IRQ is in an always-on domain; inspect latched status and clear/enable ordering, parent power, IRQ routing, wakeup-source reporting and when normal IRQ delivery is enabled. Reproduce events at each resume phase.
+
+### Architecture/design trade-off
+
+**846. [Staff] Should system resume restore every device to full power or preserve prior runtime-suspended state?**  
+Answer checkpoint: Full-power restore is simpler and safer where firmware may lose wake events, device state may be uncertain, children need the supplier, or hibernation/reset occurred. Preserving suspended state can reduce energy/latency on tightly kernel-controlled paths only when physical state and dependency conditions are known. Document platform assumptions and test both paths.
+
