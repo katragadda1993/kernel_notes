@@ -1388,3 +1388,19 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Lab is a deterministic userspace C model with documented expected output; it was not compiled or executed. No kernel build, USB4 tunnel, DP mode, PCIe/USB3 concurrent load, KUnit, kselftest, IOMMU or physical hardware test is claimed.
 - Lesson file: [lesson-103-usb4-bandwidth-allocation-tunnel-resource-arbitration.md](lessons/00-foundations/lesson-103-usb4-bandwidth-allocation-tunnel-resource-arbitration.md).
 - Next: **Lesson 104 — USB4/Thunderbolt observability, tracepoints, performance characterization and fault-injection validation**, subject to fresh repository/upstream inspection.
+
+
+## Authoritative checkpoint — 2026-12-10 00:11 IST
+
+- Sequential latest lesson: **Lesson 104 — USB4/Thunderbolt Observability, Performance Characterization and Fault-Injection Validation**.
+- Previous lesson inspected on main: Lesson 103 — USB4 bandwidth allocation, tunnel resource arbitration and QoS.
+- Interview bank before this run ended at Question 1156. Lesson 104 adds Questions **1157–1166** (4 fundamentals, 3 source/API, 2 debugging and 1 staff architecture trade-off).
+- Six coherent learning paths and the dedicated driver lifecycle/capstone track remain active.
+- Source baseline: Linux **v7.4-rc6**, tag commit `292ac9b693fa0ccb541abb54c60a8507507ce364`.
+- Fresh kernel.org check on 2026-12-10 00:11 IST: mainline 7.4-rc6 (2026-12-06); stable 7.3.8; LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194; latest official linux-next next-20261208. 5.15.227 and 5.10.276 are marked EOL. [kernel.org](https://www.kernel.org/).
+- Linus mainline history was rechecked: latest inspected merges include `b83b037f934ea2bca81cc159e11e6814bb435ac7` (ternary-nospec), `a881f0a88e12fc971c84ea699875540ecc3681e0` (EROFS fixes) and `cdbff996b9c6c0da838ae123222f7454a4888001` (probes fixes). No new USB4-specific mainline merge since prior checkpoint independently verified.
+- Lesson 104 covers layered observability, tracefs discovery, dynamic ftrace/debug, sysfs/debugfs, cross-layer event timelines, performance distributions, USB audio/NVMe correlation, hot-unplug/reset/PM races, KUnit/kselftest, sanitizers and safe fault-injection boundaries.
+- Labs are documented only. No kernel build, Python execution, trace capture, USB4/Thunderbolt/PCIe/USB audio test, KUnit, kselftest, KASAN/KCSAN run or hardware benchmark was performed.
+- Lesson file: [lesson-104-usb4-observability-performance-characterization-fault-injection.md](lessons/00-foundations/lesson-104-usb4-observability-performance-characterization-fault-injection.md).
+- Next: **Lesson 105 — USB4/Thunderbolt Security, DMA Isolation, Authorization and Threat Modeling**, subject to fresh repository/upstream inspection.
+
