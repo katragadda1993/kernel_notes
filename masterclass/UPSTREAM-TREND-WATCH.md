@@ -3706,3 +3706,38 @@ No new trend asserted for this interval. Existing themes are teaching focus, not
 - [Lesson 90 — CPU scheduling, IRQ affinity, threaded interrupts and real-time latency budgets](lessons/00-foundations/lesson-90-cpu-scheduling-irq-affinity-threaded-interrupts-realtime-latency-budgets.md)
 - Questions 1017–1026 added.
 - Next: Lesson 91 — PREEMPT_RT internals, RT mutex/PI, raw-spinlock boundaries, threaded IRQ lifecycle and driver migration validation.
+
+## Checkpoint 2026-12-09 11:13 IST — PREEMPT_RT driver engineering
+
+### Release/integration status
+- kernel.org index still reports mainline 7.4-rc6 and stable 7.3.8 (both dated 2026-12-06).
+- LTS: 6.18.67, 6.12.121, 6.6.164 and 6.1.194 (2026-12-06); 5.15.227 and 5.10.276 are marked EOL.
+- Latest indexed linux-next: next-20261208 (2026-12-08). This is an integration snapshot, not a released kernel.
+- Sources: [kernel.org](https://www.kernel.org/) and [active release policy](https://www.kernel.org/releases.html).
+
+### Briefing since 10:12 IST
+1. **Released/stable:** no change to the indexed release set since the prior checkpoint.
+2. **Merged mainline — no new merge verified:** GitHub's public Linus history still lists Dec 7, 2026 as the newest visible commit date. Dec 6 scheduler-urgent merge [bb8d40b86d3f662f4ada53fcc36853d0f879821a](https://github.com/torvalds/linux/commit/bb8d40b86d3f662f4ada53fcc36853d0f879821a) remains baseline, not a new change in this interval.
+3. **linux-next:** next-20261208 remains latest indexed; no next-20261209 verified.
+4. **Proposed/review:** no PREEMPT_RT/locking/IRQ proposal with exact diff plus independently verified maintainer rationale was selected in this interval.
+5. **Trend interpretation:** no new repeated evidence to claim a PREEMPT_RT integration trend or AI-assisted kernel engineering trend. One lesson or one patch is not a trend.
+6. **Validation:** lesson 91 uses pinned v7.4-rc6 source documentation and provides a driver migration audit. No RT kernel was built or booted.
+
+### Evidence and engineering interpretation
+- **Documented fact:** [PREEMPT_RT theory](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/Documentation/core-api/real-time/theory.rst) describes sleeping spin locks, PI and forced-threaded interrupt handling. [Lock types](https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/Documentation/locking/locktypes.rst) documents lock-specific RT semantics.
+- **Observed source boundary:** lesson links are pinned to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. The RT design must be audited at the exact target tree/config; vendor RT patches may differ.
+- **Engineering interpretation:** driver migration is a caller-context and lock-contract audit, not a mechanical conversion of spinlocks to raw locks. IRQ thread priority cannot repair device-source acknowledgement, DMA ownership, or a lock cycle.
+- **No new mainline behavioral change selected:** the prior scheduler hotplug fix and existing RT semantics remain context only.
+
+### Driver implications
+- **DMA/audio:** scheduler priority does not fix cache coherency, descriptor ownership or a missing DMA barrier; separate hard IRQ, threaded control path, ALSA period and consumer deadline.
+- **PCIe/NVMe:** synchronize IRQ threads and stop DMA before descriptor/request memory retirement; preserve queue and reset generation.
+- **Firmware IPC:** never wait synchronously for mailbox/RPMsg completion while holding a lock needed by completion.
+- **Runtime PM:** define a wake/PM-reference protocol before threaded register access; hard IRQ cannot take a sleepable runtime-PM reference.
+- **CPU hotplug:** managed IRQ affinity and task affinity have different owners; validate worker migration and queue locality.
+
+### Source archaeology and limitations
+- Read the existing upstream checkpoint, Lesson 90, interview bank, progress/curriculum, driver track and both READMEs before this lesson.
+- Kernel.org release index and public Linus commit history were checked. No local upstream clone was available for git log/blame/merge-graph inspection; no new lore review rationale was independently verified.
+- Lesson 91 labs are instructional only. No clone/build, RT boot, tracing, lockdep, KCSAN/KASAN, KUnit, kselftest, CPU hotplug, device reset or hardware experiment was executed.
+- Next: Lesson 92 — lockdep, lock classes, lock ordering, ww_mutex and deadlock diagnosis in real driver call graphs.
