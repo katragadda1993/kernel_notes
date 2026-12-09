@@ -3685,3 +3685,27 @@ Cross-link: [Lesson 104 — USB4 observability and performance characterization]
 ### Architecture / trade-off
 1166. **[Staff]** Should every Thunderbolt operation gain a permanent tracepoint, or should engineers use dynamic ftrace/debug first? — Start with existing events and dynamic instrumentation. Add stable typed tracepoints only for recurring observability gaps; balance overhead, ABI/maintenance cost, privacy, usefulness and maintainers' acceptance.
 
+
+
+## Lesson 105 — USB4/Thunderbolt security, authorization and DMA isolation (Questions 1167–1176)
+
+Cross-link: [Lesson 105 — USB4 security and DMA isolation](lessons/00-foundations/lesson-105-usb4-thunderbolt-security-dma-isolation-authorization-threat-modeling.md)
+
+### Fundamentals
+1167. **[Easy]** Why are device authorization and DMA isolation separate controls? — Authorization is a policy decision to enable a device/tunnel; IOMMU translation constrains DMA requester access to mapped memory. Neither proves firmware authenticity or eliminates driver attack surface.
+1168. **[Medium]** What does an IOMMU DMA mapping represent? — A device-visible IOVA translated for a particular requester/domain to permitted physical pages; use the DMA API and do not assume DMA address equals CPU physical address.
+1169. **[Medium]** Why does PCIe topology matter to isolation? — Requester IDs, bridges, aliases and ACS affect attribution and isolation granularity; inspect actual IOMMU groups rather than equating one function with one isolation unit.
+1170. **[Medium]** Why can deauthorizing a Thunderbolt device be disruptive? — It may tear down its PCIe tunnel and cause PCI hot-remove; outstanding storage or other I/O can fail and data may be lost if applications/filesystems were not quiesced.
+
+### Source/API and implementation
+1171. **[Hard]** Which Linux Thunderbolt attributes help distinguish security policy and DMA protection? — Inspect the domain security and iommu_dma_protection attributes and per-device authorized state where exposed; availability and semantics must be checked on the running kernel/platform.
+1172. **[Staff]** What must a driver prove before unmapping and freeing a DMA buffer during hot-unplug? — Stop submissions, synchronize IRQ/work/completions, establish device DMA quiescence or containment, retire requests exactly once, then unmap/release; a timeout alone is not proof of idle hardware.
+1173. **[Hard]** How would you trace a PCIe requester to its IOMMU isolation boundary? — Record BDF/requester identity and upstream topology, inspect IOMMU group membership and firmware mappings, correlate IOMMU fault records, and verify actual DMA API domain attachment; do not infer from a single boot message.
+
+### Debugging scenarios
+1174. **[Staff]** A device is authorized but issues IOMMU faults after reset. What do you investigate? — Reset epoch, stale descriptors/completions, requester-ID/domain attachment, mapping lifetime, DMA ordering, firmware reinitialization and fault IOVA/access. Do not disable IOMMU globally or reuse buffers before quiescence.
+1175. **[Staff]** A mounted NVMe device disappears when a Thunderbolt authorization policy revokes it. How do you prevent data loss? — Coordinate userspace eject/unmount and outstanding writes; inspect block/filesystem error handling and surprise-removal path. Authorization revocation is a PCI hot-remove event, not a cosmetic policy update.
+
+### Architecture / trade-off
+1176. **[Staff]** Compare strict user authorization plus IOMMU against automatic authorization when DMA protection is reported. — Strict policy adds user friction but preserves explicit intent and defense in depth. Auto-authorization improves UX but trusts platform reporting and policy; it still does not authenticate firmware or remove driver/protocol attack surface. State threat assumptions and test topology, reset and revocation.
+
