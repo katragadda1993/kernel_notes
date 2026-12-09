@@ -1696,3 +1696,15 @@ Add the following acceptance criteria to a host-controller or USB client-driver 
 6. Include firmware ownership, probe dependencies, power budget and regulator/PHY/clock sequencing in the SoC dependency graph.
 7. Validate lost PPM notification, late completion, partner detach mid-negotiation, PD hard reset during DP mode, regulator failure, stuck TCPC alert and power-loss resume.
 8. Acceptance evidence: pinned source review, KUnit state/PDO tests, KASAN/KCSAN/lockdep, attach/detach and suspend/resume stress, trace correlation and measured VBUS/CC/PHY behavior on approved hardware. Lesson 100 labs remain unexecuted.
+
+
+## Lesson 101 — USB4 / Thunderbolt platform NHI lifecycle gate
+
+1. Identify the target kernel's actual core/NHI/ICM module split; do not assume the proposed CONFIG_USB4_PCI split exists.
+2. Document the NHI transport contract and identify PCI-only assumptions in core APIs, resource handling and init/exit.
+3. Trace IRQ/event-ring ownership, DMA ordering, deferred work and router/domain references.
+4. Prove probe unwind after every acquisition stage and ensure no event can publish a partially initialized domain.
+5. Model router disconnect/reset while control transactions and tunnel setup are active; define stale completion handling and exactly-once teardown.
+6. For platform NHI, audit firmware resources, MMIO, IRQs, DMA requester/IOMMU mapping, clocks, resets, power domains, PHY and interconnect votes.
+7. Separate authorization, tunnel setup, PCI enumeration and IOMMU isolation; validate each independently.
+8. Acceptance evidence: exact source review, KUnit for pure state/unwind helpers, KASAN/KCSAN/lockdep, fault injection, repeated topology change, PM stress, IOMMU evidence and real hardware link/tunnel measurements. Lesson 101 labs remain unexecuted.
