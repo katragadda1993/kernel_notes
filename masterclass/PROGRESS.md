@@ -1359,3 +1359,18 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 [Lesson 101 — USB4/Thunderbolt Router Topology, Tunnels, NHI and Platform NHI](lessons/00-foundations/lesson-101-usb4-thunderbolt-router-tunnels-platform-nhi.md) is latest on main. Interview bank extends through Question 1136. Source baseline Linux v7.4-rc6. Covers routers/ports/adapters/paths/tunnels, NHI and connection-manager roles, PCI NHI versus platform NHI, proposed ARM64 SoC integration, DMA/IOMMU, link training, bandwidth, security authorization, PM and hot-unplug. The platform-NHI v4 series is explicitly proposed/review, not released. Labs documented only; no build or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active.
 
 **Next:** Lesson 102 — USB4 router discovery and connection-manager internals: topology reconciliation, authorization, control-channel transactions, tunnel resource allocation and recovery, subject to fresh repository/upstream inspection.
+
+
+## Authoritative checkpoint — 2026-12-09 22:12 IST
+
+- Sequential latest lesson: **Lesson 102 — USB4 Connection Manager: Router Discovery, Authorization, Control Transactions, Tunnel Allocation and Recovery**.
+- Previous lesson inspected: Lesson 101 — USB4/Thunderbolt router topology, tunnels, NHI and platform NHI.
+- Interview bank prior endpoint: Question 1136. Lesson 102 adds Questions **1137–1146** (4 fundamentals, 3 source/API, 2 debugging, 1 staff architecture trade-off).
+- Six learning paths and dedicated driver lifecycle/capstone remain active.
+- Source baseline: Linux v7.4-rc6, commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Fresh kernel.org: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261208; 5.15.227 and 5.10.276 EOL.
+- Upstream delta since 21:12: UUID v3 and platform-NHI/timing proposals remain review-stage; stable PCIe adapter Detect-state precondition commit 69a7b98770b7e80deec0465d97710611a0e51774 is released/stable evidence. No new mainline USB4 merge or newer linux-next snapshot independently verified.
+- Lesson covers software CM versus ICM, topology, router identity/configuration, authorization, async transaction generations, tunnel paths, PCIe readiness, stale completion, disconnect/reset, platform-NHI, DMA/IOMMU and PM.
+- Validation: no build, module load, tunnel allocation, enumeration, PCIe hotplug, IOMMU injection, PM, KUnit, kselftest or physical SoC experiment executed. Labs are instructions only.
+- Lesson: [lesson-102](lessons/00-foundations/lesson-102-usb4-connection-manager-router-discovery-authorization-tunnel-recovery.md).
+- Next: **Lesson 103 — USB4 tunnel resource arbitration, bandwidth allocation, DP/PCIe/USB3 coexistence and fairness**, subject to fresh inspection.
