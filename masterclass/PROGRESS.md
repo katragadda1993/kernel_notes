@@ -1404,3 +1404,18 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Lesson file: [lesson-104-usb4-observability-performance-characterization-fault-injection.md](lessons/00-foundations/lesson-104-usb4-observability-performance-characterization-fault-injection.md).
 - Next: **Lesson 105 — USB4/Thunderbolt Security, DMA Isolation, Authorization and Threat Modeling**, subject to fresh repository/upstream inspection.
 
+
+
+## Authoritative checkpoint — 2026-12-10 01:16 IST
+
+- Repository inspection on `main`: Lesson 104 exists and is the latest sequential lesson; Lesson 105 did not exist before this run. Prepared and published **Lesson 105 — USB4/Thunderbolt Security, DMA Isolation, Authorization and Threat Modeling**. Next sequential lesson: 106.
+- Interview bank was inspected at its actual end: Questions **1–1166** were present, with Lesson 104 ending at 1166. Added Questions **1167–1176** for Lesson 105 (4 fundamentals, 3 source/API, 2 debugging and 1 staff architecture trade-off). Do not infer question count from stale summaries.
+- Six coherent learning paths and the dedicated driver lifecycle/capstone track remain active.
+- Release check: official kernel.org archive search result reports mainline **7.4-rc6**, stable **7.3.8**, LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**, and linux-next **next-20261208**. A third-party index mentioned next-20261209, but that newer snapshot was not verified on the official kernel.org index and is not treated as official here. [kernel.org archive](https://cdn.kernel.org/).
+- Security source baseline: Linux v7.4-rc6 tag commit `292ac9b693fa0ccb541abb54c60a8507507ce364`. Lesson distinguishes authorization, PCIe enumeration, requester identity and IOMMU DMA isolation; includes read-only inventory and C userspace logic model.
+- Upstream briefing: released documentation describes Thunderbolt device authorization/deauthorization and IOMMU DMA protection as distinct mechanisms. Deauthorization can remove the PCIe tunnel, so storage can lose access. See [Thunderbolt admin guide](https://github.com/torvalds/linux/blob/v7.4-rc6/Documentation/admin-guide/thunderbolt.rst) and [current documentation result](https://www.kernel.org/doc/html/v6.1/admin-guide/thunderbolt.html). No new security-specific USB4 mainline merge or maintainer-backed review series was independently verified in this run.
+- Trend observations: (1) policy authorization and DMA confinement are separate controls (documented interface); (2) requester identity/topology defines meaningful IOMMU isolation boundaries (IOMMU/PCI architecture); (3) teardown correctness is part of security because stale DMA after timeout/reset can violate memory lifetime. These are architectural observations, not claims of new feature merges.
+- Lesson file: [lesson-105-usb4-thunderbolt-security-dma-isolation-authorization-threat-modeling.md](lessons/00-foundations/lesson-105-usb4-thunderbolt-security-dma-isolation-authorization-threat-modeling.md).
+- Validation: no kernel build, C compilation/execution, IOMMU attack test, physical USB4/Thunderbolt device, PCIe reset/hot-unplug, KUnit, kselftest, KASAN or KCSAN run. Labs are instructions only. No local git log/blame was run; exact release-pinned source links are provided for archaeology.
+- Next: **Lesson 106 — USB4/Thunderbolt firmware trust, NVM update integrity, secure boot chain and recovery**, subject to fresh repository and upstream inspection.
+
