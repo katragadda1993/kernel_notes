@@ -3786,3 +3786,45 @@ No new trend asserted for this interval. Existing themes are teaching focus, not
 
 ### Next
 Lesson 93 — RCU, refcounting and object lifetime across driver teardown, hot-unplug and asynchronous completion.
+
+ 
+## Checkpoint 2026-12-09 13:16 IST — RCU, refcounting and object lifetime
+
+### Repository comparison
+- Previous checkpoint: 12:19 IST, Lesson 92; interview bank ended at Question 1046.
+- Inspected live main and fetched Lesson 92, interview bank, progress, curriculum, driver track, upstream watch and READMEs. Lesson 93 did not exist; bank tail was 1046.
+- Added Lesson 93 and Questions 1047–1056. Source baseline is v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+
+### Release/integration index (13:16 IST)
+- Mainline: 7.4-rc6; stable: 7.3.8.
+- LTS: 6.18.67, 6.12.121, 6.6.164 and 6.1.194.
+- 5.15.227 and 5.10.276 are marked EOL.
+- Latest kernel.org linux-next index remains next-20261208; no next-20261209 snapshot verified.
+- Sources: [kernel.org](https://www.kernel.org/), [release policy](https://www.kernel.org/releases.html), [linux-next tree](https://git.kernel.org/pub/scm/linux/kernel/git/next/linux-next.git/).
+
+### Briefing since 12:19
+- No additional Linus mainline merge with independently verified exact diff and maintainer rationale was identified in this interval. The Dec 8 ternary-nospec, EROFS and probes merges remain prior-checkpoint baseline, not fresh changes.
+- No new linux-next snapshot verified.
+- No RCU/refcount-specific subsystem pull request or lore discussion selected without exact patch and maintainer evidence.
+- Stable/LTS index unchanged.
+- Classification: no material delta verified in this interval; this does not imply development stopped.
+
+### Trend observations
+- No new trend claim. RCU+refcount remains an established lifetime design pattern, not a newly merged trend.
+- AI-assisted kernel engineering trend not established by repeated maintainer evidence.
+- The main engineering theme is a design principle, not an upstream trend: reachability, memory lifetime, logical validity and hardware quiescence must be proven separately.
+
+### Source archaeology and limitations
+- Lesson uses pinned v7.4-rc6 RCU, rculist, refcount, kref and device-core source paths.
+- Read current kernel.org index and official RCU documentation. No local full upstream clone was available for git log/blame/merge graph or broad lore archaeology; no new RCU maintainer thread was independently verified.
+- Labs are documented only. No source clone/build, userspace model execution, KASAN, KCSAN, lockdep, KUnit, kselftest, module unload, device reset or physical hardware validation performed.
+
+### Driver implications
+- PCIe/NVMe: generation-tagged request identity and proven DMA quiescence before ring/request memory retirement.
+- Audio/DSP: open handles may outlive component removal; keep software state alive while making hardware operations fail safely.
+- Firmware IPC: request references survive until response/timeout/cancel ownership is resolved; reject stale generation replies.
+- Runtime PM: callbacks must not dereference freed component state; PM references and object references have separate ownership.
+- Module unload: drain callbacks/work/IRQ paths before module text and data disappear.
+
+### Next
+Lesson 94 — DMA ownership, cache coherency, IOMMU faults and teardown as an end-to-end lifetime proof.
