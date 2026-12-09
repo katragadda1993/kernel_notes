@@ -4261,3 +4261,21 @@ Compared with the previous checkpoint at 00:11 IST, which recorded Linux v7.4-rc
 
 [Lesson 105 — USB4/Thunderbolt Security, DMA Isolation, Authorization and Threat Modeling](lessons/00-foundations/lesson-105-usb4-thunderbolt-security-dma-isolation-authorization-threat-modeling.md). Questions 1167–1176 added. Labs are read-only inspection and userspace logic models. No compilation, execution, physical DMA/IOMMU attack, hot-unplug, reset, KUnit, kselftest, KASAN or KCSAN result is claimed.
 
+
+
+### Mainline history addendum — 2026-12-10 01:16 IST
+
+A fresh mirror of Linus's mainline log was inspected after the initial checkpoint update. It shows the following merged mainline activity; these are not USB4 changes, and none is presented as a USB4 security feature:
+
+1. **Merged mainline — ternary nospec helpers:** [b83b037f934ea2bca81cc159e11e6814bb435ac7](https://github.com/torvalds/linux/commit/b83b037f934ea2bca81cc159e11e6814bb435ac7). The merge adds architecture implementations of `ternary_nospec()` and `ternary_nospec_eq()`, with x86 conditional-move and arm64 conditional-select sequences, and converts selected fd-type checks. Motivation in Linus's merge message: avoid speculative type confusion with data dependencies and avoid an assumed generic performance penalty. Call sites include file/fd validation paths. Driver implication: do not cargo-cult the helper; the merge message explicitly warns that inputs must themselves be data dependencies. Backport only with the helper and architecture support appropriate to the target tree; validate generated code and speculation assumptions.
+2. **Merged mainline — EROFS 7.4-rc7 fixes:** [a881f0a88e12fc971c84ea699875540ecc3681e0](https://github.com/torvalds/linux/commit/a881f0a88e12fc971c84ea699875540ecc3681e0). The merge validates fsoffset alignment and adjusts metadata-read bounds, preserves unspecified remount options and rejects enabling inode sharing during remount to avoid a NULL dereference. Impact is filesystem/parser robustness, not USB4. Backporting individual hunks requires matching EROFS structures/helpers; test malformed offsets, remount option preservation and error paths.
+3. **Merged mainline — probes fixes:** [cdbff996b9c6c0da838ae123222f7454a4888001](https://github.com/torvalds/linux/commit/cdbff996b9c6c0da838ae123222f7454a4888001). The kprobe jump-range test changes an inclusive upper bound to a half-open range. Uprobe return-instance timer handling adds ordering and avoids repeatedly postponing an already pending timer, preventing nested return probes from indefinitely delaying SRCU lease expiry. This is directly relevant to observability tooling used in Lesson 104: probe unregister/lifetime and instrumentation reliability. Backport with care around timer/RCU context and exact source version; validate nested return probes and unregister stress.
+4. **Merged mainline — BPF fixes:** [f675d60](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/+/f675d60) is identified as a BPF fixes merge in the mainline log; the short SHA was not expanded to a verified full commit in this run, so no detailed behavioral claim is made.
+
+### Classification correction
+
+The release status and absence of a USB4 security-specific merge remain unchanged. The earlier statement that no fresh Linus merge SHA was independently verified is superseded by this addendum: the mirror log and GitHub commit diffs above were inspected. These commits are **merged mainline**, not necessarily in a released stable kernel yet. Official kernel.org currently surfaced v7.4-rc6 and linux-next next-20261208; no newer official linux-next snapshot was confirmed. A third-party listing of next-20261209 is not promoted to official status.
+
+### Trend confidence
+
+These individual merges are changes, not automatically trends. The nospec merge is evidence of continued hardening against speculative type confusion; the probes merge is evidence of continued attention to probe lifetime and timer/RCU correctness. More releases and maintainer discussion are needed before calling either a multi-release trend. No new USB4-specific trend is claimed.
