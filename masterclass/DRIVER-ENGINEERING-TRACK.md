@@ -1734,3 +1734,17 @@ Add the following acceptance criteria to a host-controller or USB client-driver 
 7. Validate DP + PCIe + USB3 coexistence, including audio isochronous deadlines, NVMe tail latency, PM and hotplug.
 8. Separate USB4 fabric resource accounting from internal SoC NoC/interconnect bandwidth votes.
 9. Acceptance evidence: unit/KUnit arithmetic and rollback tests, concurrent stress, KCSAN/lockdep, fault injection at every programming stage, trace correlation and named hardware measurements. Lesson 103 labs remain unexecuted.
+
+
+## Lesson 104 capstone extension — observability and performance evidence gate
+
+1. Inventory available trace events/functions on the exact target kernel; record config, trace clock, filters, CPU mask, buffer size and dropped-event statistics.
+2. Build a cross-layer timeline from connector attach through NHI event, router/CM reconciliation, tunnel activation, PCI/USB enumeration and application completion.
+3. Distinguish measured runtime observations from source facts, engineering hypotheses and proposed experiments.
+4. Measure throughput, p50/p95/p99/p99.9 latency, jitter, retries, errors, CPU/IRQ utilization, thermal/frequency state and recovery time under repeatable workloads.
+5. Correlate USB audio XRUN/URB completion with PCIe/NVMe tail latency, scheduler/IRQ events and platform clock/interconnect telemetry.
+6. Prove trace loss, timestamp clock domain and instrumentation overhead are accounted for; avoid printk in hot paths.
+7. Validate timeout/late completion, reset, hot-unplug and PM races with KUnit state tests, kselftest integration, KASAN/KCSAN/lockdep and safe fault injection.
+8. Never inject arbitrary router config writes or disconnect live DMA without a proven quiescence and recovery plan.
+9. Acceptance: reproducible scripts, exact kernel/config/topology/firmware record, trace and raw data, falsifiable hypotheses, test results and explicit unverified gaps. Lesson 104 labs remain unexecuted.
+
