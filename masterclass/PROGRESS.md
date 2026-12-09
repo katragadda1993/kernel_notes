@@ -1337,3 +1337,18 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Labs are instructions only. No build, configfs gadget bind, gadget enumeration, usbmon, role switch, suspend/resume, KUnit, kselftest or physical USB gadget validation was executed.
 - Lesson file: [lesson-99-usb-gadget-udc-dwc3-dual-role-lifecycle.md](lessons/00-foundations/lesson-99-usb-gadget-udc-dwc3-dual-role-lifecycle.md).
 - Next lesson: **Lesson 100 — USB Type-C, USB Power Delivery, connector/role policy and UCSI/TCPM integration**, subject to fresh repository/upstream inspection.
+
+## Authoritative checkpoint — 2026-12-09 20:14 IST
+
+- Sequential latest lesson: **Lesson 100 — USB Type-C, USB Power Delivery, UCSI, TCPM and Connector Policy**.
+- Previous lesson inspected: Lesson 99 — USB Gadget/UDC and DWC3 dual-role lifecycle.
+- Interview bank prior endpoint: Question 1116. Lesson 100 adds Questions **1117–1126** (4 fundamentals, 3 source/API, 2 debugging, 1 staff architecture trade-off).
+- Six learning paths and dedicated driver lifecycle/capstone remain active.
+- Source baseline: Linux **v7.4-rc6** (292ac9b693fa0ccb541abb54c60a8507507ce364).
+- kernel.org: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261208; 5.15.227 and 5.10.276 EOL.
+- Mainline comparison: latest inspected Linus history unchanged at b83b037f934ea2bca81cc159e11e6814bb435ac7; no new mainline merge independently verified since 19:15.
+- Meaningful review activity: UCSI v4 silent PPM completion recovery; UCSI ACPI remove UAF; Cadence USB3 fast OTG timing after power-lost resume; related TCPCI/TCPM alert/current/PM reviews. All are **proposed/review**, not released behavior. Evidence in UPSTREAM-TREND-WATCH.md.
+- Lesson 100 covers CC attach/orientation, power/data-role distinction, PD contract state, TCPM/TCPCI versus UCSI, Type-C class, mux/retimer, USB role switch, regulator/firmware ownership, SoC integration, PM, error recovery and teardown.
+- Labs are instructions only. No kernel build, PD analyzer, TCPC I2C, VBUS measurement, role swap, suspend/resume, KUnit, kselftest or hardware validation was executed.
+- Lesson file: [lesson-100-usb-typec-power-delivery-ucsi-tcpm-policy-and-recovery.md](lessons/00-foundations/lesson-100-usb-typec-power-delivery-ucsi-tcpm-policy-and-recovery.md).
+- Next: **Lesson 101 — USB4/Thunderbolt router topology, tunnels, bandwidth allocation, retimers and NHI/ICM ownership**, subject to fresh repository/upstream inspection.
