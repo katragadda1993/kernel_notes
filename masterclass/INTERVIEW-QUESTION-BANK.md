@@ -3439,3 +3439,38 @@ Cross-link: [Lesson 95 — PCIe DMA Queues, MSI-X Completion, Reset Recovery and
    **Answer:** If channel/device state or operation outcome cannot be established safely, disconnect may preserve integrity at availability cost. In-place repair needs evidence of trustworthy channel state, request disposition and DMA quiescence; compare integrity, downtime and complexity.
 
 Cross-link: [Lesson 96 — PCIe Error Containment, AER, DPC, Surprise Removal and Recovery Orchestration](lessons/00-foundations/lesson-96-pcie-aer-dpc-surprise-removal-recovery-orchestration.md). This set contains 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off question.
+
+
+## 1087–1096. PCIe Root Complex and Host Controller Engineering (Lesson 97)
+
+1087. **[Fundamentals · Intermediate]** What is the difference between a PCI Host Bridge and a Root Port?  
+   **Answer:** The Host Bridge connects the CPU/system address domain to the PCI hierarchy and owns host resource windows. A Root Port is a PCI-to-PCI bridge below the host bridge that connects a downstream bus/link. They are different objects and have different discovery/ownership roles.
+
+1088. **[Fundamentals · Intermediate]** Why is a PCI host bridge normally described by firmware or a platform driver instead of discovered by scanning?  
+   **Answer:** It is the mechanism that provides configuration-space access to the bus being scanned. Firmware (ACPI/MCFG or DT) or a platform host-controller driver must first create/register that access path; downstream functions can then be enumerated.
+
+1089. **[Fundamentals · Advanced]** Distinguish DT `ranges` and `dma-ranges` for a PCIe host.  
+   **Answer:** `ranges` describes outbound CPU-to-PCI I/O/MMIO windows. `dma-ranges` describes inbound PCI bus-to-system memory translation for downstream DMA. Neither replaces the DMA API or an IOMMU domain.
+
+1090. **[Fundamentals · Advanced]** What does ECAM provide and which tuple selects a configuration register?  
+   **Answer:** ECAM is a memory-mapped configuration-space mechanism. Segment/bus/device/function and register offset select a function's config location; base, bus range and addressing must match firmware/platform description.
+
+1091. **[Source/API · Advanced]** What contract does `struct pci_ops` provide?  
+   **Answer:** PCI core uses its read/write callbacks to access function configuration space. A controller implements transaction semantics or uses generic ECAM accessors; it must honor access sizes, alignment, absent-device and error semantics.
+
+1092. **[Source/API · Advanced]** What work is performed by `pci_host_probe()` in a host-controller probe path?  
+   **Answer:** It hands a configured host bridge to PCI core for registration and bus scanning/enumeration. It must be called only after the bridge resources, config access, translations and required interrupt plumbing are ready.
+
+1093. **[Source/API · Staff]** Why are ECAM invalidation, draining in-flight config accesses and freeing ECAM backing storage separate operations?  
+   **Answer:** New accesses must be rejected, existing readers must finish, and old bus/bridge references may still hold the config object. The storage/mapping cannot be freed until its final lifetime reference is released.
+
+1094. **[Debugging · Senior]** A DT PCIe host probes successfully but no endpoint enumerates. How do you isolate the fault?  
+   **Answer:** Check supplier readiness and reset/PHY/clock sequencing, link state, bus range, config-space transaction errors, ECAM/`pci_ops`, outbound/inbound windows and resource setup. Empty scan output alone does not prove endpoint absence.
+
+1095. **[Debugging · Staff]** After ACPI root-bridge removal and re-addition, config accesses hit stale state or BAR allocation fails. What do you inspect?  
+   **Answer:** Root-bus/host-bridge references, release callback reachability, ECAM invalidation and in-flight accesses, resource-tree parent/child detachment, I/O remapping, old bus users and SR-IOV VF/PF references. Reuse of the same bus range makes stale resources visible.
+
+1096. **[Architecture / trade-off · Staff]** When should a SoC use generic ECAM, an IP-vendor host core with glue, or a fully custom host-controller driver?  
+   **Answer:** Prefer generic ECAM when firmware configures a standard aperture; reuse DesignWare/Cadence common cores plus glue when the IP matches; build custom only for genuinely different RC behavior. Compare code ownership, translation/MSI coverage, PM/reset integration, portability, maintenance and upstream acceptance.
+
+Cross-link: [Lesson 97 — PCIe Root Complex, Host Controller Drivers, Firmware Discovery and Error Ownership](lessons/00-foundations/lesson-97-pcie-root-complex-host-controller-firmware-first-aer.md). This set contains 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off question.
