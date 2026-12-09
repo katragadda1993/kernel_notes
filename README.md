@@ -215,3 +215,8 @@ Lesson 67 — Linux Crypto API Algorithm Implementation, Provider Selection and 
 ## Latest Linux Kernel Masterclass lesson — 2026-12-09 06:16 IST
 
 [Lesson 86 — Kernel Tracing: Tracepoints, ftrace, perf, tracefs and Driver Latency](masterclass/lessons/00-foundations/lesson-86-kernel-tracing-tracepoints-ftrace-perf-tracefs-driver-latency.md) is the latest sequential lesson on main. Interview bank extends through Question 986. Source baseline Linux v7.4-rc6. Labs are instructional only; no tracefs/ftrace/perf execution, BPF capture, kernel build, KUnit, kselftest, benchmark or hardware validation is claimed. Six learning paths and driver lifecycle/capstone remain active. See masterclass/PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+
+## Latest Linux Kernel Masterclass lesson — 2026-12-09 07:19 IST
+
+[Lesson 87 — Practical Tracing Experiments and Performance Regression Methodology](masterclass/lessons/00-foundations/lesson-87-practical-tracing-experiments-performance-regression-methodology.md) is latest on main. Interview bank extends through Question 996. Source baseline Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Covers hypothesis-driven trace capture, trace-cmd/tracefs, perf attribution, event loss, observer overhead, cross-CPU/request correlation and statistically defensible regression gates. Labs documented only; no trace, perf, BPF, benchmark, KUnit, kselftest or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See masterclass/PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
