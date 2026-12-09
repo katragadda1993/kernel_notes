@@ -552,3 +552,10 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest sequential lesson — Lesson 97 (2026-12-09 17:12 IST)
 
 [Lesson 97 — PCIe Root Complex, Host Controller Drivers, Firmware Discovery and Error Ownership](lessons/00-foundations/lesson-97-pcie-root-complex-host-controller-firmware-first-aer.md) is latest on main. Interview bank extends through Question 1096. Source baseline Linux v7.4-rc6. Covers Host Bridge/Root Port/RCiEP topology, ACPI versus DT discovery, ECAM/`pci_ops`, outbound/inbound translation, host probe ordering, INTx/MSI domains, firmware-first/native AER/DPC ownership and host-bridge/ECAM lifetime. Labs documented only; no build, DT schema, QEMU, PCIe, MSI, IOMMU, KUnit, kselftest or physical hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+
+
+
+## Latest sequential lesson — Lesson 98 (2026-12-09 18:18 IST)
+
+[Lesson 98 — USB Host/Device Controllers, xHCI Rings, TRBs, DMA and Recovery](lessons/00-foundations/lesson-98-usb-xhci-rings-trbs-dma-interrupts-recovery.md) is latest on main. Interview bank extends through Question 1106 (10 new questions). Source baseline Linux v7.4-rc6. Covers USB core/HCD/xHCI architecture, command/transfer/event rings, TRB cycle-bit ownership, DMA ordering, URB lifecycle, interrupters, USB audio/isochronous transfers, controller reset, disconnect and runtime-PM teardown. Labs are documented only; no build, usbmon, controller, audio, role-switch or physical hardware validation claimed. Six learning paths and dedicated driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
