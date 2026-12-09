@@ -1279,3 +1279,10 @@ Competencies: distinguish trusted metadata, payload integrity, image structure v
 ## Completed lesson — Lesson 107: remoteproc, RPMsg, mailbox and SCMI
 
 [Lesson 107 — Linux Firmware Architecture: remoteproc, RPMsg, Mailbox, SCMI and Secure Firmware Lifecycle](lessons/00-foundations/lesson-107-remoteproc-rpmsg-mailbox-scmi-firmware-ipc-lifecycle.md) connects remote processor lifecycle, ELF/resource-table handling, virtio/RPMsg channels, mailbox doorbells and SCMI management services. It includes DSP/ASoC control-versus-data-plane architecture, firmware restart epochs, DMA/IOMMU quiescence, crash recovery, failure-first scenarios, pinned v7.4-rc6 source walkthroughs and a C11 transaction-epoch lab. The lab is instructional only; no build/run, remote processor, mailbox, SCMI, DMA, audio or hardware validation is claimed. Interview bank additions: Questions 1187–1196.
+
+
+
+## Advanced firmware/audio recovery module — Lesson 108
+
+[Lesson 108 — DSP Firmware Crash Recovery, DMA Ownership and Audio Pipeline Restoration](lessons/00-foundations/lesson-108-dsp-firmware-crash-recovery-dma-ownership-audio-restoration.md) extends the firmware/IPC and audio paths. It covers DMA quiescence, remoteproc/RPMsg restart epochs, IRQ/work teardown, IOMMU/cache coherency and ALSA/ASoC restoration. Hardware-specific reset guarantees must be proven on the target SoC; see [PROGRESS.md](PROGRESS.md) for validation limits.
+
