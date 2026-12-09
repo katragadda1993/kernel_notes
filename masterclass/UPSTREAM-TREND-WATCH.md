@@ -4133,3 +4133,35 @@ There are zero new verified upstream changes to brief for this interval. The rel
 
 ### Lesson 101 link and validation
 [Lesson 101 — USB4/Thunderbolt routers, tunnels and platform NHI](lessons/00-foundations/lesson-101-usb4-thunderbolt-router-tunnels-platform-nhi.md). Source baseline v7.4-rc6. Labs documented only; no build, Thunderbolt enumeration, USB4 tunnel, PCIe hotplug, DP, IOMMU, KUnit, kselftest or hardware test performed.
+
+
+## Checkpoint — 2026-12-09 22:12 IST
+
+Compared with 21:12 IST (Lesson 101; kernel.org linux-next next-20261208).
+
+### Release status
+Fresh kernel.org index still lists mainline 7.4-rc6 (2026-12-06), stable 7.3.8, LTS 6.18.67, 6.12.121, 6.6.164, 6.1.194 and linux-next next-20261208 (2026-12-08). 5.15.227 and 5.10.276 are EOL. [Official index](https://www.kernel.org/). No newer snapshot was visible. Latest Linus merge history could not be independently advanced beyond the previously recorded b83b037f934ea2bca81cc159e11e6814bb435ac7 and Thunderbolt merge 730acad0b83d; no new mainline USB4 merge is claimed.
+
+### Upstream briefing
+1. **Proposed/review — USB4 host-router UUID v3, Dec 7:** [patch v3](https://lkml.indiana.edu/hypermail/linux/kernel/2612.0/18879.html). UID-derived host UUID may not be unique; peers can mistake each other for a loop and fail lane bonding. Proposal randomizes UUID for USB4 host routers not managed by ICM. sysfs unique_id and thunderbolt-net MAC derived from Domain UUID consequently change each domain probe. Not merged/released in this checkpoint.
+2. **Proposed/review — platform NHI v4, 14 patches:** [cover letter](https://lkml.indiana.edu/hypermail/linux/kernel/2612.0/14278.html). Separates core from PCI NHI/ICM, adds platform NHI, narrows exports, consolidates teardown and proposes always-on wake IRQ handling.
+3. **Proposed/review — lane link-up timeout:** [patch 12](https://lkml.indiana.edu/hypermail/linux/kernel/2612.0/14290.html) reports retimer/equalization delays and proposes a longer lane-up wait.
+4. **Proposed/review — separate unplugged and link-up waits:** [patch 13](https://lkml.indiana.edu/hypermail/linux/kernel/2612.0/14284.html) proposes shorter unplugged detection and longer training wait. Empirical values are not USB4 specification limits.
+5. **Released/stable — PCIe adapter Detect precondition:** [commit 69a7b98770b7e80deec0465d97710611a0e51774](https://github.com/torvalds/linux/commit/69a7b98770b7e80deec0465d97710611a0e51774) checks upstream/downstream PCIe adapter state before tunnel setup. Check availability in each target branch.
+6. **Historical rationale:** [2020 ICM router-operation proxy discussion](https://lkml.indiana.edu/hypermail/linux/kernel/2011.2/06219.html) documents firmware-owned router operations and asynchronous NVM-auth response ordering; direct register access can race firmware.
+
+### Classification and implications
+- Merged mainline: no new USB4 merge independently verified since 21:12.
+- linux-next: latest official snapshot remains next-20261208; review patches are not evidence of inclusion.
+- Proposed/review: UUID v3 and platform-NHI v4/timing changes above.
+- Released/stable: PCIe adapter Detect precondition above.
+- Backport risks: UUID changes sysfs/network identity; NHI split affects Kconfig, modules, exported symbols and init/exit; timeout tuning risks false disconnect or excess recovery latency.
+
+### Evidence-backed observations
+- Identity correctness affects fabric topology: UUID v1/v2/v3 discussion documents host-to-host loop detection and lane-bonding failure; proposal remains under review.
+- Platform-NHI proposal repeatedly separates PCI-specific transport from core and narrows exported internals; coherent proposal evidence, not proof of acceptance.
+- Link training and unplugged detection have distinct timing phases; validate across retimers, resume paths and partners rather than applying a blanket delay.
+- AI-assisted kernel engineering: no maintainer-backed new evidence; no trend claimed.
+
+### Lesson 102
+[USB4 Connection Manager: Router Discovery, Authorization, Control Transactions, Tunnel Allocation and Recovery](lessons/00-foundations/lesson-102-usb4-connection-manager-router-discovery-authorization-tunnel-recovery.md). Baseline v7.4-rc6. Covers software CM/ICM, topology, identity/authorization, async transaction generation, tunnel path setup, PCIe readiness and disconnect/reset. Labs documented only; no build, tunnel, PCIe, IOMMU, KUnit, kselftest or hardware test run.
