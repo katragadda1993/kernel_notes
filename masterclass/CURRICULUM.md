@@ -1166,3 +1166,12 @@ Competencies: distinguish reachability, memory lifetime, logical validity and ha
 Competencies: distinguish CPU virtual/physical and device DMA/IOVA addresses; set DMA masks; choose coherent versus streaming mappings; pair direction, map/sync/unmap; use mapped SG counts correctly; order descriptor ownership with DMA barriers; separate cache maintenance from memory ordering and MMIO; triage IOMMU faults; prove DMA quiescence before reset/teardown/free; connect PCIe/NVMe, DMIC/ALSA, DSP/remoteproc and runtime PM. Questions 1057–1066 added. Labs are instructions only; no build, DMA API debug, IOMMU fault injection, KUnit, kselftest, sanitizer or hardware validation claimed.
 
 **Next:** Lesson 95 — PCIe DMA queues, MSI-X completion, reset recovery and IOMMU isolation as a complete driver case study.
+
+
+## Stage 9 — PCIe queueing, MSI-X, reset and IOMMU isolation (Lesson 95)
+
+**Completed:** [Lesson 95 — PCIe DMA Queues, MSI-X Completion, Reset Recovery and IOMMU Isolation](lessons/00-foundations/lesson-95-pcie-dma-queues-msix-reset-recovery-iommu-isolation.md).
+
+Competencies: follow PCI probe/resource/DMA/vector setup; distinguish BAR/MMIO and DMA/IOVA domains; design queue ownership and completion identity; handle partial MSI-X allocation and CPU affinity; correlate IOMMU faults with requester and generation; coordinate AER/FLR/device reset; prove DMA quiescence before retiring queue memory; validate through tracepoints, DMA API debugging, KUnit, kselftest and staged fault injection. Questions 1067–1076 added. Labs documented only; no build, QEMU, PCIe, IOMMU or hardware validation claimed.
+
+**Next:** Lesson 96 — PCIe error containment, AER/DPC, surprise removal and recovery orchestration, unless upstream/repository inspection identifies a more urgent sequential gap.
