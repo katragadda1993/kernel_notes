@@ -3873,3 +3873,46 @@ Lesson 94 — DMA ownership, cache coherency, IOMMU faults and teardown as an en
 ### Validation status
 - Labs are instructions and expected-output guides only. No kernel clone/build, dma-api-debug run, IOMMU fault injection, KUnit, kselftest, KASAN/KCSAN or hardware validation performed.
 - Next: Lesson 95 — PCIe DMA queues, MSI-X completion, reset recovery and IOMMU isolation as a full driver case study.
+
+
+## Checkpoint 2026-12-09 15:13 IST — PCIe DMA queues, MSI-X and reset recovery
+
+### Repository comparison
+- Previous checkpoint: 14:15 IST, Lesson 94; interview bank ended at Question 1066.
+- Re-read live main: Lesson 94 present; Lesson 95 absent; bank tail 1066. Inspected progress, curriculum, lesson 94, driver engineering track and both READMEs.
+- Added Lesson 95 and Questions 1067–1076. Source baseline v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+
+### Release/integration index (15:13 IST)
+- Mainline: 7.4-rc6 (2026-12-06).
+- Stable: 7.3.8 (2026-12-06).
+- LTS: 6.18.67, 6.12.121, 6.6.164 and 6.1.194 (2026-12-06).
+- 5.15.227 and 5.10.276 marked EOL.
+- Latest kernel.org linux-next index: next-20261208 (2026-12-08); no next-20261209 snapshot visible.
+- Sources: [kernel.org](https://www.kernel.org/) and [active release policy](https://www.kernel.org/releases.html).
+
+### Briefing since 14:15
+1. **Released/mainline index:** no newer kernel.org release/RC or stable/LTS version than the prior checkpoint.
+2. **linux-next:** no newer snapshot indexed; next-20261208 remains latest.
+3. **Linus mainline:** no newer PCIe/DMA merge with exact commit diff and maintainer rationale independently verified during this run.
+4. **PCIe/IOMMU pull requests and lore:** targeted searches returned no new independently verifiable series in this interval. Previously recorded dma-buf shared-address RFC, AMD IOMMU v7.5 and RISC-V MSI remapping remain proposed/review; they are not released APIs.
+5. **Stable/backport:** no new stable release observed. Mainline v7.4-rc6 APIs in this lesson must not be assumed present in older LTS trees without checking each target tree.
+
+### Trend observations
+- No new evidence-backed trend asserted in this interval. The previous review-stage IOMMU lifecycle and DMA-buf representation observations remain proposals, not accepted direction.
+- PCIe multi-queue/MSI-X, IOMMU isolation and reset correctness are mature engineering concerns, not a new trend inferred from this single lesson.
+- AI-assisted kernel engineering: no repeated maintainer evidence verified; no trend claim.
+
+### Source archaeology and limits
+- Pinned references: v7.4-rc6 PCI driver docs, MSI HOWTO, PCI error recovery, DMA API HOWTO/API, PCI MSI implementation, PCI error core, NVMe PCI driver and IOMMU DMA implementation.
+- No local full upstream clone available for git log/blame or full merge-constituent audit. No new lore maintainer discussion was independently verified; absence of search results is not proof no discussion exists.
+- Kernel.org release/index pages were checked. Do not treat proposals as merged/released.
+
+### Engineering impact
+- PCIe/NVMe: queue/tag/generation identity and endpoint DMA quiescence precede ring reuse.
+- Networking: vector sharing, NAPI, affinity migration and backpressure influence tail latency.
+- Audio/DSP: cyclic DMA period completion is not whole-ring quiescence; firmware timeout is not proof DMA stopped.
+- SoC/accelerator: correlate requester identity, IOMMU domain, interconnect/firewall and DMA mapping timeline.
+
+### Validation status
+- Lesson labs are instructions only. No build, lspci, trace-cmd, QEMU, DMA API debug, AER/FLR, IOMMU fault injection, KUnit, kselftest, KASAN/KCSAN or hardware validation performed.
+- Next: Lesson 96 — PCIe error containment, AER/DPC, surprise removal and recovery orchestration.
