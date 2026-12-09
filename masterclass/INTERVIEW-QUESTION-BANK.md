@@ -3474,3 +3474,39 @@ Cross-link: [Lesson 96 — PCIe Error Containment, AER, DPC, Surprise Removal an
    **Answer:** Prefer generic ECAM when firmware configures a standard aperture; reuse DesignWare/Cadence common cores plus glue when the IP matches; build custom only for genuinely different RC behavior. Compare code ownership, translation/MSI coverage, PM/reset integration, portability, maintenance and upstream acceptance.
 
 Cross-link: [Lesson 97 — PCIe Root Complex, Host Controller Drivers, Firmware Discovery and Error Ownership](lessons/00-foundations/lesson-97-pcie-root-complex-host-controller-firmware-first-aer.md). This set contains 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off question.
+
+
+## Lesson 98 — USB xHCI rings, TRBs, DMA and recovery (Questions 1097–1106)
+
+Cross-link: [Lesson 98 — USB Host/Device Controllers, xHCI Rings, TRBs, DMA and Recovery](lessons/00-foundations/lesson-98-usb-xhci-rings-trbs-dma-interrupts-recovery.md).
+
+1097. **[Fundamentals · Beginner]** What are the command, transfer and event rings in xHCI, and who produces each?  
+   **Answer:** The host driver produces command and transfer TRBs for controller consumption; the controller produces event TRBs for host consumption. Their ownership and cycle state are distinct.
+
+1098. **[Fundamentals · Intermediate]** What does the xHCI TRB cycle bit represent?  
+   **Answer:** It distinguishes the current generation/ownership of a ring slot during wraparound. It is not a CPU lock and does not replace DMA synchronization or object lifetime protection.
+
+1099. **[Fundamentals · Intermediate]** Why does USB use URBs instead of exposing xHCI TRBs to every function driver?  
+   **Answer:** URBs provide a controller-independent transfer abstraction. HCDs translate it to controller-specific descriptors, DMA, scheduling and completion handling.
+
+1100. **[Fundamentals · Intermediate]** Compare bulk and isochronous USB transfers.  
+   **Answer:** Bulk prioritizes reliable delivery with retries but has no fixed latency guarantee. Isochronous reserves periodic service and prioritizes timing; missed data is generally not retried like bulk.
+
+1101. **[Source/API · Advanced]** Trace `usb_submit_urb()` to xHCI hardware notification.  
+   **Answer:** USB core validates/prepares the URB, calls the HCD enqueue path, xHCI builds a TD on the endpoint transfer ring, publishes descriptors with required ordering and rings the endpoint doorbell.
+
+1102. **[Source/API · Advanced]** Why is `usb_unlink_urb()` not equivalent to freeing the transfer buffer?  
+   **Answer:** Unlink initiates cancellation; controller activity and completion callbacks may still be outstanding. The caller must use the documented completion/synchronization contract before freeing request or buffer memory.
+
+1103. **[Source/API · Staff]** What must be proven before freeing an xHCI ring after controller reset?  
+   **Answer:** No new submissions can target it, controller DMA is quiesced per hardware guarantees, interrupt/event processing is synchronized, callbacks/work are drained, and no software references remain. A timeout alone is not proof.
+
+1104. **[Debugging · Advanced]** URBs stop completing, but `/proc/interrupts` shows the xHCI IRQ counter increasing. What do you inspect?  
+   **Answer:** Event-ring producer/dequeue positions and cycle state, interrupter status, event decoding, TD-to-URB lookup, completion codes, and whether USB core dispatch reaches the client. IRQ count alone does not prove event consumption.
+
+1105. **[Debugging · Staff]** USB audio XRUNs occur under CPU load while packet statuses appear successful. How do you isolate the cause?  
+   **Answer:** Correlate ALSA period deadlines, URB completion timestamps, packet actual lengths/status, feedback rate, IRQ moderation/affinity, scheduler latency and runtime PM. Separate late host completion from clock drift or codec/DSP faults.
+
+1106. **[Architecture / trade-off · Staff]** Should an xHCI design use one event ring/interrupter or multiple rings with affinity?  
+   **Answer:** One ring simplifies ordering and debug but can concentrate IRQ work. Multiple rings can improve parallelism and latency isolation at the cost of memory, vector/routing limits and more complex ownership/reset synchronization. Measure workload and hardware limits before choosing.
+
