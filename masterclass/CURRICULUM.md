@@ -1204,3 +1204,12 @@ Competencies: distinguish Host Bridge/Root Port/RCiEP/Endpoint; compare ACPI fir
 Competencies: distinguish USB core/HCD/xHCI and gadget/UDC responsibilities; explain command, transfer and event ring producer/consumer ownership; reason about TRB cycle bits and descriptor publication; trace URB submission, cancellation and completion; apply DMA mapping and ordering rules; inspect interrupter/event-ring flow; diagnose isochronous USB audio; and design reset, disconnect, runtime-PM and role-switch lifetime transitions. Questions 1097–1106 added. Labs documented only; no build, usbmon, xHCI, USB audio, role-switch or hardware validation claimed.
 
 **Next:** Lesson 99 — USB gadget/UDC and DWC3 dual-role lifecycle, endpoint request queues, EP0, role-switch coordination, PHY/PM and teardown.
+
+
+## Stage 6 — USB gadget, UDC and dual-role lifecycle (Lesson 99)
+
+**Completed:** [Lesson 99 — USB Gadget Framework, UDC and DWC3 Dual-Role Lifecycle](lessons/00-foundations/lesson-99-usb-gadget-udc-dwc3-dual-role-lifecycle.md).
+
+Competencies: distinguish host/HCD from peripheral/gadget/UDC; compose functions through configfs/composite; trace EP0 setup/data/status; manage endpoint request queue/giveback ownership; reason about DWC3 host/device/OTG integration; coordinate role-switch, PHY, clocks, resets and VBUS; prove DMA quiescence and callback/IRQ/work lifetime during disconnect, unbind, reset and PM. Questions 1107–1116 added. Labs documented only; no build, configfs bind, usbmon, role-switch, suspend/resume or hardware validation claimed.
+
+**Next:** Lesson 100 — USB Type-C, USB Power Delivery, connector/role policy and UCSI/TCPM integration.
