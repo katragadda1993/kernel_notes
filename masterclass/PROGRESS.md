@@ -1,7 +1,13 @@
 # Current authoritative status — 2026-12-09 15:13 IST 
  
 - Sequential lesson ledger: **Lesson 95** is latest; next is Lesson 96. 
-- Interview bank: **Questions 1–1076**.\n- Six learning paths and dedicated driver lifecycle/capstone remain active.\n- Older top-level summaries below are historical snapshots; use dated sequential entries at the end as authoritative.\n\n---\n\n# Current authoritative status — 2026-12-09 08:11 IST
+- Interview bank: **Questions 1–1076**.
+- Six learning paths and dedicated driver lifecycle/capstone remain active.
+- Older top-level summaries below are historical snapshots; use dated sequential entries at the end as authoritative.
+
+---
+
+# Current authoritative status — 2026-12-09 08:11 IST
 
 - Sequential lesson ledger: **Lesson 88** is the latest published lesson; next is Lesson 89.
 - Interview bank: **Questions 1–1006**; latest addition 997–1006.
@@ -530,7 +536,18 @@ Lesson 20 — USB 3.x, xHCI, URBs, Endpoints, DMA Rings, Interrupts, Runtime PM 
 - No later trace/perf-specific merge was confidently verified since the prior checkpoint. Existing sched_ext, BPF, scheduler and storage fixes remain context only; no unrelated change was relabelled as a tracing merge. This is a no-material-new-tracing-delta checkpoint, not a claim of no kernel activity.
 - Source archaeology uses pinned v7.4-rc5 documentation/source links. Connector did not provide a local checkout for git log/blame; no local git log/blame is claimed.
 - Next: Lesson 40 — Kernel testing and reliability engineering: KUnit, kselftest, fault injection, sanitizers, syzkaller, regression bisect and reproducible test design.
-\n\n## Checkpoint — 2026-12-07 08:11 IST — Lesson 40 testing and reliability\n\n- Reconciled main before writing: Lesson 39 is latest; curriculum/README point to Lesson 40; interview bank ends at 516. Added Lesson 40 as the next sequential lesson; no prior lesson overwritten.\n- Added Lesson 40 on KUnit, kselftest, fault injection, sanitizers, lockdep, syzkaller, git bisect and driver reliability matrices. Includes five failure-first cases (probe unwind/IRQ, remove/open-fd, stale DMA completion across reset, runtime-PM/workqueue cancellation and CPU-sanitizer DMA blind spot).\n- Interview questions 517–526 added; exact range 1–526 verified by prior bank endpoint plus this ten-question addition.\n- No kernel source checkout or local git log/blame available. Source archaeology uses pinned v7.4-rc5 docs and syzkaller public docs. No build, KUnit, kselftest, sanitizer-enabled kernel, fault injection, syzkaller, bisect or hardware test was run; lesson supplies reproducible procedures, not test claims.\n- Upstream status checked 2026-12-07 08:11 IST: mainline 7.4-rc5 (2026-11-29), stable 7.3.8 (2026-12-06), LTS 6.18.67/6.12.121/6.6.164/6.1.194 (2026-12-06), linux-next next-20261204 (2026-12-04). Source: https://www.kernel.org/ and https://cdn.kernel.org/.\n- Mainline activity visible on Dec 5 includes merges b95a6d4 (block), 29217cb (io_uring), f53e8e1 (watchdog), c612a7d (hwmon), 0fbf78f (CIFS), and 8e5ca83 (live update fixes), as listed by Linus tree history: https://github.com/torvalds/linux/commits. These are merged mainline commits, but no specific testing-framework change was established from the listing; do not label them testing trends.\n- **No material test-framework-specific delta verified** since 07:12 checkpoint. The lesson's test methodology is grounded in v7.4-rc5 documentation. No newer linux-next snapshot visible. Proposed/review items not promoted to merged status.\n- Next: Lesson 41 — Advanced kernel memory debugging and VM reliability.
+
+
+## Checkpoint — 2026-12-07 08:11 IST — Lesson 40 testing and reliability
+
+- Reconciled main before writing: Lesson 39 is latest; curriculum/README point to Lesson 40; interview bank ends at 516. Added Lesson 40 as the next sequential lesson; no prior lesson overwritten.
+- Added Lesson 40 on KUnit, kselftest, fault injection, sanitizers, lockdep, syzkaller, git bisect and driver reliability matrices. Includes five failure-first cases (probe unwind/IRQ, remove/open-fd, stale DMA completion across reset, runtime-PM/workqueue cancellation and CPU-sanitizer DMA blind spot).
+- Interview questions 517–526 added; exact range 1–526 verified by prior bank endpoint plus this ten-question addition.
+- No kernel source checkout or local git log/blame available. Source archaeology uses pinned v7.4-rc5 docs and syzkaller public docs. No build, KUnit, kselftest, sanitizer-enabled kernel, fault injection, syzkaller, bisect or hardware test was run; lesson supplies reproducible procedures, not test claims.
+- Upstream status checked 2026-12-07 08:11 IST: mainline 7.4-rc5 (2026-11-29), stable 7.3.8 (2026-12-06), LTS 6.18.67/6.12.121/6.6.164/6.1.194 (2026-12-06), linux-next next-20261204 (2026-12-04). Source: https://www.kernel.org/ and https://cdn.kernel.org/.
+- Mainline activity visible on Dec 5 includes merges b95a6d4 (block), 29217cb (io_uring), f53e8e1 (watchdog), c612a7d (hwmon), 0fbf78f (CIFS), and 8e5ca83 (live update fixes), as listed by Linus tree history: https://github.com/torvalds/linux/commits. These are merged mainline commits, but no specific testing-framework change was established from the listing; do not label them testing trends.
+- **No material test-framework-specific delta verified** since 07:12 checkpoint. The lesson's test methodology is grounded in v7.4-rc5 documentation. No newer linux-next snapshot visible. Proposed/review items not promoted to merged status.
+- Next: Lesson 41 — Advanced kernel memory debugging and VM reliability.
 
 ## Checkpoint — 2026-12-07 09:18 IST — Lesson 41 memory debugging and VM reliability
 
