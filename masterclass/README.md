@@ -605,3 +605,10 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest masterclass checkpoint — 2026-12-10 03:18 IST
 
 [Lesson 107 — Linux Firmware Architecture: remoteproc, RPMsg, Mailbox, SCMI and Secure Firmware Lifecycle](lessons/00-foundations/lesson-107-remoteproc-rpmsg-mailbox-scmi-firmware-ipc-lifecycle.md) is the latest sequential lesson on `main`. Interview bank extends through Question 1196. The lesson is source-driven with a C11 transaction-epoch lab; no kernel build, lab execution, remote processor boot, mailbox/RPMsg/SCMI transaction, DMA/audio or physical hardware validation is claimed. Upstream status and the no-material-delta comparison are recorded in [UPSTREAM-TREND-WATCH.md](UPSTREAM-TREND-WATCH.md). Six learning paths and driver lifecycle/capstone remain active. See [progress](PROGRESS.md), [curriculum](CURRICULUM.md) and [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
+
+
+
+## Latest sequential checkpoint — 2026-12-10 04:14 IST
+
+[Lesson 108 — DSP Firmware Crash Recovery, DMA Ownership and Audio Pipeline Restoration](lessons/00-foundations/lesson-108-dsp-firmware-crash-recovery-dma-ownership-audio-restoration.md) is the latest sequential lesson. The authoritative dated ledger at the end of [PROGRESS.md](PROGRESS.md) reconciles older stale summary lines. Interview bank now contains Questions 1–1206. Six learning paths and the driver lifecycle/capstone track remain active. Lesson 108 hardware and lab validation is explicitly outstanding.
+
