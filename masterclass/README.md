@@ -547,3 +547,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest sequential lesson — Lesson 96 (2026-12-09 16:17 IST)
 
 [Lesson 96 — PCIe Error Containment, AER, DPC, Surprise Removal and Recovery Orchestration](lessons/00-foundations/lesson-96-pcie-aer-dpc-surprise-removal-recovery-orchestration.md) is latest on main. Interview bank extends through Question 1086. Source baseline Linux v7.4-rc6. Covers AER severity, DPC containment, PCI error callbacks, surprise removal, reset scope, DMA quiescence and upper-layer recovery. Labs documented only; no build, QEMU, AER/DPC, FLR, hot-unplug, KUnit, kselftest or physical hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+
+## Latest sequential lesson — Lesson 97 (2026-12-09 17:12 IST)
+
+[Lesson 97 — PCIe Root Complex, Host Controller Drivers, Firmware Discovery and Error Ownership](lessons/00-foundations/lesson-97-pcie-root-complex-host-controller-firmware-first-aer.md) is latest on main. Interview bank extends through Question 1096. Source baseline Linux v7.4-rc6. Covers Host Bridge/Root Port/RCiEP topology, ACPI versus DT discovery, ECAM/`pci_ops`, outbound/inbound translation, host probe ordering, INTx/MSI domains, firmware-first/native AER/DPC ownership and host-bridge/ECAM lifetime. Labs documented only; no build, DT schema, QEMU, PCIe, MSI, IOMMU, KUnit, kselftest or physical hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
