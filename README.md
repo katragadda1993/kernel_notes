@@ -285,3 +285,7 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Linux Kernel Programming Masterclass — latest lesson (2026-12-09 19:15 IST)
 
 [Lesson 99 — USB Gadget Framework, UDC and DWC3 Dual-Role Lifecycle](masterclass/lessons/00-foundations/lesson-99-usb-gadget-udc-dwc3-dual-role-lifecycle.md). Interview bank: Questions 1–1116. The authoritative sequential checkpoint is [masterclass/PROGRESS.md](masterclass/PROGRESS.md); see [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone](masterclass/DRIVER-ENGINEERING-TRACK.md). Lesson labs are instructional only; no build or hardware validation is claimed.
+
+## Latest Linux Kernel Masterclass lesson — 2026-12-09 20:14 IST
+
+[Lesson 100 — USB Type-C, USB Power Delivery, UCSI, TCPM and Connector Policy](masterclass/lessons/00-foundations/lesson-100-usb-typec-power-delivery-ucsi-tcpm-policy-and-recovery.md). Interview bank: Questions 1–1126. The authoritative sequential checkpoint is [masterclass/PROGRESS.md](masterclass/PROGRESS.md). Covers Type-C CC/orientation, PD contract state, TCPM/TCPCI and UCSI ownership, connector class, role/mux/retimer/power integration, firmware notifications and teardown. Labs are instructional only; no build or hardware validation is claimed. See [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone](masterclass/DRIVER-ENGINEERING-TRACK.md).
