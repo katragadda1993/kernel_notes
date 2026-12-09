@@ -1,4 +1,7 @@
-# Current authoritative status — 2026-12-09 15:13 IST\n\n- Sequential lesson ledger: **Lesson 95** is latest; next is Lesson 96.\n- Interview bank: **Questions 1–1076**.\n- Six learning paths and dedicated driver lifecycle/capstone remain active.\n- Older top-level summaries below are historical snapshots; use dated sequential entries at the end as authoritative.\n\n---\n\n# Current authoritative status — 2026-12-09 08:11 IST
+# Current authoritative status — 2026-12-09 15:13 IST 
+ 
+- Sequential lesson ledger: **Lesson 95** is latest; next is Lesson 96. 
+- Interview bank: **Questions 1–1076**.\n- Six learning paths and dedicated driver lifecycle/capstone remain active.\n- Older top-level summaries below are historical snapshots; use dated sequential entries at the end as authoritative.\n\n---\n\n# Current authoritative status — 2026-12-09 08:11 IST
 
 - Sequential lesson ledger: **Lesson 88** is the latest published lesson; next is Lesson 89.
 - Interview bank: **Questions 1–1006**; latest addition 997–1006.
