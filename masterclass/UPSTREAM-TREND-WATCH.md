@@ -3628,3 +3628,45 @@ No new trend is asserted from this interval. A single fix or merge is not a tren
 **Lesson added:** [Lesson 88 — PMU Performance Counters, Frequency, Thermal Effects and Statistical Benchmarking](lessons/00-foundations/lesson-88-pmu-performance-counters-frequency-thermal-statistical-benchmarking.md). Questions 997–1006 added to the interview bank. Labs are documentation only; no PMU/perf capture, benchmark, kernel build, KUnit, kselftest or hardware validation was run.
 
 **Next:** Lesson 89 — practical benchmark methodology: workload isolation, queueing, latency histograms, confidence intervals and reproducible regression triage.
+
+ 
+## Checkpoint 2026-12-09 09:13 IST — queueing and benchmark engineering
+
+### Release/integration status
+- Mainline **7.4-rc6** (2026-12-06); stable **7.3.8** (2026-12-06).
+- LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194** (2026-12-06).
+- **5.15.227** and **5.10.276** are marked EOL in the current kernel.org index.
+- Latest indexed linux-next: **next-20261208** (2026-12-08), an integration snapshot, not released functionality.
+- Sources: [kernel.org](https://www.kernel.org/), [release policy](https://www.kernel.org/releases.html).
+
+### Briefing since previous checkpoint (08:11 IST)
+1. **Released/stable:** versions above remain current in kernel.org's live release index.
+2. **Merged mainline:** Linus public history's newest visible date remains Dec 7. No later mainline commit was independently verified after 08:11 IST.
+3. **Previously merged baseline:** trace-v7.4-rc5 [530b129](https://github.com/torvalds/linux/commit/530b129), scheduler urgent [bb8d40b](https://github.com/torvalds/linux/commit/bb8d40b), perf urgent [7ec0451](https://github.com/torvalds/linux/commit/7ec0451), locking urgent [0086c6d](https://github.com/torvalds/linux/commit/0086c6d) and VFS fixes [96a5c14](https://github.com/torvalds/linux/commit/96a5c14) are already in the prior checkpoint, not new delta.
+4. **Dec 7 mainline entries:** [myri10ge arm64 build fix](https://github.com/torvalds/linux/commit/36727e33dc6a7655d52370afb22696a0b418d70c), [ath10k restart handling](https://github.com/torvalds/linux/commit/13781ef) and [userfaultfd unused flag removal](https://github.com/torvalds/linux/commit/266bb18) are also baseline, not new changes in this interval.
+5. **linux-next:** next-20261208 remains the latest indexed snapshot; no next-20261209 verified.
+6. **Proposed/review:** no benchmark/perf/PMU proposal with an exact patch diff and independently verified maintainer rationale was selected for this interval.
+7. **AI-assisted kernel engineering:** no repeated maintainer evidence establishes a trend; no trend claimed.
+
+### Trend observations
+No new trend is asserted from this interval. The current engineering themes are methodological, not claims of newly merged kernel features:
+- **Interpretation:** request identity must survive tag/PID reuse, reset and firmware generation changes to make latency joins valid.
+- **Interpretation:** open-loop and closed-loop workloads answer different questions; coordinated omission can hide stalls in closed-loop tests.
+- **Interpretation:** p99 is a property of a defined request population and measurement boundary; stage percentiles cannot be summed.
+- No trend inferred from a single commit or unchanged release index.
+
+### Source archaeology and evidence boundary
+- Lesson 89 pins block, blk-mq, NVMe, DMA API, trace event, perf and sound documentation to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- kernel.org release index and Linus public commit history were checked. No local upstream clone was available for git log/blame/merge graph inspection; no new relevant lore review rationale was independently verified.
+- Lesson 89 queueing equations and failure scenarios are engineering analysis/hypotheses, not claims about a specific proprietary implementation.
+
+### Driver implications
+- Audio/DMIC: separate offered sample/period cadence, DMA completion, IRQ, ALSA period and consumer scheduling; use stream/reset generation.
+- PCIe/NVMe: correlate queue/tag with unique request sequence and reset generation; distinguish timeout, abort, retry and stale completion.
+- DMA: timestamps must respect ownership transfer, mapping direction, barriers and sync semantics.
+- Firmware IPC: include boot generation and request sequence; account for backpressure and cancellation.
+- Runtime PM: define whether resume latency belongs in the objective; do not silently warm away a production path.
+
+### Validation boundary and next lesson
+Lesson 89 lab is a synthetic userspace C11 model. It is documented only; no compile/run, perf capture, kernel build, KUnit, kselftest, sanitizer, benchmark or hardware test was executed.
+Next: Lesson 90 — CPU scheduling, IRQ affinity, threaded interrupts and real-time latency budgets for hardware pipelines.
