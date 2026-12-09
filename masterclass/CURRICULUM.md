@@ -1132,3 +1132,11 @@ Next sequential module: Lesson 90 — CPU scheduling, IRQ affinity, threaded int
 Competencies: runnable/running distinction; wakeup-to-run path; hard IRQ, threaded IRQ, softirq and workqueue contexts; managed MSI-X affinity and CPU hotplug; PREEMPT_RT and priority inversion; end-to-end DMA/audio/PCIe/firmware deadline budgets. Questions 1017–1026 added. Labs documented only; no compile, tracing, perf, cyclictest, affinity mutation, CPU hotplug, RT kernel or hardware test claimed.
 
 **Next:** Lesson 91 — PREEMPT_RT internals and lock/IRQ conversion audit: RT mutexes, PI, raw-spinlock boundaries, threaded IRQ lifecycle and migration validation.
+
+## Stage 8 — PREEMPT_RT internals and driver migration (Lesson 91)
+
+**Completed:** [Lesson 91 — PREEMPT_RT Internals: Lock Semantics, IRQ Threading and Driver Migration](lessons/00-foundations/lesson-91-preempt-rt-locking-irq-threading-driver-migration.md).
+
+Competencies: explain RT lock semantics and priority inheritance; distinguish `spinlock_t` from `raw_spinlock_t`; audit threaded IRQ primary/thread function and teardown; identify sleep-in-atomic, lock-cycle and per-CPU assumptions; migrate DMA/audio/PCIe/firmware IPC paths without weakening ownership/lifetime guarantees. Questions 1027–1036 added. Labs documented only; no RT boot, build, trace, lockdep, KCSAN/KASAN, KUnit, kselftest or hardware validation claimed.
+
+**Next:** Lesson 92 — lockdep, lock classes, lock ordering, ww_mutex and deadlock diagnosis in real driver call graphs.
