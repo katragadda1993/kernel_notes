@@ -578,4 +578,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest sequential lesson — Lesson 102 (2026-12-09 22:12 IST)
 
 [Lesson 102 — USB4 Connection Manager: Router Discovery, Authorization, Control Transactions, Tunnel Allocation and Recovery](lessons/00-foundations/lesson-102-usb4-connection-manager-router-discovery-authorization-tunnel-recovery.md). Interview bank extends through Question 1146. Source baseline Linux v7.4-rc6. Covers software CM versus ICM, topology reconciliation, identity/configuration, authorization, async transaction generations, tunnel path setup, PCIe adapter readiness and disconnect/reset recovery. UUID and platform-NHI series remain review-stage. Labs documented only; no build or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
-undefined
+
+
+## Latest checkpoint — 2026-12-09 23:19 IST
+
+[Lesson 103 — USB4 Bandwidth Allocation, Tunnel Resource Arbitration and QoS](lessons/00-foundations/lesson-103-usb4-bandwidth-allocation-tunnel-resource-arbitration.md) is the latest sequential lesson. Interview bank extends through Question 1156. Kernel.org snapshot: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194 and linux-next next-20261208. Labs are documented, not executed. Six learning paths and driver lifecycle/capstone remain active; see PROGRESS.md and UPSTREAM-TREND-WATCH.md.
