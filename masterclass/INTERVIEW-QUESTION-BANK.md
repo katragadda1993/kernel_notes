@@ -3232,3 +3232,37 @@ Cross-link: [Lesson 89 — Benchmark engineering: queueing, latency histograms a
 1026. **[Architecture / trade-off · Staff]** Choose hard-IRQ completion, threaded IRQ, workqueue or dedicated kthread for high-rate DMA.  
    **Answer:** Compare atomic budget, scheduling hop, sleepability, throughput, priority/affinity, worker contention and lifecycle. Keep the primary minimal; select the smallest mechanism meeting measured latency.
 Cross-link: [Lesson 90](lessons/00-foundations/lesson-90-cpu-scheduling-irq-affinity-threaded-interrupts-realtime-latency-budgets.md). This set contains 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off question.
+
+## Lesson 91 — PREEMPT_RT internals, lock semantics and driver migration (Questions 1027–1036)
+
+1027. **[Fundamentals · Beginner]** Why does PREEMPT_RT change lock and interrupt execution semantics instead of merely raising task priorities?  
+   **Answer checkpoint:** Latency is bounded by non-preemptible/atomic regions and interrupt work too; scheduler priority cannot preempt a long hard-IRQ or raw-lock region.
+
+1028. **[Fundamentals · Intermediate]** Why is `spinlock_t` not interchangeable with `raw_spinlock_t` on PREEMPT_RT?  
+   **Answer checkpoint:** RT `spinlock_t` is preemptible and can block using RT-mutex semantics; raw spinlocks retain strict atomic spinning for tiny low-level regions.
+
+1029. **[Fundamentals · Intermediate]** Explain priority inversion and how priority inheritance helps.  
+   **Answer checkpoint:** A high-priority waiter is blocked by a low-priority lock owner while medium-priority work delays the owner. PI boosts the owner so it can release the lock; it cannot fix deadlock or arbitrary firmware delay.
+
+1030. **[Fundamentals · Advanced]** Why does forced IRQ threading not remove the need to acknowledge/mask a level-triggered device source correctly?  
+   **Answer checkpoint:** IRQ-thread scheduling does not change device status semantics. A still-asserted source may retrigger or remain pending; follow the device and irqchip flow protocol.
+
+1031. **[Source/API · Advanced]** Describe the `request_threaded_irq()` primary-handler and `thread_fn` contract.  
+   **Answer checkpoint:** The primary runs in IRQ context, identifies/acknowledges the source and returns `IRQ_WAKE_THREAD`; the thread runs schedulably. `IRQF_ONESHOT` coordinates line masking but does not replace device-specific status clearing.
+
+1032. **[Source/API · Advanced]** Which audit questions determine whether a `spinlock_t` can remain a normal lock or must be raw?  
+   **Answer checkpoint:** All caller contexts, hard-IRQ/NMI reachability, sleepability, lock nesting, maximum hold time, per-CPU assumptions and whether hardware requires atomic exclusion. Never convert mechanically.
+
+1033. **[Source/API · Advanced]** Why is a synchronous mailbox wait while holding a driver lock dangerous on RT?  
+   **Answer checkpoint:** Completion may need the same lock or a thread that cannot run; lock ownership plus sleeping wait can deadlock or create priority inversion. Split state protection from wait and use sequence/cancellation.
+
+1034. **[Debugging · Senior]** An audio XRUN appears only on PREEMPT_RT although DMA completion counters are normal. How isolate it?  
+   **Answer checkpoint:** Correlate device completion, hard IRQ, IRQ-thread wake/run, ALSA period callback and consumer wake/run; inspect thread priority/affinity, lock contention, runtime PM and trace loss.
+
+1035. **[Debugging · Staff]** A PCIe driver deadlocks during reset when an IRQ thread is active. What ordering and evidence do you require?  
+   **Answer checkpoint:** Stop submissions, mark stopping/generation, mask device source, synchronize/free IRQ thread, cancel deferred work, terminate DMA, drain/abort requests, then release mappings/references. Validate no thread can re-enable hardware after teardown begins.
+
+1036. **[Architecture / trade-off · Staff]** Choose between a threaded IRQ, hard-IRQ completion, workqueue and dedicated kthread for a high-rate DMA device on RT.  
+   **Answer checkpoint:** Compare atomic work budget, scheduling hops, sleepability, PI/priority control, queue backpressure, throughput, power and lifecycle. Keep hard IRQ bounded; select the smallest mechanism that meets measured end-to-end deadlines.
+
+Cross-link: [Lesson 91 — PREEMPT_RT internals and driver migration](lessons/00-foundations/lesson-91-preempt-rt-locking-irq-threading-driver-migration.md). This set contains 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off question.
