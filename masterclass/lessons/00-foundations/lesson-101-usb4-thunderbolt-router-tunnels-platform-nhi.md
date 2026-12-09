@@ -51,7 +51,7 @@ Control plane is separate: NHI events and router operations feed the connection 
 Pinned source:
 - [Thunderbolt core tree, v7.4-rc6](https://github.com/torvalds/linux/tree/v7.4-rc6/drivers/thunderbolt)
 - [NHI core](https://github.com/torvalds/linux/blob/v7.4-rc6/drivers/thunderbolt/nhi.c)
-- [PCI NHI driver](https://github.com/torvalds/linux/blob/v7.4-rc6/drivers/thunderbolt/nhi.c)
+- [PCI NHI glue driver](https://github.com/torvalds/linux/blob/v7.4-rc6/drivers/thunderbolt/pci.c)
 - [PCI connection manager](https://github.com/torvalds/linux/blob/v7.4-rc6/drivers/thunderbolt/icm.c)
 - [Router implementation](https://github.com/torvalds/linux/blob/v7.4-rc6/drivers/thunderbolt/switch.c)
 - [Tunnel implementation](https://github.com/torvalds/linux/blob/v7.4-rc6/drivers/thunderbolt/tunnel.c)
@@ -59,7 +59,7 @@ Pinned source:
 - [Thunderbolt documentation](https://github.com/torvalds/linux/tree/v7.4-rc6/Documentation/admin-guide/thunderbolt)
 - [USB4 specification resources](https://www.usb.org/usb4)
 
-The exact split between core, PCI transport/NHI and ICM is the subject of the proposed platform-NHI series below. The baseline must be read as it exists, not retroactively described using proposal architecture.
+The v7.4-rc6 PCI registration glue is in `pci.c`, while shared NHI ring/interrupt implementation is in `nhi.c`. The exact split between core, PCI transport/NHI and ICM is the subject of the proposed platform-NHI series below. The baseline must be read as it exists, not retroactively described using proposal architecture.
 
 ### Call-path investigation checklist
 
