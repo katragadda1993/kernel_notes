@@ -3404,3 +3404,38 @@ Cross-link: [Lesson 94 — DMA Ownership, Cache Coherency, IOMMU Faults and Tear
    **Answer:** Compare vector availability, demultiplexing cost, contention, tail latency, affinity/hotplug complexity and CPU/power cost. A hybrid admin vector plus grouped I/O queues can balance constraints; benchmark rather than assume one-vector-per-queue is always best.
 
 Cross-link: [Lesson 95 — PCIe DMA Queues, MSI-X Completion, Reset Recovery and IOMMU Isolation](lessons/00-foundations/lesson-95-pcie-dma-queues-msix-reset-recovery-iommu-isolation.md). This set contains 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off question.
+
+
+## Lesson 96 — PCIe AER, DPC, surprise removal and recovery orchestration (Questions 1077–1086)
+
+1077. **[Fundamentals · Beginner]** What is the purpose of PCIe AER?  
+   **Answer:** It reports PCIe error status/severity, including correctable and uncorrectable conditions, so the platform/kernel can log and coordinate handling. It is not itself a complete endpoint recovery mechanism.
+
+1078. **[Fundamentals · Intermediate]** How does DPC differ from AER?  
+   **Answer:** AER detects/reports errors and their severity; Downstream Port Containment can contain traffic below a port after a trigger. Containment does not replace driver recovery or prove endpoint internal DMA has stopped.
+
+1079. **[Fundamentals · Advanced]** Why do fatal and non-fatal uncorrectable errors have different recovery implications?  
+   **Answer:** Fatal indicates an unreliable/frozen channel and requires reset in the documented recovery policy; non-fatal may allow recovery without reset if affected drivers agree the channel remains usable.
+
+1080. **[Fundamentals · Intermediate]** What is surprise removal?  
+   **Answer:** The device disappears without orderly software shutdown. Config/MMIO access and pending completions may no longer be reliable; gate access and make teardown/recovery safe without device cooperation.
+
+1081. **[Source/API · Advanced]** What is the purpose of pci_error_handlers and error_detected()?  
+   **Answer:** The handler table registers driver recovery callbacks. error_detected() stops normal activity and returns whether the driver can recover, needs reset or must disconnect, participating in PCI core hierarchy coordination.
+
+1082. **[Source/API · Advanced]** When is slot_reset() called and what should it establish?  
+   **Answer:** During PCI core-coordinated reset recovery. The driver revalidates/reinitializes function-specific state, queues, DMA and IRQ resources as required, returning recovered or disconnect; exact permitted operations follow the target kernel contract.
+
+1083. **[Source/API · Staff]** Why must a driver not create a parallel private reset framework that ignores PCI core recovery?  
+   **Answer:** PCI core owns hierarchy/reset coordination and sibling impact. A private path can race service drivers, reset scope and other functions. Integrate device-specific steps into the framework unless documented hardware needs justify otherwise.
+
+1084. **[Debugging · Senior]** A fatal AER event is followed by endless I/O timeouts. What timeline do you reconstruct?  
+   **Answer:** AER severity/source, DPC trigger/containment, affected function callbacks and results, queue freeze, request disposition, reset scope, slot_reset, firmware readiness, IRQ/work drain and upper-layer resume. Identify the first missing transition.
+
+1085. **[Debugging · Staff]** Surprise removal causes a crash in a recovery worker. What do you inspect?  
+   **Answer:** First config/MMIO after link loss, unchecked config access, BAR dereferences, timers/work/IRQ gating, reference lifetime, callback/workqueue lock cycles and whether removal/recovery are serialized/idempotent.
+
+1086. **[Architecture / trade-off · Staff]** When should a driver disconnect rather than attempt in-place recovery after ambiguous DMA/write completion?  
+   **Answer:** If channel/device state or operation outcome cannot be established safely, disconnect may preserve integrity at availability cost. In-place repair needs evidence of trustworthy channel state, request disposition and DMA quiescence; compare integrity, downtime and complexity.
+
+Cross-link: [Lesson 96 — PCIe Error Containment, AER, DPC, Surprise Removal and Recovery Orchestration](lessons/00-foundations/lesson-96-pcie-aer-dpc-surprise-removal-recovery-orchestration.md). This set contains 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off question.
