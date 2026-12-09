@@ -220,3 +220,10 @@ Lesson 67 — Linux Crypto API Algorithm Implementation, Provider Selection and 
 ## Latest Linux Kernel Masterclass lesson — 2026-12-09 07:19 IST
 
 [Lesson 87 — Practical Tracing Experiments and Performance Regression Methodology](masterclass/lessons/00-foundations/lesson-87-practical-tracing-experiments-performance-regression-methodology.md) is latest on main. Interview bank extends through Question 996. Source baseline Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Covers hypothesis-driven trace capture, trace-cmd/tracefs, perf attribution, event loss, observer overhead, cross-CPU/request correlation and statistically defensible regression gates. Labs documented only; no trace, perf, BPF, benchmark, KUnit, kselftest or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See masterclass/PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+## Linux Kernel Masterclass — latest progress
+
+- [Lesson 88 — PMU Performance Counters, Frequency, Thermal Effects and Statistical Benchmarking](masterclass/lessons/00-foundations/lesson-88-pmu-performance-counters-frequency-thermal-statistical-benchmarking.md)
+- Interview bank: Questions 1–1006 (the current bank's numbered tail was checked before adding 997–1006).
+- See [masterclass progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering capstone](masterclass/DRIVER-ENGINEERING-TRACK.md).
+- Lesson 88 labs are instructional only; no PMU capture, benchmark, KUnit, kselftest or hardware validation was performed.
