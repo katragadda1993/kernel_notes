@@ -1230,3 +1230,15 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Upstream at 13:16 IST: kernel.org mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 EOL; latest indexed linux-next next-20261208. No new merge, next snapshot or RCU proposal with exact evidence independently verified since 12:19.
 - Lesson labs are instructions only. No clone/build, userspace lifetime model execution, KASAN/KCSAN, lockdep, KUnit, kselftest, module unload, device reset or physical hardware validation performed.
 - Six learning paths and driver lifecycle/capstone remain active. Next: Lesson 94 — DMA ownership, cache coherency, IOMMU faults and teardown as an end-to-end lifetime proof.
+
+## Lesson 94 — DMA ownership, cache coherency, IOMMU faults and teardown (2026-12-09 14:15 IST)
+
+- Inspected live main before authoring: Lesson 93 was predecessor; Lesson 94 did not exist; interview bank ended at Question 1056. Read last upstream checkpoint, Lesson 93, progress/curriculum, interview bank and driver lifecycle track.
+- Added [Lesson 94](lessons/00-foundations/lesson-94-dma-ownership-cache-coherency-iommu-faults-and-teardown.md), pinned to Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Covers CPU physical vs DMA/IOVA addresses, DMA masks, coherent vs streaming mapping, direction and sync pairing, SG mapped count, descriptor ownership and DMA barriers, MMIO caveats, IOMMU fault triage, PCIe/NVMe, DMIC/ALSA, DSP/remoteproc, runtime PM and teardown proof.
+- Added Questions 1057–1066: 4 fundamentals, 3 source/API, 2 debugging and 1 staff architecture/trade-off, with concise answer checkpoints.
+- Upstream at 14:15 IST: mainline 7.4-rc6; stable 7.3.8; LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 marked EOL; latest indexed linux-next next-20261208. No Dec 9 linux-next snapshot or newer DMA/IOMMU mainline merge independently verified.
+- Review-stage evidence: Dec 1 dma_shared_buf/dma_addr_list RFC; Dec 4 RISC-V IOMMU MSI remapping v8; Dec 4 AMD IOMMU v7.5 38-patch pull request and GCR3/PPR lifetime series. These are proposed/review, not released.
+- No local full upstream clone; broad git blame/full pull constituent-diff audit unavailable. Lore archive inventories and visible series titles inspected; no unverified rationale asserted.
+- Labs documented only. No build, dma-api-debug, IOMMU fault injection, KUnit, kselftest, sanitizer or physical hardware validation claimed.
+- Six learning paths and driver lifecycle/capstone remain active. Next: Lesson 95 — PCIe DMA queues, MSI-X completion, reset recovery and IOMMU isolation as a full driver case study.
