@@ -537,3 +537,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest sequential lesson — Lesson 94
 
 [Lesson 94 — DMA Ownership, Cache Coherency, IOMMU Faults and Teardown](lessons/00-foundations/lesson-94-dma-ownership-cache-coherency-iommu-faults-and-teardown.md) is latest on main. Interview bank extends through Question 1066. Source baseline Linux v7.4-rc6. Covers DMA address spaces, coherent/streaming mapping, sync and direction, descriptor ordering, IOMMU faults, hardware quiescence and PCIe/audio/DSP integration. Labs documented only; no build, DMA API debug, IOMMU fault injection, KUnit, selftest, sanitizer or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+
+## Latest sequential lesson — Lesson 95 (2026-12-09 15:13 IST)
+
+[Lesson 95 — PCIe DMA Queues, MSI-X Completion, Reset Recovery and IOMMU Isolation](lessons/00-foundations/lesson-95-pcie-dma-queues-msix-reset-recovery-iommu-isolation.md) is latest on main. Interview bank extends through Question 1076. Source baseline Linux v7.4-rc6. Covers PCI probe/BAR/DMA setup, descriptor ownership, MSI-X topology, IOMMU requester attribution, AER/FLR/reset and DMA quiescence. Labs documented only; no build, QEMU, PCIe, IOMMU, KUnit, kselftest or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
