@@ -4310,3 +4310,34 @@ Compared with the previous dated checkpoint at 01:16 IST.
 Pinned v7.4-rc6 `Documentation/admin-guide/thunderbolt.rst`, `drivers/thunderbolt/nvm.c` and `drivers/thunderbolt/switch.c` were fetched and inspected. The code validates vendor image structure/device identity, writes headers/data through transport-specific paths, then authenticates separately. Runtime PM and domain locking protect NVM reads. No local git log/blame or complete lore review thread was available. No build, C lab execution, firmware update, power-cut, recovery, KUnit, kselftest or hardware test was run.
 
 **Classification:** stable/LTS and RC statuses are released/official; linux-next is a development snapshot; described NVM behavior is source-observed at v7.4-rc6; no new USB4 firmware merge or multi-release trend is claimed.
+
+## Checkpoint 2026-12-10 03:18 IST — Lesson 107 firmware/IPC deep dive
+
+### Release and integration status
+
+Checked against the previous 2026-12-10 02:16 IST checkpoint. The official [kernel.org release index](https://www.kernel.org/) still reports mainline **7.4-rc6** (2026-12-06), stable **7.3.8** (2026-12-06), longterm **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194** (2026-12-06), and linux-next **next-20261209** (2026-12-09). The 5.15 and 5.10 branches are marked EOL on the index. No newer official linux-next snapshot was observed in this check.
+
+### Delta since previous checkpoint
+
+**No material new upstream delta verified since the previous checkpoint.** The current mainline commit listing still shows the previously reviewed Dec 8 ternary-nospec series and Dec 6 v7.4-rc6 merge activity. No new remoteproc/RPMsg/SCMI merge, subsystem pull request or maintainer discussion with a sufficiently verified exact revision was selected for this short interval. This is not a claim that no patches exist; it is a statement that no new material item was verified for this checkpoint.
+
+### Lesson-linked source baseline (released development snapshot, not new feature claims)
+
+- remoteproc lifecycle and ELF loader: [remoteproc_core.c, v7.4-rc6](https://github.com/torvalds/linux/blob/v7.4-rc6/drivers/remoteproc/remoteproc_core.c) and [remoteproc_elf_loader.c](https://github.com/torvalds/linux/blob/v7.4-rc6/drivers/remoteproc/remoteproc_elf_loader.c).
+- RPMsg dispatch/virtio queues: [rpmsg_core.c](https://github.com/torvalds/linux/blob/v7.4-rc6/drivers/rpmsg/rpmsg_core.c) and [virtio_rpmsg_bus.c](https://github.com/torvalds/linux/blob/v7.4-rc6/drivers/rpmsg/virtio_rpmsg_bus.c).
+- SCMI framework and providers: [drivers/firmware/arm_scmi](https://github.com/torvalds/linux/tree/v7.4-rc6/drivers/firmware/arm_scmi).
+
+These are existing source implementations, not changes introduced in this checkpoint. RPMsg documentation explicitly describes virtio-based messaging and warns that remote processors can have broad physical-memory/device access; treat that as a security boundary and constrain exposed channels/messages.
+
+### Evidence-backed engineering observations (interpretation, not release claims)
+
+1. **Control/data-plane separation matters:** RPMsg is appropriate for bounded commands and events; sustained PCM/sample payloads usually need a separately designed DMA/shared-memory path. This follows from virtqueue message-buffer semantics and DMA ownership requirements; validate on each SoC.
+2. **Restart identity is a protocol requirement:** endpoint recreation alone does not make old in-flight responses safe. A firmware generation/epoch plus transaction ID is a useful client-level defense against stale completions.
+3. **Mailbox is notification, not necessarily payload:** provider-specific FIFO/doorbell semantics differ. Inspect controller callbacks and atomic/sleeping context rather than assuming a uniform transport.
+4. **SCMI is a management plane:** clock/reset/performance requests should use framework providers and correct PM ordering; do not hold atomic locks over potentially sleepable firmware transactions.
+
+No trend is inferred from one commit or from this single checkpoint. Proposed patches, linux-next-only work and unverified lore results are not presented as released functionality.
+
+### Validation gaps
+
+No local git log/blame or complete lore review archaeology was available. No kernel build, firmware boot, mailbox/RPMsg/SCMI transaction, DMA/IOMMU experiment, KUnit, kselftest or hardware test was run. See [Lesson 107](lessons/00-foundations/lesson-107-remoteproc-rpmsg-mailbox-scmi-firmware-ipc-lifecycle.md).
