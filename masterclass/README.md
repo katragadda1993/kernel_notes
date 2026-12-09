@@ -564,3 +564,7 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest sequential lesson — Lesson 99 (2026-12-09 19:15 IST)
 
 [Lesson 99 — USB Gadget Framework, UDC and DWC3 Dual-Role Lifecycle](lessons/00-foundations/lesson-99-usb-gadget-udc-dwc3-dual-role-lifecycle.md) is latest on main. Interview bank extends through Question 1116. Source baseline Linux v7.4-rc6. Covers configfs/composite gadget composition, UDC request ownership, EP0 control stages, DWC3 dual-role sequencing, PHY/clock/power integration and teardown/PM races. Labs documented only; no build, gadget bind, usbmon, role-switch, KUnit, kselftest or hardware validation claimed. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+## Latest sequential lesson — Lesson 100 (2026-12-09 20:14 IST)
+
+[Lesson 100 — USB Type-C, USB Power Delivery, UCSI, TCPM and Connector Policy](lessons/00-foundations/lesson-100-usb-typec-power-delivery-ucsi-tcpm-policy-and-recovery.md) is latest on main. Interview bank extends through Question 1126. Source baseline Linux v7.4-rc6. Covers CC/orientation, independent power/data roles, PD contracts, TCPM/TCPCI versus UCSI ownership, Type-C class, mux/retimer, USB role switch, regulator/firmware integration, suspend/resume and command/notification lifetime. Labs documented only; no build, PD analyzer, TCPC, VBUS, role-swap, KUnit, kselftest or hardware validation claimed. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
