@@ -3139,3 +3139,37 @@ Cross-link: [Lesson 86 — Kernel Tracing Architecture](lessons/00-foundations/l
    **Answer checkpoint:** Control platform/thermal/PM/affinity state, randomize A/B order, use sufficient repetitions and tail confidence, report observer overhead/loss, predeclare thresholds and retain raw traces/manifest.
 
 Cross-link: [Lesson 87 — Practical tracing experiments and performance regression methodology](lessons/00-foundations/lesson-87-practical-tracing-experiments-performance-regression-methodology.md). Questions 987–996 meet the 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off requirement.
+
+## Lesson 88 — PMU counters, frequency, thermal effects and statistical benchmarking (Questions 997–1006)
+
+997. **[Fundamentals · Beginner]** What is the difference between wall time, task-clock and CPU cycles?  
+   **Answer checkpoint:** Wall time includes execution and waiting; task-clock accounts task CPU runtime; cycles are PMU-defined hardware events and their semantics depend on architecture/event.
+
+998. **[Fundamentals · Intermediate]** Why is IPC not a direct measure of useful work?  
+   **Answer checkpoint:** Instructions retired per cycle says nothing by itself about instruction quality, device wait, cache behavior, algorithmic work or end-to-end latency.
+
+999. **[Fundamentals · Intermediate]** What do time-enabled and time-running mean for a multiplexed perf event?  
+   **Answer checkpoint:** Enabled is the interval the event was requested; running is actual PMU scheduling time. Scaling estimates a full interval only if sampled slices are representative.
+
+1000. **[Fundamentals · Advanced]** Why can CPU frequency and reference cycles diverge?  
+   **Answer checkpoint:** Core frequency changes dynamically while a supported reference-cycle event can advance at a reference rate; semantics are architecture-specific and must be checked.
+
+1001. **[Source/API · Advanced]** Which perf_event_attr fields are important when opening a counting event?  
+   **Answer checkpoint:** type/config/size, disabled, exclude_user/kernel, pinned/group relationship and read_format; sampling additionally uses period/frequency and sample_type.
+
+1002. **[Source/API · Advanced]** How should an experiment report multiplexing?  
+   **Answer checkpoint:** Preserve raw count, time-enabled, time-running, scaled estimate and running percentage; avoid combining ratios from non-overlapping or unrepresentative intervals.
+
+1003. **[Source/API · Advanced]** Why can uncore PMU counts be difficult to attribute to one task or device?  
+   **Answer checkpoint:** LLC, memory-controller and fabric events are shared across CPUs/devices; per-task attribution may be unavailable or misleading.
+
+1004. **[Debugging · Senior]** IPC improves after a driver patch but audio p99 latency regresses. What do you investigate?  
+   **Answer checkpoint:** Split DMA, IRQ, deferred completion, ALSA period, DSP IPC and userspace scheduling; inspect CPU frequency, affinity, thermal/interconnect state and event loss. IPC is not end-to-end latency.
+
+1005. **[Debugging · Staff]** A perf benchmark regresses only after several minutes on an SoC. How do you distinguish CPU bottleneck from thermal/interconnect/device throttling?  
+   **Answer checkpoint:** Record thermal and cooling state, CPU/devfreq residency, energy, queue depth, IRQ placement, link state and device telemetry over time; repeat randomized A/B runs from controlled states.
+
+1006. **[Architecture / trade-off · Staff]** Design a performance CI gate for an NVMe or audio driver with noisy p99 latency.  
+   **Answer checkpoint:** Predeclare metric/threshold, control affinity and platform state, randomize paired A/B order, collect sufficient independent repetitions, estimate quantile uncertainty, retain raw data and reject runs with unreported loss or invalid telemetry.
+
+Cross-link: [Lesson 88 — PMU performance counters and statistical benchmarking](lessons/00-foundations/lesson-88-pmu-performance-counters-frequency-thermal-statistical-benchmarking.md). Questions 997–1006 satisfy the 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off requirement.
