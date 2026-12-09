@@ -1673,3 +1673,15 @@ Add the following acceptance criteria to a host-controller or USB client-driver 
 8. For USB audio, correlate ALSA periods, isochronous packet status/length, feedback, URB completion latency and CPU/IRQ scheduling.
 9. For dual-role controllers, specify the host↔device state transition, endpoint/request drain, PHY/clock/reset ownership and error rollback.
 10. Acceptance evidence: KUnit for isolated ring/state helpers, KASAN/KCSAN/lockdep, usbmon/trace correlation, bind/unbind and disconnect stress, and physical controller evidence. Lesson 98 labs remain unexecuted.
+
+
+## Lesson 99 capstone extension — USB gadget / UDC dual-role lifecycle gate
+
+1. Identify gadget function, composite, UDC core, UDC controller driver and platform glue boundaries for the exact target kernel.
+2. Trace configfs function creation, descriptor composition, UDC binding and host-visible enumeration; verify descriptor/interface/endpoint consistency.
+3. Document EP0 setup/data/status state, SETUP preemption, delayed status and request retirement rules.
+4. For every endpoint request, record allocation, queue ownership, DMA mapping, completion/dequeue, giveback and final free. Define exactly one terminal owner.
+5. Prove role-switch ordering: stop submissions, drain host/gadget traffic, quiesce DMA, synchronize IRQ/work/callbacks, transition controller/PHY/VBUS/clock/power and rollback safely.
+6. Model runtime/system PM with queued requests and wakeup enabled/disabled; ensure references span real hardware activity without leaking on lost completion.
+7. Validate reset failure, disconnect, unbind, UDC removal and firmware crash; quarantine memory if DMA quiescence cannot be established.
+8. Acceptance: source review against target version, configfs descriptor review, KASAN/KCSAN/lockdep, KUnit state/request tests, usbmon/trace correlation, repeated bind/unbind and role-switch stress, plus physical UDC/PHY/DMA/wakeup evidence. Lesson 99 labs remain unexecuted.
