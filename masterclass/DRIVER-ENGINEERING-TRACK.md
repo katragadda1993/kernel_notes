@@ -1530,3 +1530,16 @@ Every capstone driver should define a minimal tracing contract before performanc
 - Preserve cleanup: restore tracer/filter/event state and detach instrumentation before module/device teardown.
 
 See [Lesson 86](lessons/00-foundations/lesson-86-kernel-tracing-tracepoints-ftrace-perf-tracefs-driver-latency.md).
+
+
+## Lesson 87 capstone extension — reproducible tracing and performance regression evidence
+
+1. Require a falsifiable hypothesis and manifest before enabling instrumentation; record kernel/config, CPU, firmware, workload, PM/thermal state, affinity, trace clock, event formats and buffer policy.
+2. Preserve raw trace and loss/overrun counters. Treat missing records as ambiguous until event enablement, CPU/instance scope and buffer loss are excluded.
+3. Correlate DMA submit/completion, IRQ, deferred work, ALSA/block notification, task wakeup and userspace consumption using stable request sequence plus device/reset generation.
+4. For audio/SoundWire/DMIC/DSP, separate device completion, firmware mailbox response, ALSA period callback and scheduler runnable-to-running. For PCIe/NVMe, include queue/tag, MSI-X/vector and reset/abort generation.
+5. Compare observer-disabled, attached-idle and recording modes. Function graph is a temporary call-path instrument; perf is statistical CPU attribution; semantic tracepoints are preferred for durable event contracts.
+6. Control thermal starting state, CPU governor/frequency, affinity, PM residency and workload order. Randomize A/B order, repeat sufficiently and justify p99 confidence rather than trusting a small sample.
+7. Test parser correctness for PID/request reuse, migration, duplicate wakeups, missing events, reset and sequence wrap. Never join solely on PID, pointer, IOVA or timestamp proximity.
+8. Validate cleanup after signal interruption, partial capture, device reset/remove and module unload. Tracing failure must not block DMA, IRQ, audio period, block completion or teardown.
+9. Acceptance gate: raw evidence retained, observer overhead/loss reported, percentile uncertainty stated, root-cause stage independently corroborated and reproducible manifest supplied. Lesson 87 labs remain unexecuted.
