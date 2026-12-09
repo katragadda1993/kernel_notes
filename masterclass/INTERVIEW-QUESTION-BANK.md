@@ -3335,3 +3335,37 @@ Cross-link: [Lesson 92 — Lockdep, Lock Classes, Lock Ordering, ww_mutex and Dr
    **Answer:** Mutex is simplest for low-rate lookup; RCU+refcount suits frequent nonblocking lookups plus durable handles; SRCU if readers sleep. Compare contention, grace-period/callback memory, atomic ref traffic and lifecycle complexity.
 
 Cross-link: [Lesson 93 — RCU, Refcounting and Object Lifetime Engineering](lessons/00-foundations/lesson-93-rcu-refcounting-object-lifetime-driver-teardown.md). This set contains 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off question.
+
+## Lesson 94 — DMA ownership, cache coherency, IOMMU faults and teardown (Questions 1057–1066)
+
+1057. **[Fundamentals · Beginner]** Why is a CPU virtual or physical address not automatically a valid DMA address?  
+   **Answer:** Device addressing can include bus windows, IOMMU IOVAs, DMA masks and bounce buffering. Only the DMA API returned dma_addr_t is valid for that device and mapping lifetime.
+
+1058. **[Fundamentals · Intermediate]** Compare coherent and streaming DMA mappings.  
+   **Answer:** Coherent allocations provide shared visibility without streaming sync transitions, but still require ordering. Streaming mappings have explicit direction and CPU/device ownership transitions via map/unmap or sync APIs.
+
+1059. **[Fundamentals · Advanced]** Why does dma_wmb() not replace dma_sync_single_for_device()?  
+   **Answer:** The barrier orders DMA-visible memory operations; sync performs architecture-specific cache/ownership maintenance for streaming mappings. They solve different problems.
+
+1060. **[Fundamentals · Intermediate]** What is an IOVA and what does an IOMMU fault indicate?  
+   **Answer:** An IOVA is a device-visible address translated by the IOMMU. A fault means a transaction could not be translated or violated permissions; correlate requester, domain, access, address and device state.
+
+1061. **[Source/API · Advanced]** What must a driver do after dma_map_single()?  
+   **Answer:** Check dma_mapping_error(), program the returned DMA address, obey direction/ownership sync rules, ensure completion/quiescence, then unmap exactly once with matching device/size/direction.
+
+1062. **[Source/API · Advanced]** Why can dma_map_sg() return a mapped segment count different from input nents?  
+   **Answer:** The DMA layer can merge entries. Program hardware from mapped entries/count, but unmap with the original scatterlist and original input count as specified by the API.
+
+1063. **[Source/API · Staff]** What ordering is required around a coherent descriptor ownership bit?  
+   **Answer:** Fill fields, use the required DMA write barrier before publishing ownership/doorbell; on completion observe ownership/status then use the appropriate DMA read barrier before dependent fields. MMIO ordering is device/platform-specific.
+
+1064. **[Debugging · Senior]** An IOMMU reports a write fault to an IOVA shortly after queue reset. How do you triage it?  
+   **Answer:** Correlate RID/domain/PASID, IOVA/access with map/unmap records, descriptor contents, request generation, reset/idle acknowledgement, IRQ and DMA-stop timeline. Suspect late access or stale descriptor before random corruption.
+
+1065. **[Debugging · Staff]** Audio capture corrupts only on a non-coherent SoC; x86 testing passes. What evidence do you seek?  
+   **Answer:** Verify DMA_FROM_DEVICE direction, sync-for-CPU before reading and sync-for-device before reuse, buffer ownership, cache-line sharing and period completion. x86 success is not proof of portability.
+
+1066. **[Architecture / trade-off · Staff]** For high-rate DSP payloads, choose coherent buffers, per-transfer map/unmap or persistent streaming mappings.  
+   **Answer:** Compare cache behavior, map overhead, sync cost, IOVA pressure, memory, latency and lifecycle complexity. Coherent control rings plus streaming payloads are common, but measure the platform and keep ownership explicit.
+
+Cross-link: [Lesson 94 — DMA Ownership, Cache Coherency, IOMMU Faults and Teardown](lessons/00-foundations/lesson-94-dma-ownership-cache-coherency-iommu-faults-and-teardown.md). This set has 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off question.
