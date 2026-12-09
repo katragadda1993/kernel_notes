@@ -3670,3 +3670,39 @@ No new trend is asserted from this interval. The current engineering themes are 
 ### Validation boundary and next lesson
 Lesson 89 lab is a synthetic userspace C11 model. It is documented only; no compile/run, perf capture, kernel build, KUnit, kselftest, sanitizer, benchmark or hardware test was executed.
 Next: Lesson 90 — CPU scheduling, IRQ affinity, threaded interrupts and real-time latency budgets for hardware pipelines.
+
+
+## Checkpoint 2026-12-09 10:12 IST — scheduler, IRQ affinity and real-time latency
+
+### Release/integration status
+- Mainline 7.4-rc6 (2026-12-06); stable 7.3.8 (2026-12-06).
+- LTS 6.18.67, 6.12.121, 6.6.164, 6.1.194 (2026-12-06).
+- 5.15.227 and 5.10.276 are marked EOL by kernel.org.
+- Latest indexed linux-next: next-20261208 (2026-12-08), integration snapshot, not release.
+- Sources: [kernel.org](https://www.kernel.org/), [active release policy](https://www.kernel.org/releases.html).
+
+### Briefing since 09:13 IST
+1. **Released/stable:** release index unchanged: mainline 7.4-rc6, stable 7.3.8 and LTS versions above; 5.15/5.10 EOL.
+2. **Merged mainline — prior baseline, not new:** [scheduler-urgent merge bb8d40b86d3f662f4ada53fcc36853d0f879821a](https://github.com/torvalds/linux/commit/bb8d40b86d3f662f4ada53fcc36853d0f879821a), Dec 6. Exact diff inspected. Fixes race between set_cpus_allowed_ptr() and CPU hotplug; refactors __select_fallback_rq()/__set_cpus_allowed_force(), adds lockdep assertions for pi_lock/runqueue ownership and changes fallback behavior.
+3. **Old/new behavior:** prior migration helper could silently fail if destination became disallowed during concurrent hotplug; revised stopper path rechecks allowed CPUs and chooses fallback before moving queued task. Affinity helper lock contract is made explicit. This is scheduler-core behavior, not a driver API.
+4. **Driver impact:** IRQ threads, device kthreads and userspace service tasks may be pinned while topology changes. Do not assume CPUs remain online. Managed MSI-X affinity and scheduler task affinity have different owners. Backport associated lock/helper changes together.
+5. **Risks/validation:** stress CPU hotplug with task affinity, cpuset changes and IRQ-thread migration; test RT tasks, lockdep and queue/vector locality; verify target IRQ controller.
+6. **Mainline history:** [Linus history](https://github.com/torvalds/linux/commits/master) still showed Dec 7 as newest visible date; no newer merge after 09:13 independently verified.
+7. **linux-next/proposed:** next-20261208 remains latest indexed; no next-20261209 verified. No new scheduler/IRQ/PREEMPT_RT PR or lore series with independently verified diff plus maintainer rationale selected. No-material-delta is not proof development stopped.
+
+### Trend observations
+No new trend asserted for this interval. Existing themes are teaching focus, not newly established trends:
+- Documented design: PREEMPT_RT threads much interrupt work and transforms lock semantics for preemptibility; raw_spinlock remains a low-level boundary.
+- Engineering interpretation: queue/vector locality trades cache locality against IRQ concentration, task wakeup delay and throughput.
+- Engineering interpretation: real-time driver deadlines include device, IRQ, deferred work, framework and consumer; scheduler-only latency is not end-to-end.
+- No AI-assisted kernel trend claimed without repeated maintainer evidence.
+
+### Source archaeology and evidence boundary
+- Exact merge diff fetched for bb8d40b86d3f662f4ada53fcc36853d0f879821a; inspected kernel/sched/core.c, include/linux/sched.h, kernel/cgroup/cpuset.c and kernel/kthread.c changes.
+- kernel.org and Linus public history checked. No local upstream clone for git log/blame; no new relevant lore rationale independently verified.
+- Lesson 90 links pinned to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Labs documented only; no compile, trace, perf, cyclictest, CPU hotplug, affinity mutation, PREEMPT_RT, KUnit, kselftest, sanitizer or hardware validation.
+
+### Lesson/interview
+- [Lesson 90 — CPU scheduling, IRQ affinity, threaded interrupts and real-time latency budgets](lessons/00-foundations/lesson-90-cpu-scheduling-irq-affinity-threaded-interrupts-realtime-latency-budgets.md)
+- Questions 1017–1026 added.
+- Next: Lesson 91 — PREEMPT_RT internals, RT mutex/PI, raw-spinlock boundaries, threaded IRQ lifecycle and driver migration validation.
