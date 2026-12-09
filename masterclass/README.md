@@ -500,3 +500,7 @@ Lessons 01–82 are recorded in the sequential progress ledger. Latest: [Lesson 
 [PMU Performance Counters, Frequency, Thermal Effects and Statistical Benchmarking](lessons/00-foundations/lesson-88-pmu-performance-counters-frequency-thermal-statistical-benchmarking.md) covers perf_event_open(), generic/raw PMU events, multiplexing, cycles/instructions/IPC, frequency and thermal effects, shared uncore attribution, statistical A/B methodology and audio/DSP/PCIe/NVMe examples. Questions 997–1006 added. Labs are instructions only; no PMU or hardware experiment claimed.
 
 **Next:** Lesson 89 — practical benchmark methodology and reproducible performance regression triage.
+
+ 
+## Authoritative progress — 2026-12-09 09:13 IST
+Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latency histograms and regression detection](lessons/00-foundations/lesson-89-benchmark-engineering-queueing-latency-histograms-regression-detection.md). Interview bank contains Questions 1–1016. The dated sequential ledger in [PROGRESS.md](PROGRESS.md) is authoritative; older summary paragraphs below are historical snapshots. Six learning paths and the driver lifecycle/capstone remain active. Next: Lesson 90 — CPU scheduling, IRQ affinity, threaded interrupts and real-time latency budgets.
