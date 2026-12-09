@@ -509,3 +509,9 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest verified continuation — 2026-12-09 10:12 IST
 
 [Lesson 90 — CPU Scheduling, IRQ Affinity, Threaded Interrupts and Real-Time Latency Budgets](lessons/00-foundations/lesson-90-cpu-scheduling-irq-affinity-threaded-interrupts-realtime-latency-budgets.md) is latest on main. Interview bank through Question 1026. Source baseline Linux v7.4-rc6. Covers scheduler wakeup/runqueue path, hard/threaded IRQ, managed MSI-X affinity, CPU hotplug race, PREEMPT_RT, priority inversion and end-to-end driver latency. Labs instructions only; no build, trace, perf, cyclictest, affinity change, CPU hotplug, RT kernel or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active.
+
+## Latest verified masterclass checkpoint — 2026-12-09 11:13 IST
+
+[Lesson 91 — PREEMPT_RT Internals: Lock Semantics, IRQ Threading and Driver Migration](masterclass/lessons/00-foundations/lesson-91-preempt-rt-locking-irq-threading-driver-migration.md) is latest sequential lesson on main. Interview bank extends through Question 1036. Source baseline Linux v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364`. Labs documented only; no RT build/boot, lockdep, tracing, KUnit, kselftest or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See masterclass/PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+**Next:** Lesson 92 — lockdep, lock classes, lock ordering, ww_mutex and deadlock diagnosis in real driver call graphs.
