@@ -3087,3 +3087,29 @@ Cross-link: [Lesson 84 — BPF Trampolines, fentry/fexit, Iterators and Typed Ke
    **Answer checkpoint:** Iterator is low-memory but weakly consistent; snapshot costs copy/memory but is repeatable; trace stream captures causality but needs bounded buffering and loss accounting.
 
 Cross-link: [Lesson 85](lessons/00-foundations/lesson-85-bpf-iterators-seq-file-rcu-namespaces-safe-export.md). Questions 967–976 meet the 4 fundamentals, 3 source/API, 2 debugging and 1 architecture requirement.
+
+
+## Lesson 86 — Kernel tracing: tracepoints, ftrace, perf and tracefs (Questions 977–986)
+
+977. **[Fundamentals · Beginner]** What is the difference between a tracepoint and ftrace function tracing?  
+   **Answer checkpoint:** A tracepoint records an explicitly defined semantic event; ftrace observes eligible function call sites and is more implementation-sensitive.
+978. **[Fundamentals · Intermediate]** Why is function-graph tracing more intrusive than a narrow tracepoint?  
+   **Answer checkpoint:** It instruments entry and return across a call tree, adding overhead proportional to traced calls and nesting.
+979. **[Fundamentals · Intermediate]** Why must trace-buffer loss be reported with latency results?  
+   **Answer checkpoint:** Missing records can invalidate causal joins and bias latency distributions; absence is not evidence that the event did not occur.
+980. **[Fundamentals · Advanced]** Why can host and firmware timestamps not be subtracted directly?  
+   **Answer checkpoint:** They may use independent clocks, rates and epochs; calibrate/convert domains or avoid cross-domain subtraction.
+981. **[Source/API · Advanced]** How does dynamic ftrace decide which functions can be filtered?  
+   **Answer checkpoint:** Build-time call-site recording plus architecture/compiler/configuration support; notrace, inlining and unavailable symbols exclude targets.
+982. **[Source/API · Advanced]** What should a driver tracepoint use to correlate DMA submit and completion?  
+   **Answer checkpoint:** Stable device/queue identity plus request sequence and reset generation; avoid raw pointers and reusable slot IDs alone.
+983. **[Source/API · Advanced]** How do you safely use a dedicated tracefs instance?  
+   **Answer checkpoint:** Inspect ownership and prior state, create an instance, enable only available events, stop tracing, restore local settings and remove the instance.
+984. **[Debugging · Senior]** An audio period callback appears delayed, but IRQ timestamps look normal. How do you isolate the delay?  
+   **Answer checkpoint:** Correlate IRQ entry/exit, deferred completion, ALSA period notification, sched_wakeup and sched_switch with stream/request identity; inspect loss and clock selection.
+985. **[Debugging · Staff]** PCIe completion traces show a missing completion during reset. What evidence distinguishes lost trace from hardware/driver failure?  
+   **Answer checkpoint:** Check per-CPU overruns, device status and queue state, reset generation, IRQ counters and independently instrumented submit/retire transitions.
+986. **[Architecture / trade-off · Staff]** Choose tracepoint, ftrace, perf sampling or BPF for a production driver latency feature.  
+   **Answer checkpoint:** Prefer a semantic tracepoint for stable subsystem meaning; ftrace for short-lived call-path discovery; perf for statistical CPU attribution; BPF for justified in-kernel filtering. State overhead, loss, compatibility and lifetime costs.
+
+Cross-link: [Lesson 86 — Kernel Tracing Architecture](lessons/00-foundations/lesson-86-kernel-tracing-tracepoints-ftrace-perf-tracefs-driver-latency.md). Questions 977–986 meet the 4 fundamentals, 3 source/API, 2 debugging and 1 architecture requirement.
