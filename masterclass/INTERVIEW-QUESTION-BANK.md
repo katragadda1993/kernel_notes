@@ -3797,3 +3797,26 @@ Answer checkpoint: Compare throughput, p99 latency, copy cost, queue pressure, c
 ### Architecture / trade-off
 1206. **[Staff]** Compare full stream teardown with transparent audio reconstruction after DSP crash. — Teardown has a simpler and safer ownership boundary but greater outage/user involvement; reconstruction improves UX but requires a complete state snapshot, strict DMA quiescence, generation-aware callbacks and exact period/XRUN semantics.
 
+
+
+## Lesson 109 — Linux DMA API, DMAengine, descriptor ownership and IOMMU (Questions 1207–1216)
+
+**Cross-link:** [Lesson 109](lessons/00-foundations/lesson-109-linux-dma-api-dmaengine-descriptor-rings-coherency-iommu.md)
+
+### Fundamentals
+1207. **[Beginner]** Why is a CPU virtual pointer not a DMA address? — Device-visible addresses may be IOVAs, bounce-buffer addresses or bus-translated addresses; use the DMA API.
+1208. **[Beginner]** Distinguish coherent and streaming DMA mappings. — Coherent allocations support concurrent visibility under the DMA API contract; streaming mappings have explicit ownership/sync phases.
+1209. **[Intermediate]** Does coherent DMA memory remove the need for barriers? — No. Cache coherency/visibility and descriptor publication ordering are distinct.
+1210. **[Intermediate]** What is DMAengine? — A provider/client framework for controller DMA; clients still manage payload mapping and lifetime.
+
+### Source/API and implementation
+1211. **[Intermediate]** What is the purpose of dma_mapping_error()? — Detect mapping failure before programming the returned DMA address; never assume map success.
+1212. **[Advanced]** Why must dma_map_sg() callers use the returned mapped segment count for programming hardware? — IOMMU/bounce/coalescing can change the DMA segment representation; original SG entries and mapped DMA segments are not interchangeable.
+1213. **[Staff]** Why is dmaengine_terminate_sync() context-sensitive? — It may wait for provider/callback activity; calling from a callback or holding a lock needed by that path can deadlock. Inspect API/provider guarantees.
+
+### Debugging scenarios
+1214. **[Staff]** An IOMMU fault follows PCIe reset. What evidence separates stale descriptor fetch from wrong mapping? — Capture requester ID, IOVA, access type, descriptor generation/index, mapping length/direction, reset/idle evidence and map/unmap timeline.
+1215. **[Staff]** ARM64 audio corruption occurs only under load. What do you inspect? — Streaming sync direction, cache-line sharing, descriptor barriers, cyclic residue, IRQ latency, interconnect bandwidth and buffer ownership.
+
+### Architecture / trade-off
+1216. **[Staff]** Choose coherent descriptors plus streaming payload versus all-coherent memory for a multichannel audio engine. — Compare coherent-memory pressure, cache maintenance, latency, bandwidth, ordering, IOMMU isolation and portability; neither choice removes lifetime or quiescence requirements.
