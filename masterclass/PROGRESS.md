@@ -1208,3 +1208,14 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - No new trend asserted. AI-assisted kernel engineering trend not established by repeated maintainer evidence.
 - Labs are instructions only. No kernel clone/build, RT boot, trace capture, driver audit execution, lockdep, KCSAN/KASAN, KUnit, kselftest, CPU hotplug, hardware reset or physical hardware validation was performed.
 - Six learning paths and dedicated driver lifecycle/capstone remain active. Next: Lesson 92 — lockdep, lock classes, lock ordering, ww_mutex and deadlock diagnosis in real driver call graphs.
+
+
+## Lesson 92 — Lockdep, lock classes, ww_mutex and driver deadlock diagnosis (2026-12-09 12:19 IST)
+
+- Inspected live main: Lesson 91 was sequential predecessor; Lesson 92 did not exist; interview bank ended at Question 1036. Read upstream watch, progress, curriculum, interview bank, driver track and both READMEs before authoring.
+- Added [Lesson 92](lessons/00-foundations/lesson-92-lockdep-lock-classes-lock-ordering-ww-mutex-deadlock-diagnosis.md), pinned to Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Covers lockdep graph/classes/subclasses, IRQ-context dependencies, ABBA diagnosis, annotations, ww_mutex backoff, callback re-entry, DMA/PCIe/audio/firmware/runtime-PM teardown and PREEMPT_RT failure modes.
+- Added Questions 1037–1046: 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off, with answer checkpoints.
+- Upstream at 12:19 IST: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 EOL; latest indexed linux-next next-20261208. Dec 8 mainline merges: ternary-nospec b83b037, EROFS a881f0a and probes cdbff99. No new next-20261209 verified.
+- Labs documented only. No build, lockdep, lockstat, KUnit, kselftest, sanitizer, RT boot or hardware validation performed. No local upstream clone/git blame; exact b83b037 merge inspected through public diff.
+- Six learning paths and driver lifecycle/capstone remain active. Next: Lesson 93 — RCU, refcounting and object lifetime across teardown, hot-unplug and asynchronous completion.
