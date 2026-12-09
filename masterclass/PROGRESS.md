@@ -1138,3 +1138,16 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - No new trace-specific subsystem pull request or lore series with a verified diff and maintainer rationale was selected. No AI-assisted kernel engineering trend claimed.
 - Labs are instructions only. No kernel build, tracefs run, ftrace/perf capture, trace-cmd/BPF run, selftest, KUnit, sanitizer, benchmark or hardware validation was executed.
 - Six learning paths and dedicated driver lifecycle/capstone remain active. Next: Lesson 87 — practical tracing experiments, trace-cmd/perf/BPF comparison, tracepoint design and performance regression methodology.
+
+
+## Lesson 87 — Practical tracing experiments and performance regression methodology (2026-12-09 07:19 IST)
+
+- Inspected live main before authoring: Lesson 86 is sequential predecessor; interview bank ends at Question 986; compared last upstream checkpoint 06:16 IST. Read progress, interview bank, curriculum, upstream watch, driver track and both READMEs.
+- Added [Lesson 87](lessons/00-foundations/lesson-87-practical-tracing-experiments-performance-regression-methodology.md), pinned to Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Covers hypothesis-driven experiments, trace-cmd/tracefs, scheduler latency parsing, perf attribution, benchmark design, observer effect, cross-CPU correlation, loss accounting, reset generations, audio/DSP and PCIe/NVMe timelines, cleanup and validation.
+- Added Questions 987–996: 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off with answer checkpoints.
+- Upstream at 07:19 IST: kernel.org still indexes mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 EOL. Latest indexed linux-next remains next-20261208; no next-20261209 verified.
+- Linus public history's newest visible date remains Dec 7. Dec 6 trace merge 530b129 and perf merge 7ec0451 are baseline already present at 06:16, not new changes. No post-06:16 tracing/perf merge independently verified.
+- No new tracing pull request/lore series with verified diff and maintainer rationale selected. No AI-assisted kernel engineering trend claimed.
+- Labs are instructions only. No trace-cmd/tracefs capture, perf recording, BPF execution, parser run, benchmark, KUnit, kselftest, sanitizer, power measurement or hardware validation claimed.
+- Six learning paths and driver lifecycle/capstone remain active. Next: Lesson 88 — performance counter interpretation, PMU multiplexing, CPU frequency/thermal normalization and benchmark statistics for kernel engineers.
