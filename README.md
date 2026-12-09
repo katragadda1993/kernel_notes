@@ -289,3 +289,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest Linux Kernel Masterclass lesson — 2026-12-09 20:14 IST
 
 [Lesson 100 — USB Type-C, USB Power Delivery, UCSI, TCPM and Connector Policy](masterclass/lessons/00-foundations/lesson-100-usb-typec-power-delivery-ucsi-tcpm-policy-and-recovery.md). Interview bank: Questions 1–1126. The authoritative sequential checkpoint is [masterclass/PROGRESS.md](masterclass/PROGRESS.md). Covers Type-C CC/orientation, PD contract state, TCPM/TCPCI and UCSI ownership, connector class, role/mux/retimer/power integration, firmware notifications and teardown. Labs are instructional only; no build or hardware validation is claimed. See [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone](masterclass/DRIVER-ENGINEERING-TRACK.md).
+
+
+## Latest Linux Kernel Masterclass lesson — 2026-12-09 21:12 IST
+
+[Lesson 101 — USB4/Thunderbolt Router Topology, Tunnels, NHI and Platform NHI](masterclass/lessons/00-foundations/lesson-101-usb4-thunderbolt-router-tunnels-platform-nhi.md). Interview bank: Questions 1–1136. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone](masterclass/DRIVER-ENGINEERING-TRACK.md). Platform-NHI patch series is proposed/review only; no build or hardware validation is claimed.
