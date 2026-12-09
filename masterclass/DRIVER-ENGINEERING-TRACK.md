@@ -1778,3 +1778,17 @@ Add the following acceptance criteria to a host-controller or USB client-driver 
 ## Firmware/IPC lifecycle capstone extension — Lesson 107
 
 The driver lifecycle track now includes a remote-processor service lifecycle gate: firmware identity/version validation; resource-table and reserved-memory review; reset/clock/regulator sequencing; mailbox callback context; RPMsg endpoint and transaction ownership; SCMI dependency handling; DMA quiescence; restart epochs; crash coredump; and remove/unbind synchronization. A capstone must demonstrate that old firmware cannot complete a new request or access buffers after restart. Required evidence: trace timeline, KUnit state/epoch tests, fault-injected timeout/crash/remove races, DMA/IOMMU teardown review and explicit platform-specific hardware quiescence assumptions. Lesson 107's C11 model is not a substitute for those tests.
+
+
+
+## Lesson 108 capstone extension — DSP crash recovery and audio restoration
+
+1. Define a single recovery coordinator and a monotonic firmware generation; every RPMsg/control completion must match both generation and live transaction identity.
+2. Treat DMA quiescence as an independent proof. Record which hardware block owns bus mastering, what status/reset guarantees stop descriptor fetch, and whether the reset domain includes the DMA engine.
+3. Quiesce new PCM/control submissions, synchronize IRQs, drain work/callbacks and retire requests exactly once before reclaiming any DSP-visible memory.
+4. Distinguish coherent allocation from ownership/order correctness; document DMA API mapping type, sync transitions, IOVA domain, IOTLB completion and cache maintenance.
+5. Re-negotiate firmware protocol/service capabilities after restart; never reuse cached endpoint, stream or descriptor identity without generation validation.
+6. Restore clocks, resets, regulators and interconnect votes before DAI/PCM restart; define whether policy is explicit userspace restart, full teardown or transparent reconstruction.
+7. Acceptance evidence: KUnit state/epoch tests, malformed/late/duplicate response tests, KASAN/KCSAN/lockdep, fault injection at every recovery phase, suspend/remove/crash stress, IOMMU fault correlation and raw audio/DMA traces.
+8. A userspace state-machine model is policy documentation only. Capstone completion requires target SoC evidence that DMA cannot access reclaimed buffers after reset and that ALSA period/XRUN behavior is correct. Lesson 108 labs remain unexecuted.
+
