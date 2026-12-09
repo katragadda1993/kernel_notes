@@ -3550,3 +3550,35 @@ Answer checkpoint: Request/ring/buffer memory or IOVA was released/reused before
 **1116. [Staff] Should role policy live in a gadget function, DWC3 glue driver or the USB role-switch framework?**  
 Answer checkpoint: Generic policy/notification belongs in the role-switch/connector framework; controller mode and hardware sequencing belong in DWC3/SoC glue; gadget functions should not independently arbitrate system role. Compare portability, board-specific sequencing, ownership and failure rollback.
 
+
+## Lesson 100 — USB Type-C, PD, TCPM, UCSI and Connector Policy (Questions 1117–1126)
+
+**Cross-link:** [Lesson 100](lessons/00-foundations/lesson-100-usb-typec-power-delivery-ucsi-tcpm-policy-and-recovery.md)
+
+### Fundamentals
+1117. **[Easy]** Why are USB Type-C power role and data role independent?  
+   **Answer:** Source/Sink describes power direction; DFP/UFP describes USB data-host/device relationship. Policy and hardware can support combinations other than Source=Host.
+1118. **[Medium]** What do Rp and Rd communicate on CC?  
+   **Answer:** Rp advertises source current capability; Rd identifies a sink termination. CC detection also provides attach/orientation information.
+1119. **[Medium]** What is the role of the Type-C connector class?  
+   **Answer:** It exposes a common kernel/userspace model of ports, partners, cables and alternate modes; it is not itself the PD policy engine.
+1120. **[Medium]** TCPM versus UCSI: what is the key ownership difference?  
+   **Answer:** TCPM runs software Type-C/PD policy against a suitable TCPC; UCSI communicates with a platform policy manager, commonly firmware/EC, which owns much of the autonomous policy.
+
+### Source/API and implementation
+1121. **[Hard]** Trace a TCPCI alert into a connector role update.  
+   **Answer:** TCPC IRQ/status handling reads controller state/messages, TCPM advances policy and issues operations, then connector class and role/mux/power providers are updated through their APIs.
+1122. **[Hard]** Why must UCSI command completion and connector notifications be synchronized separately?  
+   **Answer:** They represent distinct asynchronous events; a lost notification must not be confused with command failure, and shared command buffers/waiters must remain valid through timeout and removal.
+1123. **[Staff]** What must be synchronized when unregistering a UCSI transport?  
+   **Answer:** Stop new commands, disable/flush notification sources and work, terminate or wake command waiters, detach connector objects, then release transport mappings/resources. devm alone does not drain asynchronous callbacks.
+
+### Debugging scenarios
+1124. **[Hard]** PD reports an accepted higher-voltage contract, but measured VBUS remains at 5 V. What do you investigate?  
+   **Answer:** Correlate Request/Accept/PS_RDY and hard-reset/timeout state with regulator/charger operations, board power path and measurement. Connector role/status alone is not electrical proof.
+1125. **[Staff]** After resume, the TCPC IRQ storms and the port never reattaches.  
+   **Answer:** Inspect level-triggered alert status/ack ordering, wake IRQ balance, controller context restore, pending work and CC state. Verify the IRQ source is deasserted before re-enabling it; preserve wake semantics.
+
+### Architecture / trade-off
+1126. **[Staff]** When choose TCPM/TCPCI over autonomous firmware plus UCSI?  
+   **Answer:** Choose TCPM when the controller exposes policy primitives and OS control is required; UCSI suits firmware-owned autonomous policy. Compare low-power timing, debug visibility, firmware dependencies, protocol compliance, transport reliability and ownership conflicts. Never run two competing policy engines.
