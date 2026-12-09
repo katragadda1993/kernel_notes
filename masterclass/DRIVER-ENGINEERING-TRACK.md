@@ -1607,3 +1607,13 @@ For every driver capstone, define the request population and end-to-end deadline
 6. Before DMA memory retirement prove bus-master quiescence; reject stale completions using request identity plus reset generation.
 7. Drain IRQ, work, timer, firmware and RCU callbacks before module text/data unload. Final release must be legal in its execution context.
 8. Acceptance: open/remove stress, reset with outstanding I/O, delayed firmware reply, callback backlog, KASAN/KCSAN/refcount debugging, KUnit state machine and kselftest/integration. Lesson 93 labs remain unexecuted.
+
+## Lesson 94 capstone extension — DMA ownership and hardware-quiescence acceptance gate
+
+1. Inventory every DMA allocation/mapping: device, CPU pointer, DMA address, size, direction, mapping type, owner and unmap/free site. Check DMA mask setup and every mapping-error path.
+2. For each streaming buffer, draw CPU/device ownership transitions and pair map/unmap or sync-for-device/sync-for-CPU exactly. For SG, distinguish original input nents from mapped segment count.
+3. For every descriptor, document field publication, ownership-bit transition, DMA barrier, doorbell/MMIO ordering, completion observation and reuse condition. Check device-specific specifications.
+4. Teardown must prevent submissions, mark stopping/generation, execute device-specific stop/abort/reset, establish DMA quiescence, synchronize IRQs, drain deferred completion, retire mappings and only then free memory. IRQ masking, synchronize_irq(), work cancellation and timeout are not proof of DMA stop.
+5. IOMMU fault evidence must include requester ID, domain/PASID, IOVA, access, timestamp, queue/request identity and reset generation.
+6. Test reset with outstanding DMA, stale completion after tag reuse, runtime/system PM, hot-unplug, firmware crash, map failure and IOMMU fault. Include non-coherent platforms when available.
+7. Acceptance: DMA API debug, IOMMU fault triage, lockdep, KASAN/KCSAN, KUnit state-machine/unwind coverage, kselftest/integration and actual hardware evidence. Lesson 94 labs remain unexecuted.
