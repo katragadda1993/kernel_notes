@@ -263,3 +263,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest Linux Kernel Masterclass lesson — 2026-12-09 15:13 IST
 
 [Lesson 95 — PCIe DMA Queues, MSI-X Completion, Reset Recovery and IOMMU Isolation](masterclass/lessons/00-foundations/lesson-95-pcie-dma-queues-msix-reset-recovery-iommu-isolation.md) is latest sequential lesson on main. Interview bank extends through Question 1076. Source baseline Linux v7.4-rc6. Labs documented only; no build, QEMU, PCIe, IOMMU, KUnit, kselftest or physical hardware validation claimed. Six learning paths and dedicated driver lifecycle/capstone remain active. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver track](masterclass/DRIVER-ENGINEERING-TRACK.md).
+
+
+## Latest Linux Kernel Masterclass lesson — 2026-12-09 16:17 IST
+
+[Lesson 96 — PCIe Error Containment, AER, DPC, Surprise Removal and Recovery Orchestration](masterclass/lessons/00-foundations/lesson-96-pcie-aer-dpc-surprise-removal-recovery-orchestration.md) is latest sequential lesson on main. Interview bank extends through Question 1086. Source baseline Linux v7.4-rc6. Labs documented only; no build, QEMU, AER/DPC, FLR, hot-unplug, KUnit, kselftest or physical hardware validation claimed. Six learning paths and dedicated driver lifecycle/capstone remain active. See masterclass/PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
