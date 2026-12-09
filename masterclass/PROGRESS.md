@@ -1424,3 +1424,13 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 ### Upstream verification addendum — 2026-12-10 01:16 IST
 
 After the checkpoint was written, the current Linus mainline mirror log and full GitHub commit diffs were inspected. Three full-SHA merges are confirmed: ternary-nospec `b83b037f934ea2bca81cc159e11e6814bb435ac7`, EROFS fixes `a881f0a88e12fc971c84ea699875540ecc3681e0`, and probes fixes `cdbff996b9c6c0da838ae123222f7454a4888001`. The first hardens selected fd-type checks against speculative type confusion; the second validates EROFS metadata offsets/remount behavior; the third fixes kprobe range boundaries and uprobe return-probe timer/SRCU lease behavior. Exact diffs and backport/validation notes are in the appended mainline-history addendum in UPSTREAM-TREND-WATCH.md. These are merged mainline changes, not new USB4 changes and not asserted as stable releases.
+
+
+### Lesson 106 — 2026-12-10 02:16 IST
+
+- **Completed:** [Lesson 106 — USB4/Thunderbolt Firmware Trust, NVM Update Integrity, Secure Boot and Recovery](lessons/00-foundations/lesson-106-usb4-firmware-trust-nvm-update-integrity-secure-boot-recovery.md).
+- **Interview bank:** Questions **1–1186**; added 1177–1186 (four fundamentals, three source/API, two debugging, one staff architecture trade-off).
+- **Coverage:** trust chain versus payload integrity versus device authentication; fwupd/LVFS workflow; vendor NVM validation; write/authentication/activation separation; runtime PM/domain locking; host versus downstream reset; power loss, safe mode, retimer lifecycle, observability and validation strategy.
+- **Upstream:** official kernel.org status checked; latest listed linux-next is next-20261209. No new USB4-specific mainline firmware update merge was verified. Details and exact classifications are in UPSTREAM-TREND-WATCH.md.
+- **Validation:** pinned v7.4-rc6 Thunderbolt admin guide, nvm.c and switch.c fetched and inspected. Labs documented only; no compilation/execution, firmware flash, power-cut, recovery, KUnit, kselftest or hardware validation. Local git log/blame and complete lore review archaeology unavailable.
+- **Next:** Lesson 107 should move to cross-subsystem firmware update architecture and reliability, or return to the broader firmware/remoteproc/SCMI path after inspecting repository progression and upstream changes.
