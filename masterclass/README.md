@@ -573,3 +573,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest sequential lesson — Lesson 101
 
 [Lesson 101 — USB4/Thunderbolt Router Topology, Tunnels, NHI and Platform NHI](lessons/00-foundations/lesson-101-usb4-thunderbolt-router-tunnels-platform-nhi.md) is the latest lesson. Interview bank: Questions 1–1136. The authoritative progress and upstream checkpoint are in [PROGRESS.md](PROGRESS.md) and [UPSTREAM-TREND-WATCH.md](UPSTREAM-TREND-WATCH.md). The v4 platform-NHI series is proposed/review only. Labs are instructional; no build or hardware validation is claimed.
+
+
+## Latest sequential lesson — Lesson 102 (2026-12-09 22:12 IST)
+
+[Lesson 102 — USB4 Connection Manager: Router Discovery, Authorization, Control Transactions, Tunnel Allocation and Recovery](lessons/00-foundations/lesson-102-usb4-connection-manager-router-discovery-authorization-tunnel-recovery.md). Interview bank extends through Question 1146. Source baseline Linux v7.4-rc6. Covers software CM versus ICM, topology reconciliation, identity/configuration, authorization, async transaction generations, tunnel path setup, PCIe adapter readiness and disconnect/reset recovery. UUID and platform-NHI series remain review-stage. Labs documented only; no build or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
