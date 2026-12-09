@@ -3113,3 +3113,29 @@ Cross-link: [Lesson 85](lessons/00-foundations/lesson-85-bpf-iterators-seq-file-
    **Answer checkpoint:** Prefer a semantic tracepoint for stable subsystem meaning; ftrace for short-lived call-path discovery; perf for statistical CPU attribution; BPF for justified in-kernel filtering. State overhead, loss, compatibility and lifetime costs.
 
 Cross-link: [Lesson 86 — Kernel Tracing Architecture](lessons/00-foundations/lesson-86-kernel-tracing-tracepoints-ftrace-perf-tracefs-driver-latency.md). Questions 977–986 meet the 4 fundamentals, 3 source/API, 2 debugging and 1 architecture requirement.
+
+
+## Lesson 87 — Practical tracing experiments and performance regression methodology (Questions 987–996)
+
+987. **[Fundamentals · Beginner]** Why begin a tracing session with a falsifiable hypothesis?  
+   **Answer checkpoint:** It constrains instrumentation and defines evidence that can disprove the suspected cause; indiscriminate capture increases overhead and ambiguity.
+988. **[Fundamentals · Intermediate]** Why is trace-buffer loss part of the measurement, not merely a logging detail?  
+   **Answer checkpoint:** Missing records can break causal joins and bias latency distributions; absent records do not prove absent events.
+989. **[Fundamentals · Intermediate]** Why are perf samples not a complete execution timeline?  
+   **Answer checkpoint:** Sampling is statistical and depends on event period, skid, multiplexing and PMU availability; it attributes CPU cost rather than enumerating every transition.
+990. **[Fundamentals · Advanced]** Why can two monotonic-looking timestamp sources still be incomparable?  
+   **Answer checkpoint:** They may have different epochs, rates, offsets or synchronization; establish a conversion/correlation protocol.
+991. **[Source/API · Advanced]** What metadata must accompany a reproducible trace capture?  
+   **Answer checkpoint:** Kernel/config, architecture/CPU, event formats, trace clock, filters, per-CPU buffer size, workload revision, PM/thermal/affinity state and loss counters.
+992. **[Source/API · Advanced]** How should scheduler wakeup-to-switch latency be paired safely?  
+   **Answer checkpoint:** Account for task lifetime/PID reuse, wakeup variants/coalescing, migration, task exit and trace loss; PID-only pairing is insufficient for production parsing.
+993. **[Source/API · Advanced]** When is perf sampling preferable to function-graph tracing?  
+   **Answer checkpoint:** When statistical CPU attribution is needed with lower event volume; function graph is for narrow call-path timing but can be much more intrusive.
+994. **[Debugging · Senior]** DMIC period callback is late but IRQ timestamps look normal. What evidence separates scheduler delay from device delay?  
+   **Answer checkpoint:** Correlate DMA completion, IRQ entry/exit, threaded/deferred completion, ALSA period, sched_wakeup/switch, PCM residue and DSP sequence; check event loss.
+995. **[Debugging · Staff]** PCIe completion disappears during reset. How do you distinguish hardware/driver loss from tracing loss or intentional abort?  
+   **Answer checkpoint:** Join queue/request ID with reset generation; inspect per-CPU overruns, queue drain/abort state, AER/DPC, IRQ counters and independent device status.
+996. **[Architecture / trade-off · Staff]** Design a CI performance regression gate for an audio or NVMe driver.  
+   **Answer checkpoint:** Control platform/thermal/PM/affinity state, randomize A/B order, use sufficient repetitions and tail confidence, report observer overhead/loss, predeclare thresholds and retain raw traces/manifest.
+
+Cross-link: [Lesson 87 — Practical tracing experiments and performance regression methodology](lessons/00-foundations/lesson-87-practical-tracing-experiments-performance-regression-methodology.md). Questions 987–996 meet the 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off requirement.
