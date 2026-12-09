@@ -612,3 +612,9 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 
 [Lesson 108 — DSP Firmware Crash Recovery, DMA Ownership and Audio Pipeline Restoration](lessons/00-foundations/lesson-108-dsp-firmware-crash-recovery-dma-ownership-audio-restoration.md) is the latest sequential lesson. The authoritative dated ledger at the end of [PROGRESS.md](PROGRESS.md) reconciles older stale summary lines. Interview bank now contains Questions 1–1206. Six learning paths and the driver lifecycle/capstone track remain active. Lesson 108 hardware and lab validation is explicitly outstanding.
 
+
+
+ 
+## Latest authoritative lesson — 2026-12-10 05:19 IST
+
+[Lesson 109 — Linux DMA API, DMAengine, Descriptor Rings, Coherency and IOMMU](lessons/00-foundations/lesson-109-linux-dma-api-dmaengine-descriptor-rings-coherency-iommu.md) is latest on main. Interview bank extends through Question 1216. The dated sequential ledger in PROGRESS.md is authoritative where historical summary counts are stale. Labs are instructional only; no compile, kernel build or DMA/IOMMU/audio hardware validation is claimed. Six learning paths and driver lifecycle/capstone remain active.
