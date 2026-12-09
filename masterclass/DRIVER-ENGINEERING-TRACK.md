@@ -1708,3 +1708,16 @@ Add the following acceptance criteria to a host-controller or USB client-driver 
 6. For platform NHI, audit firmware resources, MMIO, IRQs, DMA requester/IOMMU mapping, clocks, resets, power domains, PHY and interconnect votes.
 7. Separate authorization, tunnel setup, PCI enumeration and IOMMU isolation; validate each independently.
 8. Acceptance evidence: exact source review, KUnit for pure state/unwind helpers, KASAN/KCSAN/lockdep, fault injection, repeated topology change, PM stress, IOMMU evidence and real hardware link/tunnel measurements. Lesson 101 labs remain unexecuted.
+
+
+## Lesson 102 — USB4 connection-manager and topology lifecycle gate
+
+1. Separate physical link, router topology, authorization and tunnel/data-path state in design and logs.
+2. Document whether software CM or firmware/ICM owns each operation; never write registers behind firmware ownership.
+3. Trace NHI event → domain/router reconciliation → capability/configuration → authorization → tunnel/path → child enumeration in the exact target tree.
+4. Give each async request a response class, timeout, target reference, generation rule and exactly-once completion.
+5. Prove stale-response rejection after reset/disconnect and drain IRQ/work/firmware callbacks before freeing objects.
+6. Validate PCIe adapter state before path programming; separate authorization, tunnel activation, PCI enumeration, BAR/resources, MSI and IOMMU requester mapping.
+7. For platform NHI, audit module dependencies, exports, MMIO/IRQ/DMA, wake IRQ, clocks/resets/PHY/power and reverse-order probe unwind.
+8. Measure link training by phase; do not apply proposed timeout values globally without evidence.
+9. Acceptance: pinned call graph, KUnit state/unwind tests, lockdep/KASAN/KCSAN, staged fault injection, connect/disconnect/reset and PM stress, physical link/tunnel/PCIe/IOMMU evidence. Lesson 102 labs remain unexecuted.
