@@ -494,3 +494,9 @@ Lessons 01–82 are recorded in the sequential progress ledger. Latest: [Lesson 
 [Lesson 87 — Practical Tracing Experiments and Performance Regression Methodology](lessons/00-foundations/lesson-87-practical-tracing-experiments-performance-regression-methodology.md) is latest on main. Interview bank extends through Question 996. Source baseline Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Covers falsifiable experiment design, bounded trace capture, perf sampling, observer effect, cross-CPU correlation, reset generations and tail-latency regression methodology. Labs are instructions only; no tracefs/ftrace/perf/BPF execution, benchmark, KUnit, kselftest, sanitizer or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
 
 **Next:** Lesson 88 — PMU counter interpretation, multiplexing, CPU frequency/thermal normalization and statistical benchmarking.
+
+## Latest lesson — Lesson 88
+
+[PMU Performance Counters, Frequency, Thermal Effects and Statistical Benchmarking](lessons/00-foundations/lesson-88-pmu-performance-counters-frequency-thermal-statistical-benchmarking.md) covers perf_event_open(), generic/raw PMU events, multiplexing, cycles/instructions/IPC, frequency and thermal effects, shared uncore attribution, statistical A/B methodology and audio/DSP/PCIe/NVMe examples. Questions 997–1006 added. Labs are instructions only; no PMU or hardware experiment claimed.
+
+**Next:** Lesson 89 — practical benchmark methodology and reproducible performance regression triage.
