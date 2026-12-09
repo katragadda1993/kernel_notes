@@ -1,3 +1,13 @@
+# Current authoritative status — 2026-12-09 08:11 IST
+
+- Sequential lesson ledger: **Lesson 88** is the latest published lesson; next is Lesson 89.
+- Interview bank: **Questions 1–1006**; latest addition 997–1006.
+- The dated lesson entries near the end of this file are the current sequential record. Older top-level checkpoint summaries below are historical snapshots and must not be used as the current lesson number.
+- Six learning paths and the dedicated driver lifecycle/capstone track remain active.
+- Latest lesson: [Lesson 88 — PMU counters and statistical benchmarking](lessons/00-foundations/lesson-88-pmu-performance-counters-frequency-thermal-statistical-benchmarking.md).
+
+---
+
 ## Checkpoint — 2026-12-06 17:10 IST
 
 - Added Lesson 33: KVM, virtio/vhost, VFIO groups and iommufd, IOMMU isolation, SR-IOV, guest DMA, interrupts, migration boundaries and failure-first teardown.
