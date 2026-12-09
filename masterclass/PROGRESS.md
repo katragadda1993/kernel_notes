@@ -1277,3 +1277,17 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Labs documented only. No kernel clone/build, lspci inspection, trace-cmd capture, QEMU run, DMA API debug, AER/FLR, IOMMU fault injection, KUnit, kselftest, KASAN/KCSAN or physical hardware validation performed.
 - No local full upstream git clone was available for git log/blame and full maintainer-thread archaeology. No rationale is inferred from unverified subject lines.
 - Six learning paths and dedicated driver lifecycle/capstone remain active. Next: Lesson 96 — PCIe error containment, AER/DPC, surprise removal and recovery orchestration (or a newly discovered higher-priority gap).
+
+
+## Authoritative checkpoint — 2026-12-09 16:17 IST
+
+- Inspected live `main` before authoring: Lesson 95 is latest sequential lesson; Lesson 96 absent; interview bank ended at Question 1076. Read Lesson 95, upstream trend watch, progress, curriculum, driver track, masterclass README and root README.
+- Added [Lesson 96](lessons/00-foundations/lesson-96-pcie-aer-dpc-surprise-removal-recovery-orchestration.md), pinned to Linux v7.4-rc6 source documentation/API and commit baseline `292ac9b693fa0ccb541abb54c60a8507507ce364`.
+- Coverage: AER severity, DPC containment, PCI error callback protocol, surprise removal, config/MMIO failure, multifunction reset scope, request exactly-once accounting, DMA quiescence, firmware epoch, recovery worker deadlocks, validation and staged fault injection.
+- Added Questions 1077–1086: 4 fundamentals, 3 source/API, 2 debugging and 1 staff architecture/trade-off, with answer checkpoints.
+- Kernel.org checked at 16:17 IST: mainline 7.4-rc6 (Dec 6); stable 7.3.8; LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 marked EOL; latest indexed linux-next next-20261208. No next-20261209 snapshot indexed.
+- Since 15:13: no newer kernel.org release/indexed linux-next snapshot; no exact new PCIe AER/DPC mainline merge or relevant review series independently verified. Prior DMA-buf/IOMMU proposals remain review-stage and are not functionality.
+- Source evidence: kernel.org release index and lifecycle page; v7.4-rc6 PCI error-recovery/AER docs and source paths. AER documentation describes correctable/non-fatal/fatal handling, reset requirements and hierarchy callback results. Do not infer every platform's DPC wiring from generic documentation.
+- Source archaeology limit: no full local upstream clone and no verified new lore maintainer thread/merge-message evidence in this interval. This is a bounded no-new-delta statement, not proof that no development occurred.
+- Labs are instructions and expected-output guidance only. No source checkout, git log, build, lspci, QEMU, AER/DPC injection, FLR, hot-unplug, DMA API debug, KUnit, kselftest, KASAN/KCSAN or physical hardware validation was executed.
+- Six learning paths and dedicated driver lifecycle/capstone remain active. Next: Lesson 97 — PCIe platform/Root Complex integration, firmware-first error handling and host-controller recovery, unless repository/upstream inspection finds a more urgent gap.
