@@ -1100,3 +1100,12 @@ Competencies: seq_file partial-read/seek lifecycle; target-specific iterator lif
 **Completed:** [Lesson 86 — Kernel Tracing: Tracepoints, ftrace, perf, tracefs and Driver Latency](lessons/00-foundations/lesson-86-kernel-tracing-tracepoints-ftrace-perf-tracefs-driver-latency.md). Covers tracepoint contracts, dynamic ftrace/function graph, perf sampling, tracefs instances, event correlation, clock domains, per-CPU loss and observer overhead. Labs are documented only; no trace capture or performance result is claimed.
 
 **Next:** Lesson 87 — practical tracing experiments, trace-cmd/perf/BPF comparison, tracepoint design and performance regression methodology.
+
+
+## Stage 8 — Practical tracing experiments and regression methodology (Lesson 87)
+
+**Completed:** [Lesson 87 — Practical Tracing Experiments and Performance Regression Methodology](lessons/00-foundations/lesson-87-practical-tracing-experiments-performance-regression-methodology.md).
+
+Competencies: formulate falsifiable hypotheses; capture bounded tracefs/trace-cmd data; preserve event format, clock and loss metadata; parse scheduler wakeup-to-switch intervals with task lifetime safeguards; use perf for statistical CPU attribution; compare tracepoint/ftrace/BPF observer overhead; design repeated A/B experiments and tail-latency regression gates; correlate DMA/IRQ/ALSA/DSP/PCIe/NVMe events with request and reset generations. Questions 987–996 added. Labs documented only; no trace capture, perf, BPF, benchmark, KUnit, kselftest or hardware run claimed.
+
+**Next:** Lesson 88 — PMU counter interpretation, multiplexing, frequency/thermal normalization and statistical benchmarking.
