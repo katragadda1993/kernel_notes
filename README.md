@@ -319,3 +319,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest masterclass checkpoint — 2026-12-10 02:16 IST
 
 [Lesson 106 — USB4/Thunderbolt Firmware Trust, NVM Update Integrity, Secure Boot and Recovery](masterclass/lessons/00-foundations/lesson-106-usb4-firmware-trust-nvm-update-integrity-secure-boot-recovery.md) is the latest sequential lesson on `main`. Interview bank now extends through Question 1186. Six learning paths and the driver lifecycle/capstone remain active. Official release/RC and linux-next status plus source-evidence classifications are recorded in [UPSTREAM-TREND-WATCH.md](masterclass/UPSTREAM-TREND-WATCH.md). Pinned v7.4-rc6 Thunderbolt sources were inspected; no firmware update, build, C lab, power-cut, recovery, KUnit, kselftest or physical hardware validation is claimed. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md).
+
+
+## Latest Linux Kernel Masterclass lesson — 2026-12-10 03:18 IST
+
+[Lesson 107 — Linux Firmware Architecture: remoteproc, RPMsg, Mailbox, SCMI and Secure Firmware Lifecycle](masterclass/lessons/00-foundations/lesson-107-remoteproc-rpmsg-mailbox-scmi-firmware-ipc-lifecycle.md) is the latest sequential lesson on `main`. Interview bank: 1–1196. No kernel build, lab execution, firmware boot, mailbox/RPMsg/SCMI, DMA/audio or physical hardware validation is claimed. See [masterclass progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone](masterclass/DRIVER-ENGINEERING-TRACK.md).
