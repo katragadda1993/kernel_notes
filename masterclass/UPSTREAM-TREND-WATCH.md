@@ -4044,3 +4044,36 @@ There are zero new verified upstream changes to brief for this interval. The rel
 - Lesson 98 labs are instructions only. No xHCI build, module build, usbmon capture, URB stress, controller reset, role switch, USB audio test, KUnit, kselftest or physical USB/SoC experiment was run.
 - Recent USB subsystem PR/lore delta and exact Linus merge-head SHA were not independently established in this interval. Recheck on the next run rather than infer from an empty search result.
 - Next curriculum focus: Lesson 99 — USB gadget/UDC and DWC3 dual-role lifecycle, endpoint request queues, EP0 control transfers, role-switch coordination, PHY/PM and teardown, unless repository/upstream inspection finds a higher-priority gap.
+
+
+## Checkpoint — 2026-12-09 19:15 IST
+
+**Comparison baseline:** previous authoritative checkpoint 2026-12-09 18:18 IST (Lesson 98, linux-next next-20261208).
+
+### Release and integration status
+- kernel.org current index: mainline **7.4-rc6** (2026-12-06); stable **7.3.8**; LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194** (all listed 2026-12-06).
+- linux-next remains **next-20261208** (2026-12-08); no newer snapshot shown by the official index.
+- 5.15.227 and 5.10.276 are marked EOL by kernel.org.
+- Source baseline for Lesson 99 remains v7.4-rc6; proposed/review work is not treated as released behavior.
+
+### Mainline changes since the prior checkpoint
+1. **Merged mainline — EROFS remount and metadata safety fixes:** [merge a881f0a88e12fc971c84ea699875540ecc3681e0](https://github.com/torvalds/linux/commit/a881f0a88e12fc971c84ea699875540ecc3681e0), containing [fsoffset alignment and metadata bounds fix c9f1f6a547f699016bbe3425ea34828b042139c7](https://github.com/torvalds/linux/commit/c9f1f6a547f699016bbe3425ea34828b042139c7). The commit message documents an out-of-bounds metadata-read reproduction on block-backed mounts and validation of offset/alignment before mapping/copying. This is a VFS/filesystem safety change, not USB functionality; it is relevant to the curriculum's failure-first validation practice. Backport suitability must be judged against the introducing commit and dependent helpers; regression validation should cover aligned/unaligned offsets, remount option preservation and KASAN.
+2. **Merged mainline — no new USB gadget/UDC/DWC3 merge identified** in the inspected recent Linus history. Do not claim gadget behavior changed in this interval.
+3. **Merged mainline, already visible in previous checkpoint's history but now re-confirmed:** [ternary-nospec merge b83b037f934ea2bca81cc159e11e6814bb435ac7](https://github.com/torvalds/linux/commit/b83b037f934ea2bca81cc159e11e6814bb435ac7). The merge adds data-dependency helpers to mitigate speculative type confusion at file-operation checks; commit rationale warns that inputs must themselves be data dependencies. It is not a USB change and is not a new delta since 18:18.
+4. **Merged mainline — tracing fixes:** [probes fixes merge cdbff996b9c6c0da838ae123222f7454a4888001](https://github.com/torvalds/linux/commit/cdbff996b9c6c0da838ae123222f7454a4888001), including a uprobe SRCU lease/timer ordering fix. Not a USB change and not promoted as a new USB trend.
+5. **Merged mainline — wireless restart behavior:** [ath10 restart/disconnect change 13781efe819fdb9a5f5b786f7711214566dde6f0](https://github.com/torvalds/linux/commit/13781efe819fdb9a5f5b786f7711214566dde6f0). Commit evidence describes stale MAC sequence state after firmware restart; narrowly hardware-specific and not evidence of a general firmware-recovery trend.
+6. **Merged mainline — build hygiene:** [myri10ge arm64 initialization fix 36727e33dc6a7655d52370afb22696a0b418d70c](https://github.com/torvalds/linux/commit/36727e33dc6a7655d52370afb22696a0b418d70c). Commit records a compiler-diagnosed uninitialized stack element; useful as a cross-architecture build lesson, not USB functionality.
+
+### Proposed/review and linux-next
+- No new USB gadget/UDC/DWC3 patch series with an independently verified exact review thread was identified in this interval. Do not invent a proposal.
+- linux-next snapshot unchanged at next-20261208; no USB behavior is called released solely because it may exist in an uninspected branch.
+- No fresh subsystem PR/lore evidence sufficient to claim a USB gadget trend was established in this run.
+
+### Trend observations (evidence threshold)
+- **No new USB gadget trend established.** One run with no relevant USB merge is not a trend.
+- **Reliability work continues to emphasize lifetime and bounds proofs across unrelated subsystems:** EROFS validates offsets before metadata access; uprobes fix timer/SRCU lease expiry ordering. These are separate changes, not one subsystem trend.
+- **Cross-architecture build coverage remains valuable:** the myri10ge fix was exposed by an arm64 build and compiler warning, but one commit is a lesson, not a repeated trend.
+- **AI-assisted kernel engineering:** no new maintainer-backed evidence in this checkpoint. Do not treat an LLM-related commit message elsewhere as a broad trend without repeated evidence.
+
+### Lesson 99 curriculum link
+[Lesson 99 — USB Gadget Framework, UDC and DWC3 Dual-Role Lifecycle](lessons/00-foundations/lesson-99-usb-gadget-udc-dwc3-dual-role-lifecycle.md) is an instructional continuation based on v7.4-rc6. It covers configfs composition, composite/UDC boundaries, EP0 stages, endpoint request ownership, DWC3 role switching, PHY/PM integration and teardown. No gadget bind, build, usbmon, KUnit, kselftest or hardware test was run.
