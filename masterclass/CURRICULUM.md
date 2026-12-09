@@ -1140,3 +1140,12 @@ Competencies: runnable/running distinction; wakeup-to-run path; hard IRQ, thread
 Competencies: explain RT lock semantics and priority inheritance; distinguish `spinlock_t` from `raw_spinlock_t`; audit threaded IRQ primary/thread function and teardown; identify sleep-in-atomic, lock-cycle and per-CPU assumptions; migrate DMA/audio/PCIe/firmware IPC paths without weakening ownership/lifetime guarantees. Questions 1027–1036 added. Labs documented only; no RT boot, build, trace, lockdep, KCSAN/KASAN, KUnit, kselftest or hardware validation claimed.
 
 **Next:** Lesson 92 — lockdep, lock classes, lock ordering, ww_mutex and deadlock diagnosis in real driver call graphs.
+
+
+## Stage 8 — Lockdep and driver deadlock diagnosis (Lesson 92)
+
+**Completed:** [Lesson 92 — Lockdep, Lock Classes, Lock Ordering, ww_mutex and Driver Deadlock Diagnosis](lessons/00-foundations/lesson-92-lockdep-lock-classes-lock-ordering-ww-mutex-deadlock-diagnosis.md).
+
+Competencies: interpret dependency cycles and IRQ usage reports; distinguish lock classes/instances/subclasses; audit ABBA and callback re-entry; use annotations only for proven nesting; understand ww_mutex acquisition/backoff for multi-object reservations; design lock ordering across DMA, PCIe, runtime PM, audio and firmware IPC; separate lock protection from device quiescence and object lifetime. Questions 1037–1046 added. Labs documented only; no lockdep reproduction, build, lockstat, KUnit, kselftest, sanitizer or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active.
+
+**Next:** Lesson 93 — RCU, refcounting and object lifetime across driver teardown, hot-unplug and asynchronous completion.
