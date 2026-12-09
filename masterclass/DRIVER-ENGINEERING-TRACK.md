@@ -1617,3 +1617,16 @@ For every driver capstone, define the request population and end-to-end deadline
 5. IOMMU fault evidence must include requester ID, domain/PASID, IOVA, access, timestamp, queue/request identity and reset generation.
 6. Test reset with outstanding DMA, stale completion after tag reuse, runtime/system PM, hot-unplug, firmware crash, map failure and IOMMU fault. Include non-coherent platforms when available.
 7. Acceptance: DMA API debug, IOMMU fault triage, lockdep, KASAN/KCSAN, KUnit state-machine/unwind coverage, kselftest/integration and actual hardware evidence. Lesson 94 labs remain unexecuted.
+
+
+## Lesson 95 capstone extension — PCIe queue and reset-safety acceptance gate
+
+1. Record the endpoint identity, BAR layout, DMA mask, requester ID/domain, vector count, queue topology and reset mechanisms supported by public device documentation.
+2. Build a queue ownership table: producer/consumer, phase, descriptor owner, payload mapping/direction, tag, generation and completion state.
+3. Prove publication ordering and doorbell semantics from device specification plus DMA/MMIO API contract. Separate cache sync, DMA memory ordering and MMIO ordering.
+4. Test reduced MSI-X vector allocation, shared-vector demultiplexing, CPU hotplug and affinity migration. No hard-coded vector count or permanent CPU assumption.
+5. Draw reset state machine for timeout, FLR, AER, surprise removal and runtime PM. Identify exactly-once request completion owner.
+6. Establish hardware DMA quiescence before unmap/free. synchronize_irq(), work cancellation and clearing bus master are not individually sufficient proof of device stop.
+7. Capture RID/domain/PASID, IOVA, access, queue/tag/generation and timestamp for IOMMU fault correlation.
+8. Validate partial probe unwind, stale completion after tag reuse, reset with outstanding requests, late IRQ, firmware crash and hot-unplug.
+9. Acceptance: source review, lockdep, KASAN/KCSAN, DMA API debug, IOMMU fault triage, KUnit state-machine tests, kselftest/integration and sacrificial hardware evidence. Lesson 95 labs remain unexecuted.
