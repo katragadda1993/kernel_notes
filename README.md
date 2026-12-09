@@ -254,3 +254,7 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest Linux Kernel Masterclass lesson
 
 [Lesson 93 — RCU, Refcounting and Object Lifetime Engineering](masterclass/lessons/00-foundations/lesson-93-rcu-refcounting-object-lifetime-driver-teardown.md) is the latest completed lesson. Interview bank: Questions 1–1056. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md).
+
+## Latest Linux Kernel Masterclass lesson — 2026-12-09 14:15 IST
+
+[Lesson 94 — DMA Ownership, Cache Coherency, IOMMU Faults and Teardown](masterclass/lessons/00-foundations/lesson-94-dma-ownership-cache-coherency-iommu-faults-and-teardown.md) is the latest sequential lesson on main. Interview bank extends through Question 1066. Source baseline Linux v7.4-rc6. Covers DMA mapping ownership, cache synchronization, descriptor ordering, IOMMU fault diagnosis and teardown proof across PCIe/NVMe, audio and DSP. Labs documented only; no build, DMA API debug, KUnit, kselftest, sanitizer or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver track](masterclass/DRIVER-ENGINEERING-TRACK.md).
