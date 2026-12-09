@@ -4007,3 +4007,40 @@ Lesson 94 — DMA ownership, cache coherency, IOMMU faults and teardown as an en
 
 - Lesson 97 labs are instructions only. No DT schema check, build, QEMU, `lspci`, config-space transaction, MSI, IOMMU, PM, remove/reprobe, KUnit, kselftest or physical SoC PCIe test was run.
 - No test result or hardware behavior is claimed. Next: Lesson 98 — USB host/device controller architecture, xHCI rings/TRBs, DMA, interrupts and reset/recovery.
+
+
+
+
+## Checkpoint 2026-12-09 18:18 IST — Lesson 98 (USB/xHCI)
+
+### Release and integration status
+
+- [kernel.org release index](https://www.kernel.org/) checked 2026-12-09: mainline **7.4-rc6** (2026-12-06), stable **7.3.8** (2026-12-06), LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194** (2026-12-06). **5.15.227** and **5.10.276** are marked EOL in the index.
+- Latest listed integration snapshot: **linux-next next-20261208** (2026-12-08). This is the same snapshot recorded at the previous 17:12 IST checkpoint; no newer snapshot is listed by kernel.org at this check.
+- Mainline release tag remains 7.4-rc6. No newer USB/xHCI mainline merge commit or tagged release delta was independently verified during this interval. The search for recent USB/xHCI subsystem discussion did not return a sufficiently verifiable new series/commit; no change is invented.
+
+### Material delta since 17:12 IST
+
+**No material upstream delta verified.** Do not re-label the previously recorded PCI/ACPI host bridge lifetime or DPC ownership proposals as new. Those remain proposed/review evidence only. No new xHCI feature is asserted to be merged, linux-next-only or released in this checkpoint.
+
+### Lesson 98 source baseline and engineering focus
+
+- Lesson: [USB Host/Device Controllers, xHCI Rings, TRBs, DMA and Recovery](lessons/00-foundations/lesson-98-usb-xhci-rings-trbs-dma-interrupts-recovery.md).
+- Implementation baseline is pinned to **v7.4-rc6**: USB core URB path, HCD core, xHCI ring/event processing, xHCI memory, DWC3, USB audio and DMA API documentation.
+- The lesson separates command/transfer/event ring producers and consumers; cycle-bit protocol from CPU locking; coherent descriptor memory from streaming payload mappings; cancellation from hardware quiescence; and host-controller role from gadget/UDC role.
+- Source archaeology instructions use git log/blame on xhci-ring.c, xhci.c and USB URB core. A local full upstream clone and blame were not available in this run; no commit-history rationale is fabricated.
+
+### Trend observations (carry-forward, not new claims)
+
+1. **Driver lifetime/resource ownership — recurring engineering theme, high confidence from prior checkpoints.** Prior independent USB, DMA, networking and TEE fixes remain evidence; this run adds a teaching synthesis, not a new upstream trend observation.
+2. **AI-assisted bug discovery — emerging workflow, not a kernel feature.** Previously recorded maintainer references to generated reports and KUnit remain unchanged; no new evidence was verified in this interval.
+
+### Briefing
+
+There are zero new verified upstream changes to brief for this interval. The release table and linux-next snapshot are refreshed against kernel.org; the lesson proceeds because the curriculum checkpoint was already explicitly Lesson 98. Proposed/review work remains labelled separately.
+
+### Validation and gaps
+
+- Lesson 98 labs are instructions only. No xHCI build, module build, usbmon capture, URB stress, controller reset, role switch, USB audio test, KUnit, kselftest or physical USB/SoC experiment was run.
+- Recent USB subsystem PR/lore delta and exact Linus merge-head SHA were not independently established in this interval. Recheck on the next run rather than infer from an empty search result.
+- Next curriculum focus: Lesson 99 — USB gadget/UDC and DWC3 dual-role lifecycle, endpoint request queues, EP0 control transfers, role-switch coordination, PHY/PM and teardown, unless repository/upstream inspection finds a higher-priority gap.
