@@ -304,3 +304,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Masterclass checkpoint — 2026-12-09 23:19 IST
 
 [Lesson 103 — USB4 bandwidth allocation and tunnel resource arbitration](masterclass/lessons/00-foundations/lesson-103-usb4-bandwidth-allocation-tunnel-resource-arbitration.md) is the latest sequential lesson on main. Interview bank extends through Question 1156. Source baseline Linux v7.4-rc6. Labs are documented only; no compile/run, kernel build or USB4 hardware validation is claimed. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone](masterclass/DRIVER-ENGINEERING-TRACK.md).
+
+
+## Latest Linux Kernel Masterclass lesson — 2026-12-10
+
+[Lesson 104 — USB4/Thunderbolt Observability, Performance Characterization and Fault-Injection Validation](masterclass/lessons/00-foundations/lesson-104-usb4-observability-performance-characterization-fault-injection.md) is the latest sequential lesson on `main`. Interview bank extends through Question 1166. Source baseline Linux v7.4-rc6. Labs are documented but were not executed; no kernel build, trace capture, benchmark, KUnit, sanitizer or physical hardware test is claimed. Six learning paths and the driver lifecycle/capstone remain active. See [masterclass progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md).
