@@ -331,3 +331,9 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 
 [Lesson 108 — DSP Firmware Crash Recovery, DMA Ownership and Audio Pipeline Restoration](masterclass/lessons/00-foundations/lesson-108-dsp-firmware-crash-recovery-dma-ownership-audio-restoration.md). Interview bank: Questions 1–1206. The dated sequential ledger in [masterclass/PROGRESS.md](masterclass/PROGRESS.md) is authoritative where older historical summaries differ.
 
+
+
+ 
+## Latest Linux Kernel Masterclass checkpoint — 2026-12-10 05:19 IST
+
+[Lesson 109 — Linux DMA API, DMAengine, Descriptor Rings, Coherency and IOMMU](masterclass/lessons/00-foundations/lesson-109-linux-dma-api-dmaengine-descriptor-rings-coherency-iommu.md). Interview bank: Questions 1–1216. See [masterclass progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone](masterclass/DRIVER-ENGINEERING-TRACK.md). No kernel build, C execution or physical DMA/IOMMU/audio validation is claimed.
