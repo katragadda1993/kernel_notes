@@ -4196,3 +4196,35 @@ Fresh kernel.org index still lists mainline 7.4-rc6 (2026-12-06), stable 7.3.8, 
 ### Gaps
 - No local full Linux git clone or git-blame run was available in this automation environment; pinned source links and repository history references are provided for reproducible archaeology.
 - No new subsystem pull request or lore discussion with evidence of bandwidth-arbitration changes was verified. The previous review-stage items remain classified as such.
+
+
+## Checkpoint — 2026-12-10 00:11 IST
+
+**Compared with:** 2026-12-09 23:19 IST (Lesson 103; official linux-next next-20261208).
+
+### Release and integration status
+- kernel.org still lists mainline **7.4-rc6** (2026-12-06), stable **7.3.8**, LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**, and linux-next **next-20261208** (2026-12-08). No newer official linux-next snapshot was visible at this check. 5.15.227 and 5.10.276 are EOL. [Official release index](https://www.kernel.org/).
+- Linus mainline mirror history now explicitly shows the recent merges: [ternary-nospec merge b83b037f934ea2bca81cc159e11e6814bb435ac7](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/+/b83b037f934ea2bca81cc159e11e6814bb435ac7), [EROFS fixes merge a881f0a88e12fc971c84ea699875540ecc3681e0](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/+/a881f0a88e12fc971c84ea699875540ecc3681e0), and [probes fixes merge cdbff996b9c6c0da838ae123222f7454a4888001](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/+/cdbff996b9c6c0da838ae123222f7454a4888001). These are merged mainline, not necessarily released stable functionality.
+- A dated Google Git mirror snapshot reports mainline tree at b83b037 and no later USB4 merge in the inspected interval. This is a mirror snapshot, not a substitute for fetching the full local git history. [Mainline log mirror](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/).
+
+### Concise upstream briefing
+1. **Merged mainline — speculative type-confusion hardening:** b83b037 merges ternary-nospec helpers; the merge rationale describes converting control speculation into data dependencies, with call-site examples around file/private_data type checks. Review architecture-specific x86 CMOV and arm64 CSEL/CSDB implementations and validate compiler/architecture behavior. This is a security development, not a USB4 feature.
+2. **Merged mainline — EROFS fixes:** a881f0a merges fixes including metadata-offset alignment/read safety and remount option handling. Relevant to filesystem robustness; unrelated to USB4.
+3. **Merged mainline — probes fixes:** cdbff996 merges tracing/probe fixes. Relevant to observability and instrumentation lifetime, but no Thunderbolt-specific tracing feature is claimed.
+4. **Released baseline — USB4 debug/test configuration:** v7.4-rc6 Thunderbolt Kconfig contains optional dangerous debugfs configuration-space write and lane-margining support, KUnit tests and a DMA loopback test driver. These are config-gated validation facilities, not generic production interfaces. [Pinned Kconfig](https://github.com/torvalds/linux/blob/v7.4-rc6/drivers/thunderbolt/Kconfig).
+5. **Proposed/review — platform NHI v4, UUID v3 and link-training timing:** remain from prior checkpoints; no evidence here establishes merge/release. Do not use proposed timing values as protocol limits.
+6. **No material new USB4 observability/performance merge verified:** no new USB4 tracepoint, generic bandwidth arbitration, or maintainer-backed tracing series was independently confirmed in this interval.
+
+### Evidence-backed trend observations
+- **Security hardening across call sites:** the ternary-nospec series spans common helpers and architecture implementations plus filesystem/networking call sites. This is a coherent merged change; validate both semantics and generated code on x86 and arm64. [Merge evidence](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/+/b83b037f934ea2bca81cc159e11e6814bb435ac7).
+- **Observability should be layered and config-aware:** generic tracefs/ftrace and Thunderbolt-specific debug facilities have different availability and risk profiles. This is a documented interface fact and engineering interpretation, not evidence of a newly added USB4 trace ABI.
+- **Fault-injection maturity:** Thunderbolt Kconfig exposes KUnit and optional DMA loopback test support, while generic kernel fault-injection and sanitizers provide additional validation. Availability does not mean the current machine has these configs enabled or that tests were executed.
+- **AI-assisted kernel engineering:** no new maintainer-backed evidence in this interval; no trend claimed.
+
+### Lesson 104 and validation
+[Lesson 104 — USB4/Thunderbolt Observability, Performance Characterization and Fault-Injection Validation](lessons/00-foundations/lesson-104-usb4-observability-performance-characterization-fault-injection.md). Covers trace discovery, dynamic ftrace/debug, sysfs/debugfs boundaries, cross-layer timeline, statistical performance analysis, audio/NVMe coexistence diagnosis, reset/hot-unplug/PM and test strategy. No trace capture, benchmark, kernel build, KUnit, kselftest, sanitizer or hardware test was performed.
+
+### Source and archaeology limitations
+- Repository file inspection and lesson sequencing were performed through GitHub contents API on main. A local clone, git log and git blame were not available in this run; lesson provides pinned v7.4-rc6 source links and explicit archaeology steps.
+- Current upstream status was checked through kernel.org and a read-only mainline Git mirror; no claim of exhaustive subsystem PR/lore coverage is made. No new USB4 review thread with verified material change was found for this short interval.
+
