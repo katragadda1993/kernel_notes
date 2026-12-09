@@ -1286,3 +1286,11 @@ Competencies: distinguish trusted metadata, payload integrity, image structure v
 
 [Lesson 108 — DSP Firmware Crash Recovery, DMA Ownership and Audio Pipeline Restoration](lessons/00-foundations/lesson-108-dsp-firmware-crash-recovery-dma-ownership-audio-restoration.md) extends the firmware/IPC and audio paths. It covers DMA quiescence, remoteproc/RPMsg restart epochs, IRQ/work teardown, IOMMU/cache coherency and ALSA/ASoC restoration. Hardware-specific reset guarantees must be proven on the target SoC; see [PROGRESS.md](PROGRESS.md) for validation limits.
 
+
+
+ 
+## DMA architecture module — Lesson 109
+
+[Lesson 109 — Linux DMA API, DMAengine, Descriptor Rings, Coherency and IOMMU](lessons/00-foundations/lesson-109-linux-dma-api-dmaengine-descriptor-rings-coherency-iommu.md) connects CPU/device address spaces, coherent and streaming DMA, DMAengine clients, SG mapping, descriptor ownership/barriers, cyclic audio, IOMMU lifetime, reset and teardown. Labs are documented only; no compile/run or hardware validation is claimed. Interview questions 1207–1216 added.
+
+**Next:** Lesson 110 — DMAengine provider internals, virtual channels, IRQ/tasklet completion and termination semantics.
