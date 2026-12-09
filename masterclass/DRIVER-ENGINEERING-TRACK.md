@@ -1721,3 +1721,16 @@ Add the following acceptance criteria to a host-controller or USB client-driver 
 7. For platform NHI, audit module dependencies, exports, MMIO/IRQ/DMA, wake IRQ, clocks/resets/PHY/power and reverse-order probe unwind.
 8. Measure link training by phase; do not apply proposed timeout values globally without evidence.
 9. Acceptance: pinned call graph, KUnit state/unwind tests, lockdep/KASAN/KCSAN, staged fault injection, connect/disconnect/reset and PM stress, physical link/tunnel/PCIe/IOMMU evidence. Lesson 102 labs remain unexecuted.
+
+
+## Lesson 103 capstone extension — USB4 bandwidth admission and QoS gate
+
+1. Build the physical router/path graph and annotate each edge with direction-specific capacity, negotiated link state and shared adapter constraints.
+2. Record the provenance and units of every capacity/demand value; distinguish protocol payload from line rate and observed application throughput.
+3. Implement checked arithmetic and all-or-nothing reservations; prove no edge/direction exceeds capacity under concurrent requests.
+4. Give every allocation a topology/link generation. Define reconciliation when a hop retrains, resets or disappears.
+5. Make command timeout recovery state-aware: reconcile before retry; distinguish desired, reserved, programmed and operational state.
+6. Compare strict reservation and statistical sharing with explicit latency, throughput, power and starvation criteria.
+7. Validate DP + PCIe + USB3 coexistence, including audio isochronous deadlines, NVMe tail latency, PM and hotplug.
+8. Separate USB4 fabric resource accounting from internal SoC NoC/interconnect bandwidth votes.
+9. Acceptance evidence: unit/KUnit arithmetic and rollback tests, concurrent stress, KCSAN/lockdep, fault injection at every programming stage, trace correlation and named hardware measurements. Lesson 103 labs remain unexecuted.
