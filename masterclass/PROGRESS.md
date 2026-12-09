@@ -1185,3 +1185,15 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - No new perf/benchmark-related subsystem PR or lore series with independently verified diff plus maintainer rationale was selected. No AI-assisted kernel engineering trend claimed. No material upstream delta since 08:11; no inference that development stopped.
 - Labs are instructions only. No compiler run, simulator run, perf/trace capture, kernel build, KUnit, kselftest, sanitizer, benchmark or physical hardware validation claimed.
 - Six learning paths and dedicated driver lifecycle/capstone remain active. Next: Lesson 90 — CPU scheduling, IRQ affinity, threaded interrupts and real-time latency budgets for hardware pipelines.
+
+
+## Lesson 90 — CPU scheduling, IRQ affinity, threaded interrupts and real-time latency budgets (2026-12-09 10:12 IST)
+
+- Inspected live main: Lesson 89 is sequential predecessor; interview bank ended at Question 1016. Read Lesson 89, progress, curriculum, interview bank, upstream watch, driver track and READMEs. Dated ledger is authoritative; older summaries are historical.
+- Added [Lesson 90](lessons/00-foundations/lesson-90-cpu-scheduling-irq-affinity-threaded-interrupts-realtime-latency-budgets.md), pinned to Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Covers wakeup/runqueue/context-switch path, hard versus threaded IRQ, managed MSI-X affinity, CPU hotplug, PREEMPT_RT, lock semantics, priority inversion, end-to-end latency budgets, trace/cyclic jitter labs and failure-first DMA/audio/PCIe/firmware cases.
+- Added Questions 1017–1026: 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off, with answer checkpoints.
+- Inspected exact diff for merged scheduler-urgent merge [bb8d40b86d3f662f4ada53fcc36853d0f879821a](https://github.com/torvalds/linux/commit/bb8d40b86d3f662f4ada53fcc36853d0f879821a). It fixes a race between set_cpus_allowed_ptr() and CPU hotplug and restructures fallback/migration locking. Already present in v7.4-rc6 and previous upstream baseline; not a new delta.
+- 10:12 IST upstream check: kernel.org mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 marked EOL; latest indexed linux-next next-20261208. Linus public history newest visible date remains Dec 7; no newer merge after 09:13 independently verified. No newer linux-next snapshot or new scheduler/IRQ/PREEMPT_RT PR/lore series with independently verified diff and maintainer rationale selected. No material delta does not mean development stopped.
+- Labs are instructions only. No compile, trace-cmd, perf, cyclictest, affinity mutation, CPU hotplug, PREEMPT_RT, KUnit, kselftest, sanitizer or hardware validation performed.
+- Six learning paths and driver lifecycle/capstone remain active. Next: Lesson 91 — PREEMPT_RT internals, RT mutex/priority inheritance, raw-spinlock boundaries, threaded IRQ lifecycle and migration validation.
