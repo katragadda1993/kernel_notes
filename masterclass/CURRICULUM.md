@@ -1248,3 +1248,11 @@ Competencies: distinguish physical/link, topology/control, policy/security and d
 Competencies: distinguish signaling rate, encoded/payload capacity, reservation and observed throughput; calculate per-hop/per-direction resource constraints; reason about DP, PCIe and USB3 demand; design all-or-nothing admission and reverse-order rollback; handle concurrent allocators, link-generation changes, ambiguous completion, hot-unplug and fairness; separate USB4 tunnel reservations from SoC NoC/interconnect votes. Questions 1147–1156 added. The C admission model is documented with deterministic expected output but was not executed; no kernel or hardware validation is claimed.
 
 **Next:** Lesson 104 — USB4/Thunderbolt observability, tracepoints, performance characterization and fault-injection validation.
+
+
+## Stage 12 — USB4/Thunderbolt fabric engineering and validation
+
+**Completed Lesson 104:** [USB4/Thunderbolt Observability, Performance Characterization and Fault Injection](lessons/00-foundations/lesson-104-usb4-observability-performance-characterization-fault-injection.md). Learners build a cross-layer evidence chain across Type-C, NHI, router/CM, tunnel, PCIe/USB/ALSA, DMA/IOMMU and SoC power/interconnect telemetry. Labs discover tracefs events/functions, collect bounded traces and analyze latency distributions. No execution or hardware result is claimed.
+
+**Next lesson:** Lesson 105 — USB4/Thunderbolt security, DMA isolation, authorization and threat modeling.
+
