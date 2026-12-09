@@ -504,3 +504,8 @@ Lessons 01–82 are recorded in the sequential progress ledger. Latest: [Lesson 
  
 ## Authoritative progress — 2026-12-09 09:13 IST
 Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latency histograms and regression detection](lessons/00-foundations/lesson-89-benchmark-engineering-queueing-latency-histograms-regression-detection.md). Interview bank contains Questions 1–1016. The dated sequential ledger in [PROGRESS.md](PROGRESS.md) is authoritative; older summary paragraphs below are historical snapshots. Six learning paths and the driver lifecycle/capstone remain active. Next: Lesson 90 — CPU scheduling, IRQ affinity, threaded interrupts and real-time latency budgets.
+
+
+## Latest verified continuation — 2026-12-09 10:12 IST
+
+[Lesson 90 — CPU Scheduling, IRQ Affinity, Threaded Interrupts and Real-Time Latency Budgets](lessons/00-foundations/lesson-90-cpu-scheduling-irq-affinity-threaded-interrupts-realtime-latency-budgets.md) is latest on main. Interview bank through Question 1026. Source baseline Linux v7.4-rc6. Covers scheduler wakeup/runqueue path, hard/threaded IRQ, managed MSI-X affinity, CPU hotplug race, PREEMPT_RT, priority inversion and end-to-end driver latency. Labs instructions only; no build, trace, perf, cyclictest, affinity change, CPU hotplug, RT kernel or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active.
