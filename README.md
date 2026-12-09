@@ -231,3 +231,8 @@ Lesson 67 — Linux Crypto API Algorithm Implementation, Provider Selection and 
  
 ## Authoritative Linux Kernel Masterclass status — 2026-12-09 09:13 IST
 Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latency histograms and regression detection](masterclass/lessons/00-foundations/lesson-89-benchmark-engineering-queueing-latency-histograms-regression-detection.md). Interview bank: Questions 1–1016. The dated sequential ledger in [masterclass/PROGRESS.md](masterclass/PROGRESS.md) is authoritative; older milestone summaries in this README are historical snapshots. See [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md). Next lesson: Lesson 90 — CPU scheduling, IRQ affinity, threaded interrupts and real-time latency budgets.
+
+
+## Latest verified masterclass checkpoint — 2026-12-09 10:12 IST
+
+[Lesson 90 — CPU Scheduling, IRQ Affinity, Threaded Interrupts and Real-Time Latency Budgets](masterclass/lessons/00-foundations/lesson-90-cpu-scheduling-irq-affinity-threaded-interrupts-realtime-latency-budgets.md) is latest sequential lesson on main. Interview bank extends through Question 1026. Source baseline Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Labs documented only; no compile, tracing, cyclictest, affinity change, CPU hotplug, PREEMPT_RT or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See masterclass/PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
