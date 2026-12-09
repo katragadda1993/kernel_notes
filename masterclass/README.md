@@ -559,3 +559,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest sequential lesson — Lesson 98 (2026-12-09 18:18 IST)
 
 [Lesson 98 — USB Host/Device Controllers, xHCI Rings, TRBs, DMA and Recovery](lessons/00-foundations/lesson-98-usb-xhci-rings-trbs-dma-interrupts-recovery.md) is latest on main. Interview bank extends through Question 1106 (10 new questions). Source baseline Linux v7.4-rc6. Covers USB core/HCD/xHCI architecture, command/transfer/event rings, TRB cycle-bit ownership, DMA ordering, URB lifecycle, interrupters, USB audio/isochronous transfers, controller reset, disconnect and runtime-PM teardown. Labs are documented only; no build, usbmon, controller, audio, role-switch or physical hardware validation claimed. Six learning paths and dedicated driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+
+## Latest sequential lesson — Lesson 99 (2026-12-09 19:15 IST)
+
+[Lesson 99 — USB Gadget Framework, UDC and DWC3 Dual-Role Lifecycle](lessons/00-foundations/lesson-99-usb-gadget-udc-dwc3-dual-role-lifecycle.md) is latest on main. Interview bank extends through Question 1116. Source baseline Linux v7.4-rc6. Covers configfs/composite gadget composition, UDC request ownership, EP0 control stages, DWC3 dual-role sequencing, PHY/clock/power integration and teardown/PM races. Labs documented only; no build, gadget bind, usbmon, role-switch, KUnit, kselftest or hardware validation claimed. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
