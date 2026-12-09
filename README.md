@@ -249,3 +249,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 [Lesson 92 — Lockdep, Lock Classes, Lock Ordering, ww_mutex and Driver Deadlock Diagnosis](masterclass/lessons/00-foundations/lesson-92-lockdep-lock-classes-lock-ordering-ww-mutex-deadlock-diagnosis.md) is latest sequential lesson on main. Interview bank extends through Question 1046. Source baseline Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Labs documented only; no lockdep reproduction, lockstat, kernel build, KUnit, kselftest or hardware validation claimed. Six learning paths and dedicated driver lifecycle/capstone remain active. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver capstone](masterclass/DRIVER-ENGINEERING-TRACK.md).
 
 **Next:** Lesson 93 — RCU, refcounting and object lifetime across driver teardown, hot-unplug and asynchronous completion.
+
+ 
+## Latest Linux Kernel Masterclass lesson
+
+[Lesson 93 — RCU, Refcounting and Object Lifetime Engineering](masterclass/lessons/00-foundations/lesson-93-rcu-refcounting-object-lifetime-driver-teardown.md) is the latest completed lesson. Interview bank: Questions 1–1056. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md).
