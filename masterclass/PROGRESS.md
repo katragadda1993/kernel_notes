@@ -1434,3 +1434,14 @@ After the checkpoint was written, the current Linus mainline mirror log and full
 - **Upstream:** official kernel.org status checked; latest listed linux-next is next-20261209. No new USB4-specific mainline firmware update merge was verified. Details and exact classifications are in UPSTREAM-TREND-WATCH.md.
 - **Validation:** pinned v7.4-rc6 Thunderbolt admin guide, nvm.c and switch.c fetched and inspected. Labs documented only; no compilation/execution, firmware flash, power-cut, recovery, KUnit, kselftest or hardware validation. Local git log/blame and complete lore review archaeology unavailable.
 - **Next:** Lesson 107 should move to cross-subsystem firmware update architecture and reliability, or return to the broader firmware/remoteproc/SCMI path after inspecting repository progression and upstream changes.
+
+## Checkpoint — 2026-12-10 03:18 IST
+
+- Inspected the existing Lesson 106 source, current sequential ledger, curriculum, driver track, interview bank and prior upstream checkpoint before continuing. No Lesson 107 file existed on main.
+- Added [Lesson 107 — Linux Firmware Architecture: remoteproc, RPMsg, Mailbox, SCMI and Secure Firmware Lifecycle](lessons/00-foundations/lesson-107-remoteproc-rpmsg-mailbox-scmi-firmware-ipc-lifecycle.md).
+- Coverage: remoteproc lifecycle/ELF resource tables, virtio-RPMsg channels/endpoints/backpressure, mailbox signaling, SCMI management plane, DSP/ASoC integration, DMA/IOMMU lifetime, restart epochs, crash recovery, security, observability and failure-first validation.
+- Interview bank extended with Questions 1187–1196; previous recorded total 1186, new intended continuous range 1–1196.
+- Lab is a single-threaded C11 transaction-epoch policy model. It is provided with build/run commands and expected output; it was not compiled or executed in this run.
+- No kernel build, remoteproc boot, RPMsg transport, mailbox IRQ, SCMI transaction, DSP/audio, DMA/IOMMU, firmware crash/recovery, KUnit, kselftest or physical hardware test is claimed.
+- Source links are pinned to Linux v7.4-rc6 tag commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Exact platform reset/quiescence and cache-coherency guarantees remain hardware-specific.
+- Six learning paths and the dedicated driver lifecycle/capstone track remain active. Next sequential lesson: Lesson 108 — DSP firmware crash recovery, shared-memory DMA ownership and audio pipeline restoration.
