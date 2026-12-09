@@ -4165,3 +4165,34 @@ Fresh kernel.org index still lists mainline 7.4-rc6 (2026-12-06), stable 7.3.8, 
 
 ### Lesson 102
 [USB4 Connection Manager: Router Discovery, Authorization, Control Transactions, Tunnel Allocation and Recovery](lessons/00-foundations/lesson-102-usb4-connection-manager-router-discovery-authorization-tunnel-recovery.md). Baseline v7.4-rc6. Covers software CM/ICM, topology, identity/authorization, async transaction generation, tunnel path setup, PCIe readiness and disconnect/reset. Labs documented only; no build, tunnel, PCIe, IOMMU, KUnit, kselftest or hardware test run.
+
+
+## Checkpoint — 2026-12-09 23:19 IST
+
+**Compared with:** 2026-12-09 22:12 IST (Lesson 102; latest recorded linux-next next-20261208).
+
+### Release and integration status
+- Fresh kernel.org index still reports mainline **7.4-rc6**, stable **7.3.8**, LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**, and linux-next **next-20261208**. The index marks 5.15.227 and 5.10.276 EOL. [Official kernel.org index](https://www.kernel.org/).
+- No newer linux-next snapshot was visible at this check.
+- The repository's previous checkpoint records the latest independently inspected Linus merge history. This run did not independently establish a newer Linus mainline merge SHA or a new USB4 bandwidth-allocation merge; no new commit is invented or inferred from the lesson topic.
+
+### Upstream briefing
+1. **Released/mainline baseline — v7.4-rc6 Thunderbolt implementation:** inspect [drivers/thunderbolt](https://github.com/torvalds/linux/tree/v7.4-rc6/drivers/thunderbolt), especially tunnel/path/CM code. This is the implementation baseline for Lesson 103, not a new merge since 22:12.
+2. **Proposed/review — platform NHI v4:** remains the prior checkpoint's proposal; no acceptance or release is inferred.
+3. **Proposed/review — host-router UUID v3:** remains review-stage evidence from the prior checkpoint; not treated as merged.
+4. **Proposed/review — link-training/unplugged timing separation:** remains review-stage; empirical timing values must not be treated as protocol-wide constants.
+5. **Merged mainline — previously recorded Thunderbolt lifecycle fixes:** XDomain response, ERROR_NOT_READY retry termination and component lifetime remain relevant historical mainline evidence, not a new change in this interval.
+6. **No material new USB4 delta verified:** no new bandwidth arbitration, fairness or tunnel-admission commit/review series was independently confirmed during this run.
+
+### Trend observations and engineering interpretation
+- **Resource graph, not scalar bandwidth:** the architecture requires reasoning about multiple hops, directions and shared adapters. This is a design implication of router/path/tunnel topology, not evidence that Linux v7.4-rc6 exposes a generic public bandwidth allocator.
+- **Reservation versus throughput:** configured tunnel capacity and measured application throughput are distinct quantities. This is a measurement/validation principle, not a newly merged kernel feature.
+- **Cross-subsystem QoS:** USB3 audio, DP and PCIe storage may contend in shared fabric and SoC resources. Validate with synchronized measurements; do not claim a universal fairness policy from generic tunnel code.
+- **AI-assisted kernel engineering:** no new maintainer-backed evidence established in this interval; no trend claimed.
+
+### Lesson 103 and validation
+[Lesson 103 — USB4 Bandwidth Allocation, Tunnel Resource Arbitration and QoS](lessons/00-foundations/lesson-103-usb4-bandwidth-allocation-tunnel-resource-arbitration.md). It provides a userspace C model for per-edge/per-direction admission, a concurrency and rollback analysis, protocol-specific demand discussion and SoC interconnect experiments. The sample was not compiled/run; no USB4/DP/PCIe/USB3 hardware test, kernel build, KUnit, kselftest, IOMMU injection or benchmark is claimed.
+
+### Gaps
+- No local full Linux git clone or git-blame run was available in this automation environment; pinned source links and repository history references are provided for reproducible archaeology.
+- No new subsystem pull request or lore discussion with evidence of bandwidth-arbitration changes was verified. The previous review-stage items remain classified as such.
