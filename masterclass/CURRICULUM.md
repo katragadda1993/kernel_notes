@@ -1213,3 +1213,11 @@ Competencies: distinguish USB core/HCD/xHCI and gadget/UDC responsibilities; exp
 Competencies: distinguish host/HCD from peripheral/gadget/UDC; compose functions through configfs/composite; trace EP0 setup/data/status; manage endpoint request queue/giveback ownership; reason about DWC3 host/device/OTG integration; coordinate role-switch, PHY, clocks, resets and VBUS; prove DMA quiescence and callback/IRQ/work lifetime during disconnect, unbind, reset and PM. Questions 1107–1116 added. Labs documented only; no build, configfs bind, usbmon, role-switch, suspend/resume or hardware validation claimed.
 
 **Next:** Lesson 100 — USB Type-C, USB Power Delivery, connector/role policy and UCSI/TCPM integration.
+
+## Stage 6 — USB Type-C, PD, TCPM and UCSI policy integration (Lesson 100)
+
+**Completed:** [Lesson 100 — USB Type-C, USB Power Delivery, UCSI, TCPM and Connector Policy](lessons/00-foundations/lesson-100-usb-typec-power-delivery-ucsi-tcpm-policy-and-recovery.md).
+
+Competencies: distinguish power and data roles; explain CC attach/orientation and Rp/Rd; model PD contract negotiation and failure; separate Type-C class, TCPM/TCPCI and UCSI ownership; trace notifications and command completion; coordinate role switch, orientation/mode mux and retimer; integrate regulator, VBUS/VCONN, PHY, DWC3 and firmware; reason about suspend/resume IRQs, lost PPM notifications and UCSI remove lifetime. Questions 1117–1126 added. Labs documented only; no PD analyzer, TCPC, VBUS, role swap, build, KUnit or hardware validation claimed.
+
+**Next:** Lesson 101 — USB4/Thunderbolt router topology, tunnels, bandwidth allocation, retimers and NHI/ICM ownership.
