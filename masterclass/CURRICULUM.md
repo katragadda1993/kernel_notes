@@ -1221,3 +1221,12 @@ Competencies: distinguish host/HCD from peripheral/gadget/UDC; compose functions
 Competencies: distinguish power and data roles; explain CC attach/orientation and Rp/Rd; model PD contract negotiation and failure; separate Type-C class, TCPM/TCPCI and UCSI ownership; trace notifications and command completion; coordinate role switch, orientation/mode mux and retimer; integrate regulator, VBUS/VCONN, PHY, DWC3 and firmware; reason about suspend/resume IRQs, lost PPM notifications and UCSI remove lifetime. Questions 1117–1126 added. Labs documented only; no PD analyzer, TCPC, VBUS, role swap, build, KUnit or hardware validation claimed.
 
 **Next:** Lesson 101 — USB4/Thunderbolt router topology, tunnels, bandwidth allocation, retimers and NHI/ICM ownership.
+
+
+## Stage 10 — USB4 fabric and platform NHI (Lesson 101)
+
+**Completed:** [Lesson 101 — USB4/Thunderbolt Router Topology, Tunnels, NHI and Platform NHI](lessons/00-foundations/lesson-101-usb4-thunderbolt-router-tunnels-platform-nhi.md).
+
+Competencies: distinguish routers, ports, adapters, paths and tunnels; trace NHI events into domain/router discovery; compare PCI-attached and platform NHI; assess the proposed v4 platform-NHI series without treating it as merged; reason about PCI decoupling, module boundaries, DMA/IOMMU, link training, tunnel bandwidth, authorization, runtime PM and hot-unplug. Questions 1127–1136 added. Labs documented only; no build, USB4 link, tunnel, PCIe, DP, IOMMU, KUnit, kselftest or hardware validation claimed.
+
+**Next:** Lesson 102 — connection-manager topology reconciliation, authorization and tunnel allocation/recovery.
