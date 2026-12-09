@@ -1,4 +1,4 @@
-# Current authoritative status — 2026-12-09 08:11 IST
+# Current authoritative status — 2026-12-09 15:13 IST\n\n- Sequential lesson ledger: **Lesson 95** is latest; next is Lesson 96.\n- Interview bank: **Questions 1–1076**.\n- Six learning paths and dedicated driver lifecycle/capstone remain active.\n- Older top-level summaries below are historical snapshots; use dated sequential entries at the end as authoritative.\n\n---\n\n# Current authoritative status — 2026-12-09 08:11 IST
 
 - Sequential lesson ledger: **Lesson 88** is the latest published lesson; next is Lesson 89.
 - Interview bank: **Questions 1–1006**; latest addition 997–1006.
@@ -1242,3 +1242,18 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - No local full upstream clone; broad git blame/full pull constituent-diff audit unavailable. Lore archive inventories and visible series titles inspected; no unverified rationale asserted.
 - Labs documented only. No build, dma-api-debug, IOMMU fault injection, KUnit, kselftest, sanitizer or physical hardware validation claimed.
 - Six learning paths and driver lifecycle/capstone remain active. Next: Lesson 95 — PCIe DMA queues, MSI-X completion, reset recovery and IOMMU isolation as a full driver case study.
+
+
+## Authoritative checkpoint — 2026-12-09 15:13 IST
+
+- Inspected live main before authoring: Lesson 94 is the latest sequential lesson; Lesson 95 was absent; interview bank ended at Question 1066. Read Lesson 94, upstream watch, progress, curriculum, bank, driver engineering track and READMEs.
+- Added [Lesson 95](lessons/00-foundations/lesson-95-pcie-dma-queues-msix-reset-recovery-iommu-isolation.md), pinned to Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Coverage: PCI enumeration/probe, BAR/MMIO versus DMA address domains, DMA masks, descriptor ownership/order, MSI-X vector topology/affinity, IOMMU requester attribution, AER/FLR/bus reset, queue generations, exactly-once completion, reset/remove and DMA quiescence, observability and fault injection.
+- Added Questions 1067–1076: 4 fundamentals, 3 source/API, 2 debugging and 1 staff architecture/trade-off, with answer checkpoints.
+- Upstream checked 15:13 IST: kernel.org still indexes mainline 7.4-rc6 (2026-12-06), stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 EOL; latest linux-next next-20261208. No next-20261209 snapshot verified.
+- Since 14:15 checkpoint: no newer Linus merge with exact PCIe/DMA diff and rationale independently verified; no new kernel.org release; targeted web searches did not return independently verifiable new PCIe/IOMMU PR or lore series. The Dec 1 dma-buf RFC and Dec 4 AMD IOMMU/RISC-V MSI proposals remain the previously recorded review-stage baseline, not new findings.
+- Classification: no material upstream delta independently verified in this interval. This is a bounded evidence statement, not a claim that subsystem development stopped.
+- Source baseline references are pinned to v7.4-rc6 PCI, MSI, AER, DMA API, NVMe PCI and IOMMU DMA source/documentation.
+- Labs documented only. No kernel clone/build, lspci inspection, trace-cmd capture, QEMU run, DMA API debug, AER/FLR, IOMMU fault injection, KUnit, kselftest, KASAN/KCSAN or physical hardware validation performed.
+- No local full upstream git clone was available for git log/blame and full maintainer-thread archaeology. No rationale is inferred from unverified subject lines.
+- Six learning paths and dedicated driver lifecycle/capstone remain active. Next: Lesson 96 — PCIe error containment, AER/DPC, surprise removal and recovery orchestration (or a newly discovered higher-priority gap).
