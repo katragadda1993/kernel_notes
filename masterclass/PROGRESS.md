@@ -1197,3 +1197,14 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - 10:12 IST upstream check: kernel.org mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 marked EOL; latest indexed linux-next next-20261208. Linus public history newest visible date remains Dec 7; no newer merge after 09:13 independently verified. No newer linux-next snapshot or new scheduler/IRQ/PREEMPT_RT PR/lore series with independently verified diff and maintainer rationale selected. No material delta does not mean development stopped.
 - Labs are instructions only. No compile, trace-cmd, perf, cyclictest, affinity mutation, CPU hotplug, PREEMPT_RT, KUnit, kselftest, sanitizer or hardware validation performed.
 - Six learning paths and driver lifecycle/capstone remain active. Next: Lesson 91 — PREEMPT_RT internals, RT mutex/priority inheritance, raw-spinlock boundaries, threaded IRQ lifecycle and migration validation.
+
+## Lesson 91 — PREEMPT_RT internals, lock semantics and driver migration (2026-12-09 11:13 IST)
+
+- Inspected live `main` before authoring: Lesson 90 is the sequential predecessor; interview bank ends at Question 1026. Read Lesson 90, progress, curriculum, interview bank, upstream watch, driver track and READMEs. The dated sequential ledger is authoritative; older README summaries are historical snapshots.
+- Added [Lesson 91](lessons/00-foundations/lesson-91-preempt-rt-locking-irq-threading-driver-migration.md), pinned to Linux v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364`.
+- Covers PREEMPT_RT motivation, `spinlock_t`/ `raw_spinlock_t`/local_lock/RT mutex semantics, PI limits, threaded IRQ registration and teardown, DMA/audio/PCIe/firmware IPC, runtime PM, CPU hotplug and migration audit.
+- Added Questions 1027–1036: 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off, with answer checkpoints.
+- Upstream checkpoint 11:13 IST: kernel.org still reports mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 EOL; latest indexed linux-next next-20261208. Public Linus history still shows Dec 7 as newest visible date. No newer mainline merge, linux-next snapshot or PREEMPT_RT proposal with independently verified diff and maintainer rationale was selected. Existing Dec 6 scheduler-urgent merge is baseline, not new.
+- No new trend asserted. AI-assisted kernel engineering trend not established by repeated maintainer evidence.
+- Labs are instructions only. No kernel clone/build, RT boot, trace capture, driver audit execution, lockdep, KCSAN/KASAN, KUnit, kselftest, CPU hotplug, hardware reset or physical hardware validation was performed.
+- Six learning paths and dedicated driver lifecycle/capstone remain active. Next: Lesson 92 — lockdep, lock classes, lock ordering, ww_mutex and deadlock diagnosis in real driver call graphs.
