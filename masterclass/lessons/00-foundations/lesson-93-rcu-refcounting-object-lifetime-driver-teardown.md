@@ -178,7 +178,7 @@ This is a conceptual model, not a kernel RCU implementation:
 #include <stdlib.h>
 
 struct object { atomic_uint refs; unsigned generation; };
-static struct object *obj;
+static _Atomic(struct object *) obj;
 
 static void put(struct object *p)
 {
@@ -190,7 +190,7 @@ static void put(struct object *p)
 static void *reader(void *unused)
 {
     (void)unused;
-    struct object *p = atomic_load_explicit((_Atomic(struct object *) *)&obj,
+    struct object *p = atomic_load_explicit(&obj,
                                             memory_order_acquire);
     if (p) {
         unsigned old = atomic_load_explicit(&p->refs, memory_order_relaxed);
@@ -203,10 +203,10 @@ int main(void)
 {
     struct object *p = calloc(1, sizeof(*p));
     if (!p) return 1;
-    atomic_init(&p->refs, 1); p->generation = 7; obj = p;
+    atomic_init(&p->refs, 1); p->generation = 7; atomic_store_explicit(&obj, p, memory_order_release);
     pthread_t t; pthread_create(&t, NULL, reader, NULL);
     pthread_join(t, NULL);
-    obj = NULL; put(p);
+    atomic_store_explicit(&obj, NULL, memory_order_release); put(p);
     puts("registry detached");
     return 0;
 }
