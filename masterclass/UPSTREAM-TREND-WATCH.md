@@ -3828,3 +3828,48 @@ Lesson 93 — RCU, refcounting and object lifetime across driver teardown, hot-u
 
 ### Next
 Lesson 94 — DMA ownership, cache coherency, IOMMU faults and teardown as an end-to-end lifetime proof.
+
+## Checkpoint 2026-12-09 14:15 IST — DMA ownership, coherency and IOMMU
+
+### Repository comparison
+- Previous checkpoint: 13:16 IST, Lesson 93; interview bank ended at Question 1056.
+- Re-read live main: Lesson 93, interview tail, progress, curriculum, upstream watch and driver lifecycle track. Lesson 94 absent; next sequential number is 94.
+- Added Lesson 94 and Questions 1057–1066. Teaching baseline remains Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+
+### Release and integration status
+- Released mainline: 7.4-rc6 (2026-12-06).
+- Released stable: 7.3.8 (2026-12-06).
+- LTS: 6.18.67, 6.12.121, 6.6.164 and 6.1.194 (indexed 2026-12-06).
+- EOL labels: 5.15.227 and 5.10.276.
+- linux-next: latest kernel.org index remains next-20261208; no next-20261209 snapshot verified.
+- Sources: [kernel.org](https://www.kernel.org/), [release lifecycle](https://www.kernel.org/releases.html), [linux-next tree](https://git.kernel.org/pub/scm/linux/kernel/git/next/linux-next.git/).
+
+### Briefing since 13:16
+1. **Merged mainline baseline, not new since previous checkpoint:** [ternary-nospec merge b83b037](https://github.com/torvalds/linux/commit/b83b037f934ea2bca81cc159e11e6814bb435ac7), Dec 8. Data-dependent selection helpers address speculative type confusion. Linus' merge message warns inputs must themselves be data dependencies. Security hardening, not a DMA API.
+2. **Proposed/review, not merged:** [dma-buf RFC 00/16: dma_shared_buf and dma_addr_list](https://lore-kernel.gnuweeb.org/lkml/?t=20261201070831), Dec 1. Proposes a shared DMA representation and importer mapping paths, including VFIO, RDMA, iommufd and DRM/xe. Potential exporter/importer boundary changes if accepted; not released API. Risks include representation conversion, pin/fence lifetime, IOMMU domain ownership and partial unwind. Validate with dma-buf selftests and importer/exporter integration if it progresses.
+3. **Proposed/review:** [RISC-V IOMMU MSI remapping and IOMMU_DMA v8](https://lore-kernel.gnuweeb.org/linux-iommu/?t=20261204133206), Dec 4. Includes iommu_dma_prepare_msi_list() and RISC-V IMSIC MSI address-list integration. Potential interrupt address translation change on supported systems; not released. Validate MSI allocation/remap, requester/domain routing and teardown.
+4. **Proposed pull request:** [AMD IOMMU v7.5 updates, 38 patches](https://lore-kernel.gnuweeb.org/linux-iommu/?t=20261204133206), Dec 4. Includes device-table locking, PPR draining before PASID detach, SVA/PASID lifetime and interrupt cleanup. Review-stage, not 7.4 behavior. Regression targets include concurrent PASID detach, page-request overflow, reset and fault-log handling.
+5. **Proposed/review:** [AMD IOMMU GCR3 lifetime/PPR completion v2](https://lore-kernel.gnuweeb.org/linux-iommu/?t=20261204133206), Dec 4. Page-table and page-request lifetime series; keep distinct from the v7.5 pull request until merge status is checked.
+6. **Released/stable:** release set unchanged from 13:16. No new stable release observed.
+7. **Mainline:** newest indexed Linus merge remains Dec 8; no Dec 9 DMA/IOMMU mainline merge with exact diff independently verified.
+
+### Evidence-backed trend observations (careful classification)
+- **IOMMU lifecycle and invalidation correctness — emerging focus, medium confidence:** AMD v7.5 pull request contains coordinated changes around PPR draining, PASID lifetime, device-table serialization and attach/detach state. Repeated evidence within one proposed series, not released trend.
+- **DMA-buf representation evolution — review-stage, medium confidence:** 16-patch RFC and related SGT DMA mapping discussion show active exploration of address-list representations and importer/exporter separation. Proposal only; no compatibility commitment.
+- **Interrupt remapping portability — review-stage, low-to-medium confidence:** RISC-V MSI address-list work is a concrete proposal connecting IOMMU DMA infrastructure with IMSIC. One series is not a broad architecture trend.
+- **AI-assisted kernel engineering:** no repeated maintainer evidence verified; no trend asserted.
+
+### Source archaeology and limits
+- Opened lore archive pages and inspected visible patch-series inventories/titles for dma_shared_buf, RISC-V MSI remapping and AMD IOMMU updates. Classified as RFC/proposed/review, not merged.
+- Kernel.org index and release lifecycle documentation checked. No local full upstream clone for complete git log/blame or full pull-request constituent-diff audit. Do not infer implementation behavior from subject lines alone.
+- No new DMA/IOMMU mainline commit after 13:16 independently verified. This bounded statement does not prove no patch merged elsewhere.
+
+### Driver impact
+- PCIe/NVMe: DMA address is not CPU pointer; reset must prove no more device access before ring/payload unmap/free; correlate IOMMU faults with RID, IOVA, queue and generation.
+- Audio/DMIC: streaming direction and sync boundaries matter on non-coherent SoCs; ALSA period completion is not whole-ring quiescence.
+- DSP/remoteproc: firmware timeout does not prove shared-memory DMA stopped; require stop/reset acknowledgement or retention/isolation design.
+- SoC interconnect: DMA master/firewall/IOMMU attribution is needed before changing masks or cache behavior.
+
+### Validation status
+- Labs are instructions and expected-output guides only. No kernel clone/build, dma-api-debug run, IOMMU fault injection, KUnit, kselftest, KASAN/KCSAN or hardware validation performed.
+- Next: Lesson 95 — PCIe DMA queues, MSI-X completion, reset recovery and IOMMU isolation as a full driver case study.
