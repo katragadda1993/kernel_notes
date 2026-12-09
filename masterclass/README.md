@@ -542,3 +542,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest sequential lesson — Lesson 95 (2026-12-09 15:13 IST)
 
 [Lesson 95 — PCIe DMA Queues, MSI-X Completion, Reset Recovery and IOMMU Isolation](lessons/00-foundations/lesson-95-pcie-dma-queues-msix-reset-recovery-iommu-isolation.md) is latest on main. Interview bank extends through Question 1076. Source baseline Linux v7.4-rc6. Covers PCI probe/BAR/DMA setup, descriptor ownership, MSI-X topology, IOMMU requester attribution, AER/FLR/reset and DMA quiescence. Labs documented only; no build, QEMU, PCIe, IOMMU, KUnit, kselftest or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+
+## Latest sequential lesson — Lesson 96 (2026-12-09 16:17 IST)
+
+[Lesson 96 — PCIe Error Containment, AER, DPC, Surprise Removal and Recovery Orchestration](lessons/00-foundations/lesson-96-pcie-aer-dpc-surprise-removal-recovery-orchestration.md) is latest on main. Interview bank extends through Question 1086. Source baseline Linux v7.4-rc6. Covers AER severity, DPC containment, PCI error callbacks, surprise removal, reset scope, DMA quiescence and upper-layer recovery. Labs documented only; no build, QEMU, AER/DPC, FLR, hot-unplug, KUnit, kselftest or physical hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
