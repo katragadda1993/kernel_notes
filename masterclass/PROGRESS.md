@@ -1172,3 +1172,16 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - No new PMU/perf-specific subsystem proposal with a verified diff and maintainer rationale was selected. No trend was inferred from isolated activity.
 - Labs are instructions only. No perf stat/record, PMU counter read, benchmark, thermal/power experiment, kernel build, KUnit, kselftest, sanitizer or physical-hardware validation was performed.
 - Six learning paths and dedicated driver lifecycle/capstone remain active. Next: Lesson 89 — benchmark methodology in practice: workload isolation, queueing, latency histograms, confidence intervals and reproducible performance regression triage.
+
+ 
+## Lesson 89 — Benchmark engineering: queueing, latency histograms and regression detection (2026-12-09 09:13 IST)
+
+- Inspected live main before authoring: Lesson 88 exists and is sequential predecessor; interview bank ends at Question 1006. Read Lesson 87/88, progress ledger, curriculum, interview bank, upstream watch, driver track and both READMEs. Current dated ledger is authoritative; older README summaries are historical/stale and were not treated as current.
+- Added [Lesson 89](lessons/00-foundations/lesson-89-benchmark-engineering-queueing-latency-histograms-regression-detection.md), pinned to Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Covers queueing terms and Little's Law, saturation/backpressure, open versus closed-loop workload, coordinated omission, histogram design, tail quantile uncertainty, identity across reset/tag reuse, DMA ownership, runtime PM, firmware generations, KUnit/kselftest/fault-injection validation and a deterministic C11 simulator.
+- Added Interview Questions 1007–1016: 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off, with concise answer checkpoints.
+- Upstream checkpoint 09:13 IST: kernel.org reports mainline 7.4-rc6 (2026-12-06), stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 are marked EOL. Latest indexed linux-next is next-20261208 (2026-12-08). Sources: https://www.kernel.org/ and https://www.kernel.org/releases.html.
+- Linus public history still shows Dec 7 as newest visible commit date. The Dec 6 trace/sched/perf/locking/VFS merges and Dec 7 myri10ge/ath10k/userfaultfd commits were already in the previous checkpoint's baseline; no newer mainline merge after 08:11 was independently verified. The perf-urgent merge 7ec0451 is baseline, not new.
+- No new perf/benchmark-related subsystem PR or lore series with independently verified diff plus maintainer rationale was selected. No AI-assisted kernel engineering trend claimed. No material upstream delta since 08:11; no inference that development stopped.
+- Labs are instructions only. No compiler run, simulator run, perf/trace capture, kernel build, KUnit, kselftest, sanitizer, benchmark or physical hardware validation claimed.
+- Six learning paths and dedicated driver lifecycle/capstone remain active. Next: Lesson 90 — CPU scheduling, IRQ affinity, threaded interrupts and real-time latency budgets for hardware pipelines.
