@@ -1219,3 +1219,14 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Upstream at 12:19 IST: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 EOL; latest indexed linux-next next-20261208. Dec 8 mainline merges: ternary-nospec b83b037, EROFS a881f0a and probes cdbff99. No new next-20261209 verified.
 - Labs documented only. No build, lockdep, lockstat, KUnit, kselftest, sanitizer, RT boot or hardware validation performed. No local upstream clone/git blame; exact b83b037 merge inspected through public diff.
 - Six learning paths and driver lifecycle/capstone remain active. Next: Lesson 93 — RCU, refcounting and object lifetime across teardown, hot-unplug and asynchronous completion.
+
+ 
+## Lesson 93 — RCU, refcounting and object lifetime engineering (2026-12-09 13:16 IST)
+
+- Inspected live `main`: Lesson 92 is the sequential predecessor; Lesson 93 did not exist; interview bank ended at Question 1046. Read upstream watch, progress, curriculum, interview bank, driver track and READMEs.
+- Added [Lesson 93](lessons/00-foundations/lesson-93-rcu-refcounting-object-lifetime-driver-teardown.md), pinned to Linux v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364`.
+- Covers RCU publication/read-side/grace periods, SRCU, refcount_t/kref, lookup-to-reference race, device state machine, open-fd hot-unplug, DMA reset, firmware generation, module unload and callback backlog.
+- Added Questions 1047–1056: 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off, with answer checkpoints.
+- Upstream at 13:16 IST: kernel.org mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 EOL; latest indexed linux-next next-20261208. No new merge, next snapshot or RCU proposal with exact evidence independently verified since 12:19.
+- Lesson labs are instructions only. No clone/build, userspace lifetime model execution, KASAN/KCSAN, lockdep, KUnit, kselftest, module unload, device reset or physical hardware validation performed.
+- Six learning paths and driver lifecycle/capstone remain active. Next: Lesson 94 — DMA ownership, cache coherency, IOMMU faults and teardown as an end-to-end lifetime proof.
