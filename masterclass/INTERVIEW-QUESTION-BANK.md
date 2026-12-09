@@ -3510,3 +3510,43 @@ Cross-link: [Lesson 98 — USB Host/Device Controllers, xHCI Rings, TRBs, DMA an
 1106. **[Architecture / trade-off · Staff]** Should an xHCI design use one event ring/interrupter or multiple rings with affinity?  
    **Answer:** One ring simplifies ordering and debug but can concentrate IRQ work. Multiple rings can improve parallelism and latency isolation at the cost of memory, vector/routing limits and more complex ownership/reset synchronization. Measure workload and hardware limits before choosing.
 
+ 
+
+## Lesson 99 — USB Gadget, UDC, EP0 and Dual-Role Lifecycle (Questions 1107–1116)
+
+**Cross-link:** [Lesson 99](lessons/00-foundations/lesson-99-usb-gadget-udc-dwc3-dual-role-lifecycle.md)
+
+### Fundamentals
+**1107. [Easy] What is the distinction between a USB HCD and UDC?**  
+Answer checkpoint: HCD schedules and manages host-side transactions; UDC implements the peripheral side where the host initiates bus activity.
+
+**1108. [Medium] Why does a gadget function use the composite and UDC frameworks instead of programming controller registers?**  
+Answer checkpoint: Separation of class/protocol behavior from controller-specific endpoint, DMA and interrupt mechanics improves reuse and portability.
+
+**1109. [Medium] What are the setup, data and status stages of a control transfer?**  
+Answer checkpoint: SETUP carries request metadata; optional DATA transfers wLength bytes in the indicated direction; STATUS completes the control transaction, commonly with a zero-length packet.
+
+**1110. [Medium] Why is EP0 special?**  
+Answer checkpoint: It is the mandatory default control endpoint used for enumeration and standard/class/vendor control requests, including requests that alter device configuration.
+
+### Source/API and implementation
+**1111. [Medium] Trace usb_ep_queue() to a DWC3 transfer.**  
+Answer checkpoint: Function queues usb_request through UDC core to controller endpoint ops; DWC3 prepares controller descriptors/DMA and starts the endpoint transfer. Completion is returned through the UDC request giveback path.
+
+**1112. [Hard] Why must a gadget function not free a usb_request immediately after usb_ep_dequeue()?**  
+Answer checkpoint: Establish the exact UDC dequeue contract and callback synchronization; hardware/event processing may still own request state until the controller path has retired it and completion ownership is resolved.
+
+**1113. [Hard] What must be coordinated during DWC3 host-to-device role switch?**  
+Answer checkpoint: Stop new old-role work, drain/abort requests and transfers, prove DMA quiescence, synchronize IRQ/work/callbacks, switch controller/PHY/VBUS/clock state, then publish the new role; rollback on failure.
+
+### Debugging scenarios
+**1114. [Hard] Enumeration succeeds but the gadget stalls on SET_CONFIGURATION. What do you inspect?**  
+Answer checkpoint: Host setup packet, composite dispatch, configuration/function set_alt, endpoint autoconfiguration, descriptor consistency, endpoint enable result, UDC event and EP0 status stage.
+
+**1115. [Staff] A role switch produces an IOMMU fault after the old gadget has been unbound. What is the likely class of bug?**  
+Answer checkpoint: Request/ring/buffer memory or IOVA was released/reused before hardware DMA was proven quiescent; trace request generations, controller stop/reset completion, IRQ/event drain and IOMMU requester identity.
+
+### Architecture / trade-off
+**1116. [Staff] Should role policy live in a gadget function, DWC3 glue driver or the USB role-switch framework?**  
+Answer checkpoint: Generic policy/notification belongs in the role-switch/connector framework; controller mode and hardware sequencing belong in DWC3/SoC glue; gadget functions should not independently arbitrate system role. Compare portability, board-specific sequencing, ownership and failure rollback.
+
