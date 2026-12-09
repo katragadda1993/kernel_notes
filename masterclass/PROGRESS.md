@@ -1374,3 +1374,17 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Validation: no build, module load, tunnel allocation, enumeration, PCIe hotplug, IOMMU injection, PM, KUnit, kselftest or physical SoC experiment executed. Labs are instructions only.
 - Lesson: [lesson-102](lessons/00-foundations/lesson-102-usb4-connection-manager-router-discovery-authorization-tunnel-recovery.md).
 - Next: **Lesson 103 — USB4 tunnel resource arbitration, bandwidth allocation, DP/PCIe/USB3 coexistence and fairness**, subject to fresh inspection.
+
+
+## Authoritative checkpoint — 2026-12-09 23:19 IST
+
+- Sequential latest lesson: **Lesson 103 — USB4 Bandwidth Allocation, Tunnel Resource Arbitration and QoS**.
+- Previous lesson inspected on main: Lesson 102 — USB4 Connection Manager, router discovery, authorization, tunnel allocation and recovery.
+- Interview bank prior endpoint: Question 1146. Lesson 103 adds Questions **1147–1156** (4 fundamentals, 3 source/API, 2 debugging, 1 staff architecture trade-off).
+- Six coherent learning paths and dedicated driver lifecycle/capstone remain active.
+- Source baseline: Linux **v7.4-rc6**. Fresh kernel.org index checked 2026-12-09: mainline 7.4-rc6; stable 7.3.8; LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194; linux-next next-20261208. 5.15.227 and 5.10.276 are marked EOL.
+- Upstream comparison: previous dated checkpoint 22:12 IST. No newer linux-next snapshot was visible. No new USB4 bandwidth-arbitration mainline merge or maintainer-backed new review series was independently verified in this run. Earlier platform-NHI/UUID/link-timing proposals remain proposed/review and are not re-labelled as new activity. See UPSTREAM-TREND-WATCH.md.
+- Lesson 103 covers per-hop/per-direction capacity, reservations versus measured throughput, DP/PCIe/USB3 demand, transaction/rollback invariants, concurrency, link retraining, ambiguous command timeout, hot-unplug, fairness and SoC NoC interaction.
+- Lab is a deterministic userspace C model with documented expected output; it was not compiled or executed. No kernel build, USB4 tunnel, DP mode, PCIe/USB3 concurrent load, KUnit, kselftest, IOMMU or physical hardware test is claimed.
+- Lesson file: [lesson-103-usb4-bandwidth-allocation-tunnel-resource-arbitration.md](lessons/00-foundations/lesson-103-usb4-bandwidth-allocation-tunnel-resource-arbitration.md).
+- Next: **Lesson 104 — USB4/Thunderbolt observability, tracepoints, performance characterization and fault-injection validation**, subject to fresh repository/upstream inspection.
