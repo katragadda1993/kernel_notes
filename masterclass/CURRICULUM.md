@@ -1239,3 +1239,12 @@ Competencies: distinguish routers, ports, adapters, paths and tunnels; trace NHI
 Competencies: distinguish physical/link, topology/control, policy/security and data-path planes; compare software CM and firmware/ICM ownership; trace domain/router discovery and configuration; separate command completion from notifications; model generation-safe transactions; validate identity versus authorization; trace tunnel path construction and PCIe adapter readiness; handle disconnect/reset/late completion; evaluate platform-NHI review and link timing proposals. Questions 1137–1146 added. Labs documented only; no build, tunnel, PCIe, IOMMU, KUnit, kselftest or hardware validation claimed.
 
 **Next:** Lesson 103 — USB4 tunnel resource arbitration, bandwidth allocation, DP/PCIe/USB3 coexistence, fairness and backpressure.
+
+
+## Stage 10 — USB4 bandwidth allocation and shared-fabric QoS (Lesson 103)
+
+**Completed:** [Lesson 103 — USB4 Bandwidth Allocation, Tunnel Resource Arbitration and QoS](lessons/00-foundations/lesson-103-usb4-bandwidth-allocation-tunnel-resource-arbitration.md).
+
+Competencies: distinguish signaling rate, encoded/payload capacity, reservation and observed throughput; calculate per-hop/per-direction resource constraints; reason about DP, PCIe and USB3 demand; design all-or-nothing admission and reverse-order rollback; handle concurrent allocators, link-generation changes, ambiguous completion, hot-unplug and fairness; separate USB4 tunnel reservations from SoC NoC/interconnect votes. Questions 1147–1156 added. The C admission model is documented with deterministic expected output but was not executed; no kernel or hardware validation is claimed.
+
+**Next:** Lesson 104 — USB4/Thunderbolt observability, tracepoints, performance characterization and fault-injection validation.
