@@ -1517,3 +1517,16 @@ Lesson 81 labs are instructional only; no BPF build/load, attach/pin lifecycle, 
 6. Correlate audio/DSP/PCIe records with device instance, reset generation and request sequence.
 7. Test hot-unplug, reset, concurrent mutation, short reads, seek/reopen, slow readers, namespace isolation and allocation failure. Use KASAN/KCSAN/lockdep.
 8. Acceptance: no UAF, no MMIO after teardown, no cross-namespace disclosure, bounded memory, no lock held across userspace faults and no cross-generation join. Labs remain unexecuted.
+
+
+## Observability and latency evidence (added Lesson 86)
+
+Every capstone driver should define a minimal tracing contract before performance claims:
+- Trace semantic state transitions (submit, doorbell, IRQ, completion, recovery, PM transition) with stable IDs and units.
+- Correlate queue/stream/request sequence plus device/reset generation; never rely on raw pointers or timestamps alone.
+- Separate device completion, IRQ delivery, deferred processing, framework notification and userspace scheduling.
+- Record trace clock, buffer sizing, per-CPU overruns/loss and instrumentation state with every experiment.
+- Compare tracing disabled/enabled to quantify observer overhead; avoid extending runtime-PM residency or adding sleep/allocation/unsafe locks to IRQ callbacks.
+- Preserve cleanup: restore tracer/filter/event state and detach instrumentation before module/device teardown.
+
+See [Lesson 86](lessons/00-foundations/lesson-86-kernel-tracing-tracepoints-ftrace-perf-tracefs-driver-latency.md).
