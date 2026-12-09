@@ -3553,3 +3553,44 @@ Lesson 86 — kernel tracing architecture: tracepoints, ftrace, perf, tracefs, f
 
 ### Next lesson
 Lesson 87 — practical tracing experiments: trace-cmd/perf/BPF comparison, tracepoint design and performance regression methodology.
+
+
+## Checkpoint 2026-12-09 — 07:19 IST (Lesson 87)
+
+### Repository comparison
+- Inspected main branch before authoring: Lesson 86 was latest; interview bank ended at Question 986; previous checkpoint was 06:16 IST. Reviewed progress, curriculum, interview bank, driver capstone and repository READMEs.
+- Added Lesson 87 on practical tracing experiments and performance regression methodology; Questions 987–996 added.
+- This checkpoint is a status refresh, not a claim that every subsystem has a new change.
+
+### Release and integration status
+- [kernel.org](https://www.kernel.org/) indexes mainline **7.4-rc6** (2026-12-06), stable **7.3.8**, LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**. **5.15.227** and **5.10.276** are marked EOL.
+- Latest indexed linux-next is **next-20261208** (2026-12-08). No next-20261209 snapshot verified. linux-next is integration testing, not released functionality.
+- Release-channel definitions: https://www.kernel.org/releases.html
+
+### Upstream briefing — no material delta since 06:16
+1. **Released/stable:** versions above remain the kernel.org index; 5.15/5.10 EOL status remains explicit.
+2. **Merged mainline:** Linus public history https://github.com/torvalds/linux/commits/master still exposes Dec 7 as the newest visible date. No newer mainline commit/merge independently verified since the previous checkpoint.
+3. **Tracing baseline:** trace-v7.4-rc5 merge [530b129](https://github.com/torvalds/linux/commit/530b129) and perf-urgent merge [7ec0451](https://github.com/torvalds/linux/commit/7ec0451) are Dec 6 baseline already recorded at 06:16, not new changes.
+4. **Other relevant mainline context:** Dec 7 [myri10ge arm64 build fix](https://github.com/torvalds/linux/commit/36727e33dc6a7655d52370afb22696a0b418d70c) is a driver portability fix already visible at the previous checkpoint; it is not a new delta in this interval.
+5. **linux-next:** next-20261208 remains latest indexed; no next-20261209 snapshot verified.
+6. **Proposed/review:** no tracing/perf PR or lore series with independently verified patch diff and maintainer rationale was selected for this interval.
+7. **AI-assisted kernel engineering:** no repeated maintainer evidence establishing a trend; no trend claimed.
+
+### Evidence-backed observations
+- **Source/documented behavior:** trace event formats and ftrace controls are exposed through tracefs; perf sampling/counting is statistical and PMU multiplexing affects interpretation.
+- **Engineering interpretation:** a trace is an experiment whose validity depends on event loss, clock domain, observer overhead and causal identity, not simply event volume.
+- **Interpretation:** tail-latency regression gates require controlled thermal/PM/affinity state and enough samples; twenty runs are an exploratory starting point, not automatic p99 confidence.
+- No trend inferred from unchanged release indexes or a single unrelated commit.
+
+### Archaeology and validation boundary
+- Lesson 87 pins tracing/perf documentation and source directories to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Public kernel.org release index and Linus commit history inspected. No local upstream git clone was available for git log/blame or full merge-graph archaeology. No new trace/perf maintainer rationale from lore was independently verified.
+- Labs are instructions only; no trace-cmd/tracefs, perf, BPF, parser, benchmark, KUnit, kselftest, sanitizer, power or hardware run is claimed.
+
+### Driver implications
+- Audio/SoundWire/DMIC/DSP timelines must separate DMA completion, IRQ/deferred work, firmware mailbox, ALSA callback and consumer scheduling.
+- PCIe/NVMe joins need queue/tag, request sequence and reset generation; distinguish intentional abort from lost completion and lost trace record.
+- Report event loss, observer overhead, sample count and percentile uncertainty. Tracing must not gate device progress or extend PM residency.
+
+### Next lesson
+Lesson 88 — PMU counter interpretation, multiplexing, CPU frequency/thermal normalization and statistical benchmarking for kernel engineers.
