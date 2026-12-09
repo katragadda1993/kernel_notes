@@ -1560,3 +1560,15 @@ Failure-first capstone: a driver patch improves IPC but worsens audio p99 or NVM
  
 ## Performance and latency capstone extension (Lesson 89)
 For every driver capstone, define the request population and end-to-end deadline; record offered load, achieved throughput, queue occupancy, rejection/drop/timeout counts and latency distribution. Use stable request identity across tag reuse, reset and firmware restart. Separate DMA ownership handoff, IRQ, deferred work, framework callback and consumer stages. Define backpressure behavior for process and IRQ contexts, and document runtime-PM/thermal state. Do not sum stage percentiles or report p99 without sample/loss/clock metadata. Validation must include queue saturation, reset with outstanding work, delayed completion, trace loss and runtime suspend/resume.
+
+
+## Lesson 90 capstone extension — scheduling, IRQ routing and real-time deadlines
+
+1. Define end-to-end device-to-consumer deadline and timestamp boundaries: device, IRQ, threaded/deferred handler, framework callback, task wakeup, task running, application action.
+2. Record IRQ/vector, managed-affinity status, queue/stream ID, CPU mask, task policy/priority and hotplug events. Distinguish affinity hints from enforced routing.
+3. Test queue/vector locality against IRQ concentration. Report per-CPU IRQ rate, runqueue delay, cache locality and end-to-end tail latency.
+4. Bound hard-IRQ work; justify threaded IRQ/workqueue/kthread selection by sleepability, priority, throughput and lifecycle.
+5. On PREEMPT_RT audit spinlock_t versus raw_spinlock_t, lock ordering, IRQ-thread priorities and PI-aware wait paths. Do not convert all locks to raw locks.
+6. Inject CPU offline during affinity change, reset with active IRQ thread, delayed completion, IRQ storm, runtime PM and teardown with queued work. Verify source masking, synchronize/free IRQ, cancel work, terminate DMA and retire references in safe order.
+7. Preserve trace clock, event formats, per-CPU loss and observer overhead. Correlate scheduler/IRQ events with DMA sequence and reset generation.
+8. Acceptance requires non-RT and target PREEMPT_RT validation where supported, lockdep, KCSAN/KASAN, KUnit state-machine coverage and hardware integration evidence. Lesson 90 labs remain unexecuted.
