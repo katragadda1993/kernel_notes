@@ -4228,3 +4228,36 @@ Fresh kernel.org index still lists mainline 7.4-rc6 (2026-12-06), stable 7.3.8, 
 - Repository file inspection and lesson sequencing were performed through GitHub contents API on main. A local clone, git log and git blame were not available in this run; lesson provides pinned v7.4-rc6 source links and explicit archaeology steps.
 - Current upstream status was checked through kernel.org and a read-only mainline Git mirror; no claim of exhaustive subsystem PR/lore coverage is made. No new USB4 review thread with verified material change was found for this short interval.
 
+
+
+## Checkpoint — 2026-12-10 01:16 IST (Lesson 105)
+
+Compared with the previous checkpoint at 00:11 IST, which recorded Linux v7.4-rc6 and official linux-next next-20261208.
+
+### Release / integration status
+
+- Official kernel.org archive currently surfaced mainline **7.4-rc6**, stable **7.3.8**, LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**, and linux-next **next-20261208**. [Official archive](https://cdn.kernel.org/).
+- A third-party release index reports next-20261209, but the official kernel.org result still shows next-20261208. Treat next-20261209 as unverified, not an official checkpoint.
+- No fresh Linus merge SHA, new USB4-specific merge, or security-related Thunderbolt pull request was independently verified in this run. Previously recorded mainline commits are historical context, not new delta.
+- Mainline/released baseline for this lesson: [Linux v7.4-rc6 Thunderbolt documentation](https://github.com/torvalds/linux/blob/v7.4-rc6/Documentation/admin-guide/thunderbolt.rst), [Thunderbolt drivers](https://github.com/torvalds/linux/tree/v7.4-rc6/drivers/thunderbolt), and [DMA API HOWTO](https://github.com/torvalds/linux/blob/v7.4-rc6/Documentation/core-api/dma-api-howto.rst).
+
+### Concise upstream briefing
+
+1. **Released/documented — authorization and deauthorization:** Thunderbolt admin documentation describes per-device authorization. Deauthorization can tear down the PCIe tunnel and effectively trigger PCI hot-remove. Storage devices may lose access; application/filesystem quiescence matters. [Pinned v7.4-rc6 documentation](https://github.com/torvalds/linux/blob/v7.4-rc6/Documentation/admin-guide/thunderbolt.rst).
+2. **Released/documented — IOMMU DMA protection:** the documentation exposes domain-level `iommu_dma_protection` status on supported platforms and explains that IOMMU protection constrains DMA to driver-allocated/mapped regions. This is not device authentication or a guarantee against all endpoint/driver attacks.
+3. **Released/documented — policy automation example:** documentation shows a udev example for auto-authorization when DMA protection is reported. It is an example, not a universal recommendation; platform topology, trust assumptions and user policy still matter.
+4. **Mainline source baseline — PCI/IOMMU/DMA:** use v7.4-rc6 Thunderbolt, PCI and IOMMU source to audit requester identity, groups, mappings and teardown. No new commit is claimed solely because this lesson studies those paths.
+5. **Proposed/review:** no new Thunderbolt security patch series was independently confirmed for this checkpoint. Prior UUID/platform-NHI proposals remain in their earlier classifications and are not counted as new changes.
+6. **linux-next:** official index still surfaced next-20261208; no security-related USB4 delta from a newer official snapshot was verified.
+
+### Evidence-backed trend observations
+
+- **Policy and confinement are orthogonal:** documented authorization state controls whether the device/tunnel is enabled; IOMMU translation controls DMA reachability. This is an architectural distinction supported by the admin guide, not a new trend claim.
+- **Topology determines isolation granularity:** PCIe requester IDs, bridges, aliases and ACS/IOMMU group behavior determine whether functions can be isolated independently. Validate the actual platform rather than assuming one function per domain.
+- **Revocation is a lifetime protocol:** deauthorization/hot-remove must coordinate outstanding I/O, DMA, IRQs and filesystem/storage state. This is an engineering consequence of documented PCIe tunnel removal and DMA ownership rules.
+- **No AI-assisted kernel engineering trend update:** no new maintainer-backed evidence was established in this run.
+
+### Lesson 105 and validation
+
+[Lesson 105 — USB4/Thunderbolt Security, DMA Isolation, Authorization and Threat Modeling](lessons/00-foundations/lesson-105-usb4-thunderbolt-security-dma-isolation-authorization-threat-modeling.md). Questions 1167–1176 added. Labs are read-only inspection and userspace logic models. No compilation, execution, physical DMA/IOMMU attack, hot-unplug, reset, KUnit, kselftest, KASAN or KCSAN result is claimed.
+
