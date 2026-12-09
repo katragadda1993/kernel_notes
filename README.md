@@ -324,3 +324,10 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest Linux Kernel Masterclass lesson — 2026-12-10 03:18 IST
 
 [Lesson 107 — Linux Firmware Architecture: remoteproc, RPMsg, Mailbox, SCMI and Secure Firmware Lifecycle](masterclass/lessons/00-foundations/lesson-107-remoteproc-rpmsg-mailbox-scmi-firmware-ipc-lifecycle.md) is the latest sequential lesson on `main`. Interview bank: 1–1196. No kernel build, lab execution, firmware boot, mailbox/RPMsg/SCMI, DMA/audio or physical hardware validation is claimed. See [masterclass progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone](masterclass/DRIVER-ENGINEERING-TRACK.md).
+
+
+
+## Latest sequential Linux Kernel Masterclass checkpoint — 2026-12-10
+
+[Lesson 108 — DSP Firmware Crash Recovery, DMA Ownership and Audio Pipeline Restoration](masterclass/lessons/00-foundations/lesson-108-dsp-firmware-crash-recovery-dma-ownership-audio-restoration.md). Interview bank: Questions 1–1206. The dated sequential ledger in [masterclass/PROGRESS.md](masterclass/PROGRESS.md) is authoritative where older historical summaries differ.
+
