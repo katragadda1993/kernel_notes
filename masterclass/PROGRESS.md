@@ -1305,3 +1305,19 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Source archaeology used the documented host-controller driver guide and exact review patch rationale/diff. No local full upstream clone or git blame was available; no proprietary SoC behavior is inferred.
 - Labs are instructions only. No DT schema check, source build, QEMU, lspci, ECAM, config-space, MSI, IOMMU, host-bridge remove/reprobe, KUnit, kselftest or physical PCIe hardware test was executed.
 - Six learning paths and the dedicated driver lifecycle/capstone remain active. Next: Lesson 98 — USB host/device controller architecture, xHCI rings, TRBs, DMA, interrupts and reset/recovery, unless repository/upstream inspection finds a higher-priority gap.
+
+
+
+
+## Authoritative checkpoint — 2026-12-09 18:18 IST
+
+- Sequential latest lesson: **Lesson 98 — USB Host/Device Controllers, xHCI Rings, TRBs, DMA and Recovery**.
+- Previous verified lesson: Lesson 97 — PCIe Root Complex and Host Controller Engineering.
+- Interview bank endpoint: **Question 1106**; Lesson 98 added Questions 1097–1106 (10 new topic-specific questions). Existing bank preserved.
+- Six coherent learning paths and dedicated driver lifecycle/capstone track remain active.
+- Source baseline: Linux **v7.4-rc6**; kernel.org checked 2026-12-09 reports stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194 and linux-next next-20261208.
+- Upstream delta since 17:12 IST: **no material delta independently verified**. Do not repeat earlier PCI/ACPI proposals as new or claim new xHCI merges.
+- Lesson 98 covers USB core/HCD/xHCI separation, command/transfer/event rings, TRBs and cycle-bit ownership, DMA ordering, URB submission/cancellation, event processing, MSI/interrupters, USB audio/isochronous traffic, DWC3 role distinction, runtime PM and reset/disconnect teardown.
+- Validation status: labs are documented only. No kernel/module build, usbmon capture, xHCI runtime test, controller reset, USB audio, role switch, KUnit, kselftest or physical hardware test was executed.
+- Latest lesson file: [lesson-98-usb-xhci-rings-trbs-dma-interrupts-recovery.md](lessons/00-foundations/lesson-98-usb-xhci-rings-trbs-dma-interrupts-recovery.md).
+- Next: **Lesson 99 — USB gadget/UDC and DWC3 dual-role lifecycle, endpoint request queues, EP0 control transfers, role-switch coordination, PHY/PM and teardown**, subject to fresh repository/upstream inspection.
