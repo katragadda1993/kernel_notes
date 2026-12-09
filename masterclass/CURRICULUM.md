@@ -1123,3 +1123,12 @@ Competencies: formulate falsifiable hypotheses; capture bounded tracefs/trace-cm
 - [Lesson 89 — Queueing, latency histograms, coordinated omission and regression detection](lessons/00-foundations/lesson-89-benchmark-engineering-queueing-latency-histograms-regression-detection.md)
 
 Next sequential module: Lesson 90 — CPU scheduling, IRQ affinity, threaded interrupts and real-time latency budgets. Keep the six established learning paths and the driver lifecycle/capstone; use queueing, deadline and measurement concepts across DMA, PCIe/NVMe, ALSA/ASoC, DSP and firmware IPC.
+
+
+## Stage 8 — CPU scheduling, IRQ affinity and real-time driver latency (Lesson 90)
+
+**Completed:** [Lesson 90 — CPU Scheduling, IRQ Affinity, Threaded Interrupts and Real-Time Latency Budgets](lessons/00-foundations/lesson-90-cpu-scheduling-irq-affinity-threaded-interrupts-realtime-latency-budgets.md).
+
+Competencies: runnable/running distinction; wakeup-to-run path; hard IRQ, threaded IRQ, softirq and workqueue contexts; managed MSI-X affinity and CPU hotplug; PREEMPT_RT and priority inversion; end-to-end DMA/audio/PCIe/firmware deadline budgets. Questions 1017–1026 added. Labs documented only; no compile, tracing, perf, cyclictest, affinity mutation, CPU hotplug, RT kernel or hardware test claimed.
+
+**Next:** Lesson 91 — PREEMPT_RT internals and lock/IRQ conversion audit: RT mutexes, PI, raw-spinlock boundaries, threaded IRQ lifecycle and migration validation.
