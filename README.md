@@ -309,3 +309,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest Linux Kernel Masterclass lesson — 2026-12-10
 
 [Lesson 104 — USB4/Thunderbolt Observability, Performance Characterization and Fault-Injection Validation](masterclass/lessons/00-foundations/lesson-104-usb4-observability-performance-characterization-fault-injection.md) is the latest sequential lesson on `main`. Interview bank extends through Question 1166. Source baseline Linux v7.4-rc6. Labs are documented but were not executed; no kernel build, trace capture, benchmark, KUnit, sanitizer or physical hardware test is claimed. Six learning paths and the driver lifecycle/capstone remain active. See [masterclass progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md).
+
+
+## Current verified Linux Kernel Masterclass checkpoint — 2026-12-10 01:16 IST
+
+[Lesson 105 — USB4/Thunderbolt Security, DMA Isolation, Authorization and Threat Modeling](masterclass/lessons/00-foundations/lesson-105-usb4-thunderbolt-security-dma-isolation-authorization-threat-modeling.md) is the latest sequential lesson on `main`. Interview bank Questions 1–1176 are recorded. Six learning paths and the driver lifecycle/capstone track remain active. No kernel build, C lab execution, IOMMU security attack, KUnit, kselftest or physical hardware validation is claimed. See [masterclass progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md).
