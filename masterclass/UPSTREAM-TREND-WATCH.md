@@ -4279,3 +4279,34 @@ The release status and absence of a USB4 security-specific merge remain unchange
 ### Trend confidence
 
 These individual merges are changes, not automatically trends. The nospec merge is evidence of continued hardening against speculative type confusion; the probes merge is evidence of continued attention to probe lifetime and timer/RCU correctness. More releases and maintainer discussion are needed before calling either a multi-release trend. No new USB4-specific trend is claimed.
+
+
+## Checkpoint — 2026-12-10 02:16 IST (Lesson 106)
+
+Compared with the previous dated checkpoint at 01:16 IST.
+
+### Release and integration status
+- **Released/stable:** kernel.org lists stable 7.3.8 and LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194 (all dated 2026-12-06).
+- **Mainline RC:** 7.4-rc6 (2026-12-06); no later RC listed at inspection.
+- **linux-next:** official archive now lists `next-20261209` (2026-12-09), newer than the prior `next-20261208`.
+- **Linus mainline:** GitHub commit search still returns previously inspected leading merges: `b83b037f934ea2bca81cc159e11e6814bb435ac7` (nospec), `a881f0a88e12fc971c84ea699875540ecc3681e0` (EROFS), `cdbff996b9c6c0da838ae123222f7454a4888001` (probes), plus newer SHAs `13de73abd1005327054d7f574099a7af6e52f7e6`, `aa4de5963c8e3f956affefdc161aefe19f943659`, `a81a4d7804b4379744ece09c62ace8efb44840bc`, `41503c80bfc1c73951cebb06f506e3f2019c3927`, `87ea563af75aff83b97417b9478ec828366076d5`, `b744b50f24320726694597ade66858f38efbef43`. Search output did not provide their subjects/diffs; no claims are made about those unknown commits.
+- **Subsystem PR/review:** GitHub PR search for `repo:torvalds/linux thunderbolt` returned no result in the connector query. No new Thunderbolt merge/review is claimed.
+- **AI-assisted kernel engineering:** no maintainer-backed upstream change was verified in this checkpoint.
+
+### Briefing (selected evidence)
+1. **Released/stable:** 7.3.8 and listed LTS versions above; see [kernel.org archive](https://cdn.kernel.org/).
+2. **Mainline RC:** v7.4-rc6 remains the latest official RC found.
+3. **linux-next:** official snapshot advanced to [next-20261209](https://cdn.kernel.org/).
+4. **Merged mainline:** prior nospec, EROFS and probes fixes remain the only changes with sufficiently inspected subjects/diffs for this checkpoint; no new USB4 firmware update feature was verified.
+5. **Observed implementation (v7.4-rc6):** Thunderbolt NVM code uses vendor-specific validation callbacks, separates write from authentication, and distinguishes host-root from downstream-router activation.
+6. **Userspace ecosystem:** fwupd documents signed metadata/update workflow and enterprise approved-firmware policy; this is userspace governance, not a kernel ABI change.
+
+### Evidence-backed trend observations (interpretations, not feature claims)
+- Firmware deployment is a multi-stage system transaction: trusted metadata, payload/device matching, kernel transport, controller authentication, activation and health verification. Evidence: [Thunderbolt admin guide](https://github.com/torvalds/linux/blob/v7.4-rc6/Documentation/admin-guide/thunderbolt.rst), [fwupd workflow](https://github.com/fwupd/fwupd).
+- Enterprise approval policy is increasingly expressible above the kernel transport layer; fwupd documents approved firmware configuration. This does not imply a new kernel feature.
+- Kernel NVM support remains vendor/generation-aware; the pinned `nvm.c` and `switch.c` use vendor callbacks and distinct USB4/legacy paths. This is observed source behavior, not proprietary-history inference.
+
+### Lesson 106 source archaeology and validation status
+Pinned v7.4-rc6 `Documentation/admin-guide/thunderbolt.rst`, `drivers/thunderbolt/nvm.c` and `drivers/thunderbolt/switch.c` were fetched and inspected. The code validates vendor image structure/device identity, writes headers/data through transport-specific paths, then authenticates separately. Runtime PM and domain locking protect NVM reads. No local git log/blame or complete lore review thread was available. No build, C lab execution, firmware update, power-cut, recovery, KUnit, kselftest or hardware test was run.
+
+**Classification:** stable/LTS and RC statuses are released/official; linux-next is a development snapshot; described NVM behavior is source-observed at v7.4-rc6; no new USB4 firmware merge or multi-release trend is claimed.
