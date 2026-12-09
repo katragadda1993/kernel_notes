@@ -227,3 +227,7 @@ Lesson 67 — Linux Crypto API Algorithm Implementation, Provider Selection and 
 - Interview bank: Questions 1–1006 (the current bank's numbered tail was checked before adding 997–1006).
 - See [masterclass progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering capstone](masterclass/DRIVER-ENGINEERING-TRACK.md).
 - Lesson 88 labs are instructional only; no PMU capture, benchmark, KUnit, kselftest or hardware validation was performed.
+
+ 
+## Authoritative Linux Kernel Masterclass status — 2026-12-09 09:13 IST
+Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latency histograms and regression detection](masterclass/lessons/00-foundations/lesson-89-benchmark-engineering-queueing-latency-histograms-regression-detection.md). Interview bank: Questions 1–1016. The dated sequential ledger in [masterclass/PROGRESS.md](masterclass/PROGRESS.md) is authoritative; older milestone summaries in this README are historical snapshots. See [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md). Next lesson: Lesson 90 — CPU scheduling, IRQ affinity, threaded interrupts and real-time latency budgets.
