@@ -3369,3 +3369,38 @@ Cross-link: [Lesson 93 — RCU, Refcounting and Object Lifetime Engineering](les
    **Answer:** Compare cache behavior, map overhead, sync cost, IOVA pressure, memory, latency and lifecycle complexity. Coherent control rings plus streaming payloads are common, but measure the platform and keep ownership explicit.
 
 Cross-link: [Lesson 94 — DMA Ownership, Cache Coherency, IOMMU Faults and Teardown](lessons/00-foundations/lesson-94-dma-ownership-cache-coherency-iommu-faults-and-teardown.md). This set has 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off question.
+
+
+## Lesson 95 — PCIe DMA queues, MSI-X, reset recovery and IOMMU (Questions 1067–1076)
+
+1067. **[Fundamentals · Beginner]** What is the difference between a PCI BAR mapping and a DMA mapping?  
+   **Answer:** A BAR maps device registers/resources into CPU I/O space; a DMA mapping produces a device-visible address for memory transactions. They are different address domains and APIs.
+
+1068. **[Fundamentals · Intermediate]** Why must a driver handle pci_alloc_irq_vectors() returning fewer vectors than requested?  
+   **Answer:** MSI/MSI-X resources are finite and platform/device constraints apply. The driver must either support a reduced/shared-vector topology or fail cleanly when its minimum requirement is not met.
+
+1069. **[Fundamentals · Advanced]** Why is synchronize_irq() insufficient before freeing a DMA ring?  
+   **Answer:** It waits for Linux handler execution to finish, not for the endpoint to stop issuing or completing DMA. Hardware quiescence and transaction-drain guarantees are separate.
+
+1070. **[Fundamentals · Intermediate]** What does PCIe Requester ID contribute to IOMMU fault diagnosis?  
+   **Answer:** It attributes a transaction to a PCI function/requester and helps identify the domain/device context associated with the fault, alongside IOVA, access type and PASID where present.
+
+1071. **[Source/API · Advanced]** Explain a safe relationship between pci_set_master() and queue initialization.  
+   **Answer:** Initialize and publish valid DMA mappings/descriptors and establish the device's safe queue state before enabling bus mastering. Exact ordering must follow device programming requirements; do not allow DMA into uninitialized memory.
+
+1072. **[Source/API · Advanced]** What must a driver verify when using pci_alloc_irq_vectors() and pci_irq_vector()?  
+   **Answer:** Check the returned vector count, ensure it meets the driver's minimum topology, map each allocated index to the correct queue/control role, and unwind requested IRQs before freeing vectors.
+
+1073. **[Source/API · Staff]** How do PCI error-recovery callbacks differ from an ordinary device-specific reset worker?  
+   **Answer:** AER recovery is coordinated by PCI core through driver error handlers and slot/function recovery phases. A private reset worker must not race or bypass the PCI core's recovery ownership; coordinate queue freeze, reset scope and resume with the framework.
+
+1074. **[Debugging · Senior]** An IOMMU write fault appears after FLR. Which evidence distinguishes stale DMA from a bad descriptor?  
+   **Answer:** Correlate RID/domain/PASID and IOVA with map/unmap timestamps, queue generation, descriptor contents, device idle acknowledgement, reset completion and bus-master/transaction drain timeline.
+
+1075. **[Debugging · Staff]** A device completes requests but userspace sees intermittent timeouts only after CPU hotplug. What do you inspect?  
+   **Answer:** IRQ affinity/vector-to-queue mapping, CPU offline migration, per-CPU completion assumptions, queue service scheduling, interrupt masking and lost-wakeup paths. Verify completion entries exist independently of interrupt delivery.
+
+1076. **[Architecture / trade-off · Staff]** Choose one MSI-X vector per queue, shared vectors or hybrid topology for a high-queue-count PCIe accelerator.  
+   **Answer:** Compare vector availability, demultiplexing cost, contention, tail latency, affinity/hotplug complexity and CPU/power cost. A hybrid admin vector plus grouped I/O queues can balance constraints; benchmark rather than assume one-vector-per-queue is always best.
+
+Cross-link: [Lesson 95 — PCIe DMA Queues, MSI-X Completion, Reset Recovery and IOMMU Isolation](lessons/00-foundations/lesson-95-pcie-dma-queues-msix-reset-recovery-iommu-isolation.md). This set contains 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off question.
