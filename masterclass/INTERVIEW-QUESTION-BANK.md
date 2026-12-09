@@ -3661,3 +3661,27 @@ Cross-link: [Lesson 103](lessons/00-foundations/lesson-103-usb4-bandwidth-alloca
 
 ### Architecture / trade-off
 1156. **[Staff]** Strict per-hop reservation or best-effort statistical sharing? — Strict reservation improves admission predictability but can strand capacity; statistical sharing improves utilization but risks tail latency and starvation. State measurable QoS goals and fairness policy.
+
+
+## Lesson 104 — USB4 observability, performance and fault injection (Questions 1157–1166)
+
+Cross-link: [Lesson 104 — USB4 observability and performance characterization](lessons/00-foundations/lesson-104-usb4-observability-performance-characterization-fault-injection.md)
+
+### Fundamentals
+1157. **[Easy]** Why is an application timeout insufficient to identify a USB4 failure layer? — The same symptom can result from connector policy, NHI/event handling, router/CM state, tunnel setup, PCIe/USB/ALSA, DMA, scheduling or power. Correlate evidence across layers.
+1158. **[Medium]** Why must trace event availability be discovered at runtime? — Events depend on kernel config, architecture, modules and vendor changes. Check tracefs available_events; an absent event is not proof the code path did not execute.
+1159. **[Medium]** Distinguish throughput, latency, jitter and recovery time. — Throughput is work per unit time; latency is completion delay; jitter is variation; recovery time is time from fault to restored service. A bandwidth number cannot substitute for tail latency.
+1160. **[Medium]** Why record trace-buffer loss statistics? — Dropped/overwritten events can remove causal transitions, so ordering conclusions from an incomplete trace are unsafe.
+
+### Source/API and implementation
+1161. **[Hard]** How do you safely discover Thunderbolt-related traceable functions? — Inspect the running kernel's available_filter_functions, then filter a bounded set. Do not assume names or inlining/config behavior; pin source to the tested release.
+1162. **[Staff]** Design a tracepoint for an asynchronous tunnel operation. — Include operation/type, generation, opaque request correlation ID, result and duration; define context and units, avoid sensitive topology/addresses, and prove referenced objects remain valid until emission.
+1163. **[Hard]** Why prefer tracepoints or bounded ftrace over printk in a high-rate IRQ/URB path? — Structured low-overhead instrumentation is controllable; printk can serialize/perturb timing and flood logs. Measure overhead and only add new trace ABI for a demonstrated gap.
+
+### Debugging scenarios
+1164. **[Staff]** USB audio XRUNs only during NVMe traffic. How do you distinguish fabric contention from scheduler/DSP delay? — Correlate PCM period/XRUN timestamps, URB completion, IRQ/scheduler trace, PCIe p99 latency, platform clocks/thermal state; isolate audio-only, NVMe-only and mixed workloads and falsify each hypothesis.
+1165. **[Staff]** Trace shows no NHI interrupt but topology changes. What do you check? — IRQ affinity/vector and /proc/interrupts, polling/firmware-managed mode, event filters, trace loss, alternate CPU/clock and firmware counters. Absence from one trace is not proof no event occurred.
+
+### Architecture / trade-off
+1166. **[Staff]** Should every Thunderbolt operation gain a permanent tracepoint, or should engineers use dynamic ftrace/debug first? — Start with existing events and dynamic instrumentation. Add stable typed tracepoints only for recurring observability gaps; balance overhead, ABI/maintenance cost, privacy, usefulness and maintainers' acceptance.
+
