@@ -583,3 +583,10 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest checkpoint — 2026-12-09 23:19 IST
 
 [Lesson 103 — USB4 Bandwidth Allocation, Tunnel Resource Arbitration and QoS](lessons/00-foundations/lesson-103-usb4-bandwidth-allocation-tunnel-resource-arbitration.md) is the latest sequential lesson. Interview bank extends through Question 1156. Kernel.org snapshot: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194 and linux-next next-20261208. Labs are documented, not executed. Six learning paths and driver lifecycle/capstone remain active; see PROGRESS.md and UPSTREAM-TREND-WATCH.md.
+
+
+## Latest sequential lesson — 2026-12-10 00:11 IST
+
+[Lesson 104 — USB4/Thunderbolt Observability, Performance Characterization and Fault-Injection Validation](lessons/00-foundations/lesson-104-usb4-observability-performance-characterization-fault-injection.md) is latest on main. Interview bank extends through Question 1166. Source baseline Linux v7.4-rc6. Covers tracefs/ftrace discovery, dynamic debug, sysfs/debugfs boundaries, NHI/router/tunnel-to-application timelines, USB audio/NVMe correlation, statistical latency, hot-unplug/reset/PM races, KUnit/kselftest and safe fault injection. Labs documented only; no build, trace, benchmark, sanitizer or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See [progress](PROGRESS.md), [curriculum](CURRICULUM.md), [upstream trend watch](UPSTREAM-TREND-WATCH.md) and [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
+
+**Next:** Lesson 105 — USB4/Thunderbolt Security, DMA Isolation, Authorization and Threat Modeling, subject to fresh inspection.
