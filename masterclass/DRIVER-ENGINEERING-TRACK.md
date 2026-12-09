@@ -1792,3 +1792,16 @@ The driver lifecycle track now includes a remote-processor service lifecycle gat
 7. Acceptance evidence: KUnit state/epoch tests, malformed/late/duplicate response tests, KASAN/KCSAN/lockdep, fault injection at every recovery phase, suspend/remove/crash stress, IOMMU fault correlation and raw audio/DMA traces.
 8. A userspace state-machine model is policy documentation only. Capstone completion requires target SoC evidence that DMA cannot access reclaimed buffers after reset and that ALSA period/XRUN behavior is correct. Lesson 108 labs remain unexecuted.
 
+
+
+ 
+## Lesson 109 capstone extension — DMA ownership and recovery
+
+1. Document CPU VA, CPU PA, DMA address and IOVA separately; never infer one from another.
+2. Record DMA mask, mapping type/direction, SG mapped count, IOMMU domain and map/unmap lifetime.
+3. Specify descriptor state transitions, wrap/cycle protocol, ownership bit and DMA/MMIO ordering.
+4. Define streaming sync transitions and cache-line alignment/sharing constraints.
+5. Identify the actual bus master and prove its idle/reset/isolation semantics before buffer reuse.
+6. Synchronize IRQ, callback and work lifetimes before unmap/free; audit termination context for deadlocks.
+7. For ALSA cyclic DMA, correlate period time, callback latency, XRUN semantics and interconnect/power votes.
+8. Acceptance evidence: KUnit ring/epoch/error tests, DMA API debugging, IOMMU fault correlation, KASAN/KCSAN/lockdep, reset/suspend/hot-unplug stress and target-hardware proof of quiescence. Lesson 109 labs remain unexecuted.
