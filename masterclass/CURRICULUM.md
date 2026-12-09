@@ -1193,3 +1193,14 @@ Competencies: distinguish AER severity from DPC containment; follow PCI error-re
 Competencies: distinguish Host Bridge/Root Port/RCiEP/Endpoint; compare ACPI firmware-configured and DT platform-driven discovery; review ECAM and `pci_ops`; decode outbound `ranges` and inbound `dma-ranges`; follow host probe through `pci_host_probe()`; reason about INTx/MSI domains; negotiate firmware-first/native AER/DPC ownership; and audit host bridge, bus, ECAM, resource-tree and SR-IOV lifetimes during removal/reprobe. Questions 1087–1096 added. Labs documented only; no build, DT schema, QEMU, PCIe, MSI, IOMMU or hardware validation claimed.
 
 **Next:** Lesson 98 — USB host/device controller architecture, xHCI rings/TRBs, DMA, interrupts and reset/recovery.
+
+
+
+
+## Stage 6 — USB controller internals and asynchronous transfer ownership (Lesson 98)
+
+**Completed:** [Lesson 98 — USB Host/Device Controllers, xHCI Rings, TRBs, DMA and Recovery](lessons/00-foundations/lesson-98-usb-xhci-rings-trbs-dma-interrupts-recovery.md).
+
+Competencies: distinguish USB core/HCD/xHCI and gadget/UDC responsibilities; explain command, transfer and event ring producer/consumer ownership; reason about TRB cycle bits and descriptor publication; trace URB submission, cancellation and completion; apply DMA mapping and ordering rules; inspect interrupter/event-ring flow; diagnose isochronous USB audio; and design reset, disconnect, runtime-PM and role-switch lifetime transitions. Questions 1097–1106 added. Labs documented only; no build, usbmon, xHCI, USB audio, role-switch or hardware validation claimed.
+
+**Next:** Lesson 99 — USB gadget/UDC and DWC3 dual-role lifecycle, endpoint request queues, EP0, role-switch coordination, PHY/PM and teardown.
