@@ -1109,3 +1109,9 @@ Competencies: seq_file partial-read/seek lifecycle; target-specific iterator lif
 Competencies: formulate falsifiable hypotheses; capture bounded tracefs/trace-cmd data; preserve event format, clock and loss metadata; parse scheduler wakeup-to-switch intervals with task lifetime safeguards; use perf for statistical CPU attribution; compare tracepoint/ftrace/BPF observer overhead; design repeated A/B experiments and tail-latency regression gates; correlate DMA/IRQ/ALSA/DSP/PCIe/NVMe events with request and reset generations. Questions 987–996 added. Labs documented only; no trace capture, perf, BPF, benchmark, KUnit, kselftest or hardware run claimed.
 
 **Next:** Lesson 88 — PMU counter interpretation, multiplexing, frequency/thermal normalization and statistical benchmarking.
+
+## Lesson 88 — PMU Performance Counters and Statistical Benchmarking
+
+[Lesson 88](lessons/00-foundations/lesson-88-pmu-performance-counters-frequency-thermal-statistical-benchmarking.md) covers generic and raw PMU events, perf_event_open(), counter scheduling and multiplexing, enabled/running time, cycles/instructions/IPC, x86 and Arm64 PMU source paths, CPU frequency/reference cycles, thermal/SoC DVFS interactions, shared uncore attribution, randomized A/B benchmarking and tail-quantile uncertainty. Driver examples correlate CPU measurements with DMA, IRQ, ALSA/DMIC, DSP, PCIe and NVMe stages. Labs are instructions only; no perf, PMU, benchmark, KUnit, kselftest or hardware validation was run.
+
+**Next:** Lesson 89 — practical benchmark methodology: workload isolation, queueing, latency histograms, confidence intervals and reproducible performance regression triage.
