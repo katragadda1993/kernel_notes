@@ -1184,3 +1184,12 @@ Competencies: follow PCI probe/resource/DMA/vector setup; distinguish BAR/MMIO a
 Competencies: distinguish AER severity from DPC containment; follow PCI error-recovery callback phases/results; handle surprise removal and unsafe config/MMIO; coordinate reset scope across multifunction endpoints; account requests exactly once across IRQ/timeout/recovery; establish DMA/firmware quiescence; prevent recovery-worker deadlocks; validate with tracepoints, lockdep, KASAN/KCSAN, KUnit, kselftest and staged fault injection. Questions 1077–1086 added. Labs documented only; no AER/DPC, QEMU, FLR, hot-unplug or hardware validation claimed.
 
 **Next:** Lesson 97 — PCIe Root Complex/platform integration, firmware-first error handling and host-controller recovery.
+
+
+## Stage 9 — PCIe Root Complex and host-controller integration (Lesson 97)
+
+**Completed:** [Lesson 97 — PCIe Root Complex, Host Controller Drivers, Firmware Discovery and Error Ownership](lessons/00-foundations/lesson-97-pcie-root-complex-host-controller-firmware-first-aer.md).
+
+Competencies: distinguish Host Bridge/Root Port/RCiEP/Endpoint; compare ACPI firmware-configured and DT platform-driven discovery; review ECAM and `pci_ops`; decode outbound `ranges` and inbound `dma-ranges`; follow host probe through `pci_host_probe()`; reason about INTx/MSI domains; negotiate firmware-first/native AER/DPC ownership; and audit host bridge, bus, ECAM, resource-tree and SR-IOV lifetimes during removal/reprobe. Questions 1087–1096 added. Labs documented only; no build, DT schema, QEMU, PCIe, MSI, IOMMU or hardware validation claimed.
+
+**Next:** Lesson 98 — USB host/device controller architecture, xHCI rings/TRBs, DMA, interrupts and reset/recovery.
