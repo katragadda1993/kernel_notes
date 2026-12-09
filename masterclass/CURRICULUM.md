@@ -1093,3 +1093,10 @@ Questions 957–966 added. Labs documented only; no BPF load/attach, iterator ru
 Competencies: seq_file partial-read/seek lifecycle; target-specific iterator lifetime; RCU/reference/snapshot consistency; namespace-safe export; hot-unplug and reset generation; live iterator versus snapshot versus trace stream. Questions 967–976 added. Labs documented only; no build, BPF load, iterator execution, KUnit, kselftest, sanitizer or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active.
 
 **Next:** Lesson 86 — kernel tracing architecture: tracepoints, ftrace, perf, tracefs, filters, triggers, histograms and low-overhead driver latency analysis.
+
+
+## Stage 8 — Observability, tracing and performance engineering
+
+**Completed:** [Lesson 86 — Kernel Tracing: Tracepoints, ftrace, perf, tracefs and Driver Latency](lessons/00-foundations/lesson-86-kernel-tracing-tracepoints-ftrace-perf-tracefs-driver-latency.md). Covers tracepoint contracts, dynamic ftrace/function graph, perf sampling, tracefs instances, event correlation, clock domains, per-CPU loss and observer overhead. Labs are documented only; no trace capture or performance result is claimed.
+
+**Next:** Lesson 87 — practical tracing experiments, trace-cmd/perf/BPF comparison, tracepoint design and performance regression methodology.
