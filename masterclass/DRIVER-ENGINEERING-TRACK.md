@@ -1543,3 +1543,16 @@ See [Lesson 86](lessons/00-foundations/lesson-86-kernel-tracing-tracepoints-ftra
 7. Test parser correctness for PID/request reuse, migration, duplicate wakeups, missing events, reset and sequence wrap. Never join solely on PID, pointer, IOVA or timestamp proximity.
 8. Validate cleanup after signal interruption, partial capture, device reset/remove and module unload. Tracing failure must not block DMA, IRQ, audio period, block completion or teardown.
 9. Acceptance gate: raw evidence retained, observer overhead/loss reported, percentile uncertainty stated, root-cause stage independently corroborated and reproducible manifest supplied. Lesson 87 labs remain unexecuted.
+
+## Lesson 88 — Performance evidence and SoC measurement
+
+Extend the driver capstone with a measurement manifest and evidence table:
+1. Record CPU/SoC model, PMU identity, kernel/config, firmware, perf version and supported event list.
+2. Separate wall time, task CPU time, device wait, IRQ/deferred work, DMA completion and userspace wakeup.
+3. Report event raw count, enabled/running time, scaled count and multiplexing percentage; do not hide unsupported events.
+4. Record CPU/IRQ affinity, frequency policy/residency, thermal state, interconnect/devfreq and available energy telemetry.
+5. Randomize A/B order, retain raw repetitions and report p50/p99 with sample count and uncertainty.
+6. Treat uncore counters as shared unless attribution is explicitly supported. Join device records with request sequence and reset generation, never queue slot alone.
+7. Do not use PMU IPC as a substitute for PCM correctness, DMA completion, DSP response or end-to-end latency.
+
+Failure-first capstone: a driver patch improves IPC but worsens audio p99 or NVMe tail latency after thermal soak. Require independent device-stage timestamps, PM/thermal/affinity evidence, event multiplexing audit and repeated randomized runs before assigning root cause. Lesson 88's experiments remain unexecuted.
