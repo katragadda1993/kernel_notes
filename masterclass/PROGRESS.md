@@ -1445,3 +1445,19 @@ After the checkpoint was written, the current Linus mainline mirror log and full
 - No kernel build, remoteproc boot, RPMsg transport, mailbox IRQ, SCMI transaction, DSP/audio, DMA/IOMMU, firmware crash/recovery, KUnit, kselftest or physical hardware test is claimed.
 - Source links are pinned to Linux v7.4-rc6 tag commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Exact platform reset/quiescence and cache-coherency guarantees remain hardware-specific.
 - Six learning paths and the dedicated driver lifecycle/capstone track remain active. Next sequential lesson: Lesson 108 — DSP firmware crash recovery, shared-memory DMA ownership and audio pipeline restoration.
+
+
+
+## Authoritative checkpoint — 2026-12-10 04:14 IST
+
+- Reconciled the repository rather than trusting stale summaries: Lesson 107 exists on `main`; the end of the dated ledger identifies Lesson 107 as latest and Lesson 108 as next. Several older top-of-file and README summaries still report earlier lesson numbers and are historical/stale.
+- Added [Lesson 108 — DSP Firmware Crash Recovery, DMA Ownership and Audio Pipeline Restoration](lessons/00-foundations/lesson-108-dsp-firmware-crash-recovery-dma-ownership-audio-restoration.md). Next sequential lesson: Lesson 109, subject to fresh inspection.
+- Interview bank inspected through Question 1196; added Questions **1197–1206** (4 fundamentals, 3 source/API, 2 debugging and 1 staff architecture trade-off). New intended total: 1206.
+- Six learning paths and the dedicated driver lifecycle/capstone track remain active.
+- Lesson source baseline: Linux v7.4-rc6 tag commit `292ac9b693fa0ccb541abb54c60a8507507ce364`; source links cover remoteproc, RPMsg, DMA API, ASoC and ALSA. Platform-specific DMA stop/reset guarantees are explicitly not generalized.
+- Lesson includes ownership state table, restart epochs, full recovery state machine, IRQ/work teardown, DMA/IOMMU/cache-coherency failure modes, ASoC/ALSA restoration, alternative recovery designs, C11 policy model, trace strategy, KUnit/kselftest and fault-injection plan.
+- **Validation:** no kernel build, C compilation/execution, DSP boot/crash, DMA/IOMMU test, PCM stream, KUnit, kselftest, KASAN, KCSAN or hardware test was run. Lab output is expected output only. Local git log/blame and complete lore archaeology were not available.
+- Repository progress discrepancy noted: old top summaries claim Lesson 95/104; appended sequential record and existing Lesson 107 file establish 107 as the latest prior lesson. This checkpoint is the current authoritative record.
+- Latest official kernel.org archive observed mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194 and linux-next next-20261209. The current Linus GitHub commit listing includes newer merges not reflected by the release-index RC label; see the dated trend-watch addendum for precise classification.
+- [Lesson 108](lessons/00-foundations/lesson-108-dsp-firmware-crash-recovery-dma-ownership-audio-restoration.md).
+
