@@ -3960,3 +3960,50 @@ Lesson 94 — DMA ownership, cache coherency, IOMMU faults and teardown as an en
 ### Validation status
 - Labs are instructions only. No source checkout/build, lspci, QEMU, AER/DPC injection, FLR, hot-unplug, DMA API debug, KUnit, kselftest, KASAN/KCSAN or physical hardware validation performed.
 - Next: Lesson 97 — PCIe Root Complex/platform integration, firmware-first error handling and host-controller recovery.
+
+
+---
+
+## Checkpoint — 2026-12-09 17:12 IST (Lesson 97: PCIe Root Complex and host-controller integration)
+
+### Release and tree state
+
+- [kernel.org](https://www.kernel.org/) still lists mainline **7.4-rc6** (2026-12-06), stable **7.3.8** (2026-12-06), and LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194** (2026-12-06). The index marks **5.15.227** and **5.10.276** EOL (2026-12-01). The [release lifecycle page](https://www.kernel.org/releases.html) explains mainline RC versus stable/LTS semantics.
+- Latest official linux-next index: **next-20261208** (2026-12-08). No next-20261209 snapshot was listed when checked.
+- Linus mainline mirror: latest inspected commit [b83b037f934ea2bca81cc159e11e6814bb435ac7](https://github.com/torvalds/linux/commit/b83b037f934ea2bca81cc159e11e6814bb435ac7), merge `ternary-nospec`, committed 2026-12-08 18:18:20 UTC. The 20-commit history contains no commit newer than this; it predates the prior 16:17 IST checkpoint. **No new mainline merge delta since that checkpoint was verified.**
+
+### 3–8 item upstream briefing
+
+1. **No new mainline delta since 16:17 IST:** the current mirror head remains `b83b037f...`; the nospec helper series and surrounding fd-type hardening were already present before the previous checkpoint. Do not re-report as newly merged.
+2. **Released/indexed state unchanged:** mainline 7.4-rc6, stable 7.3.8 and the four current LTS point releases above remain the official index state.
+3. **linux-next unchanged:** next-20261208 remains the latest indexed integration snapshot; it is not a released kernel.
+4. **Proposed/review — host bridge/ECAM removal lifetime:** [PCI/ACPI v3 patch 12/13](https://lkml.indiana.edu/hypermail/linux/kernel/2612.0/20795.html), posted 2026-12-07. The author documents a root-bus initial-reference/release-callback problem, stale host bridge windows on re-add, ECAM invalidation while config accesses are in flight, resource-tree detachment and SR-IOV PF/VF reference lifetime. It proposes separating synchronous invalidation/resource removal from final backing-object release. This is review material, not merged behavior.
+5. **Proposed/review — native DPC ownership:** [v3 series cover letter](https://lists.openwall.net/linux-kernel/2026/11/18/2976) proposes `host_bridge->native_dpc` as the single Linux DPC ownership decision, avoiding an accidental dependency on AER driver/MSI availability while respecting firmware control negotiation. It is not assumed to be in v7.4-rc6.
+6. **Merged/documented baseline — host-controller design guide:** the PCI host-controller driver guide is present in the v7.4 documentation. It documents Host Bridge/Root Port distinction, firmware discovery, DT resource description, generic ECAM and reuse of DesignWare/Cadence infrastructure. This is documentation in the source baseline, not a newly merged feature in this checkpoint.
+
+### Evidence-backed observations (trend versus single change)
+
+- **Host-bridge teardown is a multi-object lifetime problem — evidence-backed design observation, not a new trend claim.** The Dec 7 review series identifies bus references, ECAM configuration objects, resource-tree nodes, in-flight config accesses and SR-IOV VF/PF links as independent lifetime edges. Validate final merged code before depending on its proposed API changes.
+- **Firmware ownership must be explicit — review-stage evidence.** The DPC ownership series discusses ACPI `_OSC`, AER and DPC control as related but distinct decisions. Do not infer native service ownership from the presence of a capability alone.
+- **Translation and interrupt plumbing are independent bring-up milestones — documented architecture.** Host-controller documentation distinguishes config access, outbound/inbound windows, INTx and MSI/MSI-X. Enumeration success does not establish correct DMA or MSI operation.
+- **Driver reuse is an upstream maintainability strategy — documented maintainer guidance.** Generic ECAM or common IP cores reduce duplicated config/ATU/MSI logic; new custom code needs a demonstrable hardware difference.
+
+### Source archaeology and limitations
+
+- Read the pinned v7.4-rc6 host-controller, ACPI PCI, PCI core, ECAM and DesignWare source paths and the current kernel host-controller documentation.
+- Inspected Linus's GitHub mirror commit history (20 commits) and the exact Dec 7 ECAM/host-bridge patch diff/rationale. The patch explains why `pci_remove_root_bus()`/initial reference handling, synchronous invalidation, resource detachment and final release cannot be collapsed into one free operation.
+- Read the DPC ownership v3 cover letter. It is proposed/review only.
+- No full local upstream clone; no git blame. The mainline history was obtained through the GitHub mirror, not a direct local git checkout. The linux-next index confirms the snapshot name but no per-patch inclusion is claimed.
+
+### Engineering impact
+
+- SoC integration: sequence supplier clocks/regulators/resets/PHY before controller register access; defer cleanly if providers are unavailable.
+- PCI resource mapping: audit `ranges` and `dma-ranges` independently; CPU BAR MMIO and endpoint DMA use different directions/address domains.
+- MSI: trace the RC MSI write/parent IRQ/IRQ domain independently of endpoint MSI-X table programming.
+- Error handling: establish native versus firmware-first AER/DPC ownership before touching service registers.
+- Remove/reprobe: keep config object, bus and resource lifetimes valid until old readers and child buses release their references.
+
+### Validation status
+
+- Lesson 97 labs are instructions only. No DT schema check, build, QEMU, `lspci`, config-space transaction, MSI, IOMMU, PM, remove/reprobe, KUnit, kselftest or physical SoC PCIe test was run.
+- No test result or hardware behavior is claimed. Next: Lesson 98 — USB host/device controller architecture, xHCI rings/TRBs, DMA, interrupts and reset/recovery.
