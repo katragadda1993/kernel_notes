@@ -1685,3 +1685,14 @@ Add the following acceptance criteria to a host-controller or USB client-driver 
 6. Model runtime/system PM with queued requests and wakeup enabled/disabled; ensure references span real hardware activity without leaking on lost completion.
 7. Validate reset failure, disconnect, unbind, UDC removal and firmware crash; quarantine memory if DMA quiescence cannot be established.
 8. Acceptance: source review against target version, configfs descriptor review, KASAN/KCSAN/lockdep, KUnit state/request tests, usbmon/trace correlation, repeated bind/unbind and role-switch stress, plus physical UDC/PHY/DMA/wakeup evidence. Lesson 99 labs remain unexecuted.
+
+## Lesson 100 capstone extension — USB Type-C / PD / UCSI lifecycle gate
+
+1. Identify the actual policy owner: TCPM/TCPCI in OS or autonomous firmware/PPM through UCSI; never run competing policy engines.
+2. Model CC attach/detach, orientation, power role, data role and VCONN as distinct state dimensions.
+3. Trace PD Source_Capabilities → Request → Accept → supply transition → PS_RDY and define timeout/hard-reset recovery.
+4. Audit UCSI command IDs, shared buffers, notification work, timeout and remove ordering; prove every waiter terminates before transport memory is freed.
+5. Separate orientation switch, alternate-mode mux, retimer, USB role switch, regulator and USB controller ownership; define rollback for partial hardware failure.
+6. Include firmware ownership, probe dependencies, power budget and regulator/PHY/clock sequencing in the SoC dependency graph.
+7. Validate lost PPM notification, late completion, partner detach mid-negotiation, PD hard reset during DP mode, regulator failure, stuck TCPC alert and power-loss resume.
+8. Acceptance evidence: pinned source review, KUnit state/PDO tests, KASAN/KCSAN/lockdep, attach/detach and suspend/resume stress, trace correlation and measured VBUS/CC/PHY behavior on approved hardware. Lesson 100 labs remain unexecuted.
