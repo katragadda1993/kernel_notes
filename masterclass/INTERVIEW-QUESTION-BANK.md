@@ -3638,3 +3638,26 @@ Cross-link: [Lesson 102](lessons/00-foundations/lesson-102-usb4-connection-manag
 
 ### Architecture / trade-off
 1146. **[Staff]** Global CM worker or per-router workers? — Global serialization simplifies ordering but causes head-of-line blocking; per-router concurrency improves parallelism but needs explicit shared-resource arbitration, references and lock ordering.
+
+
+## Lesson 103 — USB4 bandwidth and tunnel arbitration (Questions 1147–1156)
+
+Cross-link: [Lesson 103](lessons/00-foundations/lesson-103-usb4-bandwidth-allocation-tunnel-resource-arbitration.md)
+
+### Fundamentals
+1147. **[Easy]** Why is advertised USB4 link rate not equal to application payload throughput? — Encoding, framing, flow control, protocol overhead, direction and shared-path constraints reduce usable payload.
+1148. **[Medium]** Why must bandwidth accounting be directional? — Transmit and receive capacity are distinct budgets; adding both creates a misleading one-way capacity figure.
+1149. **[Medium]** What is the difference between a tunnel reservation and observed throughput? — Reservation is admitted/configured capacity; measured throughput depends on protocol overhead, traffic pattern, endpoint and bottlenecks.
+1150. **[Medium]** Why must every hop on a multi-router path be checked? — A shared/intermediate link or adapter may be the bottleneck even when the host-facing link has spare capacity.
+
+### Source/API and implementation
+1151. **[Hard]** How would you trace DP tunnel creation in Linux v7.4-rc6? — Follow the DP tunnel helper and CM-specific path construction in drivers/thunderbolt/tunnel.c, path.c and tb.c; verify exact call sites and ICM/software-CM split.
+1152. **[Staff]** How do you prevent two concurrent requests from overcommitting a shared hop? — Atomically reserve all edge/direction resources under a deterministic locking/transaction scheme; roll back only acquired reservations in reverse order.
+1153. **[Hard]** Why should admission arithmetic use checked integer operations? — Overflow, unit conversion and rounding can turn an impossible request into an apparently fitting one; define units and bounds explicitly.
+
+### Debugging scenarios
+1154. **[Staff]** A DP tunnel succeeds but PCIe NVMe tail latency rises under load. What do you inspect? — Shared path hops/directions, protocol arbitration, link retraining, PCIe MPS/MRRS/credits and endpoint behavior; measure p99/p99.9 latency rather than infer from average bandwidth.
+1155. **[Staff]** A tunnel command times out, but a later query shows the path active. Why is blind retry unsafe? — Completion loss is ambiguous; hardware may have accepted the operation. Reconcile state and use transaction identity/idempotent cleanup before retry.
+
+### Architecture / trade-off
+1156. **[Staff]** Strict per-hop reservation or best-effort statistical sharing? — Strict reservation improves admission predictability but can strand capacity; statistical sharing improves utilization but risks tail latency and starvation. State measurable QoS goals and fairness policy.
