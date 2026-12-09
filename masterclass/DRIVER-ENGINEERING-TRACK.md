@@ -1748,3 +1748,17 @@ Add the following acceptance criteria to a host-controller or USB client-driver 
 8. Never inject arbitrary router config writes or disconnect live DMA without a proven quiescence and recovery plan.
 9. Acceptance: reproducible scripts, exact kernel/config/topology/firmware record, trace and raw data, falsifiable hypotheses, test results and explicit unverified gaps. Lesson 104 labs remain unexecuted.
 
+
+
+## Lesson 105 capstone extension — external PCIe/USB4 security and DMA-isolation gate
+
+1. Keep device identity, user authorization, PCIe enumeration, requester identity and IOMMU confinement as distinct state/evidence items.
+2. Record Thunderbolt domain security and `iommu_dma_protection` plus per-device authorization only when exposed; absence of an attribute is not proof of protection or lack thereof.
+3. Map BDF/requester IDs through bridges and inspect actual IOMMU group membership/ACS topology; do not assume one PCI function equals one independent isolation unit.
+4. Trace DMA API mappings and ownership for every ring and payload. Never substitute CPU physical addresses for DMA addresses.
+5. During reset/revocation/removal, stop submissions, synchronize IRQ/work/completions, prove DMA quiescence or quarantine memory, retire requests exactly once, then unmap/free.
+6. Treat deauthorization as potential PCI hot-remove. Include mounted NVMe/filesystem writeback and user-visible data-loss consequences in policy.
+7. Audit NHI requester identity separately from downstream endpoint requesters and include firmware/DT/ACPI IOMMU associations, power domains, wake IRQ and interconnect votes.
+8. Compare strict user authorization, firmware policy and conditional auto-authorization with explicit threat assumptions; do not blindly copy a udev example.
+9. Acceptance evidence: pinned source call graph, IOMMU group/topology inventory, KUnit policy/lifetime tests, KASAN/KCSAN/lockdep, controlled IOMMU fault test on approved hardware, reset/hot-unplug/PM stress and complete raw evidence. Lesson 105 labs remain unexecuted.
+
