@@ -3772,3 +3772,28 @@ Answer checkpoint: Validate DMA descriptor ownership/quiescence, cyclic residue,
 
 **1196. [Staff] Choose between RPMsg payload copies and RPMsg control plus a separate DMA shared-memory data plane for multi-channel audio.**  
 Answer checkpoint: Compare throughput, p99 latency, copy cost, queue pressure, cache coherency, IOMMU isolation, buffer lifetime and ABI complexity. A separate DMA plane often scales better for PCM, but only with explicit ownership, quiescence and mapping rules.
+
+
+
+## Lesson 108 — DSP firmware crash recovery and DMA ownership (Questions 1197–1206)
+
+**Cross-link:** [Lesson 108](lessons/00-foundations/lesson-108-dsp-firmware-crash-recovery-dma-ownership-audio-restoration.md)
+
+### Fundamentals
+1197. **[Beginner]** Why does a DSP crash not prove that DMA has stopped? — DMA may be an independent bus master; the platform must provide an idle/reset/bus-isolation guarantee before memory is reclaimed.
+1198. **[Beginner]** What is a DMA ownership transition? — The driver/device contract describing who may access a mapped buffer and when cache synchronization/order requirements apply.
+1199. **[Intermediate]** Why is a firmware generation useful? — It distinguishes replies from a previous firmware instance from requests issued after restart; it does not stop hardware DMA.
+1200. **[Intermediate]** What does ALSA XRUN represent in recovery? — The stream can no longer maintain its timing/data contract; do not fabricate period notifications to hide lost hardware progress.
+
+### Source/API and implementation
+1201. **[Intermediate]** Why are synchronize_irq() and cancel_work_sync() not interchangeable? — One waits for IRQ handlers; the other drains work. Both may be needed, in a safe order and without holding locks required by callbacks.
+1202. **[Advanced]** When are dma_sync_*_for_cpu/device() operations needed? — For streaming mappings when ownership changes and the architecture/device requires cache maintenance; coherent allocations still need ordering and lifetime discipline.
+1203. **[Staff]** What proof is required before unmapping a DSP-visible ring? — Stop publication, synchronize completions/callbacks, establish hardware DMA quiescence or isolation, invalidate stale requests and only then unmap/free; timeout alone is not proof.
+
+### Debugging scenarios
+1204. **[Staff]** IOMMU faults appear after DSP restart. What do you correlate? — Requester ID, IOVA, access type, old descriptor addresses, generation, mapping/unmapping sequence, IOTLB completion, cache state and reset-domain evidence.
+1205. **[Staff]** RPMsg control works after reboot but ALSA periods never arrive. What is your debug plan? — Verify firmware stream negotiation, DAI state, DMA ring ownership/base, cyclic residue, IRQ enable/status, clock/interconnect votes and stale stream IDs; control-plane health is not data-plane health.
+
+### Architecture / trade-off
+1206. **[Staff]** Compare full stream teardown with transparent audio reconstruction after DSP crash. — Teardown has a simpler and safer ownership boundary but greater outage/user involvement; reconstruction improves UX but requires a complete state snapshot, strict DMA quiescence, generation-aware callbacks and exact period/XRUN semantics.
+
