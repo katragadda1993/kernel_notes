@@ -1175,3 +1175,12 @@ Competencies: distinguish CPU virtual/physical and device DMA/IOVA addresses; se
 Competencies: follow PCI probe/resource/DMA/vector setup; distinguish BAR/MMIO and DMA/IOVA domains; design queue ownership and completion identity; handle partial MSI-X allocation and CPU affinity; correlate IOMMU faults with requester and generation; coordinate AER/FLR/device reset; prove DMA quiescence before retiring queue memory; validate through tracepoints, DMA API debugging, KUnit, kselftest and staged fault injection. Questions 1067–1076 added. Labs documented only; no build, QEMU, PCIe, IOMMU or hardware validation claimed.
 
 **Next:** Lesson 96 — PCIe error containment, AER/DPC, surprise removal and recovery orchestration, unless upstream/repository inspection identifies a more urgent sequential gap.
+
+
+## Stage 9 — PCIe error containment and recovery (Lesson 96)
+
+**Completed:** [Lesson 96 — PCIe Error Containment, AER, DPC, Surprise Removal and Recovery Orchestration](lessons/00-foundations/lesson-96-pcie-aer-dpc-surprise-removal-recovery-orchestration.md).
+
+Competencies: distinguish AER severity from DPC containment; follow PCI error-recovery callback phases/results; handle surprise removal and unsafe config/MMIO; coordinate reset scope across multifunction endpoints; account requests exactly once across IRQ/timeout/recovery; establish DMA/firmware quiescence; prevent recovery-worker deadlocks; validate with tracepoints, lockdep, KASAN/KCSAN, KUnit, kselftest and staged fault injection. Questions 1077–1086 added. Labs documented only; no AER/DPC, QEMU, FLR, hot-unplug or hardware validation claimed.
+
+**Next:** Lesson 97 — PCIe Root Complex/platform integration, firmware-first error handling and host-controller recovery.
