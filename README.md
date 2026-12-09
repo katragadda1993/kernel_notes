@@ -299,3 +299,4 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest Linux Kernel Masterclass lesson — 2026-12-09 22:12 IST
 
 [Lesson 102 — USB4 Connection Manager: Router Discovery, Authorization, Control Transactions, Tunnel Allocation and Recovery](masterclass/lessons/00-foundations/lesson-102-usb4-connection-manager-router-discovery-authorization-tunnel-recovery.md). Interview bank: Questions 1–1146. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md). Proposed UUID/platform-NHI changes are labeled review-stage. Labs instructional only; no build or hardware validation claimed.
+undefined
