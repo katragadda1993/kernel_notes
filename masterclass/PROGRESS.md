@@ -1461,3 +1461,17 @@ After the checkpoint was written, the current Linus mainline mirror log and full
 - Latest official kernel.org archive observed mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194 and linux-next next-20261209. The current Linus GitHub commit listing includes newer merges not reflected by the release-index RC label; see the dated trend-watch addendum for precise classification.
 - [Lesson 108](lessons/00-foundations/lesson-108-dsp-firmware-crash-recovery-dma-ownership-audio-restoration.md).
 
+
+
+ 
+## Authoritative checkpoint — 2026-12-10 05:19 IST
+
+- Re-read the latest upstream checkpoint, Lesson 108, interview-bank tail, curriculum, driver lifecycle track and README on main before selecting the next lesson. Lesson 108 was the latest sequential lesson; Lesson 109 did not exist.
+- Added [Lesson 109 — Linux DMA Architecture: DMA API, DMAengine, Descriptor Rings, Coherency and IOMMU](lessons/00-foundations/lesson-109-linux-dma-api-dmaengine-descriptor-rings-coherency-iommu.md).
+- Interview bank was inspected through Question 1206; added Questions **1207–1216** with required 4 fundamentals, 3 API/implementation, 2 debugging and 1 architecture/design trade-off.
+- Coverage: DMA address spaces; coherent and streaming mappings; DMAengine client lifecycle; scatter-gather; descriptor ownership and barriers; cyclic audio DMA; IOMMU mapping lifetime; PCIe/DSP reset; PM, IRQ and callback teardown; observability and fault injection.
+- Lab programs are instructional source and expected invariants only. No C compilation/execution, kernel build, DMA hardware, IOMMU fault, DMAengine, ALSA playback/capture, KUnit, kselftest, KASAN/KCSAN or physical SoC validation was performed.
+- Upstream release check at this checkpoint: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194 and linux-next next-20261209. No newer official snapshot was visible. The Xen lifetime/concurrency mainline briefing from the 04:14 checkpoint remains the only selected material delta; no new DMA/IOMMU merge with sufficiently verified exact revision was selected in this interval.
+- Source baseline is Linux v7.4-rc6. DMA API, DMAengine, IOMMU and ALSA links are pinned. Exact reset/idle, cache and IOTLB behavior remains provider/architecture/device specific.
+- Six learning paths and dedicated driver lifecycle/capstone remain active. Older summary headings in README/masterclass README are stale; this appended dated ledger is authoritative.
+- Next sequential lesson: **Lesson 110 — DMAengine Provider Internals, Virtual Channels, IRQ/Tasklet Completion and Termination Semantics**, subject to fresh repository/upstream inspection.
