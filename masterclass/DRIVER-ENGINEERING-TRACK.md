@@ -1762,3 +1762,15 @@ Add the following acceptance criteria to a host-controller or USB client-driver 
 8. Compare strict user authorization, firmware policy and conditional auto-authorization with explicit threat assumptions; do not blindly copy a udev example.
 9. Acceptance evidence: pinned source call graph, IOMMU group/topology inventory, KUnit policy/lifetime tests, KASAN/KCSAN/lockdep, controlled IOMMU fault test on approved hardware, reset/hot-unplug/PM stress and complete raw evidence. Lesson 105 labs remain unexecuted.
 
+
+
+## Lesson 106 capstone extension — firmware update trust and recovery gate
+
+1. Keep repository metadata authenticity, payload integrity, device compatibility, image-format validation, controller authentication and post-boot health as separate acceptance criteria.
+2. Trace the exact userspace-to-kernel-to-controller update path; record firmware target identity (host router, downstream router or retimer), hardware revision and route.
+3. Validate offsets, alignment, section bounds and device IDs before flash writes. Unsupported vendor/layout must fail closed.
+4. Separate write completion from authentication, activation/reset and health verification. Do not equate a timeout with success without path-specific evidence.
+5. Audit runtime-PM references, topology mutex lifetime, asynchronous work, device references and expected NHI disappearance.
+6. Do not claim A/B rollback or power-fail safety from bank names alone; require vendor boot-ROM semantics and approved interruption testing.
+7. Acceptance evidence: parser/state-machine tests, negative malformed-image tests, fault injection at each transition, concurrency/suspend/rescan stress, recovery procedure, post-boot link/tunnel health, and explicit unverified limitations.
+8. For SoC integration, include NHI DMA/IRQ shutdown, clocks/resets/power domains, wake sources, IOMMU context, interconnect vote and downstream audio/storage/display disruption. Lesson 106 labs remain unexecuted.
