@@ -1151,3 +1151,14 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - No new tracing pull request/lore series with verified diff and maintainer rationale selected. No AI-assisted kernel engineering trend claimed.
 - Labs are instructions only. No trace-cmd/tracefs capture, perf recording, BPF execution, parser run, benchmark, KUnit, kselftest, sanitizer, power measurement or hardware validation claimed.
 - Six learning paths and driver lifecycle/capstone remain active. Next: Lesson 88 — performance counter interpretation, PMU multiplexing, CPU frequency/thermal normalization and benchmark statistics for kernel engineers.
+
+## Lesson 88 — PMU counters, frequency, thermal effects and statistical benchmarking (2026-12-09 08:11 IST)
+
+- Inspected live `main` before authoring: Lesson 87 is present and is the sequential predecessor; interview bank ends at Question 996. Read the latest Lesson 87, progress, curriculum, interview bank, upstream watch, driver track and READMEs. The top-level summary in this long file is older than the dated lesson ledger; the sequential ledger/checkpoint is authoritative.
+- Added [Lesson 88](lessons/00-foundations/lesson-88-pmu-performance-counters-frequency-thermal-statistical-benchmarking.md), pinned to Linux v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364`.
+- Covers PMU architecture, generic/raw events, `perf_event_open()`, enabled/running time and multiplexing, cycles/instructions/IPC, x86 and Arm64 source paths, CPU frequency/reference cycles, thermal and SoC DVFS interactions, shared uncore attribution, A/B randomization, tail quantile uncertainty and audio/DSP/PCIe/NVMe examples.
+- Added Questions 997–1006: 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off, with concise answer checkpoints.
+- Upstream checkpoint 08:11 IST: kernel.org reports mainline 7.4-rc6 (2026-12-06), stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194 and linux-next next-20261208. 5.15.227 and 5.10.276 are marked EOL. Linus public history's newest visible commit date remains Dec 7; no post-07:19 relevant mainline merge was verified. Dec 6 trace/scheduler/perf/locking/VFS and Dec 7 myri10ge/ath10k/userfaultfd entries are prior baseline, not new changes.
+- No new PMU/perf-specific subsystem proposal with a verified diff and maintainer rationale was selected. No trend was inferred from isolated activity.
+- Labs are instructions only. No perf stat/record, PMU counter read, benchmark, thermal/power experiment, kernel build, KUnit, kselftest, sanitizer or physical-hardware validation was performed.
+- Six learning paths and dedicated driver lifecycle/capstone remain active. Next: Lesson 89 — benchmark methodology in practice: workload isolation, queueing, latency histograms, confidence intervals and reproducible performance regression triage.
