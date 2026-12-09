@@ -1556,3 +1556,7 @@ Extend the driver capstone with a measurement manifest and evidence table:
 7. Do not use PMU IPC as a substitute for PCM correctness, DMA completion, DSP response or end-to-end latency.
 
 Failure-first capstone: a driver patch improves IPC but worsens audio p99 or NVMe tail latency after thermal soak. Require independent device-stage timestamps, PM/thermal/affinity evidence, event multiplexing audit and repeated randomized runs before assigning root cause. Lesson 88's experiments remain unexecuted.
+
+ 
+## Performance and latency capstone extension (Lesson 89)
+For every driver capstone, define the request population and end-to-end deadline; record offered load, achieved throughput, queue occupancy, rejection/drop/timeout counts and latency distribution. Use stable request identity across tag reuse, reset and firmware restart. Separate DMA ownership handoff, IRQ, deferred work, framework callback and consumer stages. Define backpressure behavior for process and IRQ contexts, and document runtime-PM/thermal state. Do not sum stage percentiles or report p99 without sample/loss/clock metadata. Validation must include queue saturation, reset with outstanding work, delayed completion, trace loss and runtime suspend/resume.
