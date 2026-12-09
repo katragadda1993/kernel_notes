@@ -3594,3 +3594,37 @@ Lesson 87 — practical tracing experiments: trace-cmd/perf/BPF comparison, trac
 
 ### Next lesson
 Lesson 88 — PMU counter interpretation, multiplexing, CPU frequency/thermal normalization and statistical benchmarking for kernel engineers.
+
+## Checkpoint 2026-12-09 08:11 IST — PMU and benchmark methodology
+
+### Release and integration status (verified from kernel.org)
+
+- Mainline: **7.4-rc6**, dated 2026-12-06.
+- Stable: **7.3.8**, dated 2026-12-06.
+- Longterm: **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**, dated 2026-12-06.
+- **5.15.227** and **5.10.276** are marked EOL by the current release index.
+- Latest linux-next indexed: **next-20261208**, dated 2026-12-08. This is an integration snapshot, not a release.
+- Sources: [kernel.org release index](https://www.kernel.org/), [active release policy](https://www.kernel.org/releases.html).
+
+### Mainline and subsystem briefing since the previous 07:19 IST checkpoint
+
+1. **No new relevant Linus mainline merge verified after 07:19 IST.** Public mainline history still shows Dec 7 as the newest visible commit date. This is a no-material-delta checkpoint, not evidence that development stopped.
+2. **Existing v7.4-rc6 tracing/scheduler/perf/locking/VFS merges remain baseline.** The Dec 6 trace merge `530b129`, scheduler-urgent merge `bb8d40b`, perf-urgent merge `7ec0451`, locking-urgent merge `0086c6d` and VFS fixes merge `96a5c14` were already visible at the previous checkpoint; do not count them as new.
+3. **Dec 7 mainline entries remain baseline:** [myri10ge arm64 build fix](https://github.com/torvalds/linux/commit/36727e33dc6a7655d52370afb22696a0b418d70c), [ath10k QCA6174 restart handling](https://github.com/torvalds/linux/commit/13781ef) and [userfaultfd unused flag removal](https://github.com/torvalds/linux/commit/266bb18). The myri10ge change is a portability/build-quality reminder; it is not a PMU feature.
+4. **linux-next:** no snapshot newer than next-20261208 was verified at this checkpoint.
+5. **Proposed/review:** no new PMU/perf series with an exact diff and maintainer rationale was selected. No new claim about AI-assisted kernel engineering is made.
+
+### Trend observations
+
+No new trend is asserted from this interval. A single fix or merge is not a trend. Continue monitoring PMU event semantics, perf scheduling/multiplexing, architecture-specific PMU support and thermal/energy observability as curriculum themes, not as newly established upstream trends.
+
+### Lesson 88 engineering implications
+
+- Generic perf event names do not erase CPU-model-specific semantics. Record PMU identity and event definition.
+- Multiplexed counts need enabled/running time and representativeness caveats; scaling is not a cure for phase bias.
+- Shared LLC/interconnect/memory-controller events are not automatically attributable to one process or device.
+- For audio/DSP/PCIe/NVMe, combine CPU PMU evidence with device-stage events and reset-aware request identity.
+
+**Lesson added:** [Lesson 88 — PMU Performance Counters, Frequency, Thermal Effects and Statistical Benchmarking](lessons/00-foundations/lesson-88-pmu-performance-counters-frequency-thermal-statistical-benchmarking.md). Questions 997–1006 added to the interview bank. Labs are documentation only; no PMU/perf capture, benchmark, kernel build, KUnit, kselftest or hardware validation was run.
+
+**Next:** Lesson 89 — practical benchmark methodology: workload isolation, queueing, latency histograms, confidence intervals and reproducible regression triage.
