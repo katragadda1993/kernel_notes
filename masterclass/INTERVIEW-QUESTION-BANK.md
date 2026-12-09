@@ -3709,3 +3709,24 @@ Cross-link: [Lesson 105 — USB4 security and DMA isolation](lessons/00-foundati
 ### Architecture / trade-off
 1176. **[Staff]** Compare strict user authorization plus IOMMU against automatic authorization when DMA protection is reported. — Strict policy adds user friction but preserves explicit intent and defense in depth. Auto-authorization improves UX but trusts platform reporting and policy; it still does not authenticate firmware or remove driver/protocol attack surface. State threat assumptions and test topology, reset and revocation.
 
+
+
+## Lesson 106 — USB4 firmware trust, NVM integrity and recovery (Questions 1177–1186)
+
+### Fundamentals
+1177. **[Easy]** Why is a successful NVM write not proof of a successful firmware update? — Authentication, activation/reset, re-enumeration and post-boot health are separate phases; the active image may remain old or the device may fail to return. [Lesson 106 §3–7]
+1178. **[Medium]** Distinguish metadata authenticity, payload integrity and device-side image authentication. — Signed repository metadata authenticates the expected release/checksum; hashing detects payload mismatch; controller ROM/bootloader authentication enforces the device's firmware trust policy. Each has a separate trust anchor. [§3]
+1179. **[Medium]** Why are NVM operations vendor-specific? — Image headers, flash layout, IDs, authentication and transport differ; the kernel uses vendor operation tables and can disable updates when no supported format is known. [§5]
+1180. **[Hard]** What is the difference between an inactive bank and a guaranteed rollback mechanism? — An inactive bank is storage; rollback requires boot-ROM selection policy, validity metadata and power-failure semantics that must be documented and tested. [§7–8]
+
+### Source/API and implementation
+1181. **[Medium]** What does `tb_nvm_vendor_ops.validate` contribute? — It lets a supported vendor validate format-specific offsets, section bounds/alignment and device identity before bytes are written. [§5]
+1182. **[Hard]** Why are NVM write and authentication separate operations? — Writing stages bytes; authentication asks hardware to verify/accept them and may trigger reset or power-cycle. The distinction supports error reporting and activation sequencing. [§5.2]
+1183. **[Hard]** Why does the Thunderbolt NVM read path hold runtime PM and serialize with the domain lock? — The switch must be powered and topology operations must not race with NVM access; balanced PM/error unwinding is part of correctness. [§5.3]
+
+### Debugging scenarios
+1184. **[Staff]** Host NVM authentication times out and the NHI disappears. How do you determine expected reset versus failed update? — Correlate operation type, route/generation, return code, cached/auth status, expected device disappearance, re-enumeration and active version; do not normalize all timeouts. [§8]
+1185. **[Staff]** A retimer update succeeds but a stale device pointer is used after offline/rescan. What design changes are needed? — Hold correct device references, serialize update/rescan, cancel/flush asynchronous work before removal, re-discover by stable identity and reject completions from an old generation. [§9]
+
+### Architecture / trade-off
+1186. **[Staff]** Design a power-fail-safe NVM update for hardware with uncertain A/B semantics. — Do not promise rollback. Establish vendor boot guarantees, stage only through supported inactive-bank paths, verify image and device identity, record phase durably, preserve recovery entry, test interruption points on approved fixtures and define service recovery if the controller enters safe mode. [§7–8, §11]
