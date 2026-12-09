@@ -1115,3 +1115,11 @@ Competencies: formulate falsifiable hypotheses; capture bounded tracefs/trace-cm
 [Lesson 88](lessons/00-foundations/lesson-88-pmu-performance-counters-frequency-thermal-statistical-benchmarking.md) covers generic and raw PMU events, perf_event_open(), counter scheduling and multiplexing, enabled/running time, cycles/instructions/IPC, x86 and Arm64 PMU source paths, CPU frequency/reference cycles, thermal/SoC DVFS interactions, shared uncore attribution, randomized A/B benchmarking and tail-quantile uncertainty. Driver examples correlate CPU measurements with DMA, IRQ, ALSA/DMIC, DSP, PCIe and NVMe stages. Labs are instructions only; no perf, PMU, benchmark, KUnit, kselftest or hardware validation was run.
 
 **Next:** Lesson 89 — practical benchmark methodology: workload isolation, queueing, latency histograms, confidence intervals and reproducible performance regression triage.
+
+ 
+## Performance engineering continuation (Lessons 87–89)
+- [Lesson 87 — Practical tracing experiments and regression methodology](lessons/00-foundations/lesson-87-practical-tracing-experiments-performance-regression-methodology.md)
+- [Lesson 88 — PMU counters, frequency, thermal effects and statistical benchmarking](lessons/00-foundations/lesson-88-pmu-performance-counters-frequency-thermal-statistical-benchmarking.md)
+- [Lesson 89 — Queueing, latency histograms, coordinated omission and regression detection](lessons/00-foundations/lesson-89-benchmark-engineering-queueing-latency-histograms-regression-detection.md)
+
+Next sequential module: Lesson 90 — CPU scheduling, IRQ affinity, threaded interrupts and real-time latency budgets. Keep the six established learning paths and the driver lifecycle/capstone; use queueing, deadline and measurement concepts across DMA, PCIe/NVMe, ALSA/ASoC, DSP and firmware IPC.
