@@ -1149,3 +1149,12 @@ Competencies: explain RT lock semantics and priority inheritance; distinguish `s
 Competencies: interpret dependency cycles and IRQ usage reports; distinguish lock classes/instances/subclasses; audit ABBA and callback re-entry; use annotations only for proven nesting; understand ww_mutex acquisition/backoff for multi-object reservations; design lock ordering across DMA, PCIe, runtime PM, audio and firmware IPC; separate lock protection from device quiescence and object lifetime. Questions 1037–1046 added. Labs documented only; no lockdep reproduction, build, lockstat, KUnit, kselftest, sanitizer or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active.
 
 **Next:** Lesson 93 — RCU, refcounting and object lifetime across driver teardown, hot-unplug and asynchronous completion.
+
+ 
+## Stage 8 — RCU, reference counting and object lifetime (Lesson 93)
+
+**Completed:** [Lesson 93 — RCU, Refcounting and Object Lifetime Engineering](lessons/00-foundations/lesson-93-rcu-refcounting-object-lifetime-driver-teardown.md).
+
+Competencies: distinguish reachability, memory lifetime, logical validity and hardware ownership; use RCU/SRCU and refcount_t/kref appropriately; safely acquire durable references during RCU lookup; design remove/reset/module-unload paths across open fds, IRQs, work, DMA and firmware callbacks; validate with KASAN/KCSAN/refcount diagnostics, KUnit and kselftest. Questions 1047–1056 added. Labs documented only; no execution or hardware validation claimed.
+
+**Next:** Lesson 94 — DMA ownership, cache coherency, IOMMU faults and teardown as an end-to-end lifetime proof.
