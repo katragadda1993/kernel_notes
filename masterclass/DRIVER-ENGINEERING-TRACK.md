@@ -1583,3 +1583,15 @@ For every driver capstone, define the request population and end-to-end deadline
 6. Teardown order: prevent new submissions, mark stopping/generation, mask device source, synchronize/free IRQ thread, cancel deferred work, stop/terminate DMA, drain/abort requests, then release mappings and references. Adapt ordering to the hardware protocol.
 7. Test reset, hot-unplug, CPU offline, runtime suspend/resume and firmware crash while IRQ thread/work is active. Keep DMA ownership and request generations explicit.
 8. Acceptance: RT and non-RT build/config test, lockdep, KCSAN/KASAN, KUnit state-machine tests, kselftest/integration, and measured end-to-end tail latency. Lesson 91 labs remain unexecuted.
+
+
+## Lesson 92 capstone extension — lock graph and deadlock acceptance gate
+
+1. Maintain a lock inventory: class/object, owner, protected invariant, acquisition context, order rank, IRQ/RT semantics and release site.
+2. Record callback boundaries (PM, bus, ASoC, mailbox, workqueue, reset/remove) and whether they can re-enter.
+3. For each report preserve the full splat, both acquisition stacks, config, commit and reproducer; draw the dependency cycle before editing.
+4. Use subclasses only for a proven hierarchy; document invariant and test reverse/error/teardown paths.
+5. For multi-object reservations follow subsystem ww_mutex contract; verify -EDEADLK unwind, backoff and retry lifetime.
+6. Stress reset/remove with active IRQ/work, runtime PM, firmware timeout/crash, CPU hotplug and queue saturation.
+7. Separate lock correctness from DMA ownership, cache coherency, device stop and object lifetime.
+8. Acceptance: lockdep/PROVE_LOCKING, KCSAN/KASAN, KUnit, kselftest/integration and actual PCIe/audio/firmware hardware validation. Lesson 92 labs remain unexecuted.
