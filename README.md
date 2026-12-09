@@ -268,3 +268,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest Linux Kernel Masterclass lesson — 2026-12-09 16:17 IST
 
 [Lesson 96 — PCIe Error Containment, AER, DPC, Surprise Removal and Recovery Orchestration](masterclass/lessons/00-foundations/lesson-96-pcie-aer-dpc-surprise-removal-recovery-orchestration.md) is latest sequential lesson on main. Interview bank extends through Question 1086. Source baseline Linux v7.4-rc6. Labs documented only; no build, QEMU, AER/DPC, FLR, hot-unplug, KUnit, kselftest or physical hardware validation claimed. Six learning paths and dedicated driver lifecycle/capstone remain active. See masterclass/PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+
+## Latest Linux Kernel Masterclass lesson — 2026-12-09 17:12 IST
+
+[Lesson 97 — PCIe Root Complex, Host Controller Drivers, Firmware Discovery and Error Ownership](masterclass/lessons/00-foundations/lesson-97-pcie-root-complex-host-controller-firmware-first-aer.md) is latest sequential lesson on `main`. Interview bank extends through Question 1096. Source baseline Linux v7.4-rc6. Labs documented only; no build, DT schema, QEMU, PCIe, MSI, IOMMU, KUnit, kselftest or physical hardware validation claimed. Six learning paths and dedicated driver lifecycle/capstone remain active. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver track](masterclass/DRIVER-ENGINEERING-TRACK.md).
