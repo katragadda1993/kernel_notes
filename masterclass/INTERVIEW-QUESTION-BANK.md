@@ -3266,3 +3266,38 @@ Cross-link: [Lesson 90](lessons/00-foundations/lesson-90-cpu-scheduling-irq-affi
    **Answer checkpoint:** Compare atomic work budget, scheduling hops, sleepability, PI/priority control, queue backpressure, throughput, power and lifecycle. Keep hard IRQ bounded; select the smallest mechanism that meets measured end-to-end deadlines.
 
 Cross-link: [Lesson 91 — PREEMPT_RT internals and driver migration](lessons/00-foundations/lesson-91-preempt-rt-locking-irq-threading-driver-migration.md). This set contains 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off question.
+
+
+## Lesson 92 — Lockdep, lock classes, ww_mutex and deadlock diagnosis (Questions 1037–1046)
+
+1037. **[Fundamentals · Beginner]** What does lockdep model, and why is a lock class different from a lock instance?  
+   **Answer:** It tracks observed lock-class dependencies and usage contexts; instances are concrete objects, classes group locks with a shared ordering contract.
+
+1038. **[Fundamentals · Intermediate]** Explain how ABBA locking creates a dependency cycle.  
+   **Answer:** One path acquires A then B (A→B); another acquires B then A (B→A). The graph contains a cycle and permits mutual waiting.
+
+1039. **[Fundamentals · Advanced]** Why can lockdep detect IRQ-context hazards even when task/task lock order is consistent?  
+   **Answer:** A task can be interrupted while holding a lock that an IRQ handler attempts to acquire; lockdep tracks hardirq/softirq safe/unsafe usage.
+
+1040. **[Fundamentals · Intermediate]** What is the purpose and limitation of lock subclasses?  
+   **Answer:** They encode a legitimate nesting hierarchy for same-class locks. They do not serialize, repair a cycle or prove the declared order.
+
+1041. **[Source/API · Advanced]** What does lockdep_assert_held() prove, and what does it not do?  
+   **Answer:** It checks a caller-held-lock precondition in supported debug builds. It is not lock acquisition, a memory barrier or synchronization.
+
+1042. **[Source/API · Staff]** Describe the ww_mutex acquisition/backoff contract after -EDEADLK.  
+   **Answer:** Use a shared ww_class/context; release/back off acquired reservations as prescribed, slow-lock the contended object and retry; preserve object references and unwind failures.
+
+1043. **[Source/API · Advanced]** Which evidence should accompany a lockdep report in a driver review?  
+   **Answer:** Full splat and both acquisition stacks, lock class/subclass names, contexts, config/commit, call graph, callback/teardown paths and reproducer.
+
+1044. **[Debugging · Senior]** PCIe reset hangs only when runtime suspend races queue teardown; lockdep reports pm_lock→queue_lock and queue_lock→pm_lock. How do you fix it?  
+   **Answer:** Establish one ownership/order; avoid PM waits under queue lock; split state transition from resume, then revalidate reset generation; quiesce IRQ/DMA before retiring rings.
+
+1045. **[Debugging · Staff]** An audio DSP ioctl hangs when firmware is slow, but lockdep is clean. What can be wrong?  
+   **Answer:** The wait may be outside lockdep's model; completion may need a lock held by waiter, or timeout/cancel/late-response logic is broken. Trace request ID and firmware generation.
+
+1046. **[Architecture / trade-off · Staff]** Choose global lock ordering, ww_mutex or a single serialized worker for a multi-queue device.  
+   **Answer:** Compare stable known object set, dynamic acquisition, throughput, retry cost, latency, memory and teardown. ww_mutex suits dynamic multi-object reservations; worker simplifies ownership but can bottleneck; sorted order requires stable complete ordering.
+
+Cross-link: [Lesson 92 — Lockdep, Lock Classes, Lock Ordering, ww_mutex and Driver Deadlock Diagnosis](lessons/00-foundations/lesson-92-lockdep-lock-classes-lock-ordering-ww-mutex-deadlock-diagnosis.md). Questions 1037–1046 satisfy 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off.
