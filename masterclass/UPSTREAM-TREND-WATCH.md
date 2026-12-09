@@ -4107,3 +4107,29 @@ There are zero new verified upstream changes to brief for this interval. The rel
 
 ### Lesson 100 curriculum link
 [Lesson 100 — USB Type-C, USB Power Delivery, UCSI, TCPM and Connector Policy](lessons/00-foundations/lesson-100-usb-typec-power-delivery-ucsi-tcpm-policy-and-recovery.md). Source baseline v7.4-rc6. Review activity is clearly labeled proposed/review; no PD analyzer, TCPC, VBUS, role-swap, build, KUnit or hardware validation was executed.
+
+## Checkpoint — 2026-12-09 21:12 IST
+
+**Compared with:** 2026-12-09 20:14 IST (Lesson 100; linux-next next-20261208).
+
+### Release status
+- kernel.org currently lists mainline **7.4-rc6**, stable **7.3.8**, LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**, and linux-next **next-20261208**. No newer snapshot was visible at this check. [Official index](https://www.kernel.org/).
+- 5.15.227 and 5.10.276 are marked EOL.
+
+### Upstream briefing
+1. **Proposed/review — USB4 platform NHI v4 series (14 patches):** [cover letter and thread](https://lore.jethome.com/lkml/20261209061910.GD210128%40black.igk.intel.com/T/), posted Dec 5 and active through Dec 9. The series argues that the current framework couples core, PCI NHI and Intel ICM in one PCI-dependent module; newer ARM64 SoCs may expose an ACPI platform NHI. Proposed changes decouple core from PCI, make PCI NHI/ICM optional and add platform NHI. Not merged/released based on evidence inspected.
+2. **Proposed/review — PCI NHI opt-in:** [patch 9/14](https://lkml.indiana.edu/hypermail/linux/kernel/2612.0/14281.html) describes moving PCI NHI/ICM into a separately selected module. Hardware impact: SoCs without PCI-attached routers need not carry that transport. Compatibility risk: module dependencies, symbol exports, init/exit order and users of internal APIs.
+3. **Proposed/review — error unwind and initialization ordering:** cover letter describes probe race/unwind work. Validate every failure point after resource acquisition, IRQ setup and before domain publication; use fault injection and repeated bind/unbind.
+4. **Proposed/review — link training/disconnect behavior:** series overview includes timeout and dynamic disconnect handling. Regression risks include delayed enumeration, false disconnect, stale router state and retry loops.
+5. **Merged mainline — USB4/Thunderbolt fixes for v7.4-rc5:** [commit 730acad0b8](https://github.com/torvalds/linux/commit/730acad0b8) fixes XDomain property response, infinite retry on ERROR_NOT_READY and premature port removal when component_add fails. Commit says changes were in linux-next without reported issues before merge. Validate XDomain retry termination and component lifetime. This is distinct from the proposed platform-NHI architecture.
+6. **Merged mainline — security helper series:** [ternary-nospec merge b83b037f934ea2bca81cc159e11e6814bb435ac7](https://github.com/torvalds/linux/commit/b83b037f934ea2bca81cc159e11e6814bb435ac7). Adds data-dependent selection helpers to mitigate speculative type confusion in fd/private_data checks, with x86 CMOV and arm64 CSEL/CSDB implementations. Not USB4 functionality; relevant to security engineering and architecture-specific validation.
+7. **Merged mainline — tracing/probes and filesystem fixes:** [probes fixes cdbff996](https://github.com/torvalds/linux/commit/cdbff996b9c6c0da838ae123222f7454a4888001) and [EROFS fixes a881f0a8](https://github.com/torvalds/linux/commit/a881f0a88e12fc971c84ea699875540ecc3681e0). These address SRCU lease/timer ordering and metadata offset/remount safety, respectively; unrelated to USB4.
+
+### Evidence-backed trend observations
+- **Trend 1 — USB4 host-controller transport diversity:** the platform-NHI series is repeated architectural evidence within a coherent 14-patch proposal and maintainer discussion, not yet a merged trend in released kernels. If accepted, it broadens USB4 host integration beyond PCI NHI.
+- **Trend 2 — asynchronous topology/lifetime hardening:** the merged Thunderbolt fixes cover retry termination, XDomain property response and component lifetime. Alongside proposed NHI unwind changes, this warrants targeted disconnect/retry/remove stress, but does not justify claiming a general subsystem-wide trend yet.
+- **Trend 3 — speculative type confusion defenses:** the merged ternary-nospec helper and multiple call-site conversions demonstrate a coherent security change across core, networking and architecture code. Inputs must themselves be data dependencies; the helper is not a generic fix for arbitrary control-dependent conditions.
+- **AI-assisted kernel engineering:** no new maintainer-backed trend evidence established in this checkpoint.
+
+### Lesson 101 link and validation
+[Lesson 101 — USB4/Thunderbolt routers, tunnels and platform NHI](lessons/00-foundations/lesson-101-usb4-thunderbolt-router-tunnels-platform-nhi.md). Source baseline v7.4-rc6. Labs documented only; no build, Thunderbolt enumeration, USB4 tunnel, PCIe hotplug, DP, IOMMU, KUnit, kselftest or hardware test performed.
