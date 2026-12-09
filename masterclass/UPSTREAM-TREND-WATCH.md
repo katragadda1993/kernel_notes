@@ -3741,3 +3741,48 @@ No new trend asserted for this interval. Existing themes are teaching focus, not
 - Kernel.org release index and public Linus commit history were checked. No local upstream clone was available for git log/blame/merge-graph inspection; no new lore review rationale was independently verified.
 - Lesson 91 labs are instructional only. No clone/build, RT boot, tracing, lockdep, KCSAN/KASAN, KUnit, kselftest, CPU hotplug, device reset or hardware experiment was executed.
 - Next: Lesson 92 — lockdep, lock classes, lock ordering, ww_mutex and deadlock diagnosis in real driver call graphs.
+
+
+## Checkpoint 2026-12-09 12:19 IST — Lockdep and deadlock diagnosis
+
+### Repository comparison
+- Previous checkpoint: 2026-12-09 11:13 IST, Lesson 91; bank ended at Question 1036.
+- Current main inspected: Lesson 91 is sequential; Lesson 92 did not exist. Interview bank tail was 1036. Read the upstream watch and progress before this run.
+- Added Lesson 92 and Questions 1037–1046. Lesson links are pinned to v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+
+### Release and integration status (12:19 IST)
+- Mainline: 7.4-rc6 (2026-12-06); stable: 7.3.8 (2026-12-06).
+- LTS: 6.18.67, 6.12.121, 6.6.164 and 6.1.194 (2026-12-06).
+- 5.15.227 and 5.10.276 are marked EOL in the kernel.org index.
+- Latest kernel.org linux-next index: next-20261208 (2026-12-08), integration snapshot, not a release.
+- Sources: [kernel.org](https://www.kernel.org/), [release policy](https://www.kernel.org/releases.html), [linux-next tree](https://kernel.googlesource.com/pub/scm/linux/kernel/git/next/linux-next).
+
+### Briefing since 11:13 IST
+1. **Merged mainline, Dec 8 — speculative-execution hardening helpers:** [merge b83b037f934ea2bca81cc159e11e6814bb435ac7](https://github.com/torvalds/linux/commit/b83b037f934ea2bca81cc159e11e6814bb435ac7). Linus's merge message describes ternary_nospec() and ternary_nospec_eq() as data-dependent selection helpers for Spectre-v1 control-speculation cases, including file-type checks before accessing private_data. x86 and arm64 implementations use conditional move/select sequences. The message warns that inputs must themselves be data dependencies: a prior control dependency does not become a data dependency automatically. Driver impact: validate object type before private-data access; this is not a lifetime/refcount primitive. Backport only with architecture helper and call-site semantics, then validate generated code and architecture behavior.
+2. **Merged mainline, Dec 8 — EROFS fixes:** [merge a881f0a88e12fc971c84ea699875540ecc3681e0](https://github.com/torvalds/linux/commit/a881f0a88e12fc971c84ea699875540ecc3681e0), tagged for 7.4-rc7 fixes. Storage/filesystem correctness activity; not a lockdep API change.
+3. **Merged mainline, Dec 8 — probes fixes:** [merge cdbff996b9c6c0da838ae123222f7454a4888001](https://github.com/torvalds/linux/commit/cdbff996b9c6c0da838ae123222f7454a4888001), trace/probe maintenance relevant to observability. Inspect constituent diffs before inferring specific probe semantics.
+4. **Released/stable:** release set above unchanged from the 11:13 checkpoint.
+5. **linux-next:** next-20261208 remains latest indexed; no next-20261209 verified.
+6. **Proposed/review:** no lockdep/ww_mutex proposal with exact diff and independently verified maintainer rationale selected in this interval.
+
+### Trend observations (evidence-limited)
+- **Security-hardening interpretation — medium confidence:** Dec 8 adds a reusable architecture-aware data-dependent selection helper and several call-site conversions. One merge is a meaningful change, not enough by itself to establish a sustained trend.
+- **Observability interpretation — low confidence:** probes fixes matter to diagnostics, but this interval does not establish a repeated tracing trend.
+- No new lockdep/ww_mutex API trend claimed. Lesson 92 teaches established contracts, not newly merged functionality.
+- No AI-assisted kernel engineering trend claimed; repeated maintainer evidence was not verified.
+
+### Source archaeology and limits
+- Inspected Linus public commit history through Dec 8 and opened exact merge b83b037; its merge message/diff identifies rationale, x86/arm64 implementations and converted file-type checks.
+- Mainline history now includes Dec 8 merges; the previous 11:13 statement that Dec 7 was newest is superseded.
+- Kernel.org release and linux-next indexes checked. No local full upstream clone was available for git log/git blame; no new lockdep lore thread independently verified.
+- No kernel build, lockdep reproduction, lockstat, KUnit, kselftest, sanitizer, RT boot or hardware validation performed.
+
+### Driver implications
+- DMA/PCIe: lockdep cannot prove descriptor ownership, DMA barriers or device quiescence.
+- Audio/DSP: never wait for mailbox/RPMsg while holding a lock required by completion; correlate request ID and firmware generation.
+- Runtime PM: avoid PM waits under queue/state locks needed by resume callbacks; split operation and revalidate.
+- GPU reservations: use subsystem ww_mutex protocol for dynamic multi-object reservations; teaching sketch is not drop-in code.
+- PREEMPT_RT: lock context and IRQ-safe/unsafe annotations must match actual execution semantics.
+
+### Next
+Lesson 93 — RCU, refcounting and object lifetime across driver teardown, hot-unplug and asynchronous completion.
