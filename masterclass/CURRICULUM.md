@@ -1256,3 +1256,13 @@ Competencies: distinguish signaling rate, encoded/payload capacity, reservation 
 
 **Next lesson:** Lesson 105 — USB4/Thunderbolt security, DMA isolation, authorization and threat modeling.
 
+
+
+## Stage 10 — USB4/Thunderbolt security and DMA isolation (Lesson 105)
+
+**Completed:** [Lesson 105 — USB4/Thunderbolt Security, DMA Isolation, Authorization and Threat Modeling](lessons/00-foundations/lesson-105-usb4-thunderbolt-security-dma-isolation-authorization-threat-modeling.md).
+
+Competencies: distinguish physical attach, router identity, authorization, PCIe enumeration and IOMMU confinement; inspect Thunderbolt domain/device sysfs attributes; reason about requester identity, PCIe topology and IOMMU groups; audit DMA API ownership; design safe deauthorization/hot-remove and reset teardown; assess firmware trust, auto-authorization and SoC NHI integration. Questions 1167–1176 added. Labs documented only; no compile, execution, hardware or security validation claimed.
+
+**Next:** Lesson 106 — USB4/Thunderbolt firmware trust, NVM update integrity, secure boot chain and recovery, subject to fresh upstream/repository inspection.
+
