@@ -1655,3 +1655,21 @@ For every driver capstone, define the request population and end-to-end deadline
 7. Audit host bridge/root bus/ECAM/config access/resource-tree/SR-IOV PF-VF references independently. Invalidation, in-flight access drain and final free are distinct lifetime steps.
 8. Test config reads/writes, BAR resource translation, INTx, MSI/MSI-X, IOMMU DMA, runtime/system PM, link retrain, remove/reprobe and concurrent config access.
 9. Acceptance: matching DT schema/build, source review, lockdep/KASAN/KCSAN, KUnit for translation/unwind/lifetime, kselftest/integration, QEMU where modeled and physical platform evidence. Lesson 97 labs remain unexecuted.
+
+
+
+
+## Lesson 98 — USB xHCI queue and transfer lifecycle capstone
+
+Add the following acceptance criteria to a host-controller or USB client-driver review:
+
+1. Trace URB submission to HCD enqueue and xHCI transfer-ring publication using the exact target-kernel source.
+2. Document ring producer/consumer ownership, segment wrap, cycle-bit handling and doorbell ordering; do not treat the cycle bit as a lock.
+3. Separate coherent TRB-ring allocation from streaming transfer-buffer DMA mapping and synchronization.
+4. Prove completion-event-to-TD/URB lookup cannot resolve stale request state after cancellation or reset.
+5. Define exactly-once URB completion across normal completion, unlink, endpoint halt, disconnect and controller reset.
+6. Prove DMA quiescence and synchronize IRQ/event processing and callbacks before freeing ring or payload memory.
+7. Validate runtime-PM and system-sleep transitions with outstanding transfers and wakeup enabled/disabled.
+8. For USB audio, correlate ALSA periods, isochronous packet status/length, feedback, URB completion latency and CPU/IRQ scheduling.
+9. For dual-role controllers, specify the host↔device state transition, endpoint/request drain, PHY/clock/reset ownership and error rollback.
+10. Acceptance evidence: KUnit for isolated ring/state helpers, KASAN/KCSAN/lockdep, usbmon/trace correlation, bind/unbind and disconnect stress, and physical controller evidence. Lesson 98 labs remain unexecuted.
