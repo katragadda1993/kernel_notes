@@ -236,3 +236,9 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest verified masterclass checkpoint — 2026-12-09 10:12 IST
 
 [Lesson 90 — CPU Scheduling, IRQ Affinity, Threaded Interrupts and Real-Time Latency Budgets](masterclass/lessons/00-foundations/lesson-90-cpu-scheduling-irq-affinity-threaded-interrupts-realtime-latency-budgets.md) is latest sequential lesson on main. Interview bank extends through Question 1026. Source baseline Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Labs documented only; no compile, tracing, cyclictest, affinity change, CPU hotplug, PREEMPT_RT or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See masterclass/PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+## Latest verified masterclass checkpoint — 2026-12-09 11:13 IST
+
+[Lesson 91 — PREEMPT_RT Internals: Lock Semantics, IRQ Threading and Driver Migration](masterclass/lessons/00-foundations/lesson-91-preempt-rt-locking-irq-threading-driver-migration.md) is latest sequential lesson on main. Interview bank extends through Question 1036. Source baseline Linux v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364`. Labs documented only; no RT build/boot, lockdep, tracing, KUnit, kselftest or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See masterclass/PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+**Next:** Lesson 92 — lockdep, lock classes, lock ordering, ww_mutex and deadlock diagnosis in real driver call graphs.
