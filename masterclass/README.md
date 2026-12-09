@@ -521,3 +521,10 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 [Lesson 91 — PREEMPT_RT Internals: Lock Semantics, IRQ Threading and Driver Migration](lessons/00-foundations/lesson-91-preempt-rt-locking-irq-threading-driver-migration.md) is latest sequential lesson on main. Interview bank extends through Question 1036. Source baseline Linux v7.4-rc6 commit `292ac9b693fa0ccb541abb54c60a8507507ce364`. Labs documented only; no RT build/boot, lockdep, tracing, KUnit, kselftest or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
 
 **Next:** Lesson 92 — lockdep, lock classes, lock ordering, ww_mutex and deadlock diagnosis in real driver call graphs.
+
+
+## Latest verified masterclass checkpoint — 2026-12-09 12:19 IST
+
+[Lesson 92 — Lockdep, Lock Classes, Lock Ordering, ww_mutex and Driver Deadlock Diagnosis](lessons/00-foundations/lesson-92-lockdep-lock-classes-lock-ordering-ww-mutex-deadlock-diagnosis.md) is latest sequential lesson on main. Interview bank extends through Question 1046. Source baseline Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Labs documented only; no lockdep reproduction, lockstat, kernel build, KUnit, kselftest or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+**Next:** Lesson 93 — RCU, refcounting and object lifetime across driver teardown, hot-unplug and asynchronous completion.
