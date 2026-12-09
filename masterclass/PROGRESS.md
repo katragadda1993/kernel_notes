@@ -1321,3 +1321,19 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Validation status: labs are documented only. No kernel/module build, usbmon capture, xHCI runtime test, controller reset, USB audio, role switch, KUnit, kselftest or physical hardware test was executed.
 - Latest lesson file: [lesson-98-usb-xhci-rings-trbs-dma-interrupts-recovery.md](lessons/00-foundations/lesson-98-usb-xhci-rings-trbs-dma-interrupts-recovery.md).
 - Next: **Lesson 99 — USB gadget/UDC and DWC3 dual-role lifecycle, endpoint request queues, EP0 control transfers, role-switch coordination, PHY/PM and teardown**, subject to fresh repository/upstream inspection.
+
+
+## Authoritative checkpoint — 2026-12-09 19:15 IST
+
+- Sequential latest lesson: **Lesson 99 — USB Gadget Framework, UDC and DWC3 Dual-Role Lifecycle**.
+- Previous lesson inspected: Lesson 98 — USB host/xHCI rings, TRBs, DMA and recovery.
+- Interview bank prior endpoint: Question 1106. Lesson 99 adds Questions **1107–1116** (10 non-duplicate topic-specific questions: 4 fundamentals, 3 source/API, 2 debugging, 1 staff architecture trade-off).
+- Six learning paths and dedicated driver lifecycle/capstone remain active.
+- Source baseline: Linux **v7.4-rc6**, commit `292ac9b693fa0ccb541abb54c60a8507507ce364`.
+- Upstream checkpoint compared with 18:18 IST: kernel.org still lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194 and linux-next next-20261208. 5.15.227 and 5.10.276 are EOL.
+- New mainline merge since the prior checkpoint: EROFS fixes merge `a881f0a88e12fc971c84ea699875540ecc3681e0`; its metadata-offset fix addresses out-of-bounds reads and remount option preservation. This is unrelated to USB. No USB gadget/UDC/DWC3 merge was verified. Mainline latest inspected history also contains probes fixes and wireless restart behavior; details/classification are in UPSTREAM-TREND-WATCH.md.
+- No newer linux-next snapshot or relevant USB review series was independently verified; no USB trend is asserted.
+- Lesson 99 covers configfs gadget composition, composite and UDC layering, EP0 setup/data/status, endpoint request queue/giveback lifetime, DWC3 dual-role integration, role-switch sequencing, PHY/clocks/resets/power, runtime PM, DMA quiescence and removal races.
+- Labs are instructions only. No build, configfs gadget bind, gadget enumeration, usbmon, role switch, suspend/resume, KUnit, kselftest or physical USB gadget validation was executed.
+- Lesson file: [lesson-99-usb-gadget-udc-dwc3-dual-role-lifecycle.md](lessons/00-foundations/lesson-99-usb-gadget-udc-dwc3-dual-role-lifecycle.md).
+- Next lesson: **Lesson 100 — USB Type-C, USB Power Delivery, connector/role policy and UCSI/TCPM integration**, subject to fresh repository/upstream inspection.
