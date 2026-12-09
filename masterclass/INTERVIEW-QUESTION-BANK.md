@@ -3173,3 +3173,37 @@ Cross-link: [Lesson 87 — Practical tracing experiments and performance regress
    **Answer checkpoint:** Predeclare metric/threshold, control affinity and platform state, randomize paired A/B order, collect sufficient independent repetitions, estimate quantile uncertainty, retain raw data and reject runs with unreported loss or invalid telemetry.
 
 Cross-link: [Lesson 88 — PMU performance counters and statistical benchmarking](lessons/00-foundations/lesson-88-pmu-performance-counters-frequency-thermal-statistical-benchmarking.md). Questions 997–1006 satisfy the 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off requirement.
+
+## Lesson 89 — Benchmark engineering, queueing, latency histograms and regression detection (Questions 1007–1016)
+
+1007. **[Fundamentals · Beginner]** State Little's Law and its assumptions.  
+   **Answer checkpoint:** L=λW for a stable system with consistent population/boundaries and long-run averages. It does not predict p99 or guarantee stability under overload.
+
+1008. **[Fundamentals · Intermediate]** Distinguish offered arrival rate, achieved throughput, service time and response time.  
+   **Answer checkpoint:** Arrivals are offered; throughput completes; service is active processing; response includes waiting plus service inside the chosen boundary. Drops/timeouts must be counted.
+
+1009. **[Fundamentals · Intermediate]** What is coordinated omission and why does a closed-loop load generator hide it?  
+   **Answer checkpoint:** During a stall the generator waits and omits arrivals that an external fixed-rate source would have issued, understating tail delay. Choose open/closed-loop according to the real client model.
+
+1010. **[Fundamentals · Advanced]** Why can stage p99 values not be summed to obtain end-to-end p99?  
+   **Answer checkpoint:** Percentiles are not additive; stage delays are correlated and the same request's joint distribution matters. Measure end-to-end directly and use stage traces for diagnosis.
+
+1011. **[Source/API · Advanced]** What identity fields should correlate an NVMe completion across reset and tag reuse?  
+   **Answer checkpoint:** At least queue identity, tag/request identity, monotonically unique sequence or generation, and controller/reset generation. PID/tag alone is insufficient.
+
+1012. **[Source/API · Advanced]** What must a trustworthy latency histogram manifest preserve?  
+   **Answer checkpoint:** Clock/domain, boundaries, units, buckets/precision, sample count, overflow/loss, workload and offered/completed rates, kernel/config, CPU/PM/thermal state and request-key policy.
+
+1013. **[Source/API · Advanced]** Why should queue admission and completion paths use different backpressure rules?  
+   **Answer checkpoint:** Admission may block in process context if semantics allow; hard IRQ completion cannot sleep and must not wait for capacity that only it can release. Use bounded nonblocking handling/deferred work/credits.
+
+1014. **[Debugging · Senior]** Audio p99 capture latency rises under bursty DMIC traffic while average throughput is unchanged. What do you inspect?  
+   **Answer checkpoint:** Offered versus completed periods, DMA ring occupancy, IRQ/deferred scheduling, ALSA callback and userspace wakeup stages, period deadline, trace loss, CPU affinity, PM and DSP generation.
+
+1015. **[Debugging · Staff]** PCIe reset causes a few apparent multi-second NVMe outliers. How do you determine whether they are real requests or bad joins?  
+   **Answer checkpoint:** Join with queue/tag plus request sequence and reset generation; inspect abort/drain semantics, stale completions, tag reuse, IRQ synchronization, trace loss and block timeout/requeue path.
+
+1016. **[Architecture / trade-off · Staff]** Choose between per-request tracing, BPF aggregation and periodic queue counters for production performance monitoring.  
+   **Answer checkpoint:** Per-request traces give causality but cost volume/overhead; BPF aggregation reduces export but constrains aggregation/precision and adds verifier/map costs; counters are cheap but cannot reconstruct individual tails. Use layered telemetry and explicitly state observability limits.
+
+Cross-link: [Lesson 89 — Benchmark engineering: queueing, latency histograms and regression detection](lessons/00-foundations/lesson-89-benchmark-engineering-queueing-latency-histograms-regression-detection.md). Questions 1007–1016 satisfy 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off.
