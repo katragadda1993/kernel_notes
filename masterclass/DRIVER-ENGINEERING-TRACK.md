@@ -1572,3 +1572,14 @@ For every driver capstone, define the request population and end-to-end deadline
 6. Inject CPU offline during affinity change, reset with active IRQ thread, delayed completion, IRQ storm, runtime PM and teardown with queued work. Verify source masking, synchronize/free IRQ, cancel work, terminate DMA and retire references in safe order.
 7. Preserve trace clock, event formats, per-CPU loss and observer overhead. Correlate scheduler/IRQ events with DMA sequence and reset generation.
 8. Acceptance requires non-RT and target PREEMPT_RT validation where supported, lockdep, KCSAN/KASAN, KUnit state-machine coverage and hardware integration evidence. Lesson 90 labs remain unexecuted.
+
+## Lesson 91 capstone extension — PREEMPT_RT lock/IRQ migration gate
+
+1. For every lock, record caller contexts (hard IRQ, threaded IRQ, softirq, task, timer, teardown), owner and protected state. Do not infer context from function name alone.
+2. Separate device-source acknowledgement from IRQ-thread work. Document irqchip flow, level/edge semantics, `IRQF_ONESHOT`, re-enable point and error recovery.
+3. Justify every `raw_spinlock_t` with a bounded atomic hardware/IRQ requirement and maximum hold-time analysis. Do not use raw locks to silence RT warnings.
+4. Audit waits under locks, especially firmware mailbox/RPMsg, runtime-PM resume and synchronous framework callbacks. Completion must not require a lock held by the waiter.
+5. Validate priority inheritance assumptions; a priority boost cannot fix lock cycles, device latency or firmware stalls.
+6. Teardown order: prevent new submissions, mark stopping/generation, mask device source, synchronize/free IRQ thread, cancel deferred work, stop/terminate DMA, drain/abort requests, then release mappings and references. Adapt ordering to the hardware protocol.
+7. Test reset, hot-unplug, CPU offline, runtime suspend/resume and firmware crash while IRQ thread/work is active. Keep DMA ownership and request generations explicit.
+8. Acceptance: RT and non-RT build/config test, lockdep, KCSAN/KASAN, KUnit state-machine tests, kselftest/integration, and measured end-to-end tail latency. Lesson 91 labs remain unexecuted.
