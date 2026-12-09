@@ -1266,3 +1266,12 @@ Competencies: distinguish physical attach, router identity, authorization, PCIe 
 
 **Next:** Lesson 106 — USB4/Thunderbolt firmware trust, NVM update integrity, secure boot chain and recovery, subject to fresh upstream/repository inspection.
 
+
+
+## Stage 13 — USB4 firmware lifecycle, integrity and recovery (Lesson 106)
+
+**Completed:** [Lesson 106 — USB4/Thunderbolt Firmware Trust, NVM Update Integrity, Secure Boot and Recovery](lessons/00-foundations/lesson-106-usb4-firmware-trust-nvm-update-integrity-secure-boot-recovery.md).
+
+Competencies: distinguish trusted metadata, payload integrity, image structure validation, device-side authentication, flash write, activation and health; trace fwupd/LVFS to kernel NVM paths; understand vendor-specific NVM callbacks, root/downstream authentication differences, runtime PM and topology locking; design interruption/recovery state machines and test power-failure assumptions. Questions 1177–1186 added. Labs are instructions only; no compile, execution, firmware or hardware result is claimed.
+
+**Next:** Lesson 107 should progress to cross-subsystem firmware update reliability and system integration, then resume broader firmware/remoteproc/RPMsg/mailbox/SCMI curriculum as repository sequencing dictates.
