@@ -568,3 +568,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest sequential lesson — Lesson 100 (2026-12-09 20:14 IST)
 
 [Lesson 100 — USB Type-C, USB Power Delivery, UCSI, TCPM and Connector Policy](lessons/00-foundations/lesson-100-usb-typec-power-delivery-ucsi-tcpm-policy-and-recovery.md) is latest on main. Interview bank extends through Question 1126. Source baseline Linux v7.4-rc6. Covers CC/orientation, independent power/data roles, PD contracts, TCPM/TCPCI versus UCSI ownership, Type-C class, mux/retimer, USB role switch, regulator/firmware integration, suspend/resume and command/notification lifetime. Labs documented only; no build, PD analyzer, TCPC, VBUS, role-swap, KUnit, kselftest or hardware validation claimed. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+
+## Latest sequential lesson — Lesson 101
+
+[Lesson 101 — USB4/Thunderbolt Router Topology, Tunnels, NHI and Platform NHI](lessons/00-foundations/lesson-101-usb4-thunderbolt-router-tunnels-platform-nhi.md) is the latest lesson. Interview bank: Questions 1–1136. The authoritative progress and upstream checkpoint are in [PROGRESS.md](PROGRESS.md) and [UPSTREAM-TREND-WATCH.md](UPSTREAM-TREND-WATCH.md). The v4 platform-NHI series is proposed/review only. Labs are instructional; no build or hardware validation is claimed.
