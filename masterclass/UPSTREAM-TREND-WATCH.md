@@ -4077,3 +4077,33 @@ There are zero new verified upstream changes to brief for this interval. The rel
 
 ### Lesson 99 curriculum link
 [Lesson 99 — USB Gadget Framework, UDC and DWC3 Dual-Role Lifecycle](lessons/00-foundations/lesson-99-usb-gadget-udc-dwc3-dual-role-lifecycle.md) is an instructional continuation based on v7.4-rc6. It covers configfs composition, composite/UDC boundaries, EP0 stages, endpoint request ownership, DWC3 role switching, PHY/PM integration and teardown. No gadget bind, build, usbmon, KUnit, kselftest or hardware test was run.
+
+## Checkpoint — 2026-12-09 20:14 IST
+
+**Comparison baseline:** 2026-12-09 19:15 IST (Lesson 99; kernel.org linux-next next-20261208).
+
+### Release and branch status
+- Official kernel.org index still lists mainline **7.4-rc6** (2026-12-06), stable **7.3.8**, LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**, and linux-next **next-20261208** (2026-12-08). No newer snapshot was shown.
+- 5.15.227 and 5.10.276 remain marked EOL.
+- GitHub's latest inspected Linus history still ends at the previously recorded b83b037f934ea2bca81cc159e11e6814bb435ac7 (ternary-nospec merge); no newer mainline merge was verified since 19:15. Earlier EROFS/probes/build fixes are not new deltas.
+
+### USB Type-C / PD review activity since 19:15
+1. **Proposed/review — UCSI silent PPM completion recovery:** [PATCH v4, 2026-12-09 05:43 UTC, “recover from silent PPM completion in sync_control”](https://lore-kernel.gnuweeb.org/linux-usb/). Proposal, not released behavior. It highlights the distinction between firmware command completion and OS observation of the expected notification. Impact: UCSI command wait/recovery and transport event path; validate lost/late notification, timeout and concurrent remove.
+2. **Proposed/review — UCSI ACPI use-after-free on remove:** [PATCH v4 series, 2026-12-09 01:45 UTC](https://lore-kernel.gnuweeb.org/linux-usb/). Review-stage lifetime work around ACPI transport teardown. Validate repeated bind/unbind, pending notification, timeout and KASAN/KCSAN/lockdep. Do not assume v7.4-rc6 includes it.
+3. **Proposed/review — Cadence USB3 fast OTG timing after power-lost resume:** [PATCH v2, 2026-12-09 05:47 UTC](https://lore-kernel.gnuweeb.org/linux-usb/). Narrow controller/platform PM behavior, not generic Type-C policy.
+4. **Proposed/review — UCSI connector/alternate-mode state:** [recent UCSI review topics](https://lore-kernel.gnuweeb.org/linux-usb/topics_new.html) include connector-update ordering, silent completion and ACPI removal lifetime.
+5. **Proposed/review — TCPC/TCPM safety and power integration:** recent topics include TCPCI BC1.2 current reporting, alert registration order, TCPM array bounds and suspend IRQ handling.
+
+### Mainline / linux-next classification
+- **Merged mainline:** no new USB Type-C/TCPM/UCSI merge verified in the interval. Latest inspected Linus history unchanged from previous checkpoint.
+- **linux-next:** official latest snapshot remains next-20261208; above patch subjects are not proof of inclusion.
+- **Released/stable:** kernel.org versions above; no proposal is represented as released functionality.
+
+### Evidence-backed trend observations
+- **Trend 1 — UCSI command/event and teardown lifetime:** independent review threads address silent PPM completion and ACPI remove use-after-free. Repeated evidence supports a subsystem reliability focus on command completion/notification ordering and transport lifetime.
+- **Trend 2 — connector policy spans more than role switching:** TCPCI/TCPM review subjects cover current-limit reporting, IRQ ordering, bounds checks and PM. These expose integration risks across power reporting, event delivery and suspend.
+- **Trend 3 — power-loss resume requires controller-specific restoration:** the Cadence OTG timing proposal and earlier Type-C/TCPC resume/IRQ topics show generic role state does not guarantee controller/PHY restoration.
+- **AI-assisted kernel engineering:** no new maintainer-backed evidence in this interval; no trend claimed.
+
+### Lesson 100 curriculum link
+[Lesson 100 — USB Type-C, USB Power Delivery, UCSI, TCPM and Connector Policy](lessons/00-foundations/lesson-100-usb-typec-power-delivery-ucsi-tcpm-policy-and-recovery.md). Source baseline v7.4-rc6. Review activity is clearly labeled proposed/review; no PD analyzer, TCPC, VBUS, role-swap, build, KUnit or hardware validation was executed.
