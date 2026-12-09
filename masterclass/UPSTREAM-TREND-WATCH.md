@@ -4341,3 +4341,34 @@ No trend is inferred from one commit or from this single checkpoint. Proposed pa
 ### Validation gaps
 
 No local git log/blame or complete lore review archaeology was available. No kernel build, firmware boot, mailbox/RPMsg/SCMI transaction, DMA/IOMMU experiment, KUnit, kselftest or hardware test was run. See [Lesson 107](lessons/00-foundations/lesson-107-remoteproc-rpmsg-mailbox-scmi-firmware-ipc-lifecycle.md).
+
+
+
+## Checkpoint — 2026-12-10 04:14 IST (Lesson 108; compared with 03:18)
+
+### Official release status and integration snapshot
+
+The official [kernel.org archive](https://cdn.kernel.org/) currently lists mainline **7.4-rc6** (2026-12-06), stable **7.3.8**, LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**, and linux-next **next-20261209** (2026-12-09). These are the latest labels observed on the official archive at this check. The Linus GitHub mainline history already contains additional merge commits after the RC6 archive label; do not infer a newer released/RC version from individual commits.
+
+### Selected mainline briefing (merged mainline; not a claim of stable backport)
+
+1. **Xen security/fix pull — merged mainline:** [merge a05103f5540130b1e8f2ebb8836b04c6f28cc504](https://github.com/torvalds/linux/commit/a05103f5540130b1e8f2ebb8836b04c6f28cc504), described by its merge message as XSA-544 through XSA-547 fixes. The pull includes Xen event/device lifetime, block-backend device references, PCI config-space validation and network-backend concurrency fixes.
+2. **Xen netback multicast updates — merged mainline:** [eefd1a52182c4b44dfff3eaaf2b987bbf25ca23d](https://github.com/torvalds/linux/commit/eefd1a52182c4b44dfff3eaaf2b987bbf25ca23d). Old assumption: each NAPI poll is serialized. New evidence: different queue NAPI instances can run concurrently, so per-vif list/count updates gain a spinlock while readers retain RCU semantics. Impact: multi-queue virtual networking; validate parallel add/delete, limit enforcement and reader lifetime. Backport requires matching struct and list implementation context.
+3. **Xen block-backend lifetime — merged mainline:** [9a4a429a9682a019397fe138615ea4aa99c6203b](https://github.com/torvalds/linux/commit/9a4a429a9682a019397fe138615ea4aa99c6203b). A device reference is held from ring connection through deferred disconnect/free because worker cleanup still dereferences xenbus device state. This is directly relevant to remote-device teardown and deferred work lifetime.
+4. **Xen event-channel lifetime — merged mainline:** [d03e35d8317a1bf2d8c0878472c37fb0aa181307](https://github.com/torvalds/linux/commit/d03e35d8317a1bf2d8c0878472c37fb0aa181307). Event allocation takes a xenbus device reference and delayed IRQ cleanup drops it only after detaching the IRQ info pointer. This protects a teardown-time spurious event from accessing freed per-device data.
+5. **Xen netback control-ring reset — merged mainline:** [d369d8cad458e6d1cc66b92a3f9e03c7286b7b45](https://github.com/torvalds/linux/commit/d369d8cad458e6d1cc66b92a3f9e03c7286b7b45). Old hash settings could outlive a control-ring connection and poison a later reconnect. The fix unbinds the IRQ before clearing cached configuration, preventing a concurrent request from restoring stale state.
+6. **NFS server lease wait fix — merged mainline:** [merge e844957d87c06463e4a63eae5a2544b9fec88b31](https://github.com/torvalds/linux/commit/e844957d87c06463e4a63eae5a2544b9fec88b31). The merge removes an unintended lease wait while holding a parent lock; relevant as a lock-order/sleeping-under-lock review example, though not firmware-specific.
+
+### Evidence-backed engineering observations (not broad trend claims)
+
+- This pull contains repeated, independent examples of **lifetime extending beyond logical disconnect**: deferred block cleanup and event-channel cleanup need explicit device references. This is a cluster of related fixes in one security pull, not proof of a multi-release kernel trend.
+- It also documents a concurrency assumption failure: per-queue NAPI does not serialize shared per-device state when multiple queues poll concurrently. Similar reasoning must be applied to multiple DSP callback queues/workers; execution-context labels alone do not prove mutual exclusion.
+- Resetting protocol state requires first preventing new writers: unbind/synchronize the control source before clearing cached state. The same principle applies to mailbox/RPMsg shutdown, but this is an engineering analogy, not a claim that Xen code is used by remoteproc.
+- The NFS fix illustrates that a lock held across an operation that can wait on external progress can create a deadlock/latency hazard; audit lock dependencies and sleepability in firmware recovery paths.
+
+### Lesson 108 source and validation status
+
+Lesson 108 uses v7.4-rc6 source references for remoteproc, RPMsg, DMA API, ALSA and ASoC. The recovery state machine and generation-tagged request design are engineering guidance. A generation prevents stale control completions but does not stop DMA. Platform hardware must prove bus-master quiescence, reset-domain coverage and IOMMU invalidation ordering. No local git log/blame or full lore review archaeology was performed. No build, C lab execution, DSP firmware boot/crash, audio, DMA/IOMMU, KUnit, kselftest, KASAN/KCSAN or hardware validation was performed.
+
+**Classification:** kernel.org versions are official release-index labels; the Xen/NFS changes above are merged mainline commits; no claim is made that they are in stable/LTS or a released 7.4 kernel. linux-next remains a development snapshot. No new remoteproc/RPMsg/SCMI merge was identified in the inspected recent mainline items.
+
