@@ -4372,3 +4372,37 @@ Lesson 108 uses v7.4-rc6 source references for remoteproc, RPMsg, DMA API, ALSA 
 
 **Classification:** kernel.org versions are official release-index labels; the Xen/NFS changes above are merged mainline commits; no claim is made that they are in stable/LTS or a released 7.4 kernel. linux-next remains a development snapshot. No new remoteproc/RPMsg/SCMI merge was identified in the inspected recent mainline items.
 
+
+
+ 
+## Checkpoint 2026-12-10 05:19 IST — Lesson 109 DMA architecture
+
+### Release / integration status
+
+Rechecked official [kernel.org](https://www.kernel.org/) after the 04:14 checkpoint. The displayed labels remain mainline **7.4-rc6**, stable **7.3.8**, LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**, and linux-next **next-20261209**. 5.15 and 5.10 are marked EOL in the archive. These are release-index labels, not inferred from the Linus merge log. The official page describes RC as pre-release and linux-next as integration testing; neither should be called stable functionality.
+
+### Delta versus 04:14 checkpoint
+
+**No material new upstream delta was verified in this interval.** The official linux-next label has not advanced. No exact new DMAengine/DMA API/IOMMU/PCIe pull or maintainer-reviewed change was independently verified for this checkpoint. The Xen lifetime/concurrency merge set already documented above remains relevant; it is not repeated as new activity.
+
+### Lesson source baseline and architecture implications
+
+Lesson 109 uses Linux v7.4-rc6 pinned references:
+- [DMA API HOWTO](https://github.com/torvalds/linux/blob/v7.4-rc6/Documentation/core-api/dma-api-howto.rst)
+- [DMA API reference](https://github.com/torvalds/linux/blob/v7.4-rc6/Documentation/core-api/dma-api.rst)
+- [DMAengine client guide](https://github.com/torvalds/linux/blob/v7.4-rc6/Documentation/driver-api/dmaengine/client.rst)
+- [DMAengine provider guide](https://github.com/torvalds/linux/blob/v7.4-rc6/Documentation/driver-api/dmaengine/provider.rst)
+- [IOMMU tree](https://github.com/torvalds/linux/tree/v7.4-rc6/drivers/iommu)
+
+### Evidence-backed engineering observations (not trends or new feature claims)
+
+1. DMA address translation is an abstraction boundary: CPU pointer, physical address and device DMA address must remain distinct.
+2. Coherency is not ordering: descriptor publication and MMIO doorbell ordering still need the architecture/device contract.
+3. IOMMU isolation does not prove quiescence: stale transactions after reset remain a temporal lifetime risk.
+4. DMAengine centralizes controller operations but does not transfer payload lifetime responsibility away from the client.
+
+These are documented framework semantics and engineering interpretations, not a claim of a new multi-release trend. No single commit is being promoted to a trend.
+
+### Validation and archaeology limits
+
+No local git log/blame or complete lore/patchwork archaeology was run. No build, C lab compile/run, DMAengine transfer, IOMMU fault injection, audio stream, PCIe reset, KUnit, kselftest, KASAN/KCSAN or hardware test was run. Exact cache maintenance, reset coverage, idle indication and IOTLB completion remain architecture/provider/platform-specific and require target evidence.
