@@ -1595,3 +1595,15 @@ For every driver capstone, define the request population and end-to-end deadline
 6. Stress reset/remove with active IRQ/work, runtime PM, firmware timeout/crash, CPU hotplug and queue saturation.
 7. Separate lock correctness from DMA ownership, cache coherency, device stop and object lifetime.
 8. Acceptance: lockdep/PROVE_LOCKING, KCSAN/KASAN, KUnit, kselftest/integration and actual PCIe/audio/firmware hardware validation. Lesson 92 labs remain unexecuted.
+
+ 
+## Lesson 93 capstone extension — lifetime and asynchronous ownership gate
+
+1. Enumerate every discovery/ownership root: bus registry, fd, sysfs, IRQ, timer, workqueue, DMA request, firmware endpoint and callback.
+2. For each root specify acquisition, release, execution context and whether it can outlive remove/reset.
+3. Separate logical stopping/generation from refcount and RCU reachability; none substitutes for hardware quiescence.
+4. For RCU lookup that escapes the read-side section, acquire a durable nonzero reference before unlock; unlink before waiting for pre-existing readers and dropping registry ownership.
+5. Define fd behavior after hot-unplug; software object may survive while hardware access returns a terminal error.
+6. Before DMA memory retirement prove bus-master quiescence; reject stale completions using request identity plus reset generation.
+7. Drain IRQ, work, timer, firmware and RCU callbacks before module text/data unload. Final release must be legal in its execution context.
+8. Acceptance: open/remove stress, reset with outstanding I/O, delayed firmware reply, callback backlog, KASAN/KCSAN/refcount debugging, KUnit state machine and kselftest/integration. Lesson 93 labs remain unexecuted.
