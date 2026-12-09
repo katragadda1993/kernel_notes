@@ -1352,3 +1352,10 @@ Upstream at 15:12 IST: kernel.org lists mainline 7.4-rc6, stable 7.3.8, LTS 6.18
 - Labs are instructions only. No kernel build, PD analyzer, TCPC I2C, VBUS measurement, role swap, suspend/resume, KUnit, kselftest or hardware validation was executed.
 - Lesson file: [lesson-100-usb-typec-power-delivery-ucsi-tcpm-policy-and-recovery.md](lessons/00-foundations/lesson-100-usb-typec-power-delivery-ucsi-tcpm-policy-and-recovery.md).
 - Next: **Lesson 101 — USB4/Thunderbolt router topology, tunnels, bandwidth allocation, retimers and NHI/ICM ownership**, subject to fresh repository/upstream inspection.
+
+
+## Latest sequential lesson — Lesson 101 (2026-12-09 21:12 IST)
+
+[Lesson 101 — USB4/Thunderbolt Router Topology, Tunnels, NHI and Platform NHI](lessons/00-foundations/lesson-101-usb4-thunderbolt-router-tunnels-platform-nhi.md) is latest on main. Interview bank extends through Question 1136. Source baseline Linux v7.4-rc6. Covers routers/ports/adapters/paths/tunnels, NHI and connection-manager roles, PCI NHI versus platform NHI, proposed ARM64 SoC integration, DMA/IOMMU, link training, bandwidth, security authorization, PM and hot-unplug. The platform-NHI v4 series is explicitly proposed/review, not released. Labs documented only; no build or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active.
+
+**Next:** Lesson 102 — USB4 router discovery and connection-manager internals: topology reconciliation, authorization, control-channel transactions, tunnel resource allocation and recovery, subject to fresh repository/upstream inspection.
