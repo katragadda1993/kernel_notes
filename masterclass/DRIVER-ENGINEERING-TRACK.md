@@ -1774,3 +1774,7 @@ Add the following acceptance criteria to a host-controller or USB client-driver 
 6. Do not claim A/B rollback or power-fail safety from bank names alone; require vendor boot-ROM semantics and approved interruption testing.
 7. Acceptance evidence: parser/state-machine tests, negative malformed-image tests, fault injection at each transition, concurrency/suspend/rescan stress, recovery procedure, post-boot link/tunnel health, and explicit unverified limitations.
 8. For SoC integration, include NHI DMA/IRQ shutdown, clocks/resets/power domains, wake sources, IOMMU context, interconnect vote and downstream audio/storage/display disruption. Lesson 106 labs remain unexecuted.
+
+## Firmware/IPC lifecycle capstone extension — Lesson 107
+
+The driver lifecycle track now includes a remote-processor service lifecycle gate: firmware identity/version validation; resource-table and reserved-memory review; reset/clock/regulator sequencing; mailbox callback context; RPMsg endpoint and transaction ownership; SCMI dependency handling; DMA quiescence; restart epochs; crash coredump; and remove/unbind synchronization. A capstone must demonstrate that old firmware cannot complete a new request or access buffers after restart. Required evidence: trace timeline, KUnit state/epoch tests, fault-injected timeout/crash/remove races, DMA/IOMMU teardown review and explicit platform-specific hardware quiescence assumptions. Lesson 107's C11 model is not a substitute for those tests.
