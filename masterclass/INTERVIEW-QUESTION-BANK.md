@@ -3730,3 +3730,45 @@ Cross-link: [Lesson 105 — USB4 security and DMA isolation](lessons/00-foundati
 
 ### Architecture / trade-off
 1186. **[Staff]** Design a power-fail-safe NVM update for hardware with uncertain A/B semantics. — Do not promise rollback. Establish vendor boot guarantees, stage only through supported inactive-bank paths, verify image and device identity, record phase durably, preserve recovery entry, test interruption points on approved fixtures and define service recovery if the controller enters safe mode. [§7–8, §11]
+
+## Lesson 107 — remoteproc, RPMsg, mailbox and SCMI (Questions 1187–1196)
+
+**Cross-link:** [Lesson 107](lessons/00-foundations/lesson-107-remoteproc-rpmsg-mailbox-scmi-firmware-ipc-lifecycle.md)
+
+### Fundamentals
+
+**1187. [Beginner] What problem does remoteproc solve?**  
+Answer checkpoint: It standardizes remote-processor lifecycle management—firmware loading, start/stop, resource handling and crash reporting—while platform drivers implement hardware-specific operations.
+
+**1188. [Beginner] Is a mailbox the same as RPMsg?**  
+Answer checkpoint: No. A mailbox is a signaling/payload controller abstraction; RPMsg is a message bus commonly carried over virtio shared-memory queues. A mailbox often rings a doorbell to prompt queue processing.
+
+**1189. [Intermediate] How does an RPMsg channel appear dynamically?**  
+Answer checkpoint: With the negotiated name-service feature, remote firmware announces a service name/address; virtio-RPMsg processes the announcement and registers an RPMsg device for driver matching.
+
+**1190. [Intermediate] What is SCMI used for, and why not use it for arbitrary DSP application messages?**  
+Answer checkpoint: SCMI standardizes platform management services such as clocks, resets and performance; RPMsg is suitable for application/service IPC. Keep management and application protocol responsibilities separate.
+
+### Source/API and implementation
+
+**1191. [Intermediate] When should a client use rpmsg_send() versus rpmsg_trysend()?**  
+Answer checkpoint: send may wait for a TX buffer and is process-context work; trysend returns promptly on exhaustion. IRQ/atomic paths should not call a blocking send; deferred work or bounded retry is needed.
+
+**1192. [Advanced] Why must remoteproc firmware resource-table addresses not be assumed to be CPU physical addresses?**  
+Answer checkpoint: Device addresses may be translated through platform DA-to-VA mappings, carveouts or IOMMU mappings. The platform's address-space contract controls translation and access.
+
+**1193. [Advanced] What is a firmware-instance epoch, and how does it prevent stale completion?**  
+Answer checkpoint: Increment a generation on restart and tag each transaction. Reject responses from an older generation even if a transaction ID has been reused.
+
+### Debugging scenarios
+
+**1194. [Advanced] RPMsg send starts timing out after a DSP crash. What evidence separates queue starvation from a dead remote?**  
+Answer checkpoint: Correlate remoteproc state/crash logs, virtqueue free/used progress, mailbox IRQs, remote service heartbeat and timeout traces. Do not assume the mailbox interrupt alone proves consumption.
+
+**1195. [Staff] ALSA periods stop after DSP recovery, although RPMsg control requests succeed. What do you inspect?**  
+Answer checkpoint: Validate DMA descriptor ownership/quiescence, cyclic residue, IRQ/period path, DAI/firmware stream state, clocks/interconnect votes and stale stream IDs/epochs. Control-plane health does not prove data-plane health.
+
+### Architecture and trade-off
+
+**1196. [Staff] Choose between RPMsg payload copies and RPMsg control plus a separate DMA shared-memory data plane for multi-channel audio.**  
+Answer checkpoint: Compare throughput, p99 latency, copy cost, queue pressure, cache coherency, IOMMU isolation, buffer lifetime and ABI complexity. A separate DMA plane often scales better for PCM, but only with explicit ownership, quiescence and mapping rules.
