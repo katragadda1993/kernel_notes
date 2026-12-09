@@ -1642,3 +1642,16 @@ For every driver capstone, define the request population and end-to-end deadline
 6. Coordinate sibling functions, shared firmware engines, PASID/IOMMU domains and upper-layer state.
 7. Test recovery-worker lock graphs, delayed work, IRQ races, runtime PM and CPU hotplug.
 8. Acceptance: source review against target kernel, lockdep, KASAN/KCSAN, KUnit callback/state matrix, kselftest/integration and sacrificial-hardware AER/DPC/FLR/hot-unplug evidence. Lesson 96 labs remain unexecuted.
+
+
+## Lesson 97 capstone extension — PCIe Root Complex / host-controller integration gate
+
+1. Identify whether the platform uses firmware-configured ACPI/ECAM or a DT-described host controller. Record exact firmware tables/binding and kernel version.
+2. Draw Host Bridge, Root Complex, Root Port, RCiEP and endpoint topology; identify which object Linux discovers through firmware/platform probing versus PCI bus scan.
+3. Decode every outbound `ranges` and inbound `dma-ranges` tuple. Record CPU physical, PCI bus and DMA address domains, offsets and the controller ATU window programmed for each.
+4. Trace probe dependencies: clocks, regulator, reset, PHY, power domain, controller registers, config accessor, translation windows, INTx/MSI domains, link and `pci_host_probe()`.
+5. Decide whether generic ECAM, DesignWare/Cadence common core plus glue, or a custom controller is justified. Document reuse evidence and maintenance cost.
+6. Establish native versus firmware-first AER/DPC ownership from ACPI `_OSC`/platform evidence. Do not program service registers owned by firmware.
+7. Audit host bridge/root bus/ECAM/config access/resource-tree/SR-IOV PF-VF references independently. Invalidation, in-flight access drain and final free are distinct lifetime steps.
+8. Test config reads/writes, BAR resource translation, INTx, MSI/MSI-X, IOMMU DMA, runtime/system PM, link retrain, remove/reprobe and concurrent config access.
+9. Acceptance: matching DT schema/build, source review, lockdep/KASAN/KCSAN, KUnit for translation/unwind/lifetime, kselftest/integration, QEMU where modeled and physical platform evidence. Lesson 97 labs remain unexecuted.
