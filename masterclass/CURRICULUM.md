@@ -1158,3 +1158,11 @@ Competencies: interpret dependency cycles and IRQ usage reports; distinguish loc
 Competencies: distinguish reachability, memory lifetime, logical validity and hardware ownership; use RCU/SRCU and refcount_t/kref appropriately; safely acquire durable references during RCU lookup; design remove/reset/module-unload paths across open fds, IRQs, work, DMA and firmware callbacks; validate with KASAN/KCSAN/refcount diagnostics, KUnit and kselftest. Questions 1047–1056 added. Labs documented only; no execution or hardware validation claimed.
 
 **Next:** Lesson 94 — DMA ownership, cache coherency, IOMMU faults and teardown as an end-to-end lifetime proof.
+
+## Stage 8 — DMA ownership, coherency and IOMMU lifetime (Lesson 94)
+
+**Completed:** [Lesson 94 — DMA Ownership, Cache Coherency, IOMMU Faults and Teardown](lessons/00-foundations/lesson-94-dma-ownership-cache-coherency-iommu-faults-and-teardown.md).
+
+Competencies: distinguish CPU virtual/physical and device DMA/IOVA addresses; set DMA masks; choose coherent versus streaming mappings; pair direction, map/sync/unmap; use mapped SG counts correctly; order descriptor ownership with DMA barriers; separate cache maintenance from memory ordering and MMIO; triage IOMMU faults; prove DMA quiescence before reset/teardown/free; connect PCIe/NVMe, DMIC/ALSA, DSP/remoteproc and runtime PM. Questions 1057–1066 added. Labs are instructions only; no build, DMA API debug, IOMMU fault injection, KUnit, kselftest, sanitizer or hardware validation claimed.
+
+**Next:** Lesson 95 — PCIe DMA queues, MSI-X completion, reset recovery and IOMMU isolation as a complete driver case study.
