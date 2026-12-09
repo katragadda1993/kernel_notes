@@ -3207,3 +3207,28 @@ Cross-link: [Lesson 88 — PMU performance counters and statistical benchmarking
    **Answer checkpoint:** Per-request traces give causality but cost volume/overhead; BPF aggregation reduces export but constrains aggregation/precision and adds verifier/map costs; counters are cheap but cannot reconstruct individual tails. Use layered telemetry and explicitly state observability limits.
 
 Cross-link: [Lesson 89 — Benchmark engineering: queueing, latency histograms and regression detection](lessons/00-foundations/lesson-89-benchmark-engineering-queueing-latency-histograms-regression-detection.md). Questions 1007–1016 satisfy 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off.
+
+
+## Lesson 90 — CPU scheduling, IRQ affinity, threaded interrupts and real-time latency budgets (Questions 1017–1026)
+
+1017. **[Fundamentals · Beginner]** Runnable versus running task?  
+   **Answer:** Runnable is eligible to compete on a runqueue; running is currently executing. Wakeup does not imply immediate execution.
+1018. **[Fundamentals · Intermediate]** Why keep a hard-IRQ primary handler short?  
+   **Answer:** It cannot sleep and extends interrupt-context latency for unrelated work. Acknowledge/mask correctly, capture minimal state and defer.
+1019. **[Fundamentals · Intermediate]** IRQ affinity versus task affinity?  
+   **Answer:** IRQ affinity selects CPUs eligible to service an interrupt; task affinity constrains task placement. Coordinate queue/vector locality with both.
+1020. **[Fundamentals · Advanced]** What changes under PREEMPT_RT, and why are raw_spinlock_t users special?  
+   **Answer:** More IRQ work is threaded and spinlock_t semantics are adapted for preemptibility; raw_spinlock_t remains a strict low-level primitive for short atomic regions.
+1021. **[Source/API · Advanced]** Explain request_threaded_irq() primary/thread_fn protocol.  
+   **Answer:** Primary identifies/acknowledges the source and returns IRQ_WAKE_THREAD to schedule thread_fn; IRQ_HANDLED finishes without waking it. A NULL primary uses the default wake-thread handler.
+1022. **[Source/API · Advanced]** Why is irq_set_affinity_hint() not equivalent to irq_set_affinity()?  
+   **Answer:** A hint communicates preference to userspace policy; it does not itself enforce routing. Managed IRQs have kernel-owned affinity rules.
+1023. **[Source/API · Advanced]** What must remain coherent during task-affinity changes concurrent with CPU hotplug?  
+   **Answer:** Task pi_lock/runqueue locking, online/active masks, migration/wakeup races, fallback selection and hotplug serialization.
+1024. **[Debugging · Senior]** DMA/IRQ counters look normal but an audio period callback is late. How isolate it?  
+   **Answer:** Correlate device completion, IRQ entry/exit, threaded/deferred work, ALSA notification, sched_wakeup/sched_switch and consumer work; include stream generation and trace-loss checks.
+1025. **[Debugging · Staff]** A PCIe IRQ thread is pinned to a CPU being offlined and queue stalls appear. What do you inspect?  
+   **Answer:** Managed-vector status, IRQ-thread migration, scheduler fallback, cpuset/isolated masks, queue ownership and hotplug ordering. Stress hotplug plus affinity changes and run lockdep.
+1026. **[Architecture / trade-off · Staff]** Choose hard-IRQ completion, threaded IRQ, workqueue or dedicated kthread for high-rate DMA.  
+   **Answer:** Compare atomic budget, scheduling hop, sleepability, throughput, priority/affinity, worker contention and lifecycle. Keep the primary minimal; select the smallest mechanism meeting measured latency.
+Cross-link: [Lesson 90](lessons/00-foundations/lesson-90-cpu-scheduling-irq-affinity-threaded-interrupts-realtime-latency-budgets.md). This set contains 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off question.
