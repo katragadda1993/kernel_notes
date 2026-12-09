@@ -487,3 +487,10 @@ Lessons 01–82 are recorded in the sequential progress ledger. Latest: [Lesson 
 ## Latest completed lesson — 2026-12-09 06:16 IST
 
 [Lesson 86 — Kernel Tracing: Tracepoints, ftrace, perf, tracefs and Driver Latency](lessons/00-foundations/lesson-86-kernel-tracing-tracepoints-ftrace-perf-tracefs-driver-latency.md) is the latest sequential lesson on main. Interview bank extends through Question 986. Source baseline Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Covers tracepoint contracts, dynamic ftrace, function graph, perf sampling, tracefs instances, cross-CPU correlation, buffer loss and DMA/PCIe/audio/firmware latency. Labs documented only; no tracefs, perf, BPF, kernel build, KUnit, selftest, benchmark or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+
+## Latest completed lesson — 2026-12-09 07:19 IST
+
+[Lesson 87 — Practical Tracing Experiments and Performance Regression Methodology](lessons/00-foundations/lesson-87-practical-tracing-experiments-performance-regression-methodology.md) is latest on main. Interview bank extends through Question 996. Source baseline Linux v7.4-rc6 commit 292ac9b693fa0ccb541abb54c60a8507507ce364. Covers falsifiable experiment design, bounded trace capture, perf sampling, observer effect, cross-CPU correlation, reset generations and tail-latency regression methodology. Labs are instructions only; no tracefs/ftrace/perf/BPF execution, benchmark, KUnit, kselftest, sanitizer or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+**Next:** Lesson 88 — PMU counter interpretation, multiplexing, CPU frequency/thermal normalization and statistical benchmarking.
