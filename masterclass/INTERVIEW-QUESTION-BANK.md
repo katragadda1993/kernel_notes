@@ -3301,3 +3301,37 @@ Cross-link: [Lesson 91 — PREEMPT_RT internals and driver migration](lessons/00
    **Answer:** Compare stable known object set, dynamic acquisition, throughput, retry cost, latency, memory and teardown. ww_mutex suits dynamic multi-object reservations; worker simplifies ownership but can bottleneck; sorted order requires stable complete ordering.
 
 Cross-link: [Lesson 92 — Lockdep, Lock Classes, Lock Ordering, ww_mutex and Driver Deadlock Diagnosis](lessons/00-foundations/lesson-92-lockdep-lock-classes-lock-ordering-ww-mutex-deadlock-diagnosis.md). Questions 1037–1046 satisfy 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off.
+
+## Lesson 93 — RCU, refcounting and object lifetime (Questions 1047–1056)
+
+1047. **[Fundamentals · Beginner]** What problem does an RCU grace period solve?  
+   **Answer:** It waits for pre-existing RCU readers to leave their read-side critical sections after an object is unpublished; it is a deferred-reclamation boundary, not a reference count.
+
+1048. **[Fundamentals · Intermediate]** Why are RCU and refcounting complementary rather than interchangeable?  
+   **Answer:** RCU protects a read-mostly lookup/reclamation interval; refcounts represent ownership that can outlive that interval, such as an open fd or asynchronous request.
+
+1049. **[Fundamentals · Advanced]** Why does a non-NULL pointer not prove object lifetime or validity?  
+   **Answer:** Memory may already be freed/reused, or the device may be logically removed/reset. Reachability, lifetime, operational validity and DMA ownership are separate invariants.
+
+1050. **[Fundamentals · Intermediate]** When is SRCU preferable to normal RCU?  
+   **Answer:** When read-side critical sections must sleep; SRCU uses explicit per-domain read lock/unlock and has different accounting/costs.
+
+1051. **[Source/API · Advanced]** Explain the safe lookup-to-refcount pattern using RCU and refcount_inc_not_zero().  
+   **Answer:** Load under rcu_read_lock(), attempt nonzero ref acquisition before unlock, then use the durable reference. Unlink first and defer dropping the registry's owning reference until pre-existing lookup readers have exited.
+
+1052. **[Source/API · Advanced]** Compare synchronize_rcu(), call_rcu() and kfree_rcu().  
+   **Answer:** synchronize_rcu() blocks for a grace period; call_rcu() queues a non-sleeping callback after it; kfree_rcu() is the simple deferred-free form.
+
+1053. **[Source/API · Staff]** Why must final put/release context be designed explicitly?  
+   **Answer:** The last reference can be dropped from IRQ, callback or atomic context. A finalizer that sleeps must be deferred to a suitable worker; callback context and module text lifetime must remain valid.
+
+1054. **[Debugging · Senior]** A PCIe device is removed while an fd remains open. KASAN reports use-after-free in ioctl. What ownership design is needed?  
+   **Answer:** Keep a software object reference per open fd, detach it from discovery, mark it offline, stop hardware/IRQs/DMA, make operations return a terminal error, and free only after final release.
+
+1055. **[Debugging · Staff]** An NVMe-like queue reports a completion after reset and the slot has already been reused. How prevent corruption?  
+   **Answer:** Stop submissions, quiesce/abort old requests and DMA, advance reset generation, and validate tag plus generation/request identity before touching current request state. A queue index alone is insufficient.
+
+1056. **[Architecture / trade-off · Staff]** Choose mutex, refcount, RCU+refcount or SRCU for a read-mostly DSP endpoint registry with long-lived handles.  
+   **Answer:** Mutex is simplest for low-rate lookup; RCU+refcount suits frequent nonblocking lookups plus durable handles; SRCU if readers sleep. Compare contention, grace-period/callback memory, atomic ref traffic and lifecycle complexity.
+
+Cross-link: [Lesson 93 — RCU, Refcounting and Object Lifetime Engineering](lessons/00-foundations/lesson-93-rcu-refcounting-object-lifetime-driver-teardown.md). This set contains 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off question.
