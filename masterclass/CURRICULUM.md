@@ -1230,3 +1230,12 @@ Competencies: distinguish power and data roles; explain CC attach/orientation an
 Competencies: distinguish routers, ports, adapters, paths and tunnels; trace NHI events into domain/router discovery; compare PCI-attached and platform NHI; assess the proposed v4 platform-NHI series without treating it as merged; reason about PCI decoupling, module boundaries, DMA/IOMMU, link training, tunnel bandwidth, authorization, runtime PM and hot-unplug. Questions 1127–1136 added. Labs documented only; no build, USB4 link, tunnel, PCIe, DP, IOMMU, KUnit, kselftest or hardware validation claimed.
 
 **Next:** Lesson 102 — connection-manager topology reconciliation, authorization and tunnel allocation/recovery.
+
+
+## Stage 10 — USB4 Connection Manager and router lifecycle (Lesson 102)
+
+**Completed:** [Lesson 102 — USB4 Connection Manager: Router Discovery, Authorization, Control Transactions, Tunnel Allocation and Recovery](lessons/00-foundations/lesson-102-usb4-connection-manager-router-discovery-authorization-tunnel-recovery.md).
+
+Competencies: distinguish physical/link, topology/control, policy/security and data-path planes; compare software CM and firmware/ICM ownership; trace domain/router discovery and configuration; separate command completion from notifications; model generation-safe transactions; validate identity versus authorization; trace tunnel path construction and PCIe adapter readiness; handle disconnect/reset/late completion; evaluate platform-NHI review and link timing proposals. Questions 1137–1146 added. Labs documented only; no build, tunnel, PCIe, IOMMU, KUnit, kselftest or hardware validation claimed.
+
+**Next:** Lesson 103 — USB4 tunnel resource arbitration, bandwidth allocation, DP/PCIe/USB3 coexistence, fairness and backpressure.
