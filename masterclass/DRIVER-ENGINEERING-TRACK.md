@@ -1630,3 +1630,15 @@ For every driver capstone, define the request population and end-to-end deadline
 7. Capture RID/domain/PASID, IOVA, access, queue/tag/generation and timestamp for IOMMU fault correlation.
 8. Validate partial probe unwind, stale completion after tag reuse, reset with outstanding requests, late IRQ, firmware crash and hot-unplug.
 9. Acceptance: source review, lockdep, KASAN/KCSAN, DMA API debug, IOMMU fault triage, KUnit state-machine tests, kselftest/integration and sacrificial hardware evidence. Lesson 95 labs remain unexecuted.
+
+
+## Lesson 96 capstone extension — PCIe error containment and surprise-removal gate
+
+1. Register and review the `pci_error_handlers` contract for the target kernel; document each callback's context and permitted operations.
+2. Model correctable, non-fatal, fatal, DPC-triggered and permanent-failure paths separately. Record hierarchy and multifunction reset scope.
+3. Freeze submissions before request disposition; ensure timeout, IRQ and recovery have one terminal owner per request.
+4. Gate config/MMIO after channel failure or surprise removal. Record which accesses remain legal in each callback phase.
+5. Prove DMA quiescence from device/platform guarantees; do not infer it from DPC, IRQ masking, synchronize_irq(), work cancellation or host timeout alone.
+6. Coordinate sibling functions, shared firmware engines, PASID/IOMMU domains and upper-layer state.
+7. Test recovery-worker lock graphs, delayed work, IRQ races, runtime PM and CPU hotplug.
+8. Acceptance: source review against target kernel, lockdep, KASAN/KCSAN, KUnit callback/state matrix, kselftest/integration and sacrificial-hardware AER/DPC/FLR/hot-unplug evidence. Lesson 96 labs remain unexecuted.
