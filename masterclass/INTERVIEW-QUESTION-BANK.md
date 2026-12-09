@@ -3582,3 +3582,36 @@ Answer checkpoint: Generic policy/notification belongs in the role-switch/connec
 ### Architecture / trade-off
 1126. **[Staff]** When choose TCPM/TCPCI over autonomous firmware plus UCSI?  
    **Answer:** Choose TCPM when the controller exposes policy primitives and OS control is required; UCSI suits firmware-owned autonomous policy. Compare low-power timing, debug visibility, firmware dependencies, protocol compliance, transport reliability and ownership conflicts. Never run two competing policy engines.
+
+
+## Lesson 101 — USB4, Thunderbolt and platform NHI (Questions 1127–1136)
+
+**Cross-link:** [Lesson 101](lessons/00-foundations/lesson-101-usb4-thunderbolt-router-tunnels-platform-nhi.md)
+
+### Fundamentals
+1127. **[Easy]** What is a USB4 router?  
+Answer: A fabric forwarding element with ports and protocol adapters; it is not simply a USB host controller.
+1128. **[Medium]** Distinguish a path from a tunnel.  
+Answer: A path is a configured forwarding relationship; a tunnel is the logical end-to-end protocol transport built from path resources.
+1129. **[Medium]** What does the NHI do?  
+Answer: It provides the host-side interface/control and event mechanism to the host router; implementations need not all be PCI functions.
+1130. **[Medium]** Why can USB3, PCIe and DisplayPort share one cable?  
+Answer: The fabric routes distinct protocol traffic through adapters/tunnels while sharing finite physical-link and router resources.
+
+### Source/API and implementation
+1131. **[Hard]** Trace NHI event processing to router discovery in a pinned tree.  
+Answer: Identify IRQ/event ring ownership, deferred work, domain notification, router capability reads and object publication from actual target-version source.
+1132. **[Staff]** Why is a platform NHI abstraction not equivalent to wrapping `struct pci_dev` in another pointer?  
+Answer: Platform resources, IRQ topology, reset, clocks, power, DMA and firmware ownership differ; the core contract must express capabilities without PCI assumptions.
+1133. **[Hard]** What must probe unwind do after IRQ registration but before domain publication?  
+Answer: Mask device sources, synchronize/free IRQ, cancel/drain work, stop DMA, release rings and unwind power/resources in reverse dependency order.
+
+### Debugging
+1134. **[Staff]** A router disappears during tunnel setup and the NHI reports a late completion.  
+Answer: Check object references/generation, control transaction lifetime, event-ring ownership and exactly-once completion; do not free router/tunnel state while callbacks can reference it.
+1135. **[Staff]** PCIe storage works but platform NHI IOMMU faults under load.  
+Answer: Verify requester/stream ID, DMA mask, IOVA mapping, coherency and firmware DMA topology; PCI BDF assumptions may not apply to platform devices.
+
+### Architecture trade-off
+1136. **[Staff]** Should PCI NHI and platform NHI share one module or separate transport modules over a core?  
+Answer: Compare module dependencies, code footprint, init/exit ordering, API stability, testability and platform reuse. Separate front ends can remove hard PCI dependency, but only if core interfaces do not leak transport-specific assumptions.  
