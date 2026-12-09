@@ -3615,3 +3615,26 @@ Answer: Verify requester/stream ID, DMA mask, IOVA mapping, coherency and firmwa
 ### Architecture trade-off
 1136. **[Staff]** Should PCI NHI and platform NHI share one module or separate transport modules over a core?  
 Answer: Compare module dependencies, code footprint, init/exit ordering, API stability, testability and platform reuse. Separate front ends can remove hard PCI dependency, but only if core interfaces do not leak transport-specific assumptions.  
+
+
+## Lesson 102 — USB4 Connection Manager (Questions 1137–1146)
+
+Cross-link: [Lesson 102](lessons/00-foundations/lesson-102-usb4-connection-manager-router-discovery-authorization-tunnel-recovery.md)
+
+### Fundamentals
+1137. **[Easy]** Why separate link, topology, authorization and tunnel state? — Link-up is physical; topology identifies routers; authorization grants policy permission; tunnel activation programs a data path.
+1138. **[Medium]** Why can a tunnel exist before Linux enumerates its child? — Firmware/ICM may create it before OS discovery; Linux reconciles existing topology.
+1139. **[Medium]** Why is UUID not authorization? — Identity correlates a router/domain; authorization and IOMMU isolation are separate security decisions.
+1140. **[Medium]** Path versus tunnel? — Path describes forwarding hops/resources; tunnel is the logical protocol transport using configured paths/adapters.
+
+### Source/API and implementation
+1141. **[Hard]** Trace software CM versus ICM in v7.4-rc6. — Follow domain/NHI startup and inspect icm.c, tb.c, switch.c and tunnel.c; record context, locks, transport, response/event and unwind.
+1142. **[Staff]** What belongs in a generation-safe transaction ledger? — Transaction ID, referenced target, topology generation, expected response class, deadline/state and exactly-once terminal completion owner; verify actual target-tree fields.
+1143. **[Hard]** Why validate PCIe adapter state before tunnel programming? — A stale/not-ready adapter can reject or mishandle path setup; inspect the pinned source and Detect-state stable fix.
+
+### Debugging
+1144. **[Staff]** Router disconnects during allocation; late success arrives. — Invalidate generation, stop new requests, retain references, reject stale responses, drain IRQ/work/callbacks and free only after DMA quiescence.
+1145. **[Staff]** Two USB4 hosts connect but lane bonding fails with loop detection. — Compare Domain UUIDs and inter-domain responses; UID-derived duplicate identity is the cause described by the proposed UUID v3 patch, not yet assumed released.
+
+### Architecture / trade-off
+1146. **[Staff]** Global CM worker or per-router workers? — Global serialization simplifies ordering but causes head-of-line blocking; per-router concurrency improves parallelism but needs explicit shared-resource arbitration, references and lock ordering.
