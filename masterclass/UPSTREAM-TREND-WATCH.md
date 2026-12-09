@@ -3916,3 +3916,47 @@ Lesson 94 — DMA ownership, cache coherency, IOMMU faults and teardown as an en
 ### Validation status
 - Lesson labs are instructions only. No build, lspci, trace-cmd, QEMU, DMA API debug, AER/FLR, IOMMU fault injection, KUnit, kselftest, KASAN/KCSAN or hardware validation performed.
 - Next: Lesson 96 — PCIe error containment, AER/DPC, surprise removal and recovery orchestration.
+
+
+## Checkpoint 2026-12-09 16:17 IST — PCIe AER/DPC and surprise removal
+
+### Repository comparison
+- Previous checkpoint: 15:13 IST, Lesson 95; bank ended at Question 1076.
+- Re-read live main: Lesson 95 present; Lesson 96 absent; bank tail 1076. Inspected Lesson 95, progress, curriculum, driver track and both READMEs.
+- Added Lesson 96 and Questions 1077–1086. Pinned lesson source baseline to v7.4-rc6, commit `292ac9b693fa0ccb541abb54c60a8507507ce364`.
+
+### Release and integration status (16:17 IST)
+- Mainline: 7.4-rc6 (2026-12-06).
+- Stable: 7.3.8 (2026-12-06).
+- LTS: 6.18.67, 6.12.121, 6.6.164 and 6.1.194 (2026-12-06).
+- 5.15.227 and 5.10.276 marked EOL.
+- Latest kernel.org indexed linux-next: next-20261208; no next-20261209 snapshot visible.
+- Sources: [kernel.org](https://www.kernel.org/) and [release lifecycle](https://www.kernel.org/releases.html).
+
+### Briefing since 15:13
+1. **Released/mainline index:** no newer release/RC or stable/LTS point release indexed.
+2. **linux-next:** next-20261208 remains the latest indexed snapshot.
+3. **PCIe/AER/DPC mainline:** no new exact Linus merge/diff with maintainer rationale independently verified in this interval.
+4. **PCIe/IOMMU review:** no new relevant series independently verified; previously noted DMA-buf and AMD/RISC-V IOMMU proposals remain proposed/review, not released functionality.
+5. **AER documentation:** v7.4-rc6 AER HOWTO and PCI error recovery docs explicitly distinguish correctable, non-fatal and fatal handling; fatal channel recovery requires reset under the documented policy, while non-fatal recovery may proceed without reset if all affected drivers agree. This is documented framework behavior, not a new feature.
+
+### Trend observations
+- No new evidence-backed kernel development trend asserted since 15:13. AER/DPC, surprise removal and recovery orchestration are established reliability mechanisms; this lesson is curriculum progression, not trend evidence.
+- Prior review-stage DMA-buf/IOMMU lifecycle themes remain proposals only.
+- No repeated maintainer evidence for AI-assisted kernel engineering was verified; no trend claim.
+
+### Source archaeology and limits
+- Reviewed kernel.org current release index/lifecycle page and v7.4-rc6 PCI AER HOWTO/error-recovery documentation.
+- Exact pinned source: `Documentation/PCI/pci-error-recovery.rst`, `Documentation/PCI/pcieaer-howto.rst`, `drivers/pci/pcie/`, `drivers/pci/pci.c` and `include/linux/pci.h`.
+- No full local upstream clone for git log/blame or complete merge-constituent audit. No new lore maintainer thread was independently verified. Do not infer platform-specific DPC behavior or proprietary reset scope.
+
+### Engineering impact
+- NVMe/storage: request outcome may be ambiguous after link loss; exactly-once completion and safe disconnect/recovery are essential.
+- Networking: freeze TX/RX/NAPI and preserve packet ownership while link and IRQ state recover.
+- Audio/DSP: stop period callbacks, invalidate firmware epochs and prove shared DMA access has ceased before buffer reuse.
+- Multifunction accelerator: coordinate shared reset engines, sibling functions and IOMMU/PASID state.
+- SoC Root Complex: firmware-first error reporting and host-controller recovery can change what the endpoint driver observes; platform evidence is required.
+
+### Validation status
+- Labs are instructions only. No source checkout/build, lspci, QEMU, AER/DPC injection, FLR, hot-unplug, DMA API debug, KUnit, kselftest, KASAN/KCSAN or physical hardware validation performed.
+- Next: Lesson 97 — PCIe Root Complex/platform integration, firmware-first error handling and host-controller recovery.
