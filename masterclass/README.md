@@ -533,3 +533,7 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest lesson — Lesson 93
 
 [Lesson 93 — RCU, Refcounting and Object Lifetime Engineering](lessons/00-foundations/lesson-93-rcu-refcounting-object-lifetime-driver-teardown.md) is published. The interview bank now contains Questions 1–1056. Six learning paths and the dedicated driver lifecycle/capstone remain active. See [progress](PROGRESS.md), [curriculum](CURRICULUM.md), [upstream trend watch](UPSTREAM-TREND-WATCH.md) and [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
+
+## Latest sequential lesson — Lesson 94
+
+[Lesson 94 — DMA Ownership, Cache Coherency, IOMMU Faults and Teardown](lessons/00-foundations/lesson-94-dma-ownership-cache-coherency-iommu-faults-and-teardown.md) is latest on main. Interview bank extends through Question 1066. Source baseline Linux v7.4-rc6. Covers DMA address spaces, coherent/streaming mapping, sync and direction, descriptor ordering, IOMMU faults, hardware quiescence and PCIe/audio/DSP integration. Labs documented only; no build, DMA API debug, IOMMU fault injection, KUnit, selftest, sanitizer or hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
