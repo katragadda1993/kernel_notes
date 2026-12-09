@@ -3514,3 +3514,42 @@ A referenced PCIe object does not authorize MMIO after remove/reset. DSP/audio r
 
 ### Next lesson
 Lesson 86 — kernel tracing architecture: tracepoints, ftrace, perf, tracefs, filters, triggers, histograms and low-overhead driver latency analysis.
+
+
+## Checkpoint 2026-12-09 — 06:16 IST (Lesson 86)
+
+### Repository comparison
+- Read main branch Lesson 85, its preceding Lesson 84, PROGRESS, curriculum, interview bank, driver engineering track and the 05:15 IST upstream checkpoint.
+- Added Lesson 86 on tracing architecture and Questions 977–986. Lesson 85 remains the correct predecessor; no duplicate lesson topic was created.
+
+### Release and integration status
+- [kernel.org](https://www.kernel.org/) currently indexes mainline **7.4-rc6** (2026-12-06), stable **7.3.8**, LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**. **5.15.227** and **5.10.276** are marked EOL. Release channel meanings are documented at https://www.kernel.org/releases.html.
+- Latest indexed linux-next remains **next-20261208** (2026-12-08). No next-20261209 snapshot verified. linux-next is integration testing, not released functionality.
+- Linus public history https://github.com/torvalds/linux/commits/master still exposes Dec 7 as the newest visible commit date. No newer mainline merge independently verified after the previous 05:15 checkpoint.
+
+### Upstream briefing — no material delta since 05:15
+1. **Released/stable:** versions above remain current in the kernel.org index; EOL status for 5.15/5.10 remains explicit.
+2. **Merged mainline baseline:** trace-v7.4-rc5 merge [530b129](https://github.com/torvalds/linux/commit/530b129) and perf-urgent merge [7ec0451](https://github.com/torvalds/linux/commit/7ec0451) are Dec 6 history already present at the previous checkpoint. They are not new changes in this run.
+3. **linux-next:** next-20261208 remains latest indexed; no newer snapshot verified.
+4. **Proposed/review:** no new trace/ftrace/perf pull request or lore series with independently checked diff and maintainer rationale was selected in this interval.
+5. **AI-assisted kernel engineering:** no repeated maintainer evidence establishing a trend; no trend claimed.
+
+### Evidence and interpretation
+- **Source behavior:** pinned ftrace documentation describes build-time function call-site recording and runtime filtering/activation; eligible functions vary with compiler, architecture, config, inlining and notrace annotations.
+- **Source behavior:** trace events expose explicit event formats; tracefs provides event/tracer controls. Per-CPU buffering and loss accounting must be considered when interpreting records.
+- **Engineering interpretation:** semantic tracepoints are the preferred durable subsystem contract; function tracing is best for temporary call-path discovery; perf sampling is statistical CPU attribution; BPF is justified when in-kernel filtering/aggregation is needed.
+- No new trend inferred from unchanged release/index data or from merge records alone.
+
+### Archaeology and validation boundary
+- Lesson 86 pins ftrace/events documentation, trace core, ftrace implementation, scheduler/IRQ trace event headers and ftrace selftests to commit 292ac9b693fa0ccb541abb54c60a8507507ce364.
+- Public Linus history and kernel.org indexes inspected. No local upstream git clone was available for git log/blame or full merge-diff archaeology; no new trace-specific lore review rationale independently verified.
+- Labs are instructions. No kernel build, tracefs/ftrace/perf execution, trace-cmd/BPF capture, KUnit, kselftest, sanitizer, benchmark or hardware validation was run.
+
+### Driver implications
+- DMA submit/complete needs stable queue/request identity and reset generation; timestamp proximity is not a correlation key.
+- PCIe/NVMe should correlate queue + command + generation. DSP/RPMsg needs endpoint + sequence + firmware generation.
+- Report p50/p99/p99.9/max, event loss, CPU overhead and buffer footprint. Distinguish IRQ delivery, deferred completion and scheduler wakeup.
+- Instrumentation must not extend runtime-PM residency or sleep/allocate/take inappropriate locks in IRQ-context callbacks.
+
+### Next lesson
+Lesson 87 — practical tracing experiments: trace-cmd/perf/BPF comparison, tracepoint design and performance regression methodology.
