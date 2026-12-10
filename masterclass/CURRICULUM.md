@@ -1358,3 +1358,10 @@ These lessons intentionally extend consumer fundamentals into provider implement
 [Lesson 118 — SCMI Performance Protocol Internals: OPP Mapping, Fast Channels, DVFS and Firmware Arbitration](lessons/00-foundations/lesson-118-scmi-performance-protocol-internals-opps-fastchannels-dvfs.md) advances beyond Lesson 107's firmware-framework overview. It follows scmi_perf_proto_ops, firmware performance-domain discovery, opaque level/OPP mapping, CPUFreq shared-domain policy, asynchronous freq_set(), limits notifications and fast-channel contracts. It connects DSP/audio deadlines with thermal caps and interconnect bandwidth. Questions 1297–1306 added. The Python model and tracing labs are instructional only; no execution or SCMI hardware test is claimed.
 
 **Next:** Lesson 119 — SCMI transport internals and reliability: shared-memory channel state, mailbox signaling, transfer IDs/sequences, timeout/recovery, concurrency, protocol discovery and fault injection, subject to fresh repository/upstream inspection.
+
+
+## Lesson 119 — SCMI transport internals and reliability
+
+[Lesson 119](lessons/00-foundations/lesson-119-scmi-transport-internals-shmem-mailbox-timeouts-recovery.md) deepens Lessons 107 and 118 at the transport boundary. Competencies: SCMI transfer/token lifecycle, channel ownership, shared-memory publication and coherency, mailbox signaling, response validation, timeout-versus-cancellation semantics, late-response ambiguity, IRQ/timeout double-finalization, firmware restart, bounded backpressure and teardown synchronization. Includes audio DSP/DMA recovery, C11 terminal-state model, pinned v7.4-rc6 source map, trace strategy and KUnit/fault-injection matrix. Questions 1307–1316 added. Model/source/trace labs are instructional; no execution, kernel build, firmware, KUnit, sanitizer, trace or hardware validation claimed.
+
+**Next:** Lesson 120 — SCMI protocol discovery, notifications and multi-agent event semantics, subject to fresh inspection and non-duplication check.
