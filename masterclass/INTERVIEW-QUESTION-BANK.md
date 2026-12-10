@@ -3987,3 +3987,26 @@ Answer checkpoint: Compare throughput, p99 latency, copy cost, queue pressure, c
 ### Architecture / trade-off
 1286. **[Staff]** Choose Linux-owned reset/power control or secure-firmware mediation for a DSP island. — Compare ownership authority, IPC failure/recovery, latency, security, cross-processor coordination, observability and upstream framework fit; never bypass firmware ownership with raw MMIO.
 
+
+
+## Lesson 117 — Regulator provider internals (Questions 1287–1296)
+
+**Cross-link:** [Lesson 117 — Regulator Provider Internals](lessons/00-foundations/lesson-117-regulator-provider-internals-voltage-current-coupling-fault-recovery.md)
+
+### Fundamentals
+1287. **[Beginner]** What is the difference between a regulator consumer and provider? — The consumer requests supply behavior through a regulator handle; the provider describes a physical rail and implements regulator_ops for hardware control.
+1288. **[Intermediate]** Distinguish requested voltage, selected voltage and measured voltage. — Requested voltage is a consumer constraint; selected voltage is the legal core/provider operating point; measured voltage is physical feedback/readback. They can differ due to constraints, quantization, load, tolerance or fault.
+1289. **[Intermediate]** Why must list_voltage() and map_voltage() be consistent? — The core must not select a selector whose reported voltage lies outside the requested/allowed interval; inconsistent mappings can program unsafe or incorrect rail levels.
+1290. **[Advanced]** Why are coupled regulators not safely modeled as independent rails? — Their legal operating points depend on each other; sequencing one rail at a time can create transient voltage-delta violations. Coupling/constraints must be visible to shared core policy.
+
+### Source/API and implementation
+1291. **[Intermediate]** What information belongs in regulator_desc versus regulator_ops? — The descriptor advertises identity, type, selector/range metadata and operations; ops implement hardware-specific read/write/enable/voltage behavior. Capabilities must match actual hardware.
+1292. **[Advanced]** Trace regulator_set_voltage() to a provider callback. — Consumer request updates core bookkeeping/constraints; the core resolves the aggregate legal target and invokes an appropriate provider operation such as set_voltage or set_voltage_sel. Exact helper path depends on descriptor capabilities; inspect v7.4-rc6 core call sites.
+1293. **[Staff]** A PMIC register write succeeds but readback/power-good does not confirm the target. What should the provider report? — Do not report a cached request as measured truth. Follow documented PMIC timing/status semantics, bound polling, preserve uncertainty/fault state and return an error if the contract cannot be confirmed.
+
+### Debugging scenarios
+1294. **[Staff]** DSP audio fails only when another consumer raises a coupled rail. — Capture both consumers' min/max requests, selected selectors, core coupling/balancing, PMIC register transactions, power-good and physical rail waveform under controlled load; correlate clock/reset/DMA and XRUN timestamps.
+1295. **[Staff]** Provider unbind races a notifier and delayed fault-recovery work. — Stop new event sources, unregister notifier with documented synchronization, cancel/flush work, detach consumers/unregister provider in correct order, then free private state; devres alone does not drain arbitrary asynchronous callbacks.
+
+### Architecture / trade-off
+1296. **[Staff]** Why prefer a regulator-core provider over direct PMIC register writes from each consumer? — Core aggregation and coupling preserve multi-client constraints, enable ownership, notifications and framework PM semantics. Direct writes may appear lower latency but create conflicting writers, bypass policy and harm portability/upstream acceptance. Cross-link Lessons 114–116.
