@@ -4502,3 +4502,26 @@ The merge message from Vinod Koul explicitly groups these as error-handling/reso
 - DMA provider reliability still requires layered validation: state-machine tests cannot prove bus quiescence; DMATEST cannot alone prove cyclic audio deadlines or reset safety; HIL is required for actual controller behavior.
 
 **Review status and limitations:** Findings above are merged-mainline classifications from the visible Linus GitHub commit history. No linux-next-only or proposed/review patch is promoted to released status. kernel.org release index does not establish that any mainline change is backported to a given stable/LTS branch. Full lore thread and subsystem pull-request patch review, local git log/blame and generated-assembly validation were not completed. No test result is claimed.
+
+
+## Checkpoint — 2026-12-10 09:19 IST
+
+**Release status:** kernel.org currently lists mainline **7.4-rc6** (2026-12-06), stable **7.3.8**, LTS **6.18.67 / 6.12.121 / 6.6.164 / 6.1.194**, and linux-next **next-20261209** (2026-12-09). [Official archive](https://www.kernel.org/) · [release lifecycle](https://www.kernel.org/releases.html). linux-next is an integration snapshot, not a released kernel.
+
+**Comparison with 08:18 IST checkpoint:** no newer Linus mainline merge or commit was positively verified in the inspected public commit history during this run. The visible history remains led by Dec 8 merges (including ternary-nospec, EROFS and probes fixes) and Dec 5 block/io_uring merges. No new DMAengine/DMA API/IOMMU/interconnect change was established. Do not manufacture a delta from an unchanged listing.
+
+**Existing selected mainline items retained (not new this checkpoint):**
+- [Ternary-nospec merge b83b037](https://github.com/torvalds/linux/commit/b83b037), generic helper [b744b50](https://github.com/torvalds/linux/commit/b744b50), x86 [87ea563](https://github.com/torvalds/linux/commit/87ea563), arm64 [41503c8](https://github.com/torvalds/linux/commit/41503c8), and security-sensitive call sites [a81a4d7](https://github.com/torvalds/linux/commit/a81a4d7), [aa4de59](https://github.com/torvalds/linux/commit/aa4de59), [13de73a](https://github.com/torvalds/linux/commit/13de73a). Classification: merged mainline; stable backport status must be checked per target tree.
+- [EROFs fixes merge a881f0a](https://github.com/torvalds/linux/commit/a881f0a), including [metadata alignment/read validation c9f1f6a](https://github.com/torvalds/linux/commit/c9f1f6a). Classification: merged mainline.
+- [Tracing/probes fixes merge cdbff99](https://github.com/torvalds/linux/commit/cdbff99). Classification: merged mainline; no specific DMA provider tracepoint change asserted.
+- [Block merge b95a6d4](https://github.com/torvalds/linux/commit/b95a6d4) and [io_uring merge 29217cb](https://github.com/torvalds/linux/commit/29217cb). Classification: merged mainline integration; individual driver effects require diff inspection.
+- Prior [DMAengine fixes merge bb13fcd7](https://github.com/torvalds/linux/commit/bb13fcd7) remains the concrete mapping-unwind/runtime-PM resource-accounting case; not a new change in this checkpoint.
+
+**Lesson 113 interpretation (not a kernel feature claim):** throughput and deadline behavior must be measured independently. Queue wait, hardware service, IRQ delivery and callback scheduling are distinct intervals. A DMA controller's fair arbitration cannot eliminate a shared downstream NoC/DRAM bottleneck. Fixed priority can starve bulk traffic; equal round-robin can still miss a latency-sensitive client's deadline when service quanta are non-preemptible. These are engineering observations, not claims about a particular SoC implementation.
+
+**Evidence-backed observations:**
+1. The nospec work is a coordinated generic-helper + architecture implementation + call-site series, but this single merge window is not evidence of a multi-release trend.
+2. Current rc activity spans security, filesystem, tracing and block/io_uring fixes; this is subsystem breadth, not one unified trend.
+3. DMA validation still requires distinct software-state, real transfer, end-to-end orchestration and hardware-in-the-loop evidence.
+
+**Review status and limitations:** kernel.org status and visible Linus commit listing checked. Full linux-next diff scan, subsystem pull-request patch review and lore thread archaeology were not completed. No new linux-next-only or proposed/review item is asserted. No local git log/blame was available. No tests or benchmark are claimed.
