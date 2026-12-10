@@ -3843,3 +3843,31 @@ Answer checkpoint: Compare throughput, p99 latency, copy cost, queue pressure, c
 
 ### Architecture / trade-off
 1226. **[Staff]** Design eight virtual channels over two physical engines for PCM, SPI and bulk memcpy. — Compare static partitioning, work-conserving scheduling and priority/weighted fairness; quantify worst-case service latency, non-preemptible transfer blocking, throughput, power, state complexity and starvation. Do not promise hardware preemption unless supported.
+
+
+## Lesson 111 — DMAengine virt-dma provider implementation (Questions 1227–1236)
+
+**Cross-link:** [Lesson 111](lessons/00-foundations/lesson-111-dmaengine-virt-dma-provider-implementation.md)
+
+### Fundamentals
+1227. **[Beginner]** What does virt-dma abstract? — Common virtual-channel descriptor queue, cookie and callback bookkeeping; not controller register programming, DMA visibility, reset or hardware stop semantics.
+1228. **[Beginner]** Why are cookie, provider descriptor and hardware descriptor ID distinct? — Cookie is software completion sequence, provider descriptor is a kernel object, hardware ID is the controller's completion identity; explicit mapping is required.
+1229. **[Intermediate]** Why does submit not necessarily start hardware? — Clients may queue multiple descriptors before issue_pending; provider separates acceptance/cookie assignment from hardware dispatch.
+1230. **[Intermediate]** Why is a cyclic period callback not descriptor completion? — A cyclic engine repeatedly traverses the same buffer; period boundaries are progress notifications while the cyclic descriptor remains active.
+
+### Source/API and implementation
+1231. **[Intermediate]** What must be checked before using vchan_tx_submit() or vchan_cookie_complete()? — Exact target-tree helper contract, lock/context requirements, descriptor list ownership and callback/reclamation semantics in virt-dma.h/.c.
+1232. **[Advanced]** How should a provider report residue if hardware exposes only current descriptor and in-descriptor byte count? — Combine only information the hardware contract makes reliable; document granularity and do not fabricate exact total residue.
+1233. **[Staff]** Why is a DMA write barrier not replaced by the vchan lock? — The lock serializes CPUs; DMA visibility/order to the device and MMIO doorbell ordering require the DMA API and architecture/device-defined ordering.
+
+### Debugging scenarios
+1234. **[Staff]** A stale completion arrives after reset and the ring slot has been reused. — Quiesce IRQ/work, drain stale status, associate completion with a safe generation/identity, and do not rely on a software epoch unless the event can be unambiguously associated with it.
+1235. **[Staff]** KASAN reports descriptor UAF when terminate races the threaded completion path. — Draw ownership transitions, serialize active/completion state, stop hardware, synchronize IRQ/work/callbacks and only then reclaim; test every interleaving.
+
+### Architecture / trade-off
+1236. **[Staff]** When choose virt-dma versus private provider queues? — Prefer shared helpers for conventional channel/cookie/callback bookkeeping; custom queues can fit unusual firmware/ring/preemption semantics but increase review and lifetime complexity. Justify with measurable constraints.
+
+### Senior extension
+- **[Staff]** One physical engine serves cyclic PCM and bulk memcpy. Compare strict priority, weighted round-robin and bounded service quanta; account for non-preemptible transfer blocking, deadline slack, starvation and power transitions.
+- **[Staff]** A PM resume fails after descriptor allocation. Define the unwind ledger for descriptor, DMA mapping, PM reference, engine reservation and published callback state; each acquired resource is released exactly once.
+
