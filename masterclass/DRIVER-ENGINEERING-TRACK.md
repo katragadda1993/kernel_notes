@@ -1817,3 +1817,20 @@ The driver lifecycle track now includes a remote-processor service lifecycle gat
 6. Audit runtime-PM references, clock/reset sequencing, IRQ synchronization and shared physical IRQ teardown; never sleep under provider spinlocks.
 7. Add KUnit coverage for cookie wrap, duplicate completion, virtual-channel reassignment, terminate with pending/active work, callback re-entry and stale generation.
 8. Acceptance evidence: DMAengine test-client where supported, lockdep/KASAN/KCSAN, fault injection, multi-client starvation measurements, runtime suspend/resume and target-hardware reset/idle proof. Lesson 110 lab is instructional only and has not been compiled or executed.
+
+
+## DMAengine provider implementation checkpoint — Lesson 111
+
+Complete [Lesson 111 — virt-dma provider implementation](lessons/00-foundations/lesson-111-dmaengine-virt-dma-provider-implementation.md) before implementing a controller provider. Extend the lifecycle ledger with:
+- descriptor allocation and hardware descriptor allocation;
+- payload mapping ownership and failure unwind;
+- cookie assignment versus hardware completion identity;
+- submitted/issued/active/completed/reclaimable state;
+- physical-engine reservation and virtual-channel fairness;
+- residue accuracy and cyclic-period semantics;
+- IRQ/work/callback synchronization;
+- runtime-PM ownership at controller/engine/channel granularity;
+- reset generation and stale completion handling.
+
+Capstone acceptance criteria: a provider state machine with KUnit coverage for duplicate completion, allocation/map failure, terminate during IRQ, callback re-entry, reset with pending descriptors and remove with queued work. Run DMAengine test-client only on a known safe channel. Record actual config, hardware, logs and test results; expected output is not evidence. A memcpy pass does not validate cyclic audio, reset or teardown.
+
