@@ -289,3 +289,20 @@ The model forcibly clears engine ownership on terminate only as an abstract stop
 Read the pinned v7.4-rc6 provider/client documentation and the actual provider driver for the target controller. Generic virtual-channel helpers do not replace understanding hardware stop, prefetch, residue and IRQ semantics.
 
 **Validation status:** source and expected output are documented; no compilation/execution is claimed. No kernel build, DMAengine test client, physical controller, audio/SPI/UART transfer, runtime-PM, reset, KUnit, kselftest, KASAN or KCSAN run was performed. Local git log/blame and full lore archaeology were not available.
+
+
+## Upstream case study — DMAengine fix pull bb13fcd7 (merged mainline)
+
+A relevant provider fix pull is present in Linus's mainline history: [merge bb13fcd7f4385fdf64340e5561a26bd951bc3d78](https://github.com/torvalds/linux/commit/bb13fcd7f4385fdf64340e5561a26bd951bc3d78), titled dmaengine-fix-7.4. Its merge message describes error-handling/resource-leak fixes in STM32 and Renesas R-Car DMA drivers plus an IDXD minor-number cleanup.
+
+Three instructive diffs:
+
+1. **R-Car descriptor mapping lifetime:** [0ca154b10168d8874b871edf5510640c51b326c3](https://github.com/torvalds/linux/commit/0ca154b10168d8874b871edf5510640c51b326c3) adds dma_descriptor_unmap() in both the threaded completion path (before cookie completion) and channel reinitialization/termination cleanup. The commit message explains that missed unmaps can exhaust IOVA space or SWIOTLB bounce resources and later cause dma_map_* failures. Old behavior leaked mappings on those paths; new behavior releases descriptor-associated mappings before descriptor completion/recycling. Driver impact: descriptor lifetime is also DMA mapping lifetime. Validation should stress repeated completion, terminate/reinit, IOMMU and SWIOTLB configurations, and mapping-failure recovery. Backport carefully: preserve the provider's exact descriptor lifecycle and ensure no later hardware access.
+2. **R-Car runtime-PM reference accounting:** [d3c108c095712a3b7eab292ef7ea9a57ff5cd5d7](https://github.com/torvalds/linux/commit/d3c108c095712a3b7eab292ef7ea9a57ff5cd5d7) replaces pm_runtime_get_sync() with pm_runtime_resume_and_get(). The commit message explains that get_sync increments the usage counter even when resume fails, so the failure path could leak a usage reference. The replacement keeps the counter balanced on failure. Impact: failed channel resource allocation must unwind PM state exactly once; validate injected resume failures and subsequent suspend eligibility.
+3. **STM32 MDMA suspend failure unwind:** included in the merge diff, [bb13fcd7...](https://github.com/torvalds/linux/commit/bb13fcd7f4385fdf64340e5561a26bd951bc3d78). When an active channel prevents suspend, the failure path now calls pm_runtime_put_sync() before returning -EBUSY. Impact: failure returns must balance acquired PM references. Validate repeated suspend veto/resume cycles and usage-count balance.
+
+The same merge also frees an IDA minor number if IDXD cdev setup fails. This is a general partial-initialization lesson: every acquired namespace/resource identifier needs an unwind path.
+
+**Classification:** these are merged-mainline fixes, not a claim that every fix is present in a particular stable/LTS backport. The kernel.org release index still labels 7.4-rc6 as the current RC; exact tagged-release inclusion and stable backports were not separately proven here.
+
+**Engineering interpretation:** the changes reinforce three independent lifetime ledgers—DMA mapping, runtime-PM usage reference and allocated device number. Descriptor completion must not be mistaken for unmapping unless the provider's descriptor helper contract explicitly performs that release. PM reference balance is a resource invariant even when hardware refuses suspend. This cluster is evidence of concrete fixes in one pull, not proof of a multi-release trend.
