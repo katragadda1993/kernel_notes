@@ -1904,3 +1904,12 @@ Required ownership ledger:
 - DMA engine and IOMMU own their independent buffer/mapping lifecycle; a DVFS request does not quiesce DMA.
 
 Capstone tests: shared-domain policy consistency, OPP/level translation, async transition observation, firmware limit notification, fast-channel rate limiting, timeout/reset with an in-flight request, and audio deadline behavior under thermal throttling. Keep protocol control-plane tests separate from PCM/DMA data-plane validation. Never infer physical frequency or rail state from a successful request return alone.
+
+
+## SCMI transport reliability capstone extension — Lesson 119
+
+Add a transport reliability review to the driver lifecycle capstone. Maintain an ownership table for protocol client, SCMI transfer/token, channel, shared-memory region, mailbox IRQ/callback, firmware operation and physical resource. For each transaction define one terminal state and the exact point at which transfer/token reuse is safe.
+
+Required failure cases: timeout racing response IRQ; late response after timeout; firmware restart with multiple outstanding requests; stale shared-memory status; non-coherent payload visibility; mailbox callback during remove; xfer-pool exhaustion; non-idempotent retry; suspend/resume channel loss. Reject the assumption that timeout equals remote cancellation or that a mailbox interrupt proves protocol success.
+
+Validation: KUnit terminal-state/token/response validation; KCSAN timeout/IRQ races; KASAN callback teardown; lockdep lock ordering; injected send failure/timeout/malformed response/firmware restart; trace request-to-response tail latency; HIL verification of memory coherency and mailbox behavior. Keep SCMI control-plane validation separate from DMA/PCM data-plane correctness. Lesson 119 model/source/trace labs are instructional and unexecuted.
