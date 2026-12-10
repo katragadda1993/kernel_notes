@@ -427,3 +427,9 @@ The [Linux Kernel Programming masterclass](masterclass/README.md) has reached [L
 ## Latest Linux Kernel Masterclass checkpoint — 2026-12-10 22:18 IST
 
 [Lesson 126 — CPU Scheduling Internals: Runqueues, Wakeups, Migration and Load Balancing](masterclass/lessons/00-foundations/lesson-126-cpu-scheduling-runqueues-wakeups-migration-load-balancing.md) is the latest sequential lesson. Interview bank extends through Question 1386. Kernel.org reports mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194 and linux-next next-20261209. Lesson 126's pthread affinity lab is documented but unexecuted; no kernel or hardware validation is claimed. See [masterclass progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone](masterclass/DRIVER-ENGINEERING-TRACK.md).
+
+
+ 
+## Linux Kernel Programming masterclass — Lesson 127
+
+The [Linux Kernel Programming masterclass](masterclass/README.md) has reached [Lesson 127 — Scheduler Domains, NUMA and Energy-Aware Scheduling](masterclass/lessons/00-foundations/lesson-127-scheduler-domains-numa-energy-aware-scheduling.md). The interview bank contains numbered questions through 1396. Lesson 127 covers scheduler topology, NUMA locality, Energy Model performance domains, EAS eligibility and placement, EM lifetime, cpuset/hotplug races and whole-SoC CPU/DSP/DMA/NoC validation. Labs are instructional and unexecuted; no kernel build or hardware validation is claimed. See [masterclass progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone](masterclass/DRIVER-ENGINEERING-TRACK.md).
