@@ -337,3 +337,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest Linux Kernel Masterclass checkpoint — 2026-12-10 05:19 IST
 
 [Lesson 109 — Linux DMA API, DMAengine, Descriptor Rings, Coherency and IOMMU](masterclass/lessons/00-foundations/lesson-109-linux-dma-api-dmaengine-descriptor-rings-coherency-iommu.md). Interview bank: Questions 1–1216. See [masterclass progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone](masterclass/DRIVER-ENGINEERING-TRACK.md). No kernel build, C execution or physical DMA/IOMMU/audio validation is claimed.
+
+
+## Current Linux Kernel Masterclass checkpoint — 2026-12-10 06:10 IST
+
+[Lesson 110 — DMAengine Provider Internals: Virtual Channels, Completion, Termination and Recovery](masterclass/lessons/00-foundations/lesson-110-dmaengine-provider-internals-virtual-channels-irq-completion-termination.md) is the latest sequential lesson on main. The interview bank extends through Question 1226. Mainline v7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194 and linux-next next-20261209 are the official labels checked for this checkpoint. The C11 lab is instructional only; no compilation, execution, kernel build or DMA hardware validation is claimed. Six learning paths and the dedicated driver lifecycle/capstone remain active. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md).
