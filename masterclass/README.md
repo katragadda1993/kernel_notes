@@ -697,3 +697,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest sequential masterclass lesson — 2026-12-10 20:10 IST
 
 [Lesson 124 — CPUFreq Driver Internals: Policy Lifecycle, Transitions and Recovery](lessons/00-foundations/lesson-124-cpufreq-driver-internals-transitions-policy-lifecycle.md) is latest on main. Interview bank extends through Question 1366. It covers governor/core/driver separation, per-policy lifecycle, target_index/fast_switch/adjust_perf/setpolicy contracts, OPP/clock/regulator and firmware sequencing, resume stale-cache recovery and teardown. C model and source inspection are instructional and unexecuted; no kernel build, KUnit, kselftest or hardware validation is claimed. Kernel.org checkpoint 20:10 IST: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261209. See PROGRESS.md and UPSTREAM-TREND-WATCH.md. Six learning paths and driver lifecycle/capstone remain active.
+
+
+## Current authoritative checkpoint — 2026-12-10 21:17 IST
+
+[Lesson 125 — CPUFreq Governors and Scheduler-Driven Performance Control](masterclass/lessons/00-foundations/lesson-125-cpufreq-governors-schedutil-pelt.md) is the latest sequential lesson on main. Interview bank extends through Question 1376. Mainline 7.4-rc6; stable 7.3.8; LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194; latest listed linux-next next-20261209. Labs are documented but not executed. Six learning paths and the driver lifecycle/capstone remain active. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md).
