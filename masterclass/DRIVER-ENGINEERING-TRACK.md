@@ -1866,3 +1866,13 @@ Capstone acceptance criteria: a provider state machine with KUnit coverage for d
 5. Trace requested votes, provider operating point, DMA queue/service/IRQ/callback timing, audio period jitter and competing traffic; document unobservable boundaries.
 6. A successful `icc_set_bw()` is not a latency guarantee. Prove target hardware behavior with documented counters/readback and controlled HIL workload.
 7. Acceptance evidence: DT schema validation, KUnit arithmetic/state tests, fault injection, lockdep/KASAN/KCSAN where available, repeatable trace data and target-board power/performance results. Lesson 114 lab remains unexecuted.
+
+
+## Provider-side clock/power capstone extension — Lesson 115
+
+1. Model shared PLL/mux relationships truthfully; test sibling rate constraints.
+2. Calculate only encodable rates within legal parent, VCO and documented tolerance limits.
+3. Keep provider callbacks within CCF context rules; use bounded lock waits and truthful rollback/error behavior.
+4. Treat CCF prepare/enable, genpd state, regulator supply, reset, runtime-PM and ICC vote as separate lifetimes.
+5. Test rate changes racing with stream start/stop, suspend, provider removal and reset; inject partial PLL programming and lock timeout where safe.
+6. Acceptance evidence: KUnit rate-table/overflow/failure tests, lockdep, trace correlation, measured output clock, sibling-client concurrency and target-board suspend/resume. Lesson 115 lab is instructional and unexecuted.
