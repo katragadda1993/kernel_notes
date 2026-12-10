@@ -1913,3 +1913,10 @@ Add a transport reliability review to the driver lifecycle capstone. Maintain an
 Required failure cases: timeout racing response IRQ; late response after timeout; firmware restart with multiple outstanding requests; stale shared-memory status; non-coherent payload visibility; mailbox callback during remove; xfer-pool exhaustion; non-idempotent retry; suspend/resume channel loss. Reject the assumption that timeout equals remote cancellation or that a mailbox interrupt proves protocol success.
 
 Validation: KUnit terminal-state/token/response validation; KCSAN timeout/IRQ races; KASAN callback teardown; lockdep lock ordering; injected send failure/timeout/malformed response/firmware restart; trace request-to-response tail latency; HIL verification of memory coherency and mailbox behavior. Keep SCMI control-plane validation separate from DMA/PCM data-plane correctness. Lesson 119 model/source/trace labs are instructional and unexecuted.
+
+
+## SCMI discovery and event-lifecycle capstone extension — Lesson 120
+
+For every SCMI notification consumer, record the discovered protocol version, domain/attribute bounds, supported commands/events, local registration state, firmware subscription state, callback context and teardown synchronization. Keep requested/effective/limited resource state distinct. Define coalescing/backpressure policy and stale-event handling across firmware restart. Never treat a notification as proof of physical clock/voltage transition without protocol-defined readback or independent measurement.
+
+Acceptance evidence: KUnit for version/attribute parsing, subscription rollback, event-source validation, coalesced reconciliation and generation rejection; KCSAN/KASAN/lockdep for callback/remove races; injected event storm, partial subscription failure and firmware restart; trace correlation with thermal, OPP, ICC, DMA and ALSA; target firmware validation of event reliability/order semantics. Lesson 120 labs remain instructional and unexecuted.
