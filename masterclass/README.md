@@ -654,3 +654,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest masterclass lesson — 2026-12-10 12:15 IST
 
 [Lesson 116 — Reset-controller Providers and genpd Internals](lessons/00-foundations/lesson-116-reset-controller-provider-genpd-internals-shared-domain-recovery.md) is latest on main. Interview bank extends through Question 1286. The lesson covers provider registration/translation, shared reset semantics, SRCU lifetime, genpd subdomains and DSP/DMA recovery. The C11 model and source labs are instructional and unexecuted; no kernel build, KUnit, PM, reset waveform or hardware validation is claimed. See PROGRESS.md and UPSTREAM-TREND-WATCH.md.
+
+
+## Latest sequential masterclass lesson — 2026-12-10 13:19 IST
+
+[Lesson 117 — Regulator Provider Internals: Voltage/Current Constraints, Coupling, Notifications and Fault Recovery](lessons/00-foundations/lesson-117-regulator-provider-internals-voltage-current-coupling-fault-recovery.md) is latest on `main`. Interview bank extends through Question 1296. This provider-side lesson builds on consumer power basics and the CCF/reset/genpd provider lessons. Sources are pinned to Linux v7.4-rc6. Python and source-inspection labs are instructional and were not executed; no kernel build, KUnit, PMIC, voltage, brownout or physical SoC validation is claimed. Six learning paths and the driver lifecycle/capstone remain active. See [progress](PROGRESS.md), [curriculum](CURRICULUM.md), [upstream trend watch](UPSTREAM-TREND-WATCH.md) and [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
