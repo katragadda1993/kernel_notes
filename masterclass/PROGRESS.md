@@ -1534,3 +1534,15 @@ Focused mainline history inspection after the initial Lesson 110 checkpoint foun
 - Source archaeology remains partial: repository files/history were inspected through GitHub file/commit interfaces, but local git log/blame and complete lore/subsystem pull-request review were unavailable. No proprietary SoC arbitration behavior is inferred.
 - Six learning paths and dedicated driver lifecycle/capstone remain active. Older README summaries are historical; this dated ledger is authoritative. No prior lesson was overwritten.
 - Next sequential lesson: **Lesson 114 — Interconnect Framework, QoS Paths, Bandwidth Voting and Runtime-PM Coupling**, subject to fresh repository and upstream inspection.
+
+
+## Authoritative checkpoint — 2026-12-10 10:17 IST
+
+- Re-inspected `main` before selecting the next lesson: Lesson 113 was latest; interview bank ended at Question 1256; Lesson 114 path did not exist. Read the last dated upstream checkpoint, curriculum, driver track and README.
+- Published [Lesson 114 — Linux Interconnect Framework: QoS Paths, Bandwidth Voting and Runtime-PM Coupling](lessons/00-foundations/lesson-114-linux-interconnect-framework-qos-bandwidth-voting-runtime-pm.md). Baseline v7.4-rc6; covers path acquisition, average/peak units, request aggregation, provider callbacks, DT topology, runtime PM, clocks, error rollback, observability and DMA/audio/PCIe use cases.
+- Added Questions **1257–1266**: four fundamentals, three API/source implementation, two debugging and one architecture trade-off, with concise answer checkpoints and staff-level emphasis.
+- Kernel.org checked 2026-12-10: mainline 7.4-rc6 (2026-12-06), stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261209. See upstream watch. The kernel.org index does not prove mainline commits are in stable/LTS.
+- Compared visible Linus history with 09:19 checkpoint: latest listed commits remain Dec 8-era; no newer mainline merge or interconnect-specific change was positively established. No new DMA/interconnect feature or linux-next proposal is invented. Existing workqueue, sched_ext, Xen and earlier security/filesystem/tracing/block items remain classified as previously recorded.
+- Source baseline links point to v7.4-rc6 Interconnect core/header/docs. Lab arithmetic and commands are instructional; Python was not run. No kernel build, dtbs_check, KUnit, provider firmware, runtime-PM, trace, HIL, NoC counter or physical QoS validation was performed.
+- Full linux-next diff scan, subsystem PR patch review, lore thread review, local git log/blame and target provider archaeology remain incomplete. No proprietary SoC behavior is inferred.
+- Six learning paths and driver lifecycle/capstone remain active; no previous lesson overwritten. Next sequential lesson: **Lesson 115 — Clocks, Resets and Regulators: Consumer/Provider Dependencies, Bulk APIs and Runtime/System PM sequencing**, subject to fresh inspection.
