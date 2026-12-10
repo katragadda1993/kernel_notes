@@ -1929,3 +1929,12 @@ For each sensor consumer, maintain a telemetry contract: protocol/version, senso
 Required failure cases: stale sample after resume; timestamp reset/wrap after firmware restart; notification callback racing remove; event storm and bounded queue overflow; malformed descriptor/reading; transient transport timeout; unsupported optional capability; thermal hysteresis oscillation; sensor update delay while audio DMA is active.
 
 Acceptance evidence: KUnit descriptor/scale/range/freshness/timestamp policy tests; KCSAN/KASAN/lockdep for callback and teardown; fault injection for malformed data, timeout, event storm and restart; trace correlation from sample acquisition/receive through thermal policy and cooling-device update; HIL sensor calibration and thermal response. Validate audio XRUN and DMA correctness independently from sensor telemetry. Lesson 121 labs are instructional and unexecuted.
+
+
+## Thermal policy and cooling-device lifecycle capstone — Lesson 122
+
+Extend the driver lifecycle review across sensor provider, thermal zone, trip descriptors, governor, thermal instances, cooling provider and physical actuator. Maintain an ownership/lifetime table for zone registration, sensor callbacks, governor work, instance links, cooling-device registration and sysfs exposure. Explicitly test valid empty-trip zones, provider unregister, delayed actuator completion, governor switch, suspend/resume, event storms and provider errors.
+
+For CPU/DSP/GPU/NoC systems, separate CPUFreq/devfreq limits from DSP firmware performance caps and interconnect bandwidth votes. Correlate thermal sample age, trip state, governor target, cooling-device state, actual frequency/power and DMA/ALSA deadlines. A cooling state update does not prove physical cooling or audio deadline compliance.
+
+Acceptance evidence: KUnit for trip/instance bounds and state mapping; kselftest for exposed interfaces; KASAN/KCSAN/lockdep for callback/remove/work races; fault injection for empty trips, provider failure and stale sensors; trace latency from sample to actuator; HIL calibration for sensor and actuator response. Lesson 122 labs remain instructional and unexecuted.
