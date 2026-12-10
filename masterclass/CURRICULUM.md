@@ -1321,3 +1321,10 @@ Competencies: distinguish trusted metadata, payload integrity, image structure v
 [Lesson 113](lessons/00-foundations/lesson-113-dma-performance-characterization-multi-client-bandwidth-arbitration.md) advances from provider correctness/testing to measurable SoC behavior. Competencies: separate throughput, queue wait, service latency, IRQ/callback delay and cyclic jitter; quantify PCM payload/period budgets; understand DRAM/NoC/interconnect bottlenecks; compare fixed-priority, round-robin, weighted-credit and deadline-aware designs; reason about non-preemptible service quanta, starvation, runtime-PM and instrumentation overhead. Questions 1247–1256 added. Python labs are instructional; no execution, benchmark, trace capture or HIL test is claimed. Source baseline v7.4-rc6.
 
 **Next:** Lesson 114 — Interconnect Framework, QoS Paths, Bandwidth Voting and Runtime-PM Coupling, subject to fresh repository/upstream inspection.
+
+
+## Lesson 114 — Interconnect Framework, QoS and bandwidth voting
+
+[Lesson 114](lessons/00-foundations/lesson-114-linux-interconnect-framework-qos-bandwidth-voting-runtime-pm.md) connects DMA performance measurements to shared SoC fabric policy. Competencies: named DT paths, `icc_get()/of_icc_get()`, `icc_set_bw()`, average/peak kB/s semantics, shared-node aggregation, provider callbacks, tags, enable/disable/put lifecycle, provider-specific QoS mapping, runtime-PM/clock sequencing, error rollback and observability. Includes audio/DSP/PCIe/storage examples, concurrency and failure-first analysis, Python vote model and pinned v7.4-rc6 source links. Questions 1257–1266 added. Lab is instructional; no execution, dtbs_check, KUnit, trace or hardware validation claimed.
+
+**Next:** Lesson 115 — clocks, resets and regulators: dependency graphs, bulk APIs, error unwind and runtime/system PM sequencing, after fresh repository/upstream inspection.
