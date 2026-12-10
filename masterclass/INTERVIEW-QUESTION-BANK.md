@@ -3894,3 +3894,26 @@ Answer checkpoint: Compare throughput, p99 latency, copy cost, queue pressure, c
 
 ### Architecture / trade-off
 1246. **[Staff]** Choose KUnit-only validation versus a layered KUnit/DMATEST/kselftest/HIL strategy. — KUnit is deterministic for logic, DMATEST validates supported real transfers, kselftest orchestrates system behavior, and HIL proves platform-specific IRQ/PM/IOMMU/quiescence. Layered tests cost more but cover distinct failure classes.
+
+
+## Lesson 113 — DMA performance and multi-client arbitration (Questions 1247–1256)
+
+**Cross-link:** [Lesson 113](lessons/00-foundations/lesson-113-dma-performance-characterization-multi-client-bandwidth-arbitration.md)
+
+### Fundamentals
+1247. **[Beginner]** Distinguish DMA payload throughput from end-to-end latency. — Throughput is bytes completed per wall interval; latency is elapsed time for one request across queueing, service and completion. High throughput does not imply bounded latency.
+1248. **[Intermediate]** Why report p99/p99.9 and maximum as well as mean? — Tail stalls and deadline misses are hidden by averages; sample count and duration still limit any bound claim.
+1249. **[Intermediate]** What are queue wait, hardware service time and IRQ-to-callback delay? — Submit-to-start, start-to-device-completion observation, and interrupt-observation-to-client-callback intervals; define timestamp boundaries and clock domain.
+1250. **[Advanced]** Why does low average DMA bandwidth not disprove NoC/DRAM contention? — Bursty competing masters, refresh/turnaround, outstanding limits and head-of-line blocking can create high tail latency at modest average utilization.
+
+### Source/API and measurement implementation
+1251. **[Intermediate]** What does an interconnect bandwidth vote communicate? — Consumer intent (average/peak request) along a provider path; it is not a universal hardware deadline guarantee. Inspect provider semantics and error/PM behavior.
+1252. **[Advanced]** Which timestamps are needed to separate client queueing, DMA service and callback scheduling? — submit, hardware start if observable, completion IRQ and callback; add device counters when IRQ time is not the final payload-beat time.
+1253. **[Staff]** Why must benchmark traces carry cookie, hardware tag, channel and reset generation? — To correlate software transaction identity with reusable provider/hardware slots and reject stale/duplicate completions across reset.
+
+### Debugging scenarios
+1254. **[Staff]** Audio XRUNs only during NVMe writes although average bandwidth is below theoretical DRAM capacity. — Correlate period deadlines, non-preemptible descriptor quantum, NoC/DRAM counters, IRQ affinity/latency, PM transitions and per-client queue depth; change one variable per experiment.
+1255. **[Staff]** Throughput collapses after runtime resume. — Check interconnect vote restoration, clock/parent state, PM reference balance, reset ordering and client restart sequence; compare trace timestamps before/after resume.
+
+### Architecture / trade-off
+1256. **[Staff]** Choose fixed priority, round-robin, weighted credits or deadline-aware admission for audio plus bulk DMA. — Compare deadline bounds, starvation, non-preemptible blocking, throughput, power and implementation complexity. Do not promise preemption unless hardware supports it; controller-local fairness cannot solve downstream fabric contention.
