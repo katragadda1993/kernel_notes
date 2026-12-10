@@ -1309,3 +1309,8 @@ Competencies: distinguish trusted metadata, payload integrity, image structure v
 
 **Next:** Lesson 112 — DMAengine provider reliability lab: KUnit state machines, DMAengine test-client, fault injection, tracing and performance/recovery experiments.
 
+
+
+## Lesson 112 — DMAengine reliability and validation
+
+[Lesson 112](lessons/00-foundations/lesson-112-dmaengine-provider-reliability-testing-fault-injection-tracing.md) extends the DMA provider path into evidence-driven validation: KUnit invariants, DMATEST channel safety, kselftest orchestration, fault injection, trace timelines, latency distributions, fairness, cyclic audio and reset/remove races. Interview bank extends through Question 1246. Labs are instructional only; no compilation, DMATEST, KUnit, tracing, benchmark, sanitizer or hardware validation is claimed. Upstream status and classifications are recorded in UPSTREAM-TREND-WATCH.md. Six learning paths and driver lifecycle/capstone remain active.
