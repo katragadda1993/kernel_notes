@@ -1876,3 +1876,10 @@ Capstone acceptance criteria: a provider state machine with KUnit coverage for d
 4. Treat CCF prepare/enable, genpd state, regulator supply, reset, runtime-PM and ICC vote as separate lifetimes.
 5. Test rate changes racing with stream start/stop, suspend, provider removal and reset; inject partial PLL programming and lock timeout where safe.
 6. Acceptance evidence: KUnit rate-table/overflow/failure tests, lockdep, trace correlation, measured output clock, sibling-client concurrency and target-board suspend/resume. Lesson 115 lab is instructional and unexecuted.
+
+
+## Provider power/reset lifecycle extension — Lesson 116
+
+Lesson 116 adds provider-side reset and generic power-domain lifecycle to the capstone checklist. For every provider capstone, document: firmware reset-ID translation and bounds; shared/exclusive reset ownership; callback context and lock ordering; provider unregister synchronization; genpd parent/child graph; context-retention/loss behavior; power-off proof; DMA bus-master quiescence; IRQ/work drain; firmware IPC epoch invalidation; reverse-order unwind; and recovery validation. A successful reset callback or genpd power-off return must not be treated as proof of DMA safety unless the hardware contract establishes it.
+
+Validation additions: KUnit for translation/state/error paths; fault injection for registration, reset and power timeouts; PM freezer/runtime-suspend stress; KASAN/KCSAN/lockdep; trace correlation; physical reset/clock/power-good measurements where available. Mark model-only and hardware-dependent evidence separately.
