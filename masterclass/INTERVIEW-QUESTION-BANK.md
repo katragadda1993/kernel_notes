@@ -4226,3 +4226,47 @@ Cross-link: [Lesson 122](lessons/00-foundations/lesson-122-linux-thermal-framewo
 
 1346. **[Staff] Compare step-wise governor, power allocator and firmware-owned thermal arbitration for a CPU/DSP/GPU/NoC SoC.**  
    **Answer checkpoint:** Compare model requirements, coordination/fairness, reaction latency, power accuracy, firmware coupling, failure containment, observability and upstream portability. Keep hardware emergency protection independent of best-effort software policy.
+
+
+## Lesson 123 — CPUFreq cooling, thermal pressure and scheduler capacity
+
+Cross-link: [Lesson 123](lessons/00-foundations/lesson-123-cpufreq-cooling-thermal-pressure-scheduler-capacity.md).
+
+### Fundamentals
+
+1347. **[Intermediate] Distinguish a CPUFreq policy maximum, requested frequency and observed frequency.**  
+   **Answer checkpoint:** Policy max is an allowed bound; requested frequency is a target; observed frequency is hardware/driver-reported state and may lag or be approximate.
+
+1348. **[Advanced] What does thermal pressure represent to the scheduler?**  
+   **Answer checkpoint:** Capacity unavailable due to thermal throttling, expressed in scheduler capacity accounting. It is not a temperature, MHz reading or actuator command.
+
+1349. **[Advanced] Why are frequency invariance and thermal pressure not interchangeable?**  
+   **Answer checkpoint:** Invariance scales utilization interpretation across frequency changes; thermal pressure represents unavailable capacity. Their interaction is architecture-specific and double accounting must be avoided.
+
+1350. **[Staff] Why does a shared CPUFreq policy complicate per-CPU thermal reasoning?**  
+   **Answer checkpoint:** Multiple CPUs can share policy constraints and transitions. Cooling applies to policy topology; hotplug changes masks and representative CPUs. Respect CPUFreq lifetime and serialization.
+
+### Source/API and implementation
+
+1351. **[Advanced] Trace a thermal cooling state into a CPUFreq policy limit in v7.4-rc6.**  
+   **Answer checkpoint:** Follow CPUFreq cooling state mapping, policy/QoS constraint application, driver target path and transition/readback. Verify exact code rather than assuming state-to-MHz arithmetic.
+
+1352. **[Staff] How do you establish the source of scheduler thermal pressure on a target architecture?**  
+   **Answer checkpoint:** Inspect scheduler capacity interfaces and architecture callbacks/updates, then trace the platform signal and update cadence. Do not generalize arm64 implementation to all architectures.
+
+1353. **[Staff] What lifetime rules matter when CPU hotplug races a cooling update?**  
+   **Answer checkpoint:** Use CPUFreq policy references and framework hotplug/locking contracts; avoid stale policy pointers or cached online representative CPUs; serialize teardown and pending work.
+
+### Real-world debugging
+
+1354. **[Staff] A cluster is capped but tasks remain packed on its CPUs. What do you inspect?**  
+   **Answer checkpoint:** Verify policy max, actual transition, thermal-pressure update, scheduler capacity scale, topology and trace timing. Separate missing pressure from migration policy and workload affinity.
+
+1355. **[Staff] CPU thermal throttling coincides with DSP audio XRUNs. How do you prove causality?**  
+   **Answer checkpoint:** Correlate CPU task/runtime and placement, DSP clock/firmware limits, ICC/NoC votes, DMA completion latency, ALSA period deadlines and thermal timeline. CPU MHz alone is insufficient.
+
+### Architecture and trade-off
+
+1356. **[Staff] Compare CPUFreq caps alone, caps plus scheduler thermal pressure, and firmware-owned multi-rail arbitration.**  
+   **Answer checkpoint:** Compare enforcement, placement awareness, coordination across CPU/DSP/GPU/NoC, observability, latency, power, failure containment and portability. Retain independent hardware safety limits.
+
