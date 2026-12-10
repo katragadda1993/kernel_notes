@@ -1938,3 +1938,13 @@ Extend the driver lifecycle review across sensor provider, thermal zone, trip de
 For CPU/DSP/GPU/NoC systems, separate CPUFreq/devfreq limits from DSP firmware performance caps and interconnect bandwidth votes. Correlate thermal sample age, trip state, governor target, cooling-device state, actual frequency/power and DMA/ALSA deadlines. A cooling state update does not prove physical cooling or audio deadline compliance.
 
 Acceptance evidence: KUnit for trip/instance bounds and state mapping; kselftest for exposed interfaces; KASAN/KCSAN/lockdep for callback/remove/work races; fault injection for empty trips, provider failure and stale sensors; trace latency from sample to actuator; HIL calibration for sensor and actuator response. Lesson 122 labs remain instructional and unexecuted.
+
+
+## CPUFreq cooling and scheduler-capacity lifecycle capstone — Lesson 123
+
+Extend the thermal lifecycle into CPUFreq policy and scheduler capacity. Track cooling-state mapping, policy min/max constraints, shared/related CPU masks, driver target path, transition completion/readback, architecture thermal-pressure source and scheduler-visible capacity. Explicitly model CPU hotplug, policy teardown, firmware clamps, fast-switch context and stale pressure recovery.
+
+Failure cases: hotplug during cooling update; policy unregister with deferred work; firmware accepts a request but clamps the operating point; scheduler pressure lags the cap; pressure remains after cooling clears; CPU throttling coincides with DSP audio XRUNs because the true bottleneck is NoC/ICC or DMA. Do not equate MHz with capacity or CPU capacity with system throughput.
+
+Acceptance evidence: KUnit for mapping/bounds model; kselftest for policy interfaces; KCSAN/lockdep for hotplug/update races; KASAN for provider teardown; fault injection for transition failure and firmware clamp; trace correlation of thermal trip, QoS limit, transition, scheduler capacity and task placement; HIL characterization with DSP clock, ICC/NoC, DMA latency and ALSA deadlines. Lesson 123 labs are instructional and unexecuted.
+
