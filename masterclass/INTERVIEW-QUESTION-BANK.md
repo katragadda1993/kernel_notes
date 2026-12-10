@@ -4327,3 +4327,47 @@ Cross-link: [Lesson 125](lessons/00-foundations/lesson-125-cpufreq-governors-sch
 1374. **[Debugging · Senior]** Audio underruns occur during short bursts despite low average CPU utilization. What do you measure? — PELT/update timing, governor rate limit, IRQ/wakeup scheduling delay, transition latency, DSP deadlines, DMA progress and NoC contention.
 1375. **[Debugging · Senior]** CPUFreq crashes during CPU offline while governor is active. How do you investigate? — Callback registration/removal, policy membership, hotplug serialization, per-CPU state lifetime, lockdep/KCSAN and callback draining before free.
 1376. **[Architecture trade-off · Staff]** Choose scheduler-integrated DVFS or periodic/external control for an SoC with shared CPU/DSP voltage rails. — Compare responsiveness, power, observability, cross-domain coordination, sleepable firmware operations, transition latency and maintainability; scheduler signals and system-level arbitration may need to cooperate.
+
+
+
+## Lesson 126 — CPU scheduling internals: runqueues, wakeups, migration and load balancing
+
+Cross-link: [Lesson 126](lessons/00-foundations/lesson-126-cpu-scheduling-runqueues-wakeups-migration-load-balancing.md).
+
+### Fundamentals
+
+1377. **[Beginner] What is the difference between a runnable task and a running task?**  
+   **Answer checkpoint:** Runnable means eligible for CPU time and queued or otherwise ready; running means currently executing. Wakeup does not imply immediate execution.
+
+1378. **[Intermediate] What is a per-CPU runqueue and why does it need synchronization?**  
+   **Answer checkpoint:** It holds CPU-local scheduling state and runnable entities. Concurrent wakeups, enqueue/dequeue, migration and hotplug must preserve its invariants under scheduler locking.
+
+1379. **[Intermediate] How does task affinity differ from CPU isolation?**  
+   **Answer checkpoint:** Affinity constrains where a task may run; isolation changes scheduler/load-balancing and often IRQ/work placement for a CPU. Neither alone guarantees latency or reserves all resources.
+
+1380. **[Advanced] What does EEVDF add beyond a simplistic shortest-job-first policy?**  
+   **Answer checkpoint:** It combines eligibility based on lag/fairness with virtual deadlines; it is not a prediction of actual job runtime or a hard real-time guarantee.
+
+### Source/API and implementation
+
+1381. **[Advanced] Trace a task wakeup from try_to_wake_up() to execution.**  
+   **Answer checkpoint:** State validation/serialization, CPU selection, enqueue/remote wakeup, preemption check, reschedule, class pick-next and context switch. Exact path depends on task and target CPU state.
+
+1382. **[Staff] Why can a task's selected migration destination become invalid before migration completes?**  
+   **Answer checkpoint:** CPU hotplug can change online/active topology between destination selection and stopper migration. Re-check constraints and use a valid fallback under scheduler contracts.
+
+1383. **[Staff] What does scheduler-domain load balancing optimize besides equal runnable-task counts?**  
+   **Answer checkpoint:** Utilization, capacity, affinity, topology, cache/NUMA locality and energy constraints; task count alone is insufficient.
+
+### Real-world debugging
+
+1384. **[Staff] An IRQ thread's affinity changes while its target CPU is offlined, followed by a scheduler warning. How do you investigate?**  
+   **Answer checkpoint:** Reconstruct IRQ affinity update, set_cpus_allowed_ptr(), stopper migration, hotplug and migrate_disable/enable interleaving. Inspect the Dec 6 fix bb8d40b and validate fallback CPU/mask invariants under stress.
+
+1385. **[Staff] ALSA XRUNs occur while average CPU utilization is low. How do you determine whether scheduling is responsible?**  
+   **Answer checkpoint:** Correlate period deadlines, DMA completion, IRQ entry/thread wakeup, sched_wakeup-to-sched_switch latency, CPUFreq/thermal state, DSP firmware and ICC/NoC service. Average utilization cannot exclude tail latency.
+
+### Architecture and trade-off
+
+1386. **[Staff] Compare pinning a latency-sensitive worker, using a cpuset partition, and leaving placement to the scheduler.**  
+   **Answer checkpoint:** Compare predictability, capacity fragmentation, cache/NUMA locality, balancing, hotplug resilience, IRQ placement, operational complexity and power. Measure deadline tails; none guarantees end-to-end latency by itself.
