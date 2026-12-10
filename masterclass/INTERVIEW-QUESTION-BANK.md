@@ -4405,3 +4405,36 @@ Cross-link: [Lesson 127](lessons/00-foundations/lesson-127-scheduler-domains-num
 ### Architecture and trade-off
 1396. **[Staff] Compare EAS, explicit cpuset pinning and firmware-owned placement for a heterogeneous CPU/DSP SoC with shared rails.**  
 **Answer checkpoint:** EAS is generic/model-driven but CPU-only and model-dependent; cpusets offer isolation but risk imbalance and hotplug brittleness; firmware can see proprietary resources but is opaque and less portable. Define fallback, observability, energy and deadline acceptance criteria.
+
+
+## Lesson 128 — NUMA balancing, memory locality and task/page migration
+
+Cross-link: [Lesson 128](lessons/00-foundations/lesson-128-numa-balancing-memory-locality-task-page-migration.md).
+
+### Fundamentals
+1397. **[Intermediate] Distinguish task migration from page/folio migration.**  
+   **Answer checkpoint:** Task migration changes the CPU on which a runnable task executes. Page migration changes the physical backing folio's NUMA node. Either may happen without the other.
+1398. **[Advanced] How do automatic NUMA hinting faults provide locality feedback?**  
+   **Answer checkpoint:** Eligible mappings are temporarily protected for NUMA sampling; a later access faults, the MM fault path restores access and NUMA accounting records the page's node for placement decisions.
+1399. **[Advanced] Why are DMA-pinned folios excluded from ordinary NUMA page migration?**  
+   **Answer checkpoint:** A device or subsystem relies on stable backing pages while DMA mappings/IOVAs or registrations remain active. Moving without coordinating the pin owner and translation caches can invalidate device access.
+1400. **[Staff] Why are NUMA node, scheduler root domain, CPUFreq policy and EM performance domain not interchangeable?**  
+   **Answer checkpoint:** They represent memory locality, scheduler partitioning, shared frequency control and energy-model grouping respectively. Their masks may overlap but need not match.
+
+### Source/API and implementation
+1401. **[Advanced] Trace task_numa_work() to task_numa_fault() and scheduler placement.**  
+   **Answer checkpoint:** Follow scan eligibility and hinting protection in kernel/sched/fair.c, architecture fault entry and handle_mm_fault(), NUMA fault accounting, placement statistics and migration/CPU selection. Verify the exact target release.
+1402. **[Staff] What must be coordinated during folio migration?**  
+   **Answer checkpoint:** Isolation and eligibility, references/pins, reverse mappings, migration entries, destination allocation, copying, mapping replacement, TLB invalidation and secondary-MMU notifications; all failures must preserve a valid mapping.
+1403. **[Staff] Why can a device DMA address not identify the NUMA node of its backing memory?**  
+   **Answer checkpoint:** dma_addr_t may be an IOVA or bus address translated by an IOMMU. Determine backing-page placement through the owning subsystem and supported memory observability, not by interpreting the DMA address.
+
+### Real-world debugging
+1404. **[Staff] A VFIO/RDMA workload moves to another socket but its registered buffers remain on the original node. What do you measure?**  
+   **Answer checkpoint:** Task CPU and affinity, folio node, pin lifetime, PCIe/root-port locality, IOMMU mapping, queue/IRQ affinity, remote traffic and completion tail latency. Do not force migration around the pin contract.
+1405. **[Staff] Audio XRUNs rise after NUMA balancing although average CPU utilization falls. How do you isolate the cause?**  
+   **Answer checkpoint:** Correlate period deadlines, wake-to-run tails, IRQ affinity, DMA completion, DSP firmware service, buffer locality, page migration and NoC contention. CPU utilization and local memory alone do not prove deadline compliance.
+
+### Architecture and trade-off
+1406. **[Staff] Compare hinting-fault balancing, explicit mempolicy/cpuset, first-touch placement and accessed-bit sampling for non-migratable memory.**  
+   **Answer checkpoint:** Compare adaptability, fault/scan overhead, operator knowledge, shared-page ambiguity, pin safety, secondary-MMU coordination and portability. Accessed-bit sampling for pinned/hugetlb/DAX memory is a proposal in the cited series, not a released feature.
