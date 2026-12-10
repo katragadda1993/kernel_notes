@@ -4776,3 +4776,35 @@ No new 3–8 item interval briefing is warranted: there are no positively verifi
 - C hysteresis model and source-navigation lab are instructional and **not executed**. No kernel build, KUnit, kselftest, KASAN, KCSAN, lockdep, thermal hardware, sensor calibration, cooling actuator, CPUFreq/devfreq, audio/DMA or physical SoC validation is claimed.
 - Full local git log/blame, exhaustive linux-next thermal diff, thermal maintainer pull-request/lore review and target-board thermal model/schematic review remain outstanding. No proprietary hardware behavior inferred.
 - Six learning paths and dedicated driver lifecycle/capstone remain active; prior lessons preserved. Next candidate: **Lesson 123 — CPUFreq cooling and thermal pressure: policy limits, scheduler capacity, frequency invariance and deadline-aware DSP/CPU interactions**, subject to fresh inspection and non-duplication check.
+
+
+
+
+## Checkpoint 2026-12-10 — Lesson 123 / 19:14 IST
+
+### Release and tree status
+
+- Kernel.org at 19:14 IST: mainline **7.4-rc6**, stable **7.3.8**, LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**. Latest visible linux-next is **next-20261209**; no next-20261210 tag was visible. linux-next remains an integration tree, not a released kernel. [Kernel archives](https://cdn.kernel.org/) · [release policy](https://www.kernel.org/releases.html) · [linux-next tags](https://kernel.googlesource.com/pub/scm/linux/kernel/git/next/linux-next/).
+
+### Interval briefing and classification
+
+1. **Merged mainline — workqueue freeze/thaw stall fix:** [07aa4b02beee4a457f4d96b3a26d1a51faa2538f](https://github.com/torvalds/linux/commit/07aa4b02beee4a457f4d96b3a26d1a51faa2538f), merge message dated 2026-12-09 UTC. The merge description states that after freeze/thaw, work queued on an unbound workqueue could stall until an unrelated work item completed, potentially indefinitely. The fix addresses a pending pwq with no inactive work items. **Old behavior:** a queued item could remain blocked behind an unrelated completion after thaw. **New behavior:** the workqueue path handles that empty-inactive-work condition rather than depending on an unrelated completion. Driver impact: thermal policy, telemetry and firmware-recovery paths that depend on unbound workqueues should include freeze/thaw stress. Validate queue progress, ordering, cancellation and teardown; do not infer a thermal-specific change. Backport assessment must include the exact target workqueue implementation and dependencies. [Linus merge record](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/%2B/master).
+2. **Merged mainline context — ternary-nospec:** [b83b037](https://github.com/torvalds/linux/commit/b83b037), already recorded in the prior checkpoint. Security hardening using data dependencies to constrain selected speculative accesses; no new interval claim.
+3. **Merged mainline context — EROFS, tracing probes, NFSd and Xen XSA544:** [a881f0a](https://github.com/torvalds/linux/commit/a881f0a), [cdbff99](https://github.com/torvalds/linux/commit/cdbff99), [e844957](https://github.com/torvalds/linux/commit/e844957), [a05103f](https://github.com/torvalds/linux/commit/a05103f). These remain prior checkpoint context, not newly discovered thermal functionality.
+
+No new CPUFreq/thermal-specific mainline pull, linux-next change or proposed/review series was positively verified in this interval. Full subsystem PR and lore review remains outstanding.
+
+### Trend observations (bounded)
+
+- A concrete workqueue fix demonstrates that freeze/thaw correctness can affect deferred driver policy and telemetry progress. One fix is not enough evidence to claim a broad trend.
+- CPUFreq policy bounds, observed frequency, scheduler thermal pressure and system fabric throughput are distinct state dimensions. This is engineering interpretation of subsystem boundaries, not a newly merged feature.
+- No new repeated-evidence trend asserted.
+
+### Lesson 123 and validation status
+
+- Published [Lesson 123 — CPUFreq Cooling, Thermal Pressure and Scheduler Capacity](lessons/00-foundations/lesson-123-cpufreq-cooling-thermal-pressure-scheduler-capacity.md). Topics: shared CPUFreq policies, cooling state mapping, requested/effective/observed frequency, thermal pressure, frequency invariance, architecture-specific capacity, CPU hotplug, deferred work and DSP/NoC/audio deadline correlation.
+- Added Questions **1347–1356** (4 fundamentals, 3 source/API, 2 debugging, 1 architecture trade-off).
+- Source links are pinned to v7.4-rc6 CPUFreq, thermal cooling, scheduler and arm64 trees. Capacity model and source-navigation lab are instructional and **not executed**. No kernel build, KUnit, kselftest, CPU hotplug stress, trace capture, benchmark, firmware/DSP/audio or physical SoC validation is claimed.
+- Full local git blame, CPUFreq/scheduler maintainer PR and lore archaeology, exhaustive linux-next diff and target-platform topology validation remain outstanding. No proprietary hardware behavior inferred.
+- Six learning paths and driver lifecycle/capstone remain active; previous lessons preserved. Next candidate: **Lesson 124 — CPUFreq driver internals and transition mechanisms**, subject to fresh inspection.
+
