@@ -3871,3 +3871,26 @@ Answer checkpoint: Compare throughput, p99 latency, copy cost, queue pressure, c
 - **[Staff]** One physical engine serves cyclic PCM and bulk memcpy. Compare strict priority, weighted round-robin and bounded service quanta; account for non-preemptible transfer blocking, deadline slack, starvation and power transitions.
 - **[Staff]** A PM resume fails after descriptor allocation. Define the unwind ledger for descriptor, DMA mapping, PM reference, engine reservation and published callback state; each acquired resource is released exactly once.
 
+
+
+## Lesson 112 — DMAengine reliability and validation (Questions 1237–1246)
+
+**Cross-link:** [Lesson 112](lessons/00-foundations/lesson-112-dmaengine-provider-reliability-testing-fault-injection-tracing.md)
+
+### Fundamentals
+1237. **[Beginner]** Why is a successful memcpy test insufficient for a cyclic audio DMA provider? — It does not validate period deadlines, cyclic wrap, period callback cadence, XRUN behavior, reset or teardown.
+1238. **[Intermediate]** What does KUnit test that DMATEST does not? — Deterministic internal state transitions, error unwind, cookie/tag bookkeeping and residue arithmetic without requiring real hardware.
+1239. **[Intermediate]** What does DMATEST validate? — Supported DMAengine operations and payload integrity on an identified channel; not every peripheral protocol or reset race.
+1240. **[Advanced]** Why are average throughput and successful transfer count insufficient reliability metrics? — Tail latency, fairness, missed deadlines, error recovery and resource lifetime can fail despite good averages.
+
+### Source/API and implementation
+1241. **[Intermediate]** Which states should a provider descriptor test model? — Allocated, prepared, submitted, issued, active, completed and reclaimed, with ownership transitions matching actual provider semantics.
+1242. **[Advanced]** Why keep cookie identity separate from hardware descriptor tag? — Cookies are framework transaction tracking; hardware tags/slots are provider implementation details and can be reused or reordered.
+1243. **[Staff]** What must be proven after terminate plus synchronize before freeing payload memory? — Provider contract satisfied, hardware cannot fetch/access payload, IRQ/work/callback paths drained, mapping lifetime ended; hardware-specific idle proof may require reset/isolation.
+
+### Debugging scenarios
+1244. **[Staff]** DMATEST passes, but audio drops periods under simultaneous storage traffic. What do you measure? — Per-period callback jitter, worst-case arbitration wait, queue depth, interconnect bandwidth, IRQ latency and PCM XRUN timeline; memcpy throughput alone is not representative.
+1245. **[Staff]** A duplicate completion appears after reset. How do you localize it? — Correlate IRQ status, descriptor tag, cookie, reset generation, status-clear sequence and completion/reclaim counters; test stale generation and interrupt synchronization.
+
+### Architecture / trade-off
+1246. **[Staff]** Choose KUnit-only validation versus a layered KUnit/DMATEST/kselftest/HIL strategy. — KUnit is deterministic for logic, DMATEST validates supported real transfers, kselftest orchestrates system behavior, and HIL proves platform-specific IRQ/PM/IOMMU/quiescence. Layered tests cost more but cover distinct failure classes.
