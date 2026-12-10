@@ -393,3 +393,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Linux kernel masterclass progress — Lesson 120
 
 The [Linux Kernel Programming masterclass](masterclass/README.md) has reached [Lesson 120 — SCMI Protocol Discovery, Notifications and Multi-Agent Event Semantics](masterclass/lessons/00-foundations/lesson-120-scmi-protocol-discovery-notifications-multi-agent-events.md). The interview bank contains numbered questions through 1326. Lesson 120 covers firmware protocol capability discovery, version/attribute validation, asynchronous notifications, multi-agent state reconciliation, event lifetime and DSP/audio power-policy integration. Labs are instructional and have not been executed; see the lesson and upstream checkpoint for exact validation limitations.
+
+
+## Linux kernel masterclass progress — Lesson 121
+
+The [Linux Kernel Programming masterclass](masterclass/README.md) has reached [Lesson 121 — SCMI Sensor Protocol: Telemetry, Timestamping and Event-Driven Monitoring](masterclass/lessons/00-foundations/lesson-121-scmi-sensor-protocol-telemetry-timestamping-event-driven-monitoring.md). The interview bank contains numbered questions through 1336. Lesson 121 covers sensor descriptors, units/ranges, synchronous and asynchronous readings, firmware/Linux timestamp domains, sample freshness, thermal policy, bounded telemetry and teardown. Labs are instructional and unexecuted; see the lesson and upstream checkpoint for exact limitations.
