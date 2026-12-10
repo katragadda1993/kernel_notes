@@ -644,3 +644,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest sequential lesson — 2026-12-10 10:17 IST
 
 [Lesson 114 — Linux Interconnect Framework: QoS Paths, Bandwidth Voting and Runtime-PM Coupling](lessons/00-foundations/lesson-114-linux-interconnect-framework-qos-bandwidth-voting-runtime-pm.md) is latest on `main`. Interview bank extends through Question 1266. Six learning paths and driver lifecycle/capstone remain active. The lesson uses v7.4-rc6 pinned sources; its Python model is instructional and was not executed. No kernel build, DT validation, KUnit, provider firmware, trace, benchmark or physical NoC/QoS validation is claimed. See [progress](PROGRESS.md), [curriculum](CURRICULUM.md), [upstream trend watch](UPSTREAM-TREND-WATCH.md) and [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
+
+
+## Latest sequential lesson — 2026-12-10 11:18 IST
+
+[Lesson 115 — CCF Provider Internals, Rate Negotiation and genpd Integration](lessons/00-foundations/lesson-115-common-clock-framework-provider-rate-negotiation-genpd-integration.md) is latest on main. Interview bank extends through Question 1276. It extends Lesson 18 consumer sequencing with provider clk_ops, shared PLL topology, rate propagation and callback context. Sources pinned to v7.4-rc6. Python lab is instructional and unexecuted; no kernel/provider/KUnit/clock/audio/PCIe/hardware validation claimed. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
