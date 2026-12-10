@@ -1335,3 +1335,10 @@ Competencies: distinguish trusted metadata, payload integrity, image structure v
 [Lesson 115](lessons/00-foundations/lesson-115-common-clock-framework-provider-rate-negotiation-genpd-integration.md) extends beyond consumer-side sequencing already covered in Lesson 18. Competencies: provider clk_ops contracts; round_rate versus determine_rate; parent selection and propagation; shared PLL topology; bounded lock waits and partial-programming rollback; provider lifetime; CCF/genpd/runtime-PM ownership; KUnit rate-table testing and physical clock measurement. Questions 1267–1276 added. Python divider planner is instructional and unexecuted; no kernel/provider/KUnit/PLL/audio/PCIe validation claimed. Sources pinned to v7.4-rc6.
 
 **Next:** Lesson 116 — reset-controller provider and genpd internals, shared-domain collapse voting and recovery, subject to fresh inspection.
+
+
+## Lesson 116 — Reset-controller providers and genpd internals
+
+[Lesson 116](lessons/00-foundations/lesson-116-reset-controller-provider-genpd-internals-shared-domain-recovery.md) advances from CCF provider internals into reset-controller provider registration, firmware ID translation, shared/exclusive reset semantics, SRCU-protected unregister lifetime, generic power-domain initialization, device attachment and subdomain dependencies. It connects DSP/SRAM/DMA reset recovery with runtime PM, interconnect, clocks and firmware IPC. Questions 1277–1286 added. C11 model and source inspection commands are instructional and unexecuted; no kernel build, KUnit, PM stress, reset waveform or physical SoC validation is claimed. Sources pinned to v7.4-rc6.
+
+**Next:** choose a distinct provider/power-performance topic such as OPP/devfreq performance-state coordination or firmware-controlled power domains, after inspecting the current lesson ledger and upstream checkpoint.
