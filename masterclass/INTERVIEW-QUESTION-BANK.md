@@ -4096,3 +4096,46 @@ Cross-link: [Lesson 119](lessons/00-foundations/lesson-119-scmi-transport-intern
 
 1316. **[Staff] Compare mailbox IRQ, polling and SCMI fast-channel completion for a real-time DSP.**  
    **Answer checkpoint:** IRQ is event-driven and power efficient but needs robust callback/IRQ lifetime; polling may bound short completion but burns CPU and power; fast channels reduce message overhead but impose strict mapping, ordering and rate constraints. Choose from measured tail latency, firmware guarantees, power and observability needs—not assumed speed.
+
+
+## Lesson 120 — SCMI discovery, notifications and multi-agent events
+
+Cross-link: [Lesson 120](lessons/00-foundations/lesson-120-scmi-protocol-discovery-notifications-multi-agent-events.md).
+
+### Fundamentals
+
+1317. **[Intermediate] What is the difference between a protocol being discovered and a command being supported?**  
+   **Answer checkpoint:** Protocol discovery says firmware advertises a protocol. Command support is a separate capability/status question; do not infer every command exists from protocol presence.
+
+1318. **[Advanced] Why must a client inspect protocol version and attributes before consuming optional fields?**  
+   **Answer checkpoint:** Payload layout and optional capabilities are version/attribute dependent. Validate version, bounds and advertised features before accessing optional data.
+
+1319. **[Advanced] How does an SCMI notification differ from a response to a Linux request?**  
+   **Answer checkpoint:** A response completes a specific initiated transaction; a notification reports an asynchronous event that may be initiated by firmware, another agent or autonomous policy.
+
+1320. **[Staff] Why is a notification often best treated as an invalidation hint rather than a complete state record?**  
+   **Answer checkpoint:** Ordering, replay and loss guarantees are protocol-specific. Reconcile against authoritative state when required instead of assuming callback order is total order.
+
+### Source/API and implementation
+
+1321. **[Advanced] Trace the SCMI Base protocol discovery path from client handle acquisition to protocol attributes.**  
+   **Answer checkpoint:** Follow core protocol registration/handle lookup, Base protocol operations, version/list/attribute commands and error propagation in the pinned tree.
+
+1322. **[Staff] What states should a notification subscription track when local registration succeeds but remote enablement fails?**  
+   **Answer checkpoint:** Distinguish unregistered, locally registered, remotely enabled and stopping; unwind completed steps and expose degraded monitoring.
+
+1323. **[Staff] How do you prove a notifier callback cannot access client memory after remove?**  
+   **Answer checkpoint:** Stop new delivery, unregister/disable in documented order, synchronize callbacks, cancel/flush queued work and only then free state. Devm alone is not callback synchronization.
+
+### Real-world debugging
+
+1324. **[Staff] A thermal notification lowers a DSP limit, but a late completion restores the old requested level. How do you prevent stale state from winning?**  
+   **Answer checkpoint:** Separate request identity from effective domain state, serialize reconciliation, re-read authoritative limits as specified and never let a stale completion clear a newer constraint.
+
+1325. **[Staff] SCMI events arrive in bursts and audio policy work falls behind. Compare queue-every-event and coalesced reconciliation.**  
+   **Answer checkpoint:** Queueing preserves history but needs bounded backpressure; coalescing saves memory/latency for state hints but loses intermediate edges. Choose from protocol semantics and expose overflow/coalescing counters.
+
+### Architecture and trade-off
+
+1326. **[Staff] Compare polling, notifications and notification-plus-reconciliation for a shared DSP performance domain.**  
+   **Answer checkpoint:** Compare detection latency, wakeups/power, firmware traffic, callback lifetime, event-loss semantics and observability. Use measured event rate and protocol guarantees; no design is universally best.
