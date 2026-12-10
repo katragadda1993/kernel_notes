@@ -4686,3 +4686,32 @@ No new 3–8-item interval briefing is warranted: the current check did not esta
 - Source links are pinned to v7.4-rc6 for SCMI core driver.c, shmem.c, mailbox.c, common.h, protocol API, mailbox framework APIs and SCMI trace events.
 - No new SCMI transport merge or post-checkpoint SCMI PR/lore series was verified. Full linux-next diff scan and exhaustive SCMI maintainer/lore archaeology remain incomplete.
 - Labs are model/source/trace instructions only; no C execution, kernel build, KUnit, sanitizers, firmware/transport test, trace capture or hardware test is claimed.
+
+
+## Checkpoint 2026-12-10 — 16:11 IST (Lesson 120)
+
+### Release and integration status
+
+- Kernel.org index checked at 16:11 IST: mainline **7.4-rc6** (2026-12-06), stable **7.3.8** (2026-12-06), LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194** (2026-12-06); linux-next **next-20261209** (2026-12-09). Kernel.org still labels 5.15.227 and 5.10.276 EOL. Sources: [kernel.org archive](https://cdn.kernel.org/) and [release policy](https://www.kernel.org/releases.html).
+- Gitiles linux-next tag **next-20261209** resolves to tag object **0e01c5826b375c5eb9268316519dc8a052d78556**, commit **15908e5a31434d8e401f705a065ad534c8a6b22a**. The merge log includes page-cache headers, agents, HiSilicon, TSM, fwctl, CRC, KUnit, capabilities, power sequencing, IOMMUFD, KSPP, sysctl, EFI and CXL trees. This is **linux-next integration**, not merged mainline or released functionality.
+- GitHub mainline commit index shows Dec 10 merges: workqueue **07aa4b0**, cgroup **469d8be**, sched_ext **1746acc**, libcrypto **c19bf10**, arm64 compat-vDSO **6718b91**. These are already included in the 15:16 checkpoint's context and are not claimed as new post-checkpoint changes. [Mainline commit index](https://github.com/torvalds/linux/commits).
+- No newer linux-next snapshot than next-20261209 was visible. No new post-15:16 SCMI-specific mainline merge or SCMI notification/discovery proposal was positively established in this run.
+
+### 3–8 item upstream briefing
+
+No new 3–8 item post-checkpoint mainline briefing is warranted. Do not re-label previously recorded commits as fresh changes. Relevant integration observation only: next-20261209 includes the IOMMUFD, fwctl, KSPP and power-sequencing trees in the daily integration snapshot; each remains **linux-next** until merged by Linus. No specific commit from those trees is promoted here without a verified diff and maintainer rationale.
+
+### Trend observations
+
+- **No new cross-release trend asserted.** One linux-next snapshot is not evidence of a trend.
+- **Source/engineering observation:** SCMI discovery, event delivery and transport completion are separate layers. A notification callback is not proof of a physical resource transition.
+- **Engineering interpretation:** multi-agent resource management makes requested, effective and constrained state distinct. Client policy should reconcile against authoritative protocol state where the specification requires it.
+- **Validation priority:** event callback lifetime, subscription rollback, stale event after firmware restart and bounded event-storm handling deserve KUnit/sanitizer/fault-injection coverage. This is a lesson-derived engineering recommendation, not a newly merged kernel feature.
+
+### Lesson 120 status and gaps
+
+- Published Lesson 120 on SCMI protocol discovery, version/attribute/command capability checks, notification subscription, callback context, multi-agent semantics, event ordering/coalescing, restart, SoC/audio examples and a C11 reconciliation model.
+- Added Questions 1317–1326 (4 fundamentals, 3 source/API, 2 debugging, 1 design trade-off).
+- Source baseline is v7.4-rc6. Exact release-pinned source links and source-inspection commands are included. The model and labs are instructional and unexecuted.
+- Web/source review did not establish a new SCMI-specific PR/lore series since the last checkpoint. Full linux-next SCMI path diff, subsystem pull-request review, exhaustive lore archaeology, local git log/blame and platform firmware specification review remain outstanding.
+- No kernel build, C lab execution, KUnit, KCSAN, KASAN, lockdep, firmware notification/restart test, trace capture, DSP/audio test or physical clock/voltage validation is claimed.
