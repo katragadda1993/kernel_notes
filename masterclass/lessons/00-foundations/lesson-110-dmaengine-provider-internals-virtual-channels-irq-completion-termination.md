@@ -202,7 +202,8 @@ static void dispatch(void)
     for (int e = 0; e < 2; e++) {
         if (owner[e] != -1) continue;
         for (int i = 0; i < 3; i++) {
-            if (v[i].pending && v[i].s != STOPPING) {
+            int already_active = (owner[0] == i || owner[1] == i);
+            if (v[i].pending && v[i].s != STOPPING && !already_active) {
                 owner[e] = i; v[i].pending--; v[i].s = ACTIVE;
                 printf("engine%d start %s\n", e, v[i].name);
                 break;
@@ -252,13 +253,13 @@ Expected output:
 
 ~~~text
 engine0 start audio
-engine1 start audio
+engine1 start spi
 complete audio count=1
-engine0 start spi
+engine0 start audio
 terminate requested (not yet synchronized)
 synchronize: no engine owner and callbacks drained
-engine0 start bulk
-complete spi count=1
+engine1 start bulk
+complete audio count=2
 complete bulk count=1
 model complete
 ~~~
