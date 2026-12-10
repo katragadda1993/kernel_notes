@@ -1314,3 +1314,10 @@ Competencies: distinguish trusted metadata, payload integrity, image structure v
 ## Lesson 112 — DMAengine reliability and validation
 
 [Lesson 112](lessons/00-foundations/lesson-112-dmaengine-provider-reliability-testing-fault-injection-tracing.md) extends the DMA provider path into evidence-driven validation: KUnit invariants, DMATEST channel safety, kselftest orchestration, fault injection, trace timelines, latency distributions, fairness, cyclic audio and reset/remove races. Interview bank extends through Question 1246. Labs are instructional only; no compilation, DMATEST, KUnit, tracing, benchmark, sanitizer or hardware validation is claimed. Upstream status and classifications are recorded in UPSTREAM-TREND-WATCH.md. Six learning paths and driver lifecycle/capstone remain active.
+
+
+## Lesson 113 — DMA performance characterization and bandwidth arbitration
+
+[Lesson 113](lessons/00-foundations/lesson-113-dma-performance-characterization-multi-client-bandwidth-arbitration.md) advances from provider correctness/testing to measurable SoC behavior. Competencies: separate throughput, queue wait, service latency, IRQ/callback delay and cyclic jitter; quantify PCM payload/period budgets; understand DRAM/NoC/interconnect bottlenecks; compare fixed-priority, round-robin, weighted-credit and deadline-aware designs; reason about non-preemptible service quanta, starvation, runtime-PM and instrumentation overhead. Questions 1247–1256 added. Python labs are instructional; no execution, benchmark, trace capture or HIL test is claimed. Source baseline v7.4-rc6.
+
+**Next:** Lesson 114 — Interconnect Framework, QoS Paths, Bandwidth Voting and Runtime-PM Coupling, subject to fresh repository/upstream inspection.
