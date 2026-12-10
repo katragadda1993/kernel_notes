@@ -1683,3 +1683,13 @@ Focused mainline history inspection after the initial Lesson 110 checkpoint foun
 - Lesson sources pin CPUFreq driver docs, core, header, OPP and SCMI to v7.4-rc6. C state-machine and source-inspection labs are instructional and **not executed**. No kernel build, module load, KUnit, kselftest, suspend/resume, hotplug stress, firmware request, trace capture or DSP/audio HIL validation is claimed.
 - Source archaeology performed: fetched exact upstream commit 342d3a73c5dbc2f1cd0c5142e2d11bda4dc54cd7 and inspected its unified diff, rationale, Fixes tag, report/review references and tested-by/reviewed-by metadata. Full local git blame, exhaustive CPUFreq linux-next diff, complete subsystem PR/lore review and target-board clock/voltage/firmware contract validation remain outstanding. No proprietary hardware behavior inferred.
 - Six learning paths and the dedicated driver lifecycle/capstone remain active; no prior lesson overwritten. Next candidate: **Lesson 125 — CPUFreq governors and scheduler-driven performance control**, subject to fresh inspection.
+
+
+## Authoritative checkpoint — 2026-12-10 21:17 IST
+
+- Lesson 125 is latest; next sequential lesson is 126. [Lesson 125 — CPUFreq Governors and Scheduler-Driven Performance Control](lessons/00-foundations/lesson-125-cpufreq-governors-schedutil-pelt.md).
+- Interview bank now extends through **Question 1376**; Lesson 125 added Questions 1367–1376.
+- Lesson 125 distinguishes PELT, schedutil, policy limits, driver transition, actual hardware frequency and end-to-end throughput. It includes an illustrative C11 decay model and read-only sysfs/tracefs inspection commands.
+- Validation: labs are documented with expected output but **not executed**. No build, KUnit, kselftest, trace, hotplug, firmware, audio or hardware validation is claimed.
+- Upstream status at 21:17 IST: mainline 7.4-rc6; stable 7.3.8; LTS 6.18.67/6.12.121/6.6.164/6.1.194; EOL 5.15.227/5.10.276; latest listed linux-next next-20261209. No material new mainline delta after the 20:10 checkpoint was positively established. See UPSTREAM-TREND-WATCH.md.
+- Six learning paths and driver lifecycle/capstone remain active. Historical summaries above may be stale; use the latest dated authoritative checkpoint.
