@@ -1920,3 +1920,12 @@ Validation: KUnit terminal-state/token/response validation; KCSAN timeout/IRQ ra
 For every SCMI notification consumer, record the discovered protocol version, domain/attribute bounds, supported commands/events, local registration state, firmware subscription state, callback context and teardown synchronization. Keep requested/effective/limited resource state distinct. Define coalescing/backpressure policy and stale-event handling across firmware restart. Never treat a notification as proof of physical clock/voltage transition without protocol-defined readback or independent measurement.
 
 Acceptance evidence: KUnit for version/attribute parsing, subscription rollback, event-source validation, coalesced reconciliation and generation rejection; KCSAN/KASAN/lockdep for callback/remove races; injected event storm, partial subscription failure and firmware restart; trace correlation with thermal, OPP, ICC, DMA and ALSA; target firmware validation of event reliability/order semantics. Lesson 120 labs remain instructional and unexecuted.
+
+
+## SCMI sensor telemetry capstone extension — Lesson 121
+
+For each sensor consumer, maintain a telemetry contract: protocol/version, sensor ID/descriptor, units and scale, legal range, sampling/update behavior, validity/error status, timestamp clock domain, maximum acceptable age, notification/buffer capability, callback context and firmware-session recovery. Keep acquisition time distinct from Linux receive time. Do not equate a sensor event with a thermal trip or a policy decision with a physical clock/rail change.
+
+Required failure cases: stale sample after resume; timestamp reset/wrap after firmware restart; notification callback racing remove; event storm and bounded queue overflow; malformed descriptor/reading; transient transport timeout; unsupported optional capability; thermal hysteresis oscillation; sensor update delay while audio DMA is active.
+
+Acceptance evidence: KUnit descriptor/scale/range/freshness/timestamp policy tests; KCSAN/KASAN/lockdep for callback and teardown; fault injection for malformed data, timeout, event storm and restart; trace correlation from sample acquisition/receive through thermal policy and cooling-device update; HIL sensor calibration and thermal response. Validate audio XRUN and DMA correctness independently from sensor telemetry. Lesson 121 labs are instructional and unexecuted.
