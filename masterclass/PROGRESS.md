@@ -1508,3 +1508,15 @@ Focused mainline history inspection after the initial Lesson 110 checkpoint foun
 - Upstream/source archaeology limits: GitHub mainline commit history was inspected; no local git log/blame was available. Full lore thread review and subsystem pull-request patch-by-patch review remain incomplete. No proprietary hardware behavior is inferred.
 - Next sequential lesson: Lesson 112 should progress into DMAengine provider testing and reliability—KUnit state-machine tests, DMAengine test-client, fault injection and trace-based performance/recovery—after fresh repository/upstream inspection.
 
+
+
+## Authoritative checkpoint — 2026-12-10 08:18 IST
+
+- Re-inspected main before lesson selection: Lesson 111 was the latest sequential lesson; interview bank ended at Question 1236. Read the current upstream checkpoint, curriculum, driver lifecycle track and README. Added [Lesson 112 — DMAengine Provider Reliability, KUnit, Fault Injection and Trace-Based Validation](lessons/00-foundations/lesson-112-dmaengine-provider-reliability-testing-fault-injection-tracing.md).
+- Added Questions **1237–1246**: four fundamentals, three source/API/implementation, two debugging scenarios and one architecture/design trade-off. See the interview bank for concise answer checkpoints.
+- Lesson scope: layered test strategy; KUnit state-machine invariants; DMAengine test-client safety; kselftest orchestration; controlled fault injection; trace timelines; latency distributions; lost/late IRQ, IOMMU, PM, callback/remove and cyclic-audio failure scenarios.
+- Source baseline Linux v7.4-rc6; links are release-pinned. Lab commands and expected output are instructional. No C compilation/execution, DMATEST, KUnit, kselftest, fault injection, trace capture, benchmark, sanitizer, kernel build or physical DMA/IOMMU/audio validation was performed.
+- Upstream checkpoint: kernel.org currently lists mainline 7.4-rc6 (2026-12-06), stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194 and linux-next next-20261209. See UPSTREAM-TREND-WATCH.md for selected Linus mainline security/robustness merges. linux-next is an integration snapshot, not released functionality.
+- Six learning paths and dedicated driver lifecycle/capstone remain active. No prior lesson was overwritten. Older summary counts are historical; this appended dated ledger is authoritative.
+- Source archaeology remains partial: GitHub mainline history was inspected, but local git log/blame and full lore/subsystem-pull review were not completed. No proprietary hardware behavior is inferred.
+- Next lesson: Lesson 113 should move to DMA performance characterization and bandwidth arbitration across audio, storage and peripheral clients, subject to fresh repository/upstream inspection.
