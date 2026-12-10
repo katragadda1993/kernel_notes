@@ -1890,3 +1890,17 @@ Validation additions: KUnit for translation/state/error paths; fault injection f
 For a regulator-provider capstone, record voltage selector encoding and legal range, min/max constraint intersection, coupled-rail relationships and sequencing, enable accounting, ramp/settling time, status/readback trustworthiness, regmap/I2C error behavior, notifier semantics, provider unregister synchronization and board-level fault handling. Keep regulator state distinct from clock rate, genpd state, reset state, ICC vote and DMA quiescence.
 
 Required tests: selector bounds and overflow; simultaneous consumer requests; coupled-rail transitions; enable/disable balance; partial register update; I2C NACK/timeout; brownout notification; suspend/resume; provider removal with pending work; rollback failure. KUnit proves pure policy/state logic; KASAN/KCSAN/lockdep address memory/race/lock defects; only controlled hardware measurements establish ramp, settling, power-good and brownout behavior. Lesson 117 labs are instructional and unexecuted.
+
+
+## Firmware-managed performance control capstone — Lesson 118
+
+Use [Lesson 118](lessons/00-foundations/lesson-118-scmi-performance-protocol-internals-opps-fastchannels-dvfs.md) to add a firmware-managed performance domain to the driver lifecycle capstone.
+
+Required ownership ledger:
+- Linux consumer owns its OPP/CPUFreq or device performance request.
+- SCMI protocol core owns transfer objects, sequence tracking and response routing.
+- Transport owns channel signaling/shared-memory protocol state.
+- Firmware owns platform arbitration and physical clock/voltage programming where specified.
+- DMA engine and IOMMU own their independent buffer/mapping lifecycle; a DVFS request does not quiesce DMA.
+
+Capstone tests: shared-domain policy consistency, OPP/level translation, async transition observation, firmware limit notification, fast-channel rate limiting, timeout/reset with an in-flight request, and audio deadline behavior under thermal throttling. Keep protocol control-plane tests separate from PCM/DMA data-plane validation. Never infer physical frequency or rail state from a successful request return alone.
