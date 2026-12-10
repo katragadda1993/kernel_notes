@@ -1418,3 +1418,11 @@ These lessons intentionally extend consumer fundamentals into provider implement
 - [Lesson 126 — CPU Scheduling Internals: Runqueues, Wakeups, Migration and Load Balancing](lessons/00-foundations/lesson-126-cpu-scheduling-runqueues-wakeups-migration-load-balancing.md): runqueues, wakeup-to-switch path, EEVDF, affinity, scheduler domains, hotplug and tail-latency validation.
 
 Lab status is tracked separately in PROGRESS.md; Lesson 126's userspace affinity lab is documented but unexecuted.
+
+
+ 
+## Lesson 127 — Scheduler domains, NUMA and Energy-Aware Scheduling
+
+[Lesson 127](lessons/00-foundations/lesson-127-scheduler-domains-numa-energy-aware-scheduling.md) advances from runqueues/wakeup/migration into scheduler topology, root domains, NUMA locality and the Energy Model. Competencies: sched_domain/group/root_domain semantics; EM performance-domain registration and lifetime; EAS eligibility; fair wakeup placement and energy estimation; schedutil/frequency-invariance assumptions; cpuset partition interaction; thermal/firmware model mismatch; CPU/DSP/DMA/NoC deadline analysis. Includes v7.4-rc6 source map, topology/NUMA inspection labs, failure-first concurrency cases, model calibration and KUnit/kselftest/trace/HIL strategy. Questions 1387–1396 added. Labs instructional and unexecuted; no kernel or hardware validation claimed.
+
+**Next:** Lesson 128 — NUMA balancing, memory locality and task/page migration: automatic NUMA balancing, hinting faults, task placement, page migration, memory-tiering interactions, cpuset/mempolicy constraints and latency-sensitive DMA/audio workloads, subject to fresh repository/upstream inspection.
