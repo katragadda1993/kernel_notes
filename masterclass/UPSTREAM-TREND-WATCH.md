@@ -4931,3 +4931,33 @@ History: [torvalds/linux commits](https://github.com/torvalds/linux/commits). No
 
 ### Validation and gaps
 Lesson 127 labs are instructional and **not executed**. No kernel build, KUnit, kselftest, trace capture, calibrated power measurement, hotplug/cpuset stress, NUMA migration, firmware/DSP or physical SoC validation is claimed. No local git clone/log/blame was available; full local blame, exhaustive linux-next diff, relevant maintainer PR/lore review and board-specific EM calibration remain outstanding. No proprietary hardware behavior inferred. Previous checkpoints retained; six learning paths and driver lifecycle/capstone remain active.
+
+
+## Authoritative checkpoint — 2026-12-11 00:11 IST (Lesson 128)
+
+### Release/integration status
+Kernel.org checked at 00:11 IST: mainline **7.4-rc6**; stable **7.3.8**; LTS **6.18.67, 6.12.121, 6.6.164, 6.1.194**; 5.15.227 and 5.10.276 EOL. Latest linux-next listed is **next-20261209**; the integration mirror also lists next-20261208 and next-20261207. Sources: [kernel.org](https://www.kernel.org/) · [release status](https://www.kernel.org/releases.html) · [linux-next branches](https://kernel.googlesource.com/pub/scm/linux/kernel/git/next/linux-next/).
+
+### Interval briefing: since 2026-12-10 23:18 IST
+1. **Merged mainline — MM TLB batching correctness:** [ecdd76e78d56d51bf195362dadf8860d861b0a35](https://github.com/torvalds/linux/commit/ecdd76e78d56d51bf195362dadf8860d861b0a35), merge of mm-core-7.4-rc7. The pull description calls out a counter overflow in batched TLB flushing during unmap (notably reclaim/migration), theoretically triggerable by unprivileged users and capable of leaving stale writable TLB entries. The diff separates pending and flushed batch counters and changes wrap handling. Hardware/driver implication: migration/unmap correctness and writable-translation revocation are security/correctness boundaries; stale TLB state is not merely a performance issue. Backport the complete dependency-aware fix, not a hand-copied counter change. Validate reclaim/migration/unmap stress, architecture TLB behavior, KCSAN/lockdep where applicable and targeted regression tests.
+2. **Merged mainline — s390 memory and parser robustness:** [15e8f9651c2027eaee7a0db01a8a219876f47287](https://github.com/torvalds/linux/commit/15e8f9651c2027eaee7a0db01a8a219876f47287), s390-7.4-4. The merge message identifies malformed SCLP GDS parsing that could loop or read out of bounds, plus set_memory handling of identity-map holes and crash-kernel protection using a virtual rather than physical address. This is architecture-specific; do not generalize s390 identity-map semantics to arm64/x86. Driver lesson: validate firmware-provided record lengths and address domains, and keep virtual/physical address contracts explicit.
+3. **Proposed/review — NUMA signal for non-migratable memory:** [Qiliang Yuan's 8-patch sched/numa series](https://lore.kernel.org/linux-mm/20261206-feat-numab-series-v1-0-2af21ad24718@linux.dev/). It proposes accessed-bit sampling for DMA-pinned folios, hugetlb and DAX mappings, then feeding node-locality observations into task placement/load balancing. It discusses secondary MMUs and per-process thread sample sharing. Motivation: ordinary hinting-fault balancing skips memory it cannot migrate and consequently loses a locality signal. This is **not merged, not linux-next-confirmed here and not released**. The cover letter reports VM-only results for specific topologies and describes shared-buffer limitations; those results are author-reported, not independently reproduced.
+4. **linux-next:** latest listed snapshot remains next-20261209. No newer snapshot was visible; no next-only status is inferred for the proposed NUMA series.
+5. **No other selected new subsystem merge** was positively established for this short interval. Avoid treating unrelated commit noise as trend evidence.
+
+### Source/call-path and compatibility notes
+- TLB fix: unmap/reclaim/migration paths accumulate pending flush work and later flush translations. Counter wrap must not make pending and completed generations appear equal. The merge diff changes mm_struct batch accounting and flush-side synchronization. Architecture TLB implementations and backport branch structure must be checked before backport.
+- s390 fix: crash-kernel protection now passes the virtual mapping address to set_memory helpers; page-table walkers skip holes only within the defined identity-map range. SCLP parsers reject malformed event entries. The impact is limited to s390 paths in this merge.
+- NUMA proposal: existing task_numa_work()/hinting-fault feedback does not sample the same way for non-migratable mappings. Proposed mm page-table walk tests/clears accessed bits and accounts accesses by folio node; later patches influence task placement. This adds scan and secondary-MMU correctness questions. Review thread is proposal evidence, not acceptance.
+
+### Bounded trend observations
+- **MM translation revocation is a correctness boundary:** the new TLB batching fix is concrete evidence that batching counters must preserve revocation semantics under large unmap/migration workloads. One merge is a change, not by itself a broad trend.
+- **NUMA balancing has a visibility/mobility tension:** the proposed series highlights a design gap where safe non-migration also removes the normal hinting-fault signal. This is one proposal, not yet an established merged trend.
+- **Firmware/input parsing and address-domain correctness remain recurring engineering concerns:** s390 fixes are architecture-specific examples; no universal trend claim is made from this single pull.
+
+### Lesson 128 and validation
+- Published [Lesson 128 — NUMA Balancing, Memory Locality and Task/Page Migration](lessons/00-foundations/lesson-128-numa-balancing-memory-locality-task-page-migration.md).
+- Added Questions 1397–1406.
+- Exact baseline sources pinned to v7.4-rc6: NUMA memory policy docs, kernel/sched/fair.c, mm/memory.c, mm/mempolicy.c, mm/migrate.c, mm/rmap.c and page migration docs.
+- NUMA topology and bounded C microbenchmark labs are instructional and **not executed**. No kernel build, KUnit, kselftest, NUMA migration stress, KVM/VFIO/RDMA, physical SoC, DSP or audio validation claimed.
+- Full local git blame and exhaustive linux-next diff/subsystem maintainer review remain outstanding. No proprietary platform history inferred.
