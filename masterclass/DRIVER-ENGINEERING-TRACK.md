@@ -1834,3 +1834,13 @@ Complete [Lesson 111 — virt-dma provider implementation](lessons/00-foundation
 
 Capstone acceptance criteria: a provider state machine with KUnit coverage for duplicate completion, allocation/map failure, terminate during IRQ, callback re-entry, reset with pending descriptors and remove with queued work. Run DMAengine test-client only on a known safe channel. Record actual config, hardware, logs and test results; expected output is not evidence. A memcpy pass does not validate cyclic audio, reset or teardown.
 
+
+
+## Lesson 112 capstone extension — reliability evidence gate
+
+1. Separate KUnit logic proof, DMATEST data-path proof, kselftest orchestration, fault-injection error-path evidence and HIL hardware evidence.
+2. Record descriptor state, cookie, hardware tag, reset generation, mapping ownership, PM reference and channel reservation as independent fields.
+3. Validate duplicate/late completion, lost IRQ, stale generation, allocation/map failure, terminate during callback, reset with pending work and remove with queued work.
+4. Measure distributions: submit-to-start, start-to-IRQ, IRQ-to-callback, cyclic period jitter, worst-case arbitration wait and per-client fairness.
+5. Never stress a production DMA channel or claim hardware quiescence from a software model. Identify provider, channel, SoC revision, firmware, kernel config and isolation plan.
+6. Acceptance evidence includes KUnit results, safe DMATEST output, lockdep/KASAN/KCSAN where available, fault-injection logs, trace timelines and HIL proof of idle/reset/IOMMU semantics. Lesson 112 labs remain unexecuted.
