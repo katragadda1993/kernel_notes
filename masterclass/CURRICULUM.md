@@ -1386,3 +1386,11 @@ These lessons intentionally extend consumer fundamentals into provider implement
 [Lesson 122](lessons/00-foundations/lesson-122-linux-thermal-framework-zones-trips-governors-cooling-devices.md) connects SCMI sensor telemetry (Lesson 121) to Linux policy and actuation. Competencies: thermal zones/trips/hysteresis, governors (step-wise and power allocator), thermal instances, cooling-device state mapping, CPUFreq/devfreq cooling, empty-trip safety, callback/work lifetime, provider errors, suspend/resume and thermal response observability. Includes DSP/audio/NoC failure analysis, C hysteresis model, source archaeology and KUnit/sanitizer/HIL validation plan. Questions 1337–1346 added. Labs instructional and unexecuted; no build or hardware validation claimed.
 
 **Next:** Lesson 123 — CPUFreq cooling, thermal pressure and scheduler capacity: frequency caps, shared policies, frequency invariance, capacity signals and deadline-aware CPU/DSP interaction, subject to fresh inspection.
+
+
+## Lesson 123 — CPUFreq cooling, thermal pressure and scheduler capacity
+
+[Lesson 123](lessons/00-foundations/lesson-123-cpufreq-cooling-thermal-pressure-scheduler-capacity.md) connects thermal cooling policy (Lesson 122) to CPUFreq policy constraints and scheduler capacity. Competencies: shared CPUFreq policies, cooling-state mapping, policy versus requested/observed frequency, thermal pressure, frequency invariance, architecture-specific capacity accounting, CPU hotplug/lifetime and CPU/DSP/NoC deadline diagnosis. Includes C normalized-capacity model and v7.4-rc6 source archaeology commands. Questions 1347–1356 added. Labs are instructional and unexecuted; no kernel build, KUnit, hotplug stress, trace, benchmark or physical hardware validation claimed.
+
+**Next:** Lesson 124 — CPUFreq driver internals and transition mechanisms: governor/driver boundary, fast-switch versus deferred target, policy constraints, transition notifications, shared-policy lifetime and failure recovery, subject to fresh repository/upstream inspection.
+
