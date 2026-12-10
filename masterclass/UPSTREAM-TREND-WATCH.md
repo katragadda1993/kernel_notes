@@ -4743,3 +4743,36 @@ No new 3–8 item interval briefing is warranted: there are no positively verifi
 - Source baseline v7.4-rc6; source links pin SCMI, thermal and public protocol header paths. Platform firmware contract required for sensor IDs, units, timestamps, sampling and notification guarantees.
 - C11 freshness/hysteresis model and source commands are instructional only and were not executed. No kernel build, KUnit, sanitizers, firmware, trace, thermal, audio or physical sensor test is claimed.
 - Full linux-next SCMI sensor diff, subsystem PR/lore review, local git log/blame and target firmware documentation remain outstanding.
+
+
+## Checkpoint 2026-12-10 — 18:14 IST (Lesson 122)
+
+### Release and integration status
+
+- Kernel.org index refreshed at 18:14 IST: mainline **7.4-rc6** (2026-12-06), stable **7.3.8** (2026-12-06), LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194** (2026-12-06). 5.15.227 and 5.10.276 are marked EOL. Latest visible linux-next remains **next-20261209**; no next-20261210 tag was visible. [Kernel.org](https://www.kernel.org/) and [release policy](https://www.kernel.org/releases.html).
+- Refreshed Linus mainline log. Since the 17:17 checkpoint, newly visible merged mainline entries include [b83b037 ternary-nospec merge](https://github.com/torvalds/linux/commit/b83b037), [a881f0a EROFS fixes merge](https://github.com/torvalds/linux/commit/a881f0a), [cdbff99 tracing probes fixes merge](https://github.com/torvalds/linux/commit/cdbff99), and [e844957 NFS server fixes merge](https://github.com/torvalds/linux/commit/e844957). The merge log also shows [a05103f Xen XSA544 merge](https://github.com/torvalds/linux/commit/a05103f). These are merged mainline, not stable release claims. [Current Linus log](https://linux.googlesource.com/linux/kernel/git/torvalds/linux/%2Blog).
+- The visible mainline entries do not show a new thermal subsystem pull after the previous checkpoint. No thermal-specific linux-next or proposed change was positively verified in this interval. A full thermal tree pull-request/lore audit remains outstanding.
+
+### Interval briefing (classified)
+
+1. **Merged mainline — speculative-execution helper series:** b83b037 merges the ternary-nospec work; component commits add helper and x86/arm64 implementations and convert selected call sites. This is security hardening, not a thermal feature. Compatibility review should focus on architecture support and generated code; validate affected bounds/type-check paths and architecture builds. [Merge](https://github.com/torvalds/linux/commit/b83b037).
+2. **Merged mainline — EROFS fixes:** a881f0a integrates EROFS fixes in the 7.4-rc7 cycle. Filesystem metadata/read validation is relevant to storage reliability but unrelated to thermal policy. Review exact constituent commits before backporting. [Merge](https://github.com/torvalds/linux/commit/a881f0a).
+3. **Merged mainline — tracing probes fixes:** cdbff99 integrates trace/probe fixes. Observability tools are part of kernel validation infrastructure; do not infer a thermal behavior change from a tracing merge. [Merge](https://github.com/torvalds/linux/commit/cdbff99).
+4. **Merged mainline — NFS server fixes:** e844957 integrates NFSd fixes. Relevant to VFS/network filesystem reliability, not the thermal framework. [Merge](https://github.com/torvalds/linux/commit/e844957).
+5. **Merged mainline — Xen XSA544:** a05103f integrates Xen security advisory fixes. Hypervisor users should inspect constituent changes and affected backport trees. [Merge](https://github.com/torvalds/linux/commit/a05103f).
+6. **Released/stable — thermal power_allocator NULL dereference correction:** CVE-2026-143455 describes a supported no-passive/no-active-trip configuration where power_allocator dereferenced a NULL trip pointer while updating zone instances. Fixed in mainline 7.4-rc1 by [d3515092](https://github.com/torvalds/linux/commit/d3515092f1bff9cfb4d99ea82dcd4ac66f32f50d), stable 7.3.6 by [fc28db21](https://github.com/torvalds/linux/commit/fc28db21ba3f6d449fa93fe1ededa3ca90310f28), and identified stable backports include [6.18 fix](https://git.kernel.org/stable/c/a51779512fd1a8555f17a59f662de6b1a7db0692) and [6.12 fix](https://git.kernel.org/stable/c/92bbe16fa31693144e199b2843fc46e0959a6712). Root cause and affected configurations are documented by the CVE announcement. [CVE announcement](https://lists.openwall.net/linux-cve-announce/2026/12/05/46).
+
+### Trend observations (evidence-bounded)
+
+- **Thermal configuration must be treated as adversarially sparse:** CVE-2026-143455 is concrete evidence that valid absence of active/passive trips must be handled safely. This is a specific defect, not by itself a broad trend claim.
+- **Control-loop observability needs multiple state layers:** sensor sample, trip state, governor target, cooling-device state and physical response are distinct. This is engineering interpretation derived from framework boundaries, not a new upstream feature.
+- **No new trend asserted** from the small post-checkpoint mainline interval; no repeated evidence for a new thermal, power or cooling-device direction.
+
+### Lesson 122 status and limitations
+
+- Published Lesson 122 on thermal zones/trips, governors, thermal instances, cooling devices, CPUFreq/devfreq cooling, concurrency/lifetime, empty-trip failure handling, sensor-to-policy latency and DSP/audio/NoC integration.
+- Added Questions **1337–1346** (4 fundamentals, 3 source/API, 2 debugging, 1 architecture trade-off).
+- Source baseline v7.4-rc6. Source links pin thermal core, headers, governors, CPUFreq cooling and documentation. Platform trip topology, units, sensor semantics and actuator state mapping remain board/firmware specific.
+- C hysteresis model and source-navigation lab are instructional and **not executed**. No kernel build, KUnit, kselftest, KASAN, KCSAN, lockdep, thermal hardware, sensor calibration, cooling actuator, CPUFreq/devfreq, audio/DMA or physical SoC validation is claimed.
+- Full local git log/blame, exhaustive linux-next thermal diff, thermal maintainer pull-request/lore review and target-board thermal model/schematic review remain outstanding. No proprietary hardware behavior inferred.
+- Six learning paths and dedicated driver lifecycle/capstone remain active; prior lessons preserved. Next candidate: **Lesson 123 — CPUFreq cooling and thermal pressure: policy limits, scheduler capacity, frequency invariance and deadline-aware DSP/CPU interactions**, subject to fresh inspection and non-duplication check.
