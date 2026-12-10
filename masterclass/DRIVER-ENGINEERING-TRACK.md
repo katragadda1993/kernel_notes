@@ -1953,3 +1953,8 @@ Acceptance evidence: KUnit for mapping/bounds model; kselftest for policy interf
 ## CPUFreq driver transition and recovery capstone — Lesson 124
 
 Implement or audit a per-policy CPUFreq driver against the exact target kernel. Document shared CPU masks, policy lifetime, supported callback mode, frequency/OPP table, transition latency, voltage/clock/ICC dependencies, readback authority and suspend/resume behavior. Compare a sleepable target_index path with fast_switch and firmware-autonomous setpolicy. Inject failures at every sequencing step; test firmware timeout followed by late completion, thermal clamp, CPU hotplug during policy update, suspend during transition and remove with pending work. Acceptance evidence: KUnit for table/rollback/resume state helpers; lockdep/KCSAN for policy/hotplug concurrency; KASAN for async teardown; kselftest for policy limits; trace correlation of target, transition, actual clock, scheduler capacity and audio period completion. Never claim a synthetic model proves hardware behavior.
+
+
+## Scheduler-driven DVFS and deadline analysis
+
+Complete [Lesson 125 — CPUFreq Governors and Scheduler-Driven Performance Control](lessons/00-foundations/lesson-125-cpufreq-governors-schedutil-pelt.md) before tuning a latency-sensitive driver based on CPU frequency. Record PELT/update cadence, governor rate limits, policy membership, thermal/QoS caps, driver transition mode and measured-frequency semantics. For audio/DSP, correlate scheduler wakeup/run latency with DMA progress, DSP firmware response and interconnect bandwidth; CPU utilization alone is not a deadline proof.
