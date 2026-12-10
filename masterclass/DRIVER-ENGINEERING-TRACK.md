@@ -1968,3 +1968,13 @@ For each latency-sensitive driver worker or IRQ thread, document the effective C
 Failure cases: IRQ-thread affinity update races CPU offline; task migration stopper chooses a destination that becomes unavailable; device remove races wakeups or threaded IRQ; long migrate_disable section obstructs hotplug; RT worker starves recovery/housekeeping; pinned worker overloads one CPU; migration increases remote NUMA access. For PCIe/NVMe and networking, correlate MSI-X queue affinity, NAPI/softirq placement and completion worker scheduling. For audio, correlate IRQ-to-thread wakeup, sched_wakeup-to-switch, DMA completion, DSP service, ICC/NoC bandwidth and ALSA period deadlines.
 
 Acceptance evidence: scheduler tracepoint timeline and p50/p95/p99/max wakeup latency; kselftest/stress for affinity changes during CPU hotplug and cpuset updates; KCSAN/lockdep/KASAN where relevant; syzkaller regression coverage for migration/affinity races; lockdep-safe device teardown proving IRQ/work producers are quiesced before state release. The userspace affinity lab in Lesson 126 is instructional and unexecuted; it does not prove scheduler internals or hardware deadlines.
+
+
+ 
+## Scheduler topology, NUMA and EAS platform-integration capstone — Lesson 127
+
+Audit the platform topology contract end-to-end: firmware/DT/ACPI CPU and NUMA descriptions, architecture capacity/frequency-invariance callbacks, scheduler domains/root domains, Energy Model performance-domain CPU masks and cost tables, CPUFreq policy boundaries and schedutil behavior. Maintain an ownership/lifetime diagram for EM provider registration, root-domain associations, RCU readers, topology rebuild, CPU hotplug, cpuset partition updates and provider unregister.
+
+Failure-first cases: EM unregister racing topology rebuild; one EM performance domain intersecting multiple exclusive root domains; hotplug while EAS evaluates wakeup candidates; thermal/QoS clamp invalidating predicted OPP; bad power units or characterization causing ranking inversion; NUMA page locality degrading after task migration; audio worker placed on an energy-efficient CPU but missing deadlines because DSP/DMA/NoC service dominates.
+
+Compare EAS, capacity-only balancing, cpuset isolation and firmware placement. Acceptance evidence: validate EM tables against calibrated power across OPP/load/temperature; verify runtime EAS eligibility; stress CPU hotplug and cpuset partitions; collect scheduler wakeup/migration trace and p50/p95/p99/max latency; use KUnit for model helpers where available, kselftest for cpuset/NUMA, KASAN/KCSAN/lockdep for provider/topology lifetime, and HIL for CPU/DSP/DMA/ICC/NoC/ALSA correlation. Lesson 127 labs are instructional and unexecuted.
