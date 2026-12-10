@@ -1489,3 +1489,8 @@ After the checkpoint was written, the current Linus mainline mirror log and full
 - **Validation:** no compile/run, kernel build, DMAengine test-client, physical DMA controller, cyclic PCM, SPI/UART, runtime-PM, reset, KUnit, kselftest, lockdep, KASAN or KCSAN test was performed. Expected output is not a result.
 - Six learning paths and the dedicated driver lifecycle/capstone remain active.
 - Next sequential lesson: **Lesson 111 — DMAengine Provider Implementation Lab: virt-dma helpers, descriptor queues, residue accounting, cyclic period callbacks and KUnit state testing**, subject to fresh repository/upstream inspection.
+
+
+### Upstream correction/addendum — 2026-12-10 06:10 IST
+
+Focused mainline history inspection after the initial Lesson 110 checkpoint found a previously unrecorded merged DMAengine fix pull: [bb13fcd7f4385fdf64340e5561a26bd951bc3d78](https://github.com/torvalds/linux/commit/bb13fcd7f4385fdf64340e5561a26bd951bc3d78), dated 2026-11-28. Exact changes include [R-Car descriptor unmapping](https://github.com/torvalds/linux/commit/0ca154b10168d8874b871edf5510640c51b326c3) on completion and reinitialization, [R-Car PM helper correction](https://github.com/torvalds/linux/commit/d3c108c095712a3b7eab292ef7ea9a57ff5cd5d7), STM32 MDMA PM reference unwind, and IDXD cdev minor-ID cleanup. These are merged-mainline classifications; stable/LTS backport status is not claimed. See the detailed old/new behavior and validation guidance in Lesson 110 and UPSTREAM-TREND-WATCH.md.
