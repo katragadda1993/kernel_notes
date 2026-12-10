@@ -1978,3 +1978,12 @@ Audit the platform topology contract end-to-end: firmware/DT/ACPI CPU and NUMA d
 Failure-first cases: EM unregister racing topology rebuild; one EM performance domain intersecting multiple exclusive root domains; hotplug while EAS evaluates wakeup candidates; thermal/QoS clamp invalidating predicted OPP; bad power units or characterization causing ranking inversion; NUMA page locality degrading after task migration; audio worker placed on an energy-efficient CPU but missing deadlines because DSP/DMA/NoC service dominates.
 
 Compare EAS, capacity-only balancing, cpuset isolation and firmware placement. Acceptance evidence: validate EM tables against calibrated power across OPP/load/temperature; verify runtime EAS eligibility; stress CPU hotplug and cpuset partitions; collect scheduler wakeup/migration trace and p50/p95/p99/max latency; use KUnit for model helpers where available, kselftest for cpuset/NUMA, KASAN/KCSAN/lockdep for provider/topology lifetime, and HIL for CPU/DSP/DMA/ICC/NoC/ALSA correlation. Lesson 127 labs are instructional and unexecuted.
+
+
+## NUMA memory locality and device-pinned buffer capstone — Lesson 128
+
+Audit the entire locality/ownership chain for registered I/O buffers: userspace VMA and memory policy, folio node, pin owner and lifetime, IOMMU/IOVA mapping, PCIe device/root-port locality, queue/IRQ affinity, completion worker CPU, and task/cpuset placement. Treat task migration and page migration as separate operations. Do not infer physical NUMA location from dma_addr_t.
+
+Failure-first cases: task moves but pinned pages remain remote; buffer unpin races teardown; page migration races secondary-MMU invalidation; cpuset/hotplug removes the preferred CPU; memory pressure prevents destination allocation; shared buffers produce mixed per-thread locality; NUMA scans increase fault/CPU overhead; audio XRUNs persist despite local memory because DSP/DMA/NoC service dominates.
+
+Compare automatic hinting-fault balancing, explicit mempolicy/cpuset, first-touch, queue/IRQ affinity and proposed accessed-bit sampling for non-migratable mappings. Acceptance evidence: record topology and distance matrix; verify pin/unpin ownership; correlate task CPU, folio node, IOMMU/device queue and completion latency; measure p50/p95/p99/max; test cpuset/hotplug and memory pressure; use KASAN/KCSAN/lockdep and KUnit/kselftest where supported; validate secondary-MMU behavior in a controlled KVM/VFIO environment. Lesson 128 labs are instructional and unexecuted.
