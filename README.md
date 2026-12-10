@@ -388,3 +388,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest Linux Kernel Masterclass lesson — 2026-12-10 15:16 IST
 
 [Lesson 119 — SCMI Transport Internals: Shared Memory, Mailbox Signaling, Timeouts and Recovery](masterclass/lessons/00-foundations/lesson-119-scmi-transport-internals-shmem-mailbox-timeouts-recovery.md) is the latest sequential lesson on `main`. Interview bank extends through Question 1316. Source baseline Linux v7.4-rc6. It covers SCMI transfer/token lifetime, shared-memory publication and coherency, mailbox signaling, timeout versus remote cancellation, stale responses, firmware restart and safe teardown. Model/source/trace labs are instructional only; no execution, kernel build, KUnit, sanitizer, firmware, trace or physical hardware validation is claimed. The upstream checkpoint confirms no material post-14:12 IST delta; see [masterclass/UPSTREAM-TREND-WATCH.md](masterclass/UPSTREAM-TREND-WATCH.md).
+
+
+## Linux kernel masterclass progress — Lesson 120
+
+The [Linux Kernel Programming masterclass](masterclass/README.md) has reached [Lesson 120 — SCMI Protocol Discovery, Notifications and Multi-Agent Event Semantics](masterclass/lessons/00-foundations/lesson-120-scmi-protocol-discovery-notifications-multi-agent-events.md). The interview bank contains numbered questions through 1326. Lesson 120 covers firmware protocol capability discovery, version/attribute validation, asynchronous notifications, multi-agent state reconciliation, event lifetime and DSP/audio power-policy integration. Labs are instructional and have not been executed; see the lesson and upstream checkpoint for exact validation limitations.
