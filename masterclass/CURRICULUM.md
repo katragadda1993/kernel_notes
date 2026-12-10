@@ -1379,3 +1379,10 @@ These lessons intentionally extend consumer fundamentals into provider implement
 [Lesson 121](lessons/00-foundations/lesson-121-scmi-sensor-protocol-telemetry-timestamping-event-driven-monitoring.md) extends the SCMI sequence from protocol discovery/events into sensor data semantics. Competencies: sensor descriptors and IDs, units/scaling/range validation, synchronous versus asynchronous/buffered readings, firmware versus Linux timestamp domains, freshness, thermal policy integration, bounded telemetry/backpressure, callback/remove lifetime and firmware restart. Includes DSP/audio thermal integration, C11 freshness/hysteresis model, v7.4-rc6 source-navigation labs, KUnit/sanitizer/fault-injection and hardware validation matrix. Questions 1327–1336 added. Labs are instructional and unexecuted; no build, firmware, thermal, trace or physical sensor validation is claimed.
 
 **Next:** Lesson 122 — Linux thermal framework internals: thermal zones, trip points, governors, cooling-device state, polling/notification integration and sensor-to-policy latency, subject to fresh repository/upstream inspection.
+
+
+## Lesson 122 — Linux thermal framework internals
+
+[Lesson 122](lessons/00-foundations/lesson-122-linux-thermal-framework-zones-trips-governors-cooling-devices.md) connects SCMI sensor telemetry (Lesson 121) to Linux policy and actuation. Competencies: thermal zones/trips/hysteresis, governors (step-wise and power allocator), thermal instances, cooling-device state mapping, CPUFreq/devfreq cooling, empty-trip safety, callback/work lifetime, provider errors, suspend/resume and thermal response observability. Includes DSP/audio/NoC failure analysis, C hysteresis model, source archaeology and KUnit/sanitizer/HIL validation plan. Questions 1337–1346 added. Labs instructional and unexecuted; no build or hardware validation claimed.
+
+**Next:** Lesson 123 — CPUFreq cooling, thermal pressure and scheduler capacity: frequency caps, shared policies, frequency invariance, capacity signals and deadline-aware CPU/DSP interaction, subject to fresh inspection.
