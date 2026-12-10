@@ -4311,3 +4311,19 @@ Cross-link: [Lesson 123](lessons/00-foundations/lesson-123-cpufreq-cooling-therm
 
 1366. **[Staff] Compare discrete OPP/clock/regulator sequencing with firmware-owned autonomous performance arbitration.**  
    **Answer checkpoint:** Compare latency, shared-rail safety, multi-agent coordination, observability, power, error recovery, portability and firmware dependency. Choose only after the hardware ownership and transition contract are documented.
+
+
+## Lesson 125 — CPUFreq governors and scheduler-driven performance control
+
+Cross-link: [Lesson 125](lessons/00-foundations/lesson-125-cpufreq-governors-schedutil-pelt.md).
+
+1367. **[Fundamental · Beginner]** What is PELT? — Per-Entity Load Tracking is a decaying utilization average used by scheduler accounting; it is not an instantaneous busy percentage.
+1368. **[Fundamental · Intermediate]** Why does schedutil use scheduler utilization rather than periodic userspace sampling? — It reacts close to scheduler utilization updates and avoids a separate polling loop, at the cost of fast-path complexity and callback-context constraints.
+1369. **[Fundamental · Intermediate]** Difference between CPUFreq policy frequency and actual hardware frequency? — Policy values are constraints/requests; hardware may be limited by thermal, firmware, voltage, transition failure or shared-domain arbitration.
+1370. **[Fundamental · Intermediate]** What does frequency invariance attempt to achieve? — Comparable utilization/capacity accounting across CPUs/frequency levels; it does not directly measure IPC or application throughput.
+1371. **[Source/API · Advanced]** Trace the schedutil update-util path. — Scheduler updates PELT/runqueue signals, invokes registered update-util callback, governor applies rate limits and policy constraints, then CPUFreq core/driver receives a request; exact path depends on event and pinned source.
+1372. **[Source/API · Advanced]** Why must fast_switch not sleep? — It runs in a constrained scheduler-facing context; blocking firmware IPC, mutexes or sleepable regulator operations belong on a deferred/sleepable path.
+1373. **[Source/API · Senior]** How should a driver distinguish commanded and measured frequency? — Define callback/readback semantics, use transition notifications and documented telemetry; do not report request acceptance as physical completion unless the contract says so.
+1374. **[Debugging · Senior]** Audio underruns occur during short bursts despite low average CPU utilization. What do you measure? — PELT/update timing, governor rate limit, IRQ/wakeup scheduling delay, transition latency, DSP deadlines, DMA progress and NoC contention.
+1375. **[Debugging · Senior]** CPUFreq crashes during CPU offline while governor is active. How do you investigate? — Callback registration/removal, policy membership, hotplug serialization, per-CPU state lifetime, lockdep/KCSAN and callback draining before free.
+1376. **[Architecture trade-off · Staff]** Choose scheduler-integrated DVFS or periodic/external control for an SoC with shared CPU/DSP voltage rails. — Compare responsiveness, power, observability, cross-domain coordination, sleepable firmware operations, transition latency and maintainability; scheduler signals and system-level arbitration may need to cooperate.
