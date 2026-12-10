@@ -4852,3 +4852,50 @@ No new repeated-evidence trend is asserted from this short interval.
 - Lesson sources are pinned to v7.4-rc6 schedutil, scheduler, CPUFreq core/header and documentation. The C PELT-like decay model and sysfs/tracefs commands are instructional; **not executed**. No kernel build, KUnit, kselftest, hotplug stress, governor switch, trace capture, benchmark, firmware/DSP/audio or hardware validation is claimed.
 - Full local git log/blame, exhaustive schedutil/CPUFreq linux-next diff, complete subsystem PR/lore review and target-board DVFS/firmware contract validation remain outstanding. No proprietary behavior inferred.
 - Six learning paths and the dedicated driver lifecycle/capstone remain active. Previous lessons preserved. Next candidate: Lesson 126, selected only after fresh repository inspection.
+
+
+
+## Authoritative checkpoint — 2026-12-10 22:18 IST (Lesson 126)
+
+### Release and integration status
+
+Kernel.org checked 2026-12-10 22:18 IST:
+- Mainline: **7.4-rc6** (2026-12-06)
+- Stable: **7.3.8** (2026-12-06)
+- LTS: **6.18.67, 6.12.121, 6.6.164, 6.1.194** (2026-12-06)
+- EOL labels: **5.15.227** and **5.10.276**
+- Latest listed linux-next: **next-20261209**; no next-20261210 snapshot listed.
+Sources: [kernel.org](https://www.kernel.org/) · [active release policy](https://www.kernel.org/releases.html) · [linux-next](https://kernel.googlesource.com/pub/scm/linux/kernel/git/next/linux-next/).
+
+### 3–8 item upstream briefing
+
+1. **Merged mainline — workqueue fixes, Dec 10:** [07aa4b0](https://github.com/torvalds/linux/commit/07aa4b0), merge of wq-for-7.4-rc6-fixes. The previous checkpoint already recorded the pending-pwq freeze/thaw stall class; retain as mainline integration context, not a new driver API. Deferred telemetry and policy work must still have bounded progress and teardown.
+2. **Merged mainline — cgroup/freezer fixes, Dec 10:** [469d8be](https://github.com/torvalds/linux/commit/469d8be), cgroup-for-7.4-rc6-fixes. Relevant to task iteration/freezer state and lifecycle reasoning. Do not infer a new scheduler policy from a cgroup correctness merge.
+3. **Merged mainline — sched_ext fixes, Dec 10:** [1746acc](https://github.com/torvalds/linux/commit/1746acc), sched_ext-for-7.4-rc6-fixes. The merge history records a fork/class-change enable/disable race fix. This is sched_ext/BPF scheduler lifecycle work, not a change to ordinary fair scheduling policy.
+4. **Merged mainline, earlier than this interval — scheduler affinity/hotplug race:** [bb8d40b86d3f662f4ada53fcc36853d0f879821a](https://github.com/torvalds/linux/commit/bb8d40b86d3f662f4ada53fcc36853d0f879821a), Dec 6. Ingo Molnar's merge message describes the race between set_cpus_allowed_ptr() and CPU hotplug. The [maintainer/syzbot explanation](https://lkml.rescloud.iu.edu/hypermail/linux/kernel/2612.0/11604.html) reconstructs IRQ-thread affinity update, stopper migration, CPU offline and migrate_disable/enable interleaving. Fix chooses a valid fallback runqueue when the chosen CPU is no longer allowed. This is important source archaeology for Lesson 126 but is not a new post-21:17 change.
+5. **Merged mainline, Dec 9 adjacent subsystem context:** [a05103f](https://github.com/torvalds/linux/commit/a05103f), Xen XSA544 merge. Relevant to virtualized device/interrupt lifecycle; not a scheduler feature.
+6. **Merged mainline, Dec 9 adjacent subsystem context:** [e844957](https://github.com/torvalds/linux/commit/e844957), NFS server fixes. Not directly relevant to the current scheduler lesson.
+
+The Dec 10 commit list was checked via [Linus mainline history](https://github.com/torvalds/linux/commits). The list above is intentionally filtered; it is not an exhaustive merge dump.
+
+### Lesson 126 source archaeology and impact
+
+- Exact scheduler fix: [bb8d40b diff/commit](https://github.com/torvalds/linux/commit/bb8d40b86d3f662f4ada53fcc36853d0f879821a).
+- Maintainer discussion explains the triggering syzbot sequence: IRQ affinity changes wake IRQ threads; `set_cpus_allowed_ptr()` selects a CPU; that CPU can go offline before stopper migration completes; the task's current CPU and allowed mask can diverge; later migration-disable/enable exposes the invariant violation.
+- The fix's fallback selection and helper refactoring make the migration land on a valid allowed CPU. Hardware/driver impact: IRQ threads, pinned workers, cpusets and hotplug need race-safe affinity handling; driver code should use supported affinity APIs, not scheduler internals.
+- Backport caution: scheduler locking and helper dependencies are coupled; do not transplant a one-line conceptual fix without the full target-branch patch series and stress testing.
+
+### Trend observations (bounded)
+
+- **Concurrency across lifecycle domains:** the Dec 6 affinity/hotplug fix plus Dec 10 cgroup and sched_ext lifecycle fixes show several distinct task-state/CPU-lifecycle races being corrected. This is a short-window observation, not proof of a broad trend.
+- **Scheduler policy is not end-to-end latency:** EEVDF fairness, affinity, CPU capacity, CPUFreq, IRQ service, DMA and NoC bandwidth are distinct system dimensions. This is engineering interpretation, not a newly merged feature.
+- **No linux-next promotion:** kernel.org still lists next-20261209; no newer snapshot or specific proposed scheduler series was positively verified in this run.
+
+### Lesson 126 and validation
+
+- Published [Lesson 126 — CPU Scheduling Internals: Runqueues, Wakeups, Migration and Load Balancing](lessons/00-foundations/lesson-126-cpu-scheduling-runqueues-wakeups-migration-load-balancing.md).
+- Added Questions **1377–1386** (4 fundamentals, 3 source/API, 2 debugging, 1 architecture trade-off).
+- Pinned sources: v7.4-rc6 scheduler core/fair/topology/header, EEVDF and scheduler documentation; exact Dec 6 commit and maintainer discussion linked.
+- pthread affinity lab is instructional and **not executed**. No kernel build, KUnit, kselftest, perf trace, syzkaller, CPU-hotplug stress, sanitizers, hardware, firmware or audio validation is claimed.
+- Full local git blame, exhaustive scheduler PR/lore review, linux-next tree diff and target-board IRQ topology validation remain outstanding. No proprietary hardware history inferred.
+- Six learning paths and driver lifecycle/capstone remain active; previous lessons preserved. Next candidate: Lesson 127, after fresh repository inspection.
