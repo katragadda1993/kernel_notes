@@ -4715,3 +4715,31 @@ No new 3–8 item post-checkpoint mainline briefing is warranted. Do not re-labe
 - Source baseline is v7.4-rc6. Exact release-pinned source links and source-inspection commands are included. The model and labs are instructional and unexecuted.
 - Web/source review did not establish a new SCMI-specific PR/lore series since the last checkpoint. Full linux-next SCMI path diff, subsystem pull-request review, exhaustive lore archaeology, local git log/blame and platform firmware specification review remain outstanding.
 - No kernel build, C lab execution, KUnit, KCSAN, KASAN, lockdep, firmware notification/restart test, trace capture, DSP/audio test or physical clock/voltage validation is claimed.
+
+
+## Checkpoint 2026-12-10 — 17:17 IST (Lesson 121)
+
+### Release and integration status
+
+- Kernel.org index refreshed at 17:17 IST: mainline **7.4-rc6** (2026-12-06), stable **7.3.8** (2026-12-06), LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194** (2026-12-06); 5.15.227 and 5.10.276 marked EOL. Latest visible linux-next remains **next-20261209** (2026-12-09). Sources: [kernel.org index](https://www.kernel.org/) and [release policy](https://www.kernel.org/releases.html).
+- The linux-next mirror lists next-20261209; no next-20261210 tag was visible at this check. Daily integration status must not be represented as Linus mainline or released functionality.
+- Refreshed [Linus mainline commit index](https://github.com/torvalds/linux/commits). Dec 10 merge groups visible: workqueue **07aa4b0**, cgroup **469d8be**, sched_ext **1746acc**, libcrypto **c19bf10**, arm64 compat-vDSO **6718b91**. All were already included in the 16:11 IST checkpoint. Dec 9 Xen/NFS changes also predate that checkpoint. **No new post-16:11 mainline merge is positively established.**
+
+### Upstream briefing
+
+No new 3–8 item interval briefing is warranted: there are no positively verified new post-checkpoint changes. Do not repeat prior commits as fresh activity. Relevant existing commit links and old/new analysis remain in the 16:11 checkpoint.
+
+### Trend observations
+
+- **No new trend asserted.** No repeated evidence since the previous checkpoint.
+- **Source/engineering observation:** SCMI sensor telemetry is separate from thermal policy and physical actuation. A sample, notification, cooling-device state, frequency request and measured clock/rail are distinct evidence.
+- **Engineering interpretation:** sample freshness and timestamp provenance should be first-class policy inputs. A stale plausible reading can be more hazardous than an explicit read error.
+- **Validation priority:** timestamp/session reset, bounded event queues, sensor callback teardown and thermal/audio deadline correlation deserve fault-injection and trace coverage. These are lesson-derived recommendations, not new upstream features.
+
+### Lesson 121 relevance and evidence
+
+- Published Lesson 121 on sensor discovery/descriptors, reading modes, timestamp clock domains, freshness, thermal integration, bounded telemetry and firmware restart.
+- Added Questions **1327–1336** (4 fundamentals, 3 source/API, 2 debugging, 1 design trade-off).
+- Source baseline v7.4-rc6; source links pin SCMI, thermal and public protocol header paths. Platform firmware contract required for sensor IDs, units, timestamps, sampling and notification guarantees.
+- C11 freshness/hysteresis model and source commands are instructional only and were not executed. No kernel build, KUnit, sanitizers, firmware, trace, thermal, audio or physical sensor test is claimed.
+- Full linux-next SCMI sensor diff, subsystem PR/lore review, local git log/blame and target firmware documentation remain outstanding.
