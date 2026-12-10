@@ -1401,3 +1401,11 @@ These lessons intentionally extend consumer fundamentals into provider implement
 [Lesson 124](lessons/00-foundations/lesson-124-cpufreq-driver-internals-transitions-policy-lifecycle.md) covers the governor/core/driver boundary, per-policy lifecycle, target_index/fast_switch/adjust_perf/setpolicy contracts, OPP/clock/regulator sequencing, async firmware transitions, suspend/resume stale-cache recovery, hotplug, teardown and audio/DSP deadline correlation. Includes source archaeology of upstream commit 342d3a73c5dbc2f1cd0c5142e2d11bda4dc54cd7. Questions 1357–1366 added. Labs are instructional and unexecuted; no kernel build or hardware validation claimed.
 
 **Next:** Lesson 125 — CPUFreq governors and scheduler-driven performance control: schedutil update paths, rate limits, utilization signals, frequency invariance and deadline-aware experiments, subject to fresh inspection.
+
+
+## Stage 15 — CPU performance and scheduler-driven DVFS
+
+- **Completed:** [Lesson 123 — CPUFreq Cooling, Thermal Pressure and Scheduler Capacity](lessons/00-foundations/lesson-123-cpufreq-cooling-thermal-pressure-scheduler-capacity.md).
+- **Completed:** [Lesson 124 — CPUFreq Driver Internals](lessons/00-foundations/lesson-124-cpufreq-driver-internals-transitions-policy-lifecycle.md).
+- **Completed:** [Lesson 125 — CPUFreq Governors and Scheduler-Driven Performance Control](lessons/00-foundations/lesson-125-cpufreq-governors-schedutil-pelt.md): PELT, schedutil, update-util, rate limiting, frequency invariance, policy constraints and CPU/DSP/NoC deadline observability.
+- Next: Lesson 126, selected after inspecting then-current progress and avoiding overlap.
