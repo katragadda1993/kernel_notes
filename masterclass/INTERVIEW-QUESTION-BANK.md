@@ -4371,3 +4371,37 @@ Cross-link: [Lesson 126](lessons/00-foundations/lesson-126-cpu-scheduling-runque
 
 1386. **[Staff] Compare pinning a latency-sensitive worker, using a cpuset partition, and leaving placement to the scheduler.**  
    **Answer checkpoint:** Compare predictability, capacity fragmentation, cache/NUMA locality, balancing, hotplug resilience, IRQ placement, operational complexity and power. Measure deadline tails; none guarantees end-to-end latency by itself.
+
+
+ 
+## Lesson 127 — Scheduler domains, NUMA and Energy-Aware Scheduling
+
+Cross-link: [Lesson 127](lessons/00-foundations/lesson-127-scheduler-domains-numa-energy-aware-scheduling.md).
+
+### Fundamentals
+1387. **[Intermediate] Distinguish sched_domain, root_domain, NUMA node and EM performance domain.**  
+**Answer checkpoint:** sched_domain is a balancing hierarchy; root_domain is a scheduling partition boundary; NUMA node describes memory locality; EM performance domain groups CPUs represented by a shared performance-state/power model. Masks may overlap without being identical.
+1388. **[Advanced] What does EAS optimize and what does it not guarantee?**  
+**Answer checkpoint:** It predicts relative CPU energy for eligible fair-task wakeup placement using utilization, capacity and EM data. It does not guarantee deadlines, whole-SoC minimum energy, DSP/NoC service or actual hardware frequency.
+1389. **[Advanced] Why does EAS need scale-invariant utilization and CPU capacity?**  
+**Answer checkpoint:** Demand must be comparable across CPUs with different maximum capacity and frequency states; otherwise candidate and energy estimates are biased.
+1390. **[Staff] Why can one EM performance domain intersect multiple root domains?**  
+**Answer checkpoint:** Exclusive cpuset partitions need not align with hardware performance domains. Root domains can hold separate associations to a shared EM domain; reference and RCU lifetime must be correct.
+
+### Source/API and implementation
+1391. **[Advanced] Trace v7.4-rc6 fair wakeup placement into EAS.**  
+**Answer checkpoint:** Start at select_task_rq_fair(), inspect eligibility and find_energy_efficient_cpu(), then candidate/compute_energy logic in kernel/sched/energy.c and EM calculation. Follow fallback when no beneficial valid candidate exists.
+1392. **[Staff] What platform data and kernel conditions are needed before EAS can run?**  
+**Answer checkpoint:** Asymmetric capacity topology, architecture capacity/frequency invariance signals, EM registration and CPU masks/cost tables, schedutil-compatible assumptions, scheduler-domain rebuild and target-release eligibility checks.
+1393. **[Staff] How should EM provider unregister be ordered against topology rebuild and concurrent readers?**  
+**Answer checkpoint:** Follow the exact EM API ownership/reference contract, prevent new associations, detach/rebuild topology, synchronize readers and only then free provider data. Verify target source.
+
+### Real-world debugging
+1394. **[Staff] A task consistently wakes on a big CPU despite apparent little-CPU headroom. How do you distinguish a correct EAS decision from a bad model?**  
+**Answer checkpoint:** Inspect allowed/active mask, previous CPU, spare capacity, PELT/util-clamp, EM costs, invariance, thermal/QoS caps and wakeup trace. Compare prediction with calibrated rail measurements and completion time.
+1395. **[Staff] Audio XRUNs rise after NUMA-aware placement although average CPU energy falls. What do you investigate?**  
+**Answer checkpoint:** Correlate wake-to-run tail latency, migrations, page locality, remote accesses, cache contention, DSP service, DMA completion, ICC/NoC bandwidth and ALSA deadlines.
+
+### Architecture and trade-off
+1396. **[Staff] Compare EAS, explicit cpuset pinning and firmware-owned placement for a heterogeneous CPU/DSP SoC with shared rails.**  
+**Answer checkpoint:** EAS is generic/model-driven but CPU-only and model-dependent; cpusets offer isolation but risk imbalance and hotplug brittleness; firmware can see proprietary resources but is opaque and less portable. Define fallback, observability, energy and deadline acceptance criteria.
