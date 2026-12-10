@@ -358,3 +358,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest masterclass checkpoint — 2026-12-10 09:19 IST
 
 [Lesson 113 — DMA Performance Characterization and Multi-Client Bandwidth Arbitration](masterclass/lessons/00-foundations/lesson-113-dma-performance-characterization-multi-client-bandwidth-arbitration.md) is latest on main. Interview bank extends through Question 1256. The lesson covers audio/storage/SPI/DSP contention, tail latency, NoC/DRAM bottlenecks, interconnect votes and arbitration trade-offs. No Python execution, DMA benchmark, trace capture, kernel test or physical hardware validation is claimed. Kernel.org currently lists 7.4-rc6, stable 7.3.8 and LTS 6.18.67/6.12.121/6.6.164/6.1.194; linux-next next-20261209. Six learning paths and driver lifecycle/capstone remain active.
+
+
+## Latest Linux Kernel Masterclass lesson — 2026-12-10 10:17 IST
+
+[Lesson 114 — Linux Interconnect Framework, QoS Paths, Bandwidth Voting and Runtime-PM Coupling](masterclass/lessons/00-foundations/lesson-114-linux-interconnect-framework-qos-bandwidth-voting-runtime-pm.md) is latest on main. Interview bank extends through Question 1266. Six learning paths and the driver lifecycle/capstone remain active. No Python execution, kernel build, DT schema validation, KUnit, trace capture, benchmark or physical NoC/QoS validation is claimed. The dated ledger in [masterclass/PROGRESS.md](masterclass/PROGRESS.md) is authoritative.
