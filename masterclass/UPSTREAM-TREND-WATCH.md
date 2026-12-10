@@ -4406,3 +4406,37 @@ These are documented framework semantics and engineering interpretations, not a 
 ### Validation and archaeology limits
 
 No local git log/blame or complete lore/patchwork archaeology was run. No build, C lab compile/run, DMAengine transfer, IOMMU fault injection, audio stream, PCIe reset, KUnit, kselftest, KASAN/KCSAN or hardware test was run. Exact cache maintenance, reset coverage, idle indication and IOTLB completion remain architecture/provider/platform-specific and require target evidence.
+
+
+## Checkpoint — 2026-12-10 06:10 IST (Lesson 110; compared with 05:19)
+
+### Official release and integration status
+
+The official [kernel.org release index](https://www.kernel.org/) still lists mainline **7.4-rc6** (2026-12-06), stable **7.3.8**, LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**, and linux-next **next-20261209** (2026-12-09). 5.15.227 and 5.10.276 are marked EOL. The RC and linux-next labels are not released stable functionality. See [release index](https://www.kernel.org/) and [release-channel definitions](https://www.kernel.org/releases.html).
+
+### Delta versus 05:19 checkpoint
+
+**No material new upstream DMAengine/DMA API/IOMMU delta was verified in this interval.** The official release and linux-next labels are unchanged. No new exact DMAengine provider pull, mainline merge or maintainer-reviewed change with enough source evidence was selected. The provider guide and current v7.4-rc6 implementation remain the lesson baseline. This is a no-material-delta checkpoint, not a claim that no patches exist.
+
+### 3–8 item upstream briefing
+
+1. **Released/stable:** Linux 7.3.8 remains the stable release shown by kernel.org (2026-12-06). This is release status, not a DMAengine feature claim.
+2. **Mainline pre-release:** Linux 7.4-rc6 remains the current RC label (2026-12-06); treat it as a test baseline, not stable deployment guidance.
+3. **linux-next:** next-20261209 remains the latest official integration snapshot. No provider-specific delta was confirmed from a newer snapshot.
+4. **Documentation/API contract:** [DMAengine provider guide, v7.4-rc6](https://github.com/torvalds/linux/blob/v7.4-rc6/Documentation/driver-api/dmaengine/provider.rst) explicitly separates asynchronous terminate from synchronize. Synchronize must ensure descriptor memory is no longer accessed and completion callbacks are drained.
+5. **Implementation baseline:** [DMAengine core, v7.4-rc6](https://github.com/torvalds/linux/blob/v7.4-rc6/drivers/dma/dmaengine.c) and [public interfaces](https://github.com/torvalds/linux/blob/v7.4-rc6/include/linux/dmaengine.h) are the exact code paths assigned for provider/client source archaeology. No new merge is inferred from those stable source links.
+
+### Evidence-backed engineering observations (interpretation, not new trends)
+
+- **Termination is a two-phase lifetime boundary:** asynchronous stop request and synchronous proof of no hardware/callback access are distinct. This is directly specified by the provider guide.
+- **Virtual-channel abstraction does not imply physical concurrency:** provider scheduling policy and hardware engine count determine whether channels truly run in parallel.
+- **Callback context is an implementation property:** clients must inspect provider behavior and avoid sleepable operations from atomic callbacks.
+- **Cookie accounting is not hardware identity:** provider state must reconcile hardware completion with channel-scoped software cookies.
+
+These are architecture observations, not a claim of a new multi-release trend. No single commit is promoted to a trend.
+
+### Source archaeology and validation limits
+
+The v7.4-rc6 provider/client documentation, DMAengine core/API paths are linked above. A local git log/blame, full Linus merge-history comparison, complete subsystem pull-request review and full lore thread archaeology were not completed in this run; no claim of exhaustive mailing-list inspection is made. No new exact DMAengine merge was verified. Lesson 110's C11 lab and expected output are instructional only: no compile/run, DMAengine test-client, kernel build, KUnit, kselftest, lockdep, KASAN, KCSAN, physical controller, cyclic audio, SPI/UART transfer, PM or reset validation was performed.
+
+**Classification:** kernel.org entries are official released/RC/integration labels; the DMAengine behavior above is pinned v7.4-rc6 documentation/API behavior; no new mainline, linux-next or proposed DMAengine change is asserted. See [Lesson 110](lessons/00-foundations/lesson-110-dmaengine-provider-internals-virtual-channels-irq-completion-termination.md).
