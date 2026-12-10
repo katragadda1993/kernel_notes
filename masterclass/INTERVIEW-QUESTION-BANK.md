@@ -4183,3 +4183,46 @@ Cross-link: [Lesson 121](lessons/00-foundations/lesson-121-scmi-sensor-protocol-
 
 1336. **[Staff] Design telemetry for a battery-powered audio SoC: periodic polling, event notifications or a hybrid.**  
    **Answer checkpoint:** Quantify wakeups, transport bandwidth, worst-case detection delay, queue memory, event reliability, timestamp semantics and teardown complexity. A hybrid may trigger quickly then reconcile authoritative state, but adds traffic and state; no choice is universal.
+
+
+## Lesson 122 — Linux thermal framework internals
+
+Cross-link: [Lesson 122](lessons/00-foundations/lesson-122-linux-thermal-framework-zones-trips-governors-cooling-devices.md).
+
+### Fundamentals
+
+1337. **[Intermediate] Distinguish a thermal zone, thermal sensor, trip point and cooling device.**  
+   **Answer checkpoint:** Zone aggregates temperature/trips; sensor supplies measurement; trip defines a threshold/type; cooling device exposes an actuator state space. They are separate objects and lifetimes.
+
+1338. **[Advanced] Why are trip hysteresis and sensor filtering not interchangeable?**  
+   **Answer checkpoint:** Hysteresis separates activation/deactivation thresholds to avoid chatter; filtering changes signal/noise/latency characteristics. Filtering can hide fast rises; hysteresis alone cannot reject arbitrary noise.
+
+1339. **[Advanced] What does a cooling-device state represent?**  
+   **Answer checkpoint:** A provider-defined bounded mitigation level. Meaning and polarity are device-specific; a state request is not proof of physical frequency, fan RPM or power.
+
+1340. **[Staff] Why can a zone with no passive or active trips still be a valid configuration?**  
+   **Answer checkpoint:** Platform topology may intentionally omit those trip classes or rely on other protection. Code must preserve optional-trip semantics and avoid deriving descriptors from NULL.
+
+### Source/API and implementation
+
+1341. **[Advanced] Trace a temperature update to a governor decision in the pinned v7.4-rc6 tree.**  
+   **Answer checkpoint:** Follow sensor/zone update, trip evaluation, governor callback/update, thermal instances and cooling-device state operation. Identify workqueue and locking boundaries from source, not assumptions.
+
+1342. **[Staff] How should a cooling provider map a requested state to CPUFreq or devfreq constraints?**  
+   **Answer checkpoint:** Define monotonic bounded state mapping, handle shared policy/topology, propagate errors, distinguish requested from achieved state, and account for asynchronous hardware/firmware changes.
+
+1343. **[Staff] What must be synchronized when unregistering a thermal zone with pending sensor callbacks and governor work?**  
+   **Answer checkpoint:** Prevent new callbacks, detach relationships, synchronize in-flight callbacks and cancel/flush work before freeing state. Verify the core's exact unregister contract and lock ordering.
+
+### Real-world debugging
+
+1344. **[Staff] A platform oopses during thermal initialization only when a zone has no passive/active trips. What do you inspect?**  
+   **Answer checkpoint:** Inspect trip discovery and optional pointers, especially NULL trip-to-descriptor conversion and instance-list traversal. Reproduce with the valid empty-trip topology; test all governors.
+
+1345. **[Staff] CPU throttling is visible but DSP audio still XRUNs under thermal load. How do you isolate the bottleneck?**  
+   **Answer checkpoint:** Correlate cooling target, CPUFreq/devfreq, DSP clock, ICC/NoC bandwidth, DMA completion latency, firmware arbitration, scheduler delay and ALSA period deadlines. Do not equate CPU cap with system-wide mitigation.
+
+### Architecture and trade-off
+
+1346. **[Staff] Compare step-wise governor, power allocator and firmware-owned thermal arbitration for a CPU/DSP/GPU/NoC SoC.**  
+   **Answer checkpoint:** Compare model requirements, coordination/fairness, reaction latency, power accuracy, firmware coupling, failure containment, observability and upstream portability. Keep hardware emergency protection independent of best-effort software policy.
