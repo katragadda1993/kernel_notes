@@ -398,3 +398,8 @@ The [Linux Kernel Programming masterclass](masterclass/README.md) has reached [L
 ## Linux kernel masterclass progress — Lesson 121
 
 The [Linux Kernel Programming masterclass](masterclass/README.md) has reached [Lesson 121 — SCMI Sensor Protocol: Telemetry, Timestamping and Event-Driven Monitoring](masterclass/lessons/00-foundations/lesson-121-scmi-sensor-protocol-telemetry-timestamping-event-driven-monitoring.md). The interview bank contains numbered questions through 1336. Lesson 121 covers sensor descriptors, units/ranges, synchronous and asynchronous readings, firmware/Linux timestamp domains, sample freshness, thermal policy, bounded telemetry and teardown. Labs are instructional and unexecuted; see the lesson and upstream checkpoint for exact limitations.
+
+
+## Linux kernel masterclass progress — Lesson 122
+
+The [Linux Kernel Programming masterclass](masterclass/README.md) has reached [Lesson 122 — Linux Thermal Framework Internals](masterclass/lessons/00-foundations/lesson-122-linux-thermal-framework-zones-trips-governors-cooling-devices.md). Interview bank extends through Question 1346. The lesson covers zones, trips/hysteresis, governors, thermal instances, cooling-device providers, empty-trip safety and thermal-to-DSP/audio/NoC integration. Labs are instructional and unexecuted; no kernel build, KUnit, thermal hardware, calibration or physical validation is claimed. See masterclass/PROGRESS.md and masterclass/UPSTREAM-TREND-WATCH.md for upstream classifications and validation gaps.
