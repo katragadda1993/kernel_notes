@@ -1351,3 +1351,10 @@ Competencies: distinguish trusted metadata, payload integrity, image structure v
 - **Lesson 117 — Regulator provider internals:** selector/range mapping, request aggregation, coupled rails, ramp/settling semantics, notifier and fault recovery.
 
 These lessons intentionally extend consumer fundamentals into provider implementation. They do not imply that every board/PMIC has the same electrical constraints; validate against the exact PMIC datasheet and board schematic.
+
+
+## SCMI performance protocol deep dive — Lesson 118
+
+[Lesson 118 — SCMI Performance Protocol Internals: OPP Mapping, Fast Channels, DVFS and Firmware Arbitration](lessons/00-foundations/lesson-118-scmi-performance-protocol-internals-opps-fastchannels-dvfs.md) advances beyond Lesson 107's firmware-framework overview. It follows scmi_perf_proto_ops, firmware performance-domain discovery, opaque level/OPP mapping, CPUFreq shared-domain policy, asynchronous freq_set(), limits notifications and fast-channel contracts. It connects DSP/audio deadlines with thermal caps and interconnect bandwidth. Questions 1297–1306 added. The Python model and tracing labs are instructional only; no execution or SCMI hardware test is claimed.
+
+**Next:** Lesson 119 — SCMI transport internals and reliability: shared-memory channel state, mailbox signaling, transfer IDs/sequences, timeout/recovery, concurrency, protocol discovery and fault injection, subject to fresh repository/upstream inspection.
