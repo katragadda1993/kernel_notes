@@ -1494,3 +1494,17 @@ After the checkpoint was written, the current Linus mainline mirror log and full
 ### Upstream correction/addendum — 2026-12-10 06:10 IST
 
 Focused mainline history inspection after the initial Lesson 110 checkpoint found a previously unrecorded merged DMAengine fix pull: [bb13fcd7f4385fdf64340e5561a26bd951bc3d78](https://github.com/torvalds/linux/commit/bb13fcd7f4385fdf64340e5561a26bd951bc3d78), dated 2026-11-28. Exact changes include [R-Car descriptor unmapping](https://github.com/torvalds/linux/commit/0ca154b10168d8874b871edf5510640c51b326c3) on completion and reinitialization, [R-Car PM helper correction](https://github.com/torvalds/linux/commit/d3c108c095712a3b7eab292ef7ea9a57ff5cd5d7), STM32 MDMA PM reference unwind, and IDXD cdev minor-ID cleanup. These are merged-mainline classifications; stable/LTS backport status is not claimed. See the detailed old/new behavior and validation guidance in Lesson 110 and UPSTREAM-TREND-WATCH.md.
+
+
+## Authoritative checkpoint — 2026-12-10 07:16 IST
+
+- Re-inspected `main` before selecting the next sequential lesson: Lesson 110 was latest; interview bank ended at Question 1226; read the dated upstream checkpoint and existing progress/curriculum/driver track.
+- Added [Lesson 111 — DMAengine Provider Implementation: virt-dma, Descriptor Queues, Residue, Cyclic Callbacks and KUnit](lessons/00-foundations/lesson-111-dmaengine-virt-dma-provider-implementation.md).
+- Added interview Questions **1227–1236**: four fundamentals, three source/API/implementation, two debugging and one architecture trade-off, plus two staff-level extensions. Bank now extends through Question 1236 (continuous numbering recorded; no independent parser count run).
+- Updated the upstream checkpoint with newly observed Linus mainline merge fixes dated 2026-12-09/10. The official kernel.org index remains mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194 and linux-next next-20261209.
+- Lesson 111 source baseline is v7.4-rc6 and links virt-dma implementation/header, DMAengine core/API and provider documentation. It covers descriptor/cookie/hardware identity, helper roles, residue, cyclic callback semantics, completion, failure unwind, IRQ/terminate/reset races, PM and KUnit/DMATEST validation.
+- Lab commands and expected output are instructional. The C11 model was **not** compiled or executed. No kernel build, DMAengine test-client, KUnit, kselftest, DMA API debug, lockdep, KASAN/KCSAN, physical DMA, cyclic audio, SPI/UART, IOMMU, PM or reset validation was run.
+- Six learning paths and the dedicated driver lifecycle/capstone track remain active. No previous lesson was overwritten.
+- Upstream/source archaeology limits: GitHub mainline commit history was inspected; no local git log/blame was available. Full lore thread review and subsystem pull-request patch-by-patch review remain incomplete. No proprietary hardware behavior is inferred.
+- Next sequential lesson: Lesson 112 should progress into DMAengine provider testing and reliability—KUnit state-machine tests, DMAengine test-client, fault injection and trace-based performance/recovery—after fresh repository/upstream inspection.
+
