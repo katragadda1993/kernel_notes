@@ -714,3 +714,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest sequential masterclass lesson — 2026-12-10 23:18 IST
 
 [Lesson 127 — Scheduler Domains, NUMA and Energy-Aware Scheduling](lessons/00-foundations/lesson-127-scheduler-domains-numa-energy-aware-scheduling.md) is latest on main. Interview bank extends through Question 1396. Covers scheduler topology, NUMA versus EM performance domains, EAS eligibility and wakeup placement, EM lifetime, schedutil assumptions, cpuset/hotplug races and CPU/DSP/DMA/NoC validation. Labs are instructional and unexecuted; no kernel build, KUnit, kselftest, power, trace, firmware or hardware validation is claimed. Upstream checkpoint 23:18 IST: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, latest listed linux-next next-20261209; no material post-22:18 delta positively established. Six learning paths and driver lifecycle/capstone remain active. See [progress](PROGRESS.md), [curriculum](CURRICULUM.md), [upstream watch](UPSTREAM-TREND-WATCH.md) and [driver track](DRIVER-ENGINEERING-TRACK.md).
+
+
+## Current verified checkpoint — 2026-12-11 00:11 IST
+
+[Lesson 128 — NUMA Balancing, Memory Locality and Task/Page Migration](lessons/00-foundations/lesson-128-numa-balancing-memory-locality-task-page-migration.md) is the latest sequential lesson. Interview bank extends through Question 1406. Source baseline v7.4-rc6. Kernel.org: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, latest listed linux-next next-20261209. Lesson labs are documented but not executed; no kernel build or NUMA/device hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md and UPSTREAM-TREND-WATCH.md.
