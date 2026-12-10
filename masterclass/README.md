@@ -684,3 +684,11 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest sequential masterclass lesson — 2026-12-10 18:14 IST
 
 [Lesson 122 — Linux Thermal Framework Internals: Zones, Trips, Governors and Cooling Devices](lessons/00-foundations/lesson-122-linux-thermal-framework-zones-trips-governors-cooling-devices.md) is latest on main. Interview bank extends through Question 1346. The lesson connects SCMI sensor telemetry to thermal zones/trips, governors, thermal instances, cooling-device state and CPUFreq/devfreq providers; covers empty-trip safety, callback/work lifetime, event storms, actuator failure and DSP/audio/NoC validation. Labs are instructional and unexecuted; no kernel build, KUnit, kselftest, sanitizer, thermal calibration or physical hardware validation is claimed. Kernel.org checkpoint 18:14 IST: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261209. See PROGRESS.md and UPSTREAM-TREND-WATCH.md. Six learning paths and driver lifecycle/capstone remain active.
+
+
+
+
+## Latest sequential masterclass lesson — 2026-12-10 19:14 IST
+
+[Lesson 123 — CPUFreq Cooling, Thermal Pressure and Scheduler Capacity](lessons/00-foundations/lesson-123-cpufreq-cooling-thermal-pressure-scheduler-capacity.md) is latest on main. Interview bank extends through Question 1356. It connects thermal cooling to shared CPUFreq policies, policy constraints, scheduler thermal pressure, frequency invariance, CPU hotplug and CPU/DSP/NoC deadline analysis. C capacity model and source labs are instructional and unexecuted; no kernel build, KUnit, hotplug stress, trace, benchmark, firmware/audio or physical hardware validation is claimed. Upstream checkpoint: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, linux-next next-20261209. See PROGRESS.md and UPSTREAM-TREND-WATCH.md. Six learning paths and driver lifecycle/capstone remain active.
+
