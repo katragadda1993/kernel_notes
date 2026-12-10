@@ -1805,3 +1805,15 @@ The driver lifecycle track now includes a remote-processor service lifecycle gat
 6. Synchronize IRQ, callback and work lifetimes before unmap/free; audit termination context for deadlocks.
 7. For ALSA cyclic DMA, correlate period time, callback latency, XRUN semantics and interconnect/power votes.
 8. Acceptance evidence: KUnit ring/epoch/error tests, DMA API debugging, IOMMU fault correlation, KASAN/KCSAN/lockdep, reset/suspend/hot-unplug stress and target-hardware proof of quiescence. Lesson 109 labs remain unexecuted.
+
+
+## Lesson 110 capstone extension — DMAengine provider scheduling and teardown
+
+1. Map each client-visible virtual channel to provider state and document whether it owns a dedicated physical engine or competes for a shared engine.
+2. Define request compatibility, arbitration, maximum non-preemptible quantum, fairness, priority inversion bounds and starvation counters.
+3. Trace prep → submit(cookie) → issue_pending → hardware descriptor → IRQ/status → cookie completion → callback. Distinguish cookie identity from hardware slot/tag.
+4. Document callback execution context and keep callback context alive until provider synchronization and client work draining are complete.
+5. Prove the provider terminate/synchronize contract: no hardware descriptor access and no callback running/scheduled after synchronize returns.
+6. Audit runtime-PM references, clock/reset sequencing, IRQ synchronization and shared physical IRQ teardown; never sleep under provider spinlocks.
+7. Add KUnit coverage for cookie wrap, duplicate completion, virtual-channel reassignment, terminate with pending/active work, callback re-entry and stale generation.
+8. Acceptance evidence: DMAengine test-client where supported, lockdep/KASAN/KCSAN, fault injection, multi-client starvation measurements, runtime suspend/resume and target-hardware reset/idle proof. Lesson 110 lab is instructional only and has not been compiled or executed.
