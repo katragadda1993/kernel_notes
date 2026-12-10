@@ -618,3 +618,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest authoritative lesson — 2026-12-10 05:19 IST
 
 [Lesson 109 — Linux DMA API, DMAengine, Descriptor Rings, Coherency and IOMMU](lessons/00-foundations/lesson-109-linux-dma-api-dmaengine-descriptor-rings-coherency-iommu.md) is latest on main. Interview bank extends through Question 1216. The dated sequential ledger in PROGRESS.md is authoritative where historical summary counts are stale. Labs are instructional only; no compile, kernel build or DMA/IOMMU/audio hardware validation is claimed. Six learning paths and driver lifecycle/capstone remain active.
+
+
+## Latest sequential lesson — 2026-12-10 06:10 IST
+
+[Lesson 110 — DMAengine Provider Internals: Virtual Channels, Completion, Termination and Recovery](lessons/00-foundations/lesson-110-dmaengine-provider-internals-virtual-channels-irq-completion-termination.md) follows Lesson 109. Interview bank extends through Question 1226. Six learning paths and the driver lifecycle/capstone track remain active. The C11 lab is documented but not executed; no kernel, DMA hardware, KUnit or sanitizer validation is claimed. See [progress](PROGRESS.md), [curriculum](CURRICULUM.md), [upstream trend watch](UPSTREAM-TREND-WATCH.md) and [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
