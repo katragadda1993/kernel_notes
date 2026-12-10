@@ -4899,3 +4899,35 @@ The Dec 10 commit list was checked via [Linus mainline history](https://github.c
 - pthread affinity lab is instructional and **not executed**. No kernel build, KUnit, kselftest, perf trace, syzkaller, CPU-hotplug stress, sanitizers, hardware, firmware or audio validation is claimed.
 - Full local git blame, exhaustive scheduler PR/lore review, linux-next tree diff and target-board IRQ topology validation remain outstanding. No proprietary hardware history inferred.
 - Six learning paths and driver lifecycle/capstone remain active; previous lessons preserved. Next candidate: Lesson 127, after fresh repository inspection.
+
+
+ 
+## Authoritative checkpoint — 2026-12-10 23:18 IST (Lesson 127)
+
+### Release and integration status
+Kernel.org/CDN checked at 23:18 IST: mainline 7.4-rc6; stable 7.3.8; LTS 6.18.67, 6.12.121, 6.6.164, 6.1.194; 5.15.227 and 5.10.276 EOL; latest listed linux-next next-20261209. No next-20261210 snapshot shown. Sources: [CDN kernel.org](https://cdn.kernel.org/) · [release policy](https://www.kernel.org/releases.html) · [linux-next](https://kernel.googlesource.com/pub/scm/linux/kernel/git/next/linux-next/).
+
+### Interval briefing and classification
+1. **No material new delta after 22:18 IST was positively established.** Dec 10 mainline commits below were already present in the previous checkpoint and are not newly merged in this interval.
+2. **Merged mainline, Dec 10 — workqueue:** [07aa4b02](https://github.com/torvalds/linux/commit/07aa4b02beee4a457f4d96b3a26d1a51faa2538f), wq-for-7.4-rc6-fixes; prior context for deferred-work progress/teardown.
+3. **Merged mainline, Dec 10 — cgroup/freezer:** [469d8be](https://github.com/torvalds/linux/commit/469d8be630a2ade5da000b06bd1e12412400af36), cgroup-for-7.4-rc6-fixes; task/freezer lifecycle correctness, not new scheduler policy.
+4. **Merged mainline, Dec 10 — sched_ext:** [1746acc](https://github.com/torvalds/linux/commit/1746acc780bfdb79d27e0dfbba66c6a737d89396), fork/class-change enable/disable race correction; not EAS or ordinary fair scheduling.
+5. **Merged mainline, Dec 10 — crypto:** [c19bf10](https://github.com/torvalds/linux/commit/c19bf10219fda08c9dcaa8aea6a9d324e2348789), dcache flush/link correction; adjacent cache correctness context.
+6. **Merged mainline, Dec 10 — arm64:** [6718b91](https://github.com/torvalds/linux/commit/6718b91131e0bfc85d0579a2857a9f3f8332cefb), compat vDSO assembler constraint/build correction.
+7. **Merged mainline, earlier context:** [bb8d40b86d3f662f4ada53fcc36853d0f879821a](https://github.com/torvalds/linux/commit/bb8d40b86d3f662f4ada53fcc36853d0f879821a), Dec 6 scheduler set_cpus_allowed_ptr()/CPU-hotplug migration race; predates prior checkpoint and is not a new EAS feature.
+
+History: [torvalds/linux commits](https://github.com/torvalds/linux/commits). No post-22:18 scheduler/EAS-specific merge or subsystem pull was positively identified. No new proposed/review EAS series or next-only EAS change confirmed. Relevant PR/lore coverage is not exhaustive.
+
+### Lesson 127 source and engineering implications
+- Published [Lesson 127 — Scheduler Domains, NUMA and Energy-Aware Scheduling](lessons/00-foundations/lesson-127-scheduler-domains-numa-energy-aware-scheduling.md).
+- Exact baseline links pinned to v7.4-rc6: Documentation/scheduler/sched-energy.rst, sched-capacity.rst, Documentation/power/energy-model.rst, kernel/sched/topology.c, fair.c, energy.c, kernel/power/energy_model.c, include/linux/energy_model.h and schedutil.
+- EAS depends on heterogeneous capacity, EM performance-domain cost data and scale-invariant utilization/governor assumptions. Scheduler root-domain boundaries and EM performance domains are not interchangeable; exclusive cpusets can make one EM domain intersect multiple root domains.
+- A CPU placement prediction is not CPUFreq acknowledgement, DSP scheduling, NoC bandwidth reservation or audio deadline guarantee. Validate CPU, memory locality, DMA, firmware and interconnect separately.
+
+### Bounded trend observations
+- Short-window workqueue, cgroup/freezer and sched_ext fixes address distinct lifecycle races. This is not evidence of scheduler redesign or EAS trend.
+- EAS is a cross-framework contract among scheduler topology, EM provider data and schedutil/frequency invariance: documented architecture, not a new merge.
+- CPU energy prediction can diverge from total SoC energy and workload deadlines due to shared rails, memory locality, DSP, DMA and NoC. Engineering interpretation only.
+
+### Validation and gaps
+Lesson 127 labs are instructional and **not executed**. No kernel build, KUnit, kselftest, trace capture, calibrated power measurement, hotplug/cpuset stress, NUMA migration, firmware/DSP or physical SoC validation is claimed. No local git clone/log/blame was available; full local blame, exhaustive linux-next diff, relevant maintainer PR/lore review and board-specific EM calibration remain outstanding. No proprietary hardware behavior inferred. Previous checkpoints retained; six learning paths and driver lifecycle/capstone remain active.
