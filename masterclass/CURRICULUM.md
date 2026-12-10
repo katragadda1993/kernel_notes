@@ -1409,3 +1409,12 @@ These lessons intentionally extend consumer fundamentals into provider implement
 - **Completed:** [Lesson 124 — CPUFreq Driver Internals](lessons/00-foundations/lesson-124-cpufreq-driver-internals-transitions-policy-lifecycle.md).
 - **Completed:** [Lesson 125 — CPUFreq Governors and Scheduler-Driven Performance Control](lessons/00-foundations/lesson-125-cpufreq-governors-schedutil-pelt.md): PELT, schedutil, update-util, rate limiting, frequency invariance, policy constraints and CPU/DSP/NoC deadline observability.
 - Next: Lesson 126, selected after inspecting then-current progress and avoiding overlap.
+
+
+
+## Scheduler internals deep dive — Lessons 125–126
+
+- [Lesson 125 — CPUFreq Governors and Scheduler-Driven Performance Control](lessons/00-foundations/lesson-125-cpufreq-governors-schedutil-pelt.md): PELT, schedutil, frequency invariance and DVFS feedback.
+- [Lesson 126 — CPU Scheduling Internals: Runqueues, Wakeups, Migration and Load Balancing](lessons/00-foundations/lesson-126-cpu-scheduling-runqueues-wakeups-migration-load-balancing.md): runqueues, wakeup-to-switch path, EEVDF, affinity, scheduler domains, hotplug and tail-latency validation.
+
+Lab status is tracked separately in PROGRESS.md; Lesson 126's userspace affinity lab is documented but unexecuted.
