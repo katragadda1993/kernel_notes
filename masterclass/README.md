@@ -634,3 +634,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest sequential lesson — 2026-12-10 08:18 IST
 
 [Lesson 112 — DMAengine Provider Reliability, KUnit, Fault Injection and Trace-Based Validation](lessons/00-foundations/lesson-112-dmaengine-provider-reliability-testing-fault-injection-tracing.md) is latest on main. Interview bank extends through Question 1246. The lesson separates KUnit state logic, DMATEST, kselftest, fault injection and HIL evidence; includes trace-based latency/fairness methodology and failure-first reset/IRQ/PM/audio cases. All labs are instructional; no compile, test, trace, benchmark, sanitizer or hardware result is claimed. Source baseline Linux v7.4-rc6. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+
+## Latest sequential lesson — 2026-12-10 09:19 IST
+
+[Lesson 113 — DMA Performance Characterization and Multi-Client Bandwidth Arbitration](lessons/00-foundations/lesson-113-dma-performance-characterization-multi-client-bandwidth-arbitration.md) is latest on main. Interview bank extends through Question 1256. It separates throughput, queue wait, hardware service, IRQ/callback delay and cyclic jitter; compares arbitration designs and links DMAengine/interconnect/ftrace sources pinned to v7.4-rc6. Python labs are instructional only; no benchmark, trace, execution or hardware validation is claimed. Upstream checkpoint: no newly verified merge since 08:18; kernel.org release labels remain as recorded in UPSTREAM-TREND-WATCH.md. Six learning paths and driver lifecycle/capstone remain active.
