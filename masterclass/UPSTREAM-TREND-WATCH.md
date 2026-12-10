@@ -4570,3 +4570,27 @@ The merge message from Vinod Koul explicitly groups these as error-handling/reso
 - CCF provider correctness remains an engineering concern grounded in v7.4-rc6 clk_ops contracts: shared topology, callback context and partial hardware programming must be modeled truthfully. No new feature/merge is claimed.
 
 **Classification and limits:** The above commits are visible in Linus mainline history. Cc stable tags do not prove a given commit is present in every stable/LTS release; verify target branch changelogs/commit ancestry. No linux-next-only or proposed/review patch is promoted. Kernel.org release index and visible Linus commit history checked. Full linux-next diff scan, subsystem pull-request patch review, lore thread review, local git log/blame and provider-specific source archaeology remain incomplete. No tests or hardware behavior are claimed.
+
+
+## Checkpoint — 2026-12-10 12:15 IST
+
+**Release status:** kernel.org lists mainline **7.4-rc6** (2026-12-06), stable **7.3.8**, LTS **6.18.67 / 6.12.121 / 6.6.164 / 6.1.194**, and linux-next **next-20261209** (2026-12-09). [Official archive](https://cdn.kernel.org/) · [release lifecycle](https://www.kernel.org/releases.html). linux-next is an integration snapshot, not released functionality.
+
+**Compared with 11:18 IST — selected new Linus mainline history on Dec 10:**
+
+1. **Merged mainline — workqueue fixes for 7.4-rc6:** [merge 07aa4b02](https://github.com/torvalds/linux/commit/07aa4b02beee4a457f4d96b3a26d1a51faa2538f). The merge is visible in Linus history. The underlying workqueue fix [587aacc](https://github.com/torvalds/linux/commit/587aacc3f2b9c29cd9ded3f20b223f4357f50789) addresses a pending pwq with no inactive work that could stall newly queued work after freeze/thaw. PM impact: freezable workqueues can participate in suspend/resume recovery. Regression validation should repeat freezer transitions, cancel the last inactive item, then enqueue work and verify forward progress. The merge is mainline; no blanket stable/LTS presence inferred.
+2. **Merged mainline — cgroup fixes:** [merge 469d8be](https://github.com/torvalds/linux/commit/469d8be) appears in Dec 10 Linus history. Prior underlying freezer fixes [1af3dc8](https://github.com/torvalds/linux/commit/1af3dc8) and [4e381a1](https://github.com/torvalds/linux/commit/4e381a1) address checking the freeze trap under siglock and checking own tasks/descendants for frozen state. Relevant to orchestration of system/service freeze, but not a genpd API change. Validate concurrent task exit/freeze and descendant state.
+3. **Merged mainline — sched_ext fixes:** [merge 1746acc](https://github.com/torvalds/linux/commit/1746acc780bfdb79d27e0dfbba66c6a737d89396). Lifecycle/fork transition race fixes; scheduler correctness, not power-domain functionality. Validate fork/exit and scheduler switch stress with appropriate debug configurations.
+4. **Merged mainline — libcrypto fixes:** [merge c19bf10](https://github.com/torvalds/linux/commit/c19bf10). A crypto-library maintenance merge; no direct reset/genpd hardware impact asserted without individual patch analysis.
+5. **Merged mainline — arm64 compat-vDSO assembly compatibility:** [6718b91](https://github.com/torvalds/linux/commit/6718b91). Build/ABI compatibility fix; relevant to arm64 platform validation, but not evidence of a power framework change.
+
+**No reset-controller/genpd-specific merge positively established** in the inspected mainline sequence. No new linux-next-only or proposed/review patch is promoted. A complete linux-next diff and relevant subsystem pull-request/lore review was not completed.
+
+**Evidence-backed observations:**
+- Recent mainline maintenance repeatedly addresses asynchronous lifecycle and freeze/thaw forward progress (workqueue, cgroup and sched_ext). This is a small same-window cluster, not yet a multi-release trend.
+- Reset core v7.4-rc6 uses SRCU to protect consumer handles against provider unregister and accounts shared reset users; this is observed source behavior, not a new API.
+- genpd public flags document strict callback constraints such as IRQ-safe callbacks not sleeping and parent-domain compatibility; provider correctness depends on honoring the declared execution context.
+
+**Lesson 116 source evidence:** [reset core](https://github.com/torvalds/linux/blob/v7.4-rc6/drivers/reset/core.c), [reset provider API](https://github.com/torvalds/linux/blob/v7.4-rc6/include/linux/reset-controller.h), [genpd core](https://github.com/torvalds/linux/blob/v7.4-rc6/drivers/base/power/domain.c), [genpd header](https://github.com/torvalds/linux/blob/v7.4-rc6/include/linux/pm_domain.h). The lesson separates documented API contracts, source-observed SRCU/shared accounting and engineering recovery proposals.
+
+**Source archaeology/validation limits:** GitHub file/commit interfaces were used; local git log/blame and full lore/subsystem pull-request archaeology remain outstanding. No KUnit, kernel build, reset waveform, PM stress, firmware, DMA/IOMMU or physical hardware validation is claimed. Cc stable or merge presence does not prove every target stable/LTS branch contains a patch.
