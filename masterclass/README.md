@@ -623,3 +623,9 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest sequential lesson — 2026-12-10 06:10 IST
 
 [Lesson 110 — DMAengine Provider Internals: Virtual Channels, Completion, Termination and Recovery](lessons/00-foundations/lesson-110-dmaengine-provider-internals-virtual-channels-irq-completion-termination.md) follows Lesson 109. Interview bank extends through Question 1226. Six learning paths and the driver lifecycle/capstone track remain active. The C11 lab is documented but not executed; no kernel, DMA hardware, KUnit or sanitizer validation is claimed. See [progress](PROGRESS.md), [curriculum](CURRICULUM.md), [upstream trend watch](UPSTREAM-TREND-WATCH.md) and [driver engineering track](DRIVER-ENGINEERING-TRACK.md).
+
+
+## Latest sequential lesson — 2026-12-10 07:16 IST
+
+[Lesson 111 — DMAengine Provider Implementation: virt-dma, Descriptor Queues, Residue, Cyclic Callbacks and KUnit](lessons/00-foundations/lesson-111-dmaengine-virt-dma-provider-implementation.md) is latest on `main`. Interview bank extends through Question 1236. Source baseline Linux v7.4-rc6. Covers virt-dma helper roles, descriptor/cookie/hardware identity, prep/submit/issue/completion/reclaim, residue, cyclic periods, IRQ/terminate/reset races, PM, KUnit and DMAengine test-client validation. Labs documented only; no compile, kernel build, DMAengine test, KUnit or hardware validation claimed. Upstream checkpoint includes mainline workqueue, cgroup freezer, sched_ext, Xen and arm64 fixes; no newer DMAengine-specific merge was verified. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
