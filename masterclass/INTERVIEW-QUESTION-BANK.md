@@ -3820,3 +3820,26 @@ Answer checkpoint: Compare throughput, p99 latency, copy cost, queue pressure, c
 
 ### Architecture / trade-off
 1216. **[Staff]** Choose coherent descriptors plus streaming payload versus all-coherent memory for a multichannel audio engine. — Compare coherent-memory pressure, cache maintenance, latency, bandwidth, ordering, IOMMU isolation and portability; neither choice removes lifetime or quiescence requirements.
+
+
+## Lesson 110 — DMAengine provider internals and termination (Questions 1217–1226)
+
+**Cross-link:** [Lesson 110](lessons/00-foundations/lesson-110-dmaengine-provider-internals-virtual-channels-irq-completion-termination.md)
+
+### Fundamentals
+1217. **[Beginner]** What is the provider/client split in DMAengine? — Provider owns controller-specific channels, descriptors, IRQ and hardware operations; client owns peripheral protocol, submission intent and payload lifetime according to the provider contract.
+1218. **[Beginner]** What does dmaengine_submit() return? — A channel-scoped cookie used for software completion accounting, not a hardware descriptor address or proof of completion.
+1219. **[Intermediate]** Why is dma_async_issue_pending() not a completion wait? — It asks the provider to start queued work; completion is asynchronous and observed through callback/status mechanisms.
+1220. **[Intermediate]** Why can a DMAengine callback not be assumed to run in process context? — Callback dispatch depends on provider/core implementation; clients must obey the documented execution context and defer sleepable work.
+
+### Source/API and implementation
+1221. **[Intermediate]** What is the role of device_prep_dma_cyclic()? — Provider prepares a cyclic transfer descriptor for a buffer/period geometry; validate period/buffer constraints and callback lifetime.
+1222. **[Advanced]** Distinguish device_terminate_all() from device_synchronize(). — Termination aborts pending/active work and may be asynchronous; synchronize establishes that hardware no longer accesses descriptors and callbacks are drained.
+1223. **[Staff]** Why must provider cookie state be updated before invoking a completion callback? — Callback/client status queries must observe a consistent completion state; callback re-entry must not see a descriptor half-transitioned or allow duplicate completion.
+
+### Debugging scenarios
+1224. **[Staff]** Audio callbacks stop after a virtual-channel scheduler change, but the DMA IRQ counter continues increasing. — Correlate hardware descriptor completion, channel-to-engine ownership, cookie completion, IRQ acknowledgement, callback queueing and client callback lifetime; inspect lock ordering and queue transition races.
+1225. **[Staff]** remove() hangs inside dmaengine_terminate_sync() while holding the client mutex. — Determine whether provider callback/work needs that mutex; block new submissions, release the lock before synchronous drain, avoid calling from a callback being drained and use terminate-then-synchronize in the correct sleepable context.
+
+### Architecture / trade-off
+1226. **[Staff]** Design eight virtual channels over two physical engines for PCM, SPI and bulk memcpy. — Compare static partitioning, work-conserving scheduling and priority/weighted fairness; quantify worst-case service latency, non-preemptible transfer blocking, throughput, power, state complexity and starvation. Do not promise hardware preemption unless supported.
