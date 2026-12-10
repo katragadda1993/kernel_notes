@@ -3963,3 +3963,27 @@ Answer checkpoint: Compare throughput, p99 latency, copy cost, queue pressure, c
 
 ### Architecture / trade-off
 1276. **[Staff]** Model one shared PLL explicitly or expose independent fixed-rate outputs? — Explicit topology is truthful and coordinates propagation but needs complex constraints; independent outputs simplify consumers while potentially misrepresenting coupling. Cross-link Lessons 18 and 114.
+
+
+## Lesson 116 — Reset-controller providers and genpd internals (Questions 1277–1286)
+
+**Cross-link:** [Lesson 116](lessons/00-foundations/lesson-116-reset-controller-provider-genpd-internals-shared-domain-recovery.md)
+
+### Fundamentals
+1277. **[Beginner]** Why are reset and power-domain frameworks separate? — Reset controls internal device state; genpd controls power-island availability/context. Neither proves DMA has stopped.
+1278. **[Intermediate]** What does reset_controller_dev describe? — Provider device, reset count, firmware translation/cell metadata, operation table ownership and controller registration state.
+1279. **[Intermediate]** What is a genpd subdomain relationship? — A dependency between power domains so parent/child power transitions respect topology and usage.
+1280. **[Advanced]** Why can a shared reset assertion leave hardware deasserted? — Another shared consumer may still hold a deassert reference; shared reset does not grant unilateral physical reset authority.
+
+### Source/API and implementation
+1281. **[Intermediate]** What is the role of reset_control_ops? — Provider callbacks implement assert, deassert, pulse/reset and optional status for translated reset IDs.
+1282. **[Advanced]** Why does reset core protect the controller pointer with SRCU? — Consumers may hold handles while provider unregister occurs; SRCU lets operations safely observe detach without racing freed controller state.
+1283. **[Staff]** What must a genpd provider guarantee before returning successful power-off? — All consumers/dependencies are idle, outstanding hardware accesses are impossible, isolation/power sequencing completed and status reflects the documented state.
+
+### Debugging scenarios
+1284. **[Staff]** DSP reset succeeds but DMA corrupts memory after recovery. — Prove bus-master quiescence, terminate/synchronize, drain IRQ/work, invalidate old firmware epoch, preserve mapping lifetime and only then reuse buffers; reset success alone is insufficient.
+1285. **[Staff]** A shared reset request returns success but a peripheral retains stale state. — Check whether another shared user keeps the line deasserted and whether shared reset semantics guarantee a pulse; coordinate exclusive ownership or a domain-wide recovery protocol.
+
+### Architecture / trade-off
+1286. **[Staff]** Choose Linux-owned reset/power control or secure-firmware mediation for a DSP island. — Compare ownership authority, IPC failure/recovery, latency, security, cross-processor coordination, observability and upstream framework fit; never bypass firmware ownership with raw MMIO.
+
