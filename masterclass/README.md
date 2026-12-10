@@ -719,3 +719,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Current verified checkpoint — 2026-12-11 00:11 IST
 
 [Lesson 128 — NUMA Balancing, Memory Locality and Task/Page Migration](lessons/00-foundations/lesson-128-numa-balancing-memory-locality-task-page-migration.md) is the latest sequential lesson. Interview bank extends through Question 1406. Source baseline v7.4-rc6. Kernel.org: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194, latest listed linux-next next-20261209. Lesson labs are documented but not executed; no kernel build or NUMA/device hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md and UPSTREAM-TREND-WATCH.md.
+
+
+## Current authoritative checkpoint — 2026-12-11 01:16 IST
+
+[Lesson 129 — Memory Tiering, DAMON and Proactive Reclamation](lessons/00-foundations/lesson-129-memory-tiering-damon-proactive-reclaim.md) is the latest sequential lesson on main. Interview bank extends through Question 1416. Source baseline Linux v7.4-rc6. Kernel.org: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; latest listed linux-next next-20261209. Lesson labs are instructional and unexecuted; no kernel build, DAMON activation, KUnit, kselftest or physical hardware validation is claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md and UPSTREAM-TREND-WATCH.md.
