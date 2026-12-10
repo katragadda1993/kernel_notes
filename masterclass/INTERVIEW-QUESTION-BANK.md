@@ -4270,3 +4270,44 @@ Cross-link: [Lesson 123](lessons/00-foundations/lesson-123-cpufreq-cooling-therm
 1356. **[Staff] Compare CPUFreq caps alone, caps plus scheduler thermal pressure, and firmware-owned multi-rail arbitration.**  
    **Answer checkpoint:** Compare enforcement, placement awareness, coordination across CPU/DSP/GPU/NoC, observability, latency, power, failure containment and portability. Retain independent hardware safety limits.
 
+
+
+## Lesson 124 — CPUFreq driver internals and transition mechanisms
+
+### Fundamentals
+
+1357. **[Beginner] What is the responsibility split between a CPUFreq governor, core and driver?**  
+   **Answer checkpoint:** Governor estimates demand; core resolves policy constraints and coordinates lifecycle; driver translates the selected request into hardware/firmware operations. A request is not proof of actuation.
+
+1358. **[Intermediate] Why is CPUFreq initialization primarily per-policy rather than per-CPU?**  
+   **Answer checkpoint:** CPUs may share one performance-control domain. The policy owns shared limits, table, driver data and callbacks; per-CPU assumptions break on shared clusters and hotplug.
+
+1359. **[Intermediate] Compare target_index(), fast_switch(), adjust_perf() and setpolicy().**  
+   **Answer checkpoint:** Discrete sleepable indexed transition; bounded non-sleeping scheduler-sensitive transition; performance/capacity-level adjustment; autonomous hardware policy bounded by limits. Select by hardware contract and callback context.
+
+1360. **[Advanced] Why can requested, cached and physically observed frequency differ?**  
+   **Answer checkpoint:** Async firmware, thermal/power clamps, clock transition latency, stale cache, autonomous hardware and failed operations. Identify which signal is authoritative and its freshness.
+
+### Source/API and implementation
+
+1361. **[Advanced] What constraints must a .fast_switch() callback obey?**  
+   **Answer checkpoint:** Must not sleep, be bounded and suitable for its documented RCU/scheduler-sensitive context; no parallel invocation for one policy or overlap with target paths unless core contract guarantees serialization; return 0 on failure without changing hardware.
+
+1362. **[Advanced] Why does target_index() need robust recovery after an intermediate frequency succeeds but the final transition fails?**  
+   **Answer checkpoint:** The hardware may be left at an intermediate state; driver must restore the documented prior/safe frequency or report a recoverable failure consistently with core notification semantics.
+
+1363. **[Staff] Explain the resume stale-cache bug fixed by commit 342d3a73c5dbc2f1cd0c5142e2d11bda4dc54cd7.**  
+   **Answer checkpoint:** policy->cur survived suspend but could be stale. Equality short-circuit skipped .target(); force_target causes the driver callback to run in the relevant no-.get() target-driver case. See Lesson 124 source archaeology.
+
+### Real-world debugging
+
+1364. **[Staff] After resume, sysfs shows the desired frequency but the hardware remains at its pre-suspend level. How do you debug?**  
+   **Answer checkpoint:** Check governor restart order, policy->cur freshness, .get() support, target callback invocation, firmware reinitialization, clock readback and target commit. Correlate suspend/resume trace and driver logs.
+
+1365. **[Staff] A fast-switch implementation occasionally stalls under load and audio XRUNs increase. What do you inspect?**  
+   **Answer checkpoint:** Prove no sleeping IPC/regulator path, bounded MMIO/lock latency, serialization, cache/ordering requirements, actual frequency and transition trace; correlate DSP clock, NoC votes, DMA completion and ALSA deadlines.
+
+### Architecture and trade-off
+
+1366. **[Staff] Compare discrete OPP/clock/regulator sequencing with firmware-owned autonomous performance arbitration.**  
+   **Answer checkpoint:** Compare latency, shared-rail safety, multi-agent coordination, observability, power, error recovery, portability and firmware dependency. Choose only after the hardware ownership and transition contract are documented.
