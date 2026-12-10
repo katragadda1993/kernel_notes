@@ -702,3 +702,9 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Current authoritative checkpoint — 2026-12-10 21:17 IST
 
 [Lesson 125 — CPUFreq Governors and Scheduler-Driven Performance Control](masterclass/lessons/00-foundations/lesson-125-cpufreq-governors-schedutil-pelt.md) is the latest sequential lesson on main. Interview bank extends through Question 1376. Mainline 7.4-rc6; stable 7.3.8; LTS 6.18.67, 6.12.121, 6.6.164 and 6.1.194; latest listed linux-next next-20261209. Labs are documented but not executed. Six learning paths and the driver lifecycle/capstone remain active. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver engineering track](masterclass/DRIVER-ENGINEERING-TRACK.md).
+
+
+
+## Current authoritative checkpoint — 2026-12-10 22:18 IST
+
+[Lesson 126 — CPU Scheduling Internals: Runqueues, Wakeups, Migration and Load Balancing](lessons/00-foundations/lesson-126-cpu-scheduling-runqueues-wakeups-migration-load-balancing.md) is the latest sequential lesson on main. Interview bank extends through Question 1386. Kernel.org status: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; latest listed linux-next next-20261209. The Dec 10 cgroup and sched_ext fixes are recorded as merged mainline; the Dec 6 scheduler affinity/hotplug fix is linked as prior checkpoint context. Lesson 126's userspace affinity lab is documented but unexecuted. Six learning paths and the driver lifecycle/capstone remain active. See [progress](PROGRESS.md), [curriculum](CURRICULUM.md), [upstream trend watch](UPSTREAM-TREND-WATCH.md) and [driver track](DRIVER-ENGINEERING-TRACK.md).
