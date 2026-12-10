@@ -1426,3 +1426,10 @@ Lab status is tracked separately in PROGRESS.md; Lesson 126's userspace affinity
 [Lesson 127](lessons/00-foundations/lesson-127-scheduler-domains-numa-energy-aware-scheduling.md) advances from runqueues/wakeup/migration into scheduler topology, root domains, NUMA locality and the Energy Model. Competencies: sched_domain/group/root_domain semantics; EM performance-domain registration and lifetime; EAS eligibility; fair wakeup placement and energy estimation; schedutil/frequency-invariance assumptions; cpuset partition interaction; thermal/firmware model mismatch; CPU/DSP/DMA/NoC deadline analysis. Includes v7.4-rc6 source map, topology/NUMA inspection labs, failure-first concurrency cases, model calibration and KUnit/kselftest/trace/HIL strategy. Questions 1387–1396 added. Labs instructional and unexecuted; no kernel or hardware validation claimed.
 
 **Next:** Lesson 128 — NUMA balancing, memory locality and task/page migration: automatic NUMA balancing, hinting faults, task placement, page migration, memory-tiering interactions, cpuset/mempolicy constraints and latency-sensitive DMA/audio workloads, subject to fresh repository/upstream inspection.
+
+
+## Lesson 128 — NUMA balancing, memory locality and task/page migration
+
+[Lesson 128](lessons/00-foundations/lesson-128-numa-balancing-memory-locality-task-page-migration.md) covers automatic NUMA hinting faults, task versus folio migration, memory policies, DMA-pinned/hugetlb/DAX mappings, secondary MMUs, TLB correctness, memory tiering and PCIe/VFIO/RDMA/io_uring/audio/DSP integration. Includes read-only topology inspection and a bounded C page-touch experiment, failure-first migration cases and a review of the proposed non-migratable-memory sampling series. Questions 1397–1406 added. Labs are instructional and unexecuted; no kernel or hardware validation claimed.
+
+**Next:** Lesson 129 — selected after fresh repository and upstream inspection.
