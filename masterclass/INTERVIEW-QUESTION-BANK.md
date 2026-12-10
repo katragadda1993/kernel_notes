@@ -4010,3 +4010,46 @@ Answer checkpoint: Compare throughput, p99 latency, copy cost, queue pressure, c
 
 ### Architecture / trade-off
 1296. **[Staff]** Why prefer a regulator-core provider over direct PMIC register writes from each consumer? — Core aggregation and coupling preserve multi-client constraints, enable ownership, notifications and framework PM semantics. Direct writes may appear lower latency but create conflicting writers, bypass policy and harm portability/upstream acceptance. Cross-link Lessons 114–116.
+
+
+## Lesson 118 — SCMI Performance protocol, OPP mapping and fast-channel DVFS
+
+Cross-link: [Lesson 118](lessons/00-foundations/lesson-118-scmi-performance-protocol-internals-opps-fastchannels-dvfs.md).
+
+### Fundamentals
+
+1297. **[Intermediate] Why is an SCMI performance level not necessarily a frequency?**  
+   **Answer checkpoint:** It is a protocol-defined domain value. It may map to an indicative frequency/OPP, but consumers must use the discovered mapping rather than reinterpret the numeric level as Hz.
+
+1298. **[Intermediate] What is the difference between a performance domain and a CPUFreq policy?**  
+   **Answer checkpoint:** A firmware performance domain is the resource-sharing unit advertised by platform firmware; a CPUFreq policy is Linux's control/coordination unit. Their sharing topology must agree, but they are different abstractions.
+
+1299. **[Advanced] Why can freq_set() return before the requested operating point is physically active?**  
+   **Answer checkpoint:** The SCMI operation can be asynchronous; transport/protocol completion and physical transition/readback/notification are distinct events.
+
+1300. **[Advanced] What does an SCMI fast-channel rate limit represent?**  
+   **Answer checkpoint:** The minimum supported interval between successive fast-channel requests for that domain/operation. It is a platform contract, not a Linux governor preference.
+
+### Source/API and implementation
+
+1301. **[Advanced] Trace scmi_cpufreq_set_target() to the Performance protocol.**  
+   **Answer checkpoint:** CPUFreq table index → kHz frequency → Hz conversion → perf_ops->freq_set() → OPP/domain mapping → protocol level request → SCMI transfer/transport completion.
+
+1302. **[Advanced] Why does device_opps_add() matter when firmware reports level identifiers?**  
+   **Answer checkpoint:** It builds the Linux device's OPP view from firmware domain data so frequency consumers use a consistent mapping; opaque level IDs must not be treated as frequency values.
+
+1303. **[Staff] What must a fast-channel implementation validate before using a shared-memory address?**  
+   **Answer checkpoint:** Protocol-advertised capability, address/width/alignment, accessors and ordering, optional doorbell, lifetime, rate limit and transport/platform contract. Never guess an address or use ordinary pointer access for I/O memory.
+
+### Real-world debugging
+
+1304. **[Staff] Audio XRUNs begin after thermal throttling although freq_set() returned zero. How do you investigate?**  
+   **Answer checkpoint:** Correlate request/response, level readback/notification, effective limits, transition latency, DSP execution-time distribution, interconnect bandwidth and DMA completion. Success of the request is not proof of deadline compliance.
+
+1305. **[Staff] Two CPUs issue DVFS requests but firmware exposes one shared domain. Linux shows two policies. What is the likely design defect?**  
+   **Answer checkpoint:** Domain-sharing metadata/policy masks are inconsistent. Verify firmware domain IDs, DT/ACPI mapping, OPP sharing and CPUFreq policy construction; avoid duplicate independent control of one shared resource.
+
+### Architecture and trade-off
+
+1306. **[Staff] Compare ordinary SCMI message transfers, fast channels and firmware-autonomous DVFS for a real-time DSP.**  
+   **Answer checkpoint:** Messages provide structured request/response and observability but higher overhead; fast channels reduce request overhead but impose strict shared-memory/rate/ordering contracts; firmware-autonomous DVFS coordinates hidden resources but can reduce Linux deadline visibility. Select using measured transition latency, protocol guarantees, thermal behavior and workload deadlines.
