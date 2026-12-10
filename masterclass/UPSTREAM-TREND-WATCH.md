@@ -4961,3 +4961,43 @@ Kernel.org checked at 00:11 IST: mainline **7.4-rc6**; stable **7.3.8**; LTS **6
 - Exact baseline sources pinned to v7.4-rc6: NUMA memory policy docs, kernel/sched/fair.c, mm/memory.c, mm/mempolicy.c, mm/migrate.c, mm/rmap.c and page migration docs.
 - NUMA topology and bounded C microbenchmark labs are instructional and **not executed**. No kernel build, KUnit, kselftest, NUMA migration stress, KVM/VFIO/RDMA, physical SoC, DSP or audio validation claimed.
 - Full local git blame and exhaustive linux-next diff/subsystem maintainer review remain outstanding. No proprietary platform history inferred.
+
+
+## Upstream checkpoint — 2026-12-11 01:16 IST (Lesson 129)
+
+Compared with the 2026-12-11 00:11 IST checkpoint (Lesson 128).
+
+### Release and integration status
+- **Mainline pre-release:** v7.4-rc6 (kernel.org listing dated 2026-12-06).
+- **Stable:** v7.3.8.
+- **Longterm:** v6.18.67, v6.12.121, v6.6.164, v6.1.194.
+- **EOL listings:** v5.15.227 and v5.10.276.
+- **Latest linux-next visible:** next-20261209. No next-20261210/11 snapshot was visible in the inspected kernel.org/Google Git listing.
+- Sources: [kernel.org current releases](https://www.kernel.org/), [release policy](https://www.kernel.org/releases.html), [linux-next branches and commits](https://kernel.googlesource.com/pub/scm/linux/kernel/git/next/linux-next/).
+
+### Briefing (3–8 items; status kept explicit)
+
+1. **Merged mainline, prior context only:** Dec 10 Linus merges include workqueue 07aa4b0, cgroup/freezer 469d8be, sched_ext 1746acc, crypto c19bf10 and arm64 compat-vDSO 6718b91. These were already present at the prior 00:11 checkpoint; no later mainline merge is positively established in this interval. [Linus commit history](https://github.com/torvalds/linux/commits/master).
+2. **Proposed/review:** linux-mm topic index lists a DAMON core 32-bit overflow fix in region merging (Dec 10). The index exposes subject and thread count, but the individual patch/diff and disposition were not verified here. Do not treat as merged. [linux-mm archive](https://lore.kernel.org/linux-mm/).
+3. **Proposed/review:** linux-mm topic index lists MGLRU reclaim scan-accounting fixes (Dec 10). Exact patch IDs and merge status were not established; treat as review-only evidence. [linux-mm archive](https://lore.kernel.org/linux-mm/).
+4. **Proposed/review:** [sched/numa v6 series](https://lore.kernel.org/linux-mm/20261210/) is listed as "stop VMA scan filters from gating promotion". It appears to refine the promotion eligibility path from the previously recorded non-migratable-memory sampling proposal; the archive listing alone does not establish acceptance or release.
+5. **Maintainer discussion, not API:** [Dec 9 memory hotness/promotion meeting notes](https://lore-kernel.gnuweeb.org/linux-mm/20261209205032.95343-1-ravis.opensrc%40gmail.com/T/) record concern about adding source-node/swap parameters directly to reclaim and discussion of a generalized migration interface for promotion, demotion and ordinary migration. Follow-up patch was discussed, not confirmed merged.
+6. **Released/stable:** kernel.org lists v7.3.8 and LTS versions above; this is release status, not evidence that the proposed DAMON/MGLRU patches are present in those trees.
+
+### Evidence-backed observations (bounded, not overclaimed)
+- Multiple same-day MM review threads cover DAMON region accounting and MGLRU scan accounting. This is evidence of active correctness work in observation/reclaim accounting, not proof of a redesign.
+- NUMA promotion eligibility is being refined across a v6 review series. Treat as ongoing review, not released behavior.
+- Maintainer discussion favors separating generic migration intent (promote/demote/ordinary migration) from reclaim-specific controls; this is a design direction under discussion, not an accepted API.
+- DAMON/DAMOS itself remains a policy/observation framework: sampling is approximate and "tried" differs from "applied". This is established documentation, not a newly merged feature.
+
+### Lesson 129 source and engineering relevance
+- [DAMON design, v7.4-rc6](https://github.com/torvalds/linux/blob/v7.4-rc6/Documentation/mm/damon/design.rst)
+- [DAMON usage, v7.4-rc6](https://github.com/torvalds/linux/blob/v7.4-rc6/Documentation/admin-guide/mm/damon/usage.rst)
+- [DAMON reclaim, v7.4-rc6](https://github.com/torvalds/linux/blob/v7.4-rc6/Documentation/admin-guide/mm/damon/reclaim.rst)
+- [DAMON core](https://github.com/torvalds/linux/blob/v7.4-rc6/mm/damon/core.c), [sysfs](https://github.com/torvalds/linux/blob/v7.4-rc6/mm/damon/sysfs.c), [reclaim module](https://github.com/torvalds/linux/blob/v7.4-rc6/mm/damon/reclaim.c), [memory tiers](https://github.com/torvalds/linux/blob/v7.4-rc6/mm/memory-tiers.c), [vmscan](https://github.com/torvalds/linux/blob/v7.4-rc6/mm/vmscan.c).
+- Hardware implications: proactive reclaim shifts work earlier but can cause refault/writeback and NVMe contention; tier migration must respect pin ownership, hotplug, TLB and secondary-MMU invalidation; audio/DSP shared buffers need explicit allocation/pin semantics and deadline measurements.
+- Compatibility/backport: no proposed series is recommended for backport. For stable backports, require a merged fix and dependency review against the target branch; DAMON sysfs attributes and memory-tier interfaces are version/config dependent.
+- Validation: inspect DAMOS tried/applied/quota stats, VM scan/steal/refault/demotion counters, PSI, writeback, NVMe latency, migration failures and application p99. KUnit/kselftest, fault injection, memory hotplug and KVM/VFIO validation remain platform-dependent.
+
+### Evidence limits
+The public archive topic index was inspected, but complete individual patch series, subsystem maintainer pull requests, full lore review discussions and a local git log/blame were not exhaustively fetched. No local source build, kernel test, DAMON activation, tier migration, CXL/NVMe, DMA, DSP/audio or physical hardware test was run. Do not claim otherwise.
