@@ -1844,3 +1844,14 @@ Capstone acceptance criteria: a provider state machine with KUnit coverage for d
 4. Measure distributions: submit-to-start, start-to-IRQ, IRQ-to-callback, cyclic period jitter, worst-case arbitration wait and per-client fairness.
 5. Never stress a production DMA channel or claim hardware quiescence from a software model. Identify provider, channel, SoC revision, firmware, kernel config and isolation plan.
 6. Acceptance evidence includes KUnit results, safe DMATEST output, lockdep/KASAN/KCSAN where available, fault-injection logs, trace timelines and HIL proof of idle/reset/IOMMU semantics. Lesson 112 labs remain unexecuted.
+
+
+## Lesson 113 capstone extension — performance and QoS evidence gate
+
+1. Define workload matrix (PCM cyclic, SPI, storage, DSP, CPU/memory background traffic) and preserve kernel/config, SoC revision, firmware, clocks and thermal state.
+2. Capture submit/start/completion-IRQ/callback timestamps, channel/cookie/hardware tag/reset generation and per-client bytes/queue depth. State which boundaries are not observable on the target.
+3. Report throughput plus p50/p99/p99.9/max latency, cyclic jitter, deadline misses, fairness and sample count. Do not claim a hard bound from a finite stress run.
+4. Separate controller arbitration from downstream NoC/DRAM contention using counters and one-variable-at-a-time controls.
+5. Compare fixed priority, round-robin and weighted-credit policies only where hardware/provider semantics permit; bound non-preemptible transfer quantum and quantify starvation.
+6. Record interconnect average/peak votes, failed vote behavior, runtime-PM transitions, clock state and power cost. A vote is intent, not automatically a deadline guarantee.
+7. Acceptance evidence: repeatable raw traces/CSV, data-integrity checks, no XRUN/deadline regression under the defined workload, fair-service analysis and HIL confirmation. Lesson 113 arithmetic/analysis labs remain unexecuted.
