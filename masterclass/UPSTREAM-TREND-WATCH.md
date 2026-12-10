@@ -4652,3 +4652,37 @@ The merge message from Vinod Koul explicitly groups these as error-handling/reso
 - GitHub source and repository files/history were inspected. Full local git log/git blame, complete SCMI subsystem PR review and full lore archaeology remain outstanding. No proprietary firmware behavior inferred.
 - Six learning paths and dedicated driver lifecycle/capstone remain active. No previous lesson was overwritten.
 - Next candidate: **Lesson 119 — SCMI transport internals and reliability: shared-memory channel state, mailbox signaling, transfer IDs/sequences, timeout/recovery and fault injection**, subject to fresh inspection.
+
+
+## Checkpoint 2026-12-10 — 15:16 IST (Lesson 119)
+
+### Release and integration status
+
+- Kernel.org currently lists mainline **7.4-rc6** (2026-12-06), stable **7.3.8**, LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**, and linux-next **next-20261209** (2026-12-09). The kernel.org page still marks 5.15.227 and 5.10.276 EOL. Sources: [kernel.org index](https://www.kernel.org/) and [release policy](https://www.kernel.org/releases.html).
+- linux-next mirror branch/tag view shows next-20261209 as latest; no next-20261210 snapshot was visible.
+- Queried recent Linus mainline commits and compared their timestamps and subjects with the 2026-12-10 14:12 IST checkpoint. The newest visible relevant merges are not new to this interval. **No material post-checkpoint upstream delta is claimed.**
+
+### 3–8 item upstream briefing
+
+No new 3–8-item interval briefing is warranted: the current check did not establish new post-checkpoint changes. The following are retained as context only and must not be counted as new findings:
+
+1. **Merged mainline — workqueue freeze/thaw liveness:** [07aa4b02](https://github.com/torvalds/linux/commit/07aa4b02beee4a457f4d96b3a26d1a51faa2538f). The merge explains an unbound pending work item could stall after freeze/thaw when no inactive work existed. Driver implication: test resume work progress, not merely successful thaw.
+2. **Merged mainline — cgroup freezer/task iteration:** [469d8be6](https://github.com/torvalds/linux/commit/469d8be630a2ade5da000b06bd1e12412400af36). Fixes freezer state and task-iterator races. Driver implication: one state observation is not proof every asynchronous producer is quiescent.
+3. **Merged mainline — sched_ext fork/class transition:** [1746acc7](https://github.com/torvalds/linux/commit/1746acc780bfdb79d27e0dfbba66c6a737d89396). Prevents duplicate enable/disable state transitions while a task is being forked. Engineering implication: lifecycle state transitions need serialization with object publication.
+4. **Merged mainline — Xen XSA-544–547:** [a05103f5 merge](https://github.com/torvalds/linux/commit/a05103f5540130b1e8f2ebb8836b04c6f28cc504), including [multiqueue multicast serialization](https://github.com/torvalds/linux/commit/eefd1a52182c4b44dfff3eaaf2b987bbf25ca23d), [stale hash configuration reset](https://github.com/torvalds/linux/commit/d369d8cad458e6d1cc66b92a3f9e03c7286b7b45), [PCI config bounds validation](https://github.com/torvalds/linux/commit/dfcc1c2997bae07570f819a21d1a6cf4c904e955) and [xenbus device lifetime reference](https://github.com/torvalds/linux/commit/9a4a429a9682a019397fe138615ea4aa99c6203b). Commit messages describe NAPI concurrency across queues, protocol state surviving disconnect, bounds validation and deferred lifetime. These are earlier than this checkpoint and already present in the prior watch history.
+5. **Merged mainline — NFS lease/parent-lock ordering:** [e844957d](https://github.com/torvalds/linux/commit/e844957d87c06463e4a63eae5a2544b9fec88b31). Avoids a potentially blocking lease operation while holding the parent lock. General lesson: identify blocking side effects under locks and prove forward progress.
+6. **Merged mainline — crypto cache maintenance and arm64 compat build:** [c19bf102](https://github.com/torvalds/linux/commit/c19bf10219fda08c9dcaa8aea6a9d324e2348789) adds a dcache flush in AES wrapper fast paths; [6718b911](https://github.com/torvalds/linux/commit/6718b91131e0bfc85d0579a2857a9f3f8332cefb) gates AArch64-only inline-asm helpers away from compat-vDSO. These are context, not new trends.
+
+### Trend observations
+
+- **No new trend asserted.** This interval contains no positively established new evidence beyond the previous checkpoint. Existing trend hypotheses remain hypotheses.
+- **Source-observed SCMI architecture:** v7.4-rc6 has distinct protocol/core, transport, shared-memory and mailbox layers. This is an implementation observation, not a new upstream trend.
+- **Engineering interpretation — timeout is not cancellation:** Linux waiter timeout does not prove remote firmware stopped executing. Recovery must account for late responses, non-idempotent operations and channel/token reuse; exact guarantees are protocol/platform-specific.
+- **Engineering interpretation — transport observability is layered:** a mailbox event, validated SCMI response, firmware-reported performance level and measured physical rail/clock are different evidence. Correlate them rather than treating one as proof of all others.
+
+### Lesson 119 relevance and evidence
+
+- Lesson 119 deepens Lessons 107 and 118 without repeating them: transaction allocation/matching, shared-memory publication and ordering, mailbox signaling, timeout-vs-cancel, stale response ambiguity, IRQ/timeout double-finalization, firmware restart, bounded backpressure and teardown.
+- Source links are pinned to v7.4-rc6 for SCMI core driver.c, shmem.c, mailbox.c, common.h, protocol API, mailbox framework APIs and SCMI trace events.
+- No new SCMI transport merge or post-checkpoint SCMI PR/lore series was verified. Full linux-next diff scan and exhaustive SCMI maintainer/lore archaeology remain incomplete.
+- Labs are model/source/trace instructions only; no C execution, kernel build, KUnit, sanitizers, firmware/transport test, trace capture or hardware test is claimed.
