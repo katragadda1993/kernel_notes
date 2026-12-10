@@ -4053,3 +4053,46 @@ Cross-link: [Lesson 118](lessons/00-foundations/lesson-118-scmi-performance-prot
 
 1306. **[Staff] Compare ordinary SCMI message transfers, fast channels and firmware-autonomous DVFS for a real-time DSP.**  
    **Answer checkpoint:** Messages provide structured request/response and observability but higher overhead; fast channels reduce request overhead but impose strict shared-memory/rate/ordering contracts; firmware-autonomous DVFS coordinates hidden resources but can reduce Linux deadline visibility. Select using measured transition latency, protocol guarantees, thermal behavior and workload deadlines.
+
+
+## Lesson 119 — SCMI transport internals, shared memory and recovery
+
+Cross-link: [Lesson 119](lessons/00-foundations/lesson-119-scmi-transport-internals-shmem-mailbox-timeouts-recovery.md).
+
+### Fundamentals
+
+1307. **[Intermediate] What is the difference between an SCMI message ID, transfer token and channel?**  
+   **Answer checkpoint:** Message ID selects the protocol operation; token identifies an outstanding transaction within protocol rules; channel selects the transport path/resource. They are distinct namespaces and must not be conflated.
+
+1308. **[Advanced] Why is a mailbox interrupt not proof that an SCMI operation succeeded?**  
+   **Answer checkpoint:** Mailbox signaling indicates transport activity. The response header/status and transaction identity must still be validated by SCMI core before the matching waiter is completed.
+
+1309. **[Advanced] What does an SCMI timeout actually establish?**  
+   **Answer checkpoint:** Linux did not observe completion within its deadline. It does not prove firmware cancelled or stopped processing the request, nor that physical hardware state remained unchanged.
+
+1310. **[Advanced] Why do shared-memory SCMI channels require explicit ordering and coherency rules?**  
+   **Answer checkpoint:** Request payload/header must be visible before doorbell; response status/payload must be visible before Linux consumes it. CPU barriers, I/O accessors and cache maintenance solve different problems depending on mapping/coherency.
+
+### Source/API and implementation
+
+1311. **[Advanced] Trace a synchronous SCMI operation from protocol client to response completion.**  
+   **Answer checkpoint:** Protocol operation → core transfer allocation/token → channel selection → transport send → shared-memory publication → mailbox/doorbell → firmware response → IRQ/poll path → response validation/token match → completion and transfer release.
+
+1312. **[Staff] How do you prevent timeout and IRQ completion from freeing one transfer twice?**  
+   **Answer checkpoint:** Serialize a single terminal-state transition and ensure only the winner owns cleanup/token release. Test timeout-versus-response interleavings; KCSAN/lockdep can expose races but do not replace state-machine reasoning.
+
+1313. **[Staff] What must happen before a transport channel is freed during remove?**  
+   **Answer checkpoint:** Reject new submissions, stop transport sends, synchronize mailbox/IRQ callbacks, resolve or invalidate outstanding transfers and waiters, release mailbox resources, then unmap/free channel state. Devm alone does not synchronize asynchronous callbacks.
+
+### Real-world debugging
+
+1314. **[Staff] A request times out, then a late response arrives after its token has been reused. How do you diagnose and prevent response confusion?**  
+   **Answer checkpoint:** Capture token/channel/request/response timeline. Follow protocol matching rules; quarantine/drain/reset channel under a proven contract before reuse if ambiguity exists. A Linux-only generation counter cannot change the wire protocol.
+
+1315. **[Staff] SCMI works on a coherent SoC but intermittently returns stale data on a non-coherent platform. What do you inspect?**  
+   **Answer checkpoint:** Shared-memory mapping attributes, cache-line ownership and maintenance, required accessors/barriers, payload/status publication ordering, firmware-side coherency contract and interconnect behavior.
+
+### Architecture and trade-off
+
+1316. **[Staff] Compare mailbox IRQ, polling and SCMI fast-channel completion for a real-time DSP.**  
+   **Answer checkpoint:** IRQ is event-driven and power efficient but needs robust callback/IRQ lifetime; polling may bound short completion but burns CPU and power; fast channels reduce message overhead but impose strict mapping, ordering and rate constraints. Choose from measured tail latency, firmware guarantees, power and observability needs—not assumed speed.
