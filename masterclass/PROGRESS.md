@@ -1641,3 +1641,16 @@ Focused mainline history inspection after the initial Lesson 110 checkpoint foun
 - C11 freshness/hysteresis model and source-navigation commands are instructional and **not executed**. No kernel build, KUnit, KCSAN, KASAN, lockdep, firmware sensor test, thermal experiment, trace capture, audio test or physical calibration is claimed.
 - Full local git log/blame, exhaustive linux-next SCMI sensor diff, full sensor/thermal maintainer mailing-list archaeology and target firmware specification review remain outstanding. No proprietary behavior inferred.
 - Six learning paths and dedicated driver lifecycle/capstone remain active; previous lessons preserved. Next candidate: **Lesson 122 — Linux thermal framework internals: thermal zones, trips, governors, cooling-device state and sensor-to-policy latency**, subject to fresh inspection and non-duplication check.
+
+
+## Authoritative checkpoint — 2026-12-10 18:14 IST
+
+- Re-inspected `main`: Lesson 121 latest; Lesson 122 path absent; interview bank ended at Question 1336. Read the last upstream checkpoint and Lesson 121 plus progress, curriculum, driver track and README files before selecting the next topic. Lessons 18 and 107/118–121 cover PM/power, SCMI performance/transport/discovery/sensors; Lesson 122 therefore focuses on thermal zones/trips/governors/cooling devices and sensor-to-actuator policy flow.
+- Published [Lesson 122 — Linux Thermal Framework Internals](lessons/00-foundations/lesson-122-linux-thermal-framework-zones-trips-governors-cooling-devices.md).
+- Added Questions **1337–1346**: 4 fundamentals, 3 source/API, 2 debugging, 1 architecture trade-off, with answer checkpoints.
+- Kernel.org at 18:14 IST: mainline 7.4-rc6; stable 7.3.8; LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 EOL; latest visible linux-next next-20261209. Sources: https://www.kernel.org/ and https://www.kernel.org/releases.html.
+- Linus log refreshed: newly visible post-17:17 merges include b83b037 (ternary-nospec), a881f0a (EROFS fixes), cdbff99 (tracing probes fixes), e844957 (NFSd) and a05103f (Xen XSA544). These are merged mainline; no new thermal-specific pull was positively established. linux-next remains next-20261209, not a release.
+- Relevant released thermal correction: CVE-2026-143455 NULL dereference in power_allocator for a supported no-passive/no-active-trip configuration; fixed in mainline 7.4-rc1 and stable releases as listed in UPSTREAM-TREND-WATCH.md. This is source-backed and directly informs Lesson 122.
+- Lesson source links pin v7.4-rc6 thermal core, governors, CPUFreq cooling, headers and docs. C hysteresis and source labs are instructional only and **not executed**. No kernel build, KUnit, kselftest, sanitizers, thermal test, physical measurement or audio validation is claimed.
+- Full local git log/blame, exhaustive linux-next thermal diff, thermal subsystem pull-request/lore review and target board thermal-model/schematic validation remain outstanding. No proprietary behavior inferred.
+- Six learning paths and driver lifecycle/capstone remain active. No previous lesson overwritten. Next candidate: Lesson 123 — CPUFreq cooling and thermal pressure, subject to fresh inspection.
