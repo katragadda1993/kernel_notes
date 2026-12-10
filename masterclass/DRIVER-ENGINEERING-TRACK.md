@@ -1958,3 +1958,13 @@ Implement or audit a per-policy CPUFreq driver against the exact target kernel. 
 ## Scheduler-driven DVFS and deadline analysis
 
 Complete [Lesson 125 — CPUFreq Governors and Scheduler-Driven Performance Control](lessons/00-foundations/lesson-125-cpufreq-governors-schedutil-pelt.md) before tuning a latency-sensitive driver based on CPU frequency. Record PELT/update cadence, governor rate limits, policy membership, thermal/QoS caps, driver transition mode and measured-frequency semantics. For audio/DSP, correlate scheduler wakeup/run latency with DMA progress, DSP firmware response and interconnect bandwidth; CPU utilization alone is not a deadline proof.
+
+
+
+## Scheduler placement, affinity and CPU-hotplug lifecycle — Lesson 126
+
+For each latency-sensitive driver worker or IRQ thread, document the effective CPU mask, cpuset constraints, IRQ affinity, scheduler class/priority, migration-disable regions, CPUFreq policy membership, NUMA/cache locality and behavior when allowed CPUs disappear. Treat affinity as a constraint, not a permanent CPU reservation. Compare pinning, cpuset partitions and scheduler-managed placement using measured tail latency and throughput.
+
+Failure cases: IRQ-thread affinity update races CPU offline; task migration stopper chooses a destination that becomes unavailable; device remove races wakeups or threaded IRQ; long migrate_disable section obstructs hotplug; RT worker starves recovery/housekeeping; pinned worker overloads one CPU; migration increases remote NUMA access. For PCIe/NVMe and networking, correlate MSI-X queue affinity, NAPI/softirq placement and completion worker scheduling. For audio, correlate IRQ-to-thread wakeup, sched_wakeup-to-switch, DMA completion, DSP service, ICC/NoC bandwidth and ALSA period deadlines.
+
+Acceptance evidence: scheduler tracepoint timeline and p50/p95/p99/max wakeup latency; kselftest/stress for affinity changes during CPU hotplug and cpuset updates; KCSAN/lockdep/KASAN where relevant; syzkaller regression coverage for migration/affinity races; lockdep-safe device teardown proving IRQ/work producers are quiesced before state release. The userspace affinity lab in Lesson 126 is instructional and unexecuted; it does not prove scheduler internals or hardware deadlines.
