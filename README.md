@@ -403,3 +403,11 @@ The [Linux Kernel Programming masterclass](masterclass/README.md) has reached [L
 ## Linux kernel masterclass progress — Lesson 122
 
 The [Linux Kernel Programming masterclass](masterclass/README.md) has reached [Lesson 122 — Linux Thermal Framework Internals](masterclass/lessons/00-foundations/lesson-122-linux-thermal-framework-zones-trips-governors-cooling-devices.md). Interview bank extends through Question 1346. The lesson covers zones, trips/hysteresis, governors, thermal instances, cooling-device providers, empty-trip safety and thermal-to-DSP/audio/NoC integration. Labs are instructional and unexecuted; no kernel build, KUnit, thermal hardware, calibration or physical validation is claimed. See masterclass/PROGRESS.md and masterclass/UPSTREAM-TREND-WATCH.md for upstream classifications and validation gaps.
+
+
+
+
+## Linux kernel masterclass progress — Lesson 123
+
+The [Linux Kernel Programming masterclass](masterclass/README.md) has reached [Lesson 123 — CPUFreq Cooling, Thermal Pressure and Scheduler Capacity](masterclass/lessons/00-foundations/lesson-123-cpufreq-cooling-thermal-pressure-scheduler-capacity.md). Interview bank extends through Question 1356. The lesson covers CPUFreq policy constraints, shared-policy lifetime, thermal pressure, frequency invariance, CPU hotplug and CPU/DSP/NoC performance diagnosis. Labs are instructional and unexecuted; no kernel build, KUnit, trace, benchmark or physical validation is claimed. See [progress](masterclass/PROGRESS.md), [curriculum](masterclass/CURRICULUM.md), [upstream watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone](masterclass/DRIVER-ENGINEERING-TRACK.md).
+
