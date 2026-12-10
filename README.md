@@ -348,3 +348,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 
 [Lesson 111 — DMAengine Provider Implementation: virt-dma, Descriptor Queues, Residue, Cyclic Callbacks and KUnit](masterclass/lessons/00-foundations/lesson-111-dmaengine-virt-dma-provider-implementation.md) is the latest sequential lesson on `main`. Interview bank extends through Question 1236. Source baseline Linux v7.4-rc6. Labs are instructional only; no compilation, kernel build, KUnit, DMAengine test-client or physical hardware validation is claimed. The authoritative sequential ledger is [masterclass/PROGRESS.md](masterclass/PROGRESS.md); see [curriculum](masterclass/CURRICULUM.md), [upstream trend watch](masterclass/UPSTREAM-TREND-WATCH.md) and [driver lifecycle/capstone](masterclass/DRIVER-ENGINEERING-TRACK.md).
 
+
+
+## Latest masterclass checkpoint — 2026-12-10 08:18 IST
+
+[Lesson 112 — DMAengine Provider Reliability and Testing](masterclass/lessons/00-foundations/lesson-112-dmaengine-provider-reliability-testing-fault-injection-tracing.md) is latest on main. Interview bank extends through Question 1246. Upstream checkpoint includes the Dec 8 merged ternary-nospec hardening series and other rc-window subsystem merges; see masterclass/UPSTREAM-TREND-WATCH.md for classification and limitations. No C lab, DMATEST, KUnit, kselftest, fault injection, trace, benchmark or physical hardware validation is claimed. Six learning paths and the driver lifecycle/capstone remain active.
