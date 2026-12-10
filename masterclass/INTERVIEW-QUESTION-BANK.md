@@ -3940,3 +3940,26 @@ Answer checkpoint: Compare throughput, p99 latency, copy cost, queue pressure, c
 
 ### Architecture / trade-off
 1266. **[Staff]** Why prefer provider-mediated aggregation over direct consumer register writes? — Shared aggregation prevents one client overwriting another's QoS needs and isolates topology; direct writes may be lower overhead but break multi-client correctness, portability and upstream layering. Provider policy still needs platform validation.
+
+
+## Lesson 115 — CCF provider internals (Questions 1267–1276)
+
+**Cross-link:** [Lesson 115](lessons/00-foundations/lesson-115-common-clock-framework-provider-rate-negotiation-genpd-integration.md)
+
+### Fundamentals
+1267. **[Beginner]** What is the difference between a clock consumer and provider? — Consumers request/use clocks through common APIs; providers describe topology and implement hardware operations.
+1268. **[Intermediate]** Why distinguish requested, rounded, framework-reported and measured rates? — Constraints can round or select another parent; measured pin frequency can expose stale state or hardware error.
+1269. **[Intermediate]** Why represent a shared PLL truthfully? — Retuning affects multiple outputs; hiding coupling permits incompatible simultaneous requests.
+1270. **[Advanced]** Contrast CCF prepare and enable phases. — Prepare may sleep; enable/disable are atomic-context operations and must not sleep.
+
+### Source/API and implementation
+1271. **[Intermediate]** When is determine_rate more expressive than round_rate? — When parent selection and divider choice must be evaluated together through clk_rate_request.
+1272. **[Advanced]** What constraints belong in PLL/divider rate calculation? — Encodable factors, VCO/output ranges, parent availability, fractional limits, shared consumers and documented jitter/tolerance.
+1273. **[Staff]** A provider times out after partially programming a PLL. What must set_rate do? — Bound waits, determine whether the old source remains valid, rollback only if guaranteed, and report failure truthfully.
+
+### Debugging scenarios
+1274. **[Staff]** Audio glitches when a second peripheral calls clk_set_rate. — Inspect shared topology, rate propagation, mux glitch guarantees, pin measurement and correlate with XRUN/clock traces.
+1275. **[Staff]** Provider unbind races consumer runtime-resume. — Inspect device links, provider/handle lifetime, callback serialization and consumer removal; devres alone does not prove callbacks drained.
+
+### Architecture / trade-off
+1276. **[Staff]** Model one shared PLL explicitly or expose independent fixed-rate outputs? — Explicit topology is truthful and coordinates propagation but needs complex constraints; independent outputs simplify consumers while potentially misrepresenting coupling. Cross-link Lessons 18 and 114.
