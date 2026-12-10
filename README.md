@@ -363,3 +363,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest Linux Kernel Masterclass lesson — 2026-12-10 10:17 IST
 
 [Lesson 114 — Linux Interconnect Framework, QoS Paths, Bandwidth Voting and Runtime-PM Coupling](masterclass/lessons/00-foundations/lesson-114-linux-interconnect-framework-qos-bandwidth-voting-runtime-pm.md) is latest on main. Interview bank extends through Question 1266. Six learning paths and the driver lifecycle/capstone remain active. No Python execution, kernel build, DT schema validation, KUnit, trace capture, benchmark or physical NoC/QoS validation is claimed. The dated ledger in [masterclass/PROGRESS.md](masterclass/PROGRESS.md) is authoritative.
+
+
+## Latest Linux Kernel Masterclass lesson — 2026-12-10 11:18 IST
+
+[Lesson 115 — Common Clock Framework Provider Internals, Rate Negotiation and genpd Integration](masterclass/lessons/00-foundations/lesson-115-common-clock-framework-provider-rate-negotiation-genpd-integration.md) is latest on main. Interview bank extends through Question 1276. Lesson 18 already covers consumer-side clock/reset/regulator and runtime/system-PM sequencing; Lesson 115 extends into provider callbacks and shared PLL topology. Python lab is instructional and unexecuted. No kernel build, provider implementation, KUnit, clock trace, PLL measurement or physical SoC validation claimed. See masterclass/PROGRESS.md for authoritative ledger.
