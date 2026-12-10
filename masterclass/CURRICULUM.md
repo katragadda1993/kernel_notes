@@ -1433,3 +1433,10 @@ Lab status is tracked separately in PROGRESS.md; Lesson 126's userspace affinity
 [Lesson 128](lessons/00-foundations/lesson-128-numa-balancing-memory-locality-task-page-migration.md) covers automatic NUMA hinting faults, task versus folio migration, memory policies, DMA-pinned/hugetlb/DAX mappings, secondary MMUs, TLB correctness, memory tiering and PCIe/VFIO/RDMA/io_uring/audio/DSP integration. Includes read-only topology inspection and a bounded C page-touch experiment, failure-first migration cases and a review of the proposed non-migratable-memory sampling series. Questions 1397–1406 added. Labs are instructional and unexecuted; no kernel or hardware validation claimed.
 
 **Next:** Lesson 129 — selected after fresh repository and upstream inspection.
+
+
+## Lesson 129 — Memory tiering, DAMON and proactive reclamation
+
+[Lesson 129](lessons/00-foundations/lesson-129-memory-tiering-damon-proactive-reclaim.md) covers DAMON monitoring versus DAMOS policy/action, sampling and aggregation, access patterns, quotas, watermarks, filters, tried/applied statistics, DAMON_RECLAIM, MGLRU interaction, memory-tier promotion/demotion, hotplug, DMA pins, secondary MMUs, NVMe and audio/DSP integration. Includes read-only topology/counter labs and a bounded userspace page-touch experiment. Questions 1407–1416 added. Labs are instructional and unexecuted; no kernel or hardware validation claimed.
+
+**Next:** Lesson 130 — selected after fresh repository and upstream inspection.
