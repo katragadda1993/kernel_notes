@@ -649,3 +649,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest sequential lesson — 2026-12-10 11:18 IST
 
 [Lesson 115 — CCF Provider Internals, Rate Negotiation and genpd Integration](lessons/00-foundations/lesson-115-common-clock-framework-provider-rate-negotiation-genpd-integration.md) is latest on main. Interview bank extends through Question 1276. It extends Lesson 18 consumer sequencing with provider clk_ops, shared PLL topology, rate propagation and callback context. Sources pinned to v7.4-rc6. Python lab is instructional and unexecuted; no kernel/provider/KUnit/clock/audio/PCIe/hardware validation claimed. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+
+## Latest masterclass lesson — 2026-12-10 12:15 IST
+
+[Lesson 116 — Reset-controller Providers and genpd Internals](lessons/00-foundations/lesson-116-reset-controller-provider-genpd-internals-shared-domain-recovery.md) is latest on main. Interview bank extends through Question 1286. The lesson covers provider registration/translation, shared reset semantics, SRCU lifetime, genpd subdomains and DSP/DMA recovery. The C11 model and source labs are instructional and unexecuted; no kernel build, KUnit, PM, reset waveform or hardware validation is claimed. See PROGRESS.md and UPSTREAM-TREND-WATCH.md.
