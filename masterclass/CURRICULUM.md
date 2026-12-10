@@ -1301,3 +1301,11 @@ Competencies: distinguish trusted metadata, payload integrity, image structure v
 [Lesson 110 — DMAengine Provider Internals: Virtual Channels, Completion, Termination and Recovery](lessons/00-foundations/lesson-110-dmaengine-provider-internals-virtual-channels-irq-completion-termination.md) deepens the DMA path from client APIs into provider operation tables, descriptor/cookie accounting, physical versus virtual channels, IRQ completion, callback context, runtime PM and terminate/synchronize semantics. Learners compare static channel assignment with work-conserving and priority scheduling, then connect the design to ASoC cyclic PCM, SPI, UART, PCIe reset and NoC bandwidth votes. Questions 1217–1226 added. The C11 scheduler model and expected output are documented only; no compile/run or hardware validation is claimed.
 
 **Next:** Lesson 111 — DMAengine provider implementation lab: virt-dma helpers, descriptor queues, residue accounting, cyclic period callbacks and KUnit state testing, subject to fresh repository/upstream inspection.
+
+
+## DMAengine provider implementation — Lesson 111
+
+[Lesson 111 — DMAengine Provider Implementation: virt-dma, Descriptor Queues, Residue, Cyclic Callbacks and KUnit](lessons/00-foundations/lesson-111-dmaengine-virt-dma-provider-implementation.md) advances from client/provider contracts into provider implementation. Competencies: distinguish DMAengine cookie, provider descriptor and hardware identity; inspect virt-dma helpers and their lock/context contract; implement prep/submit/issue/completion/reclaim lifecycle; report truthful residue; preserve cyclic descriptors across period callbacks; serialize IRQ/terminate/reset; unwind DMA mappings and PM references; and plan KUnit, DMAengine test-client, fault-injection and trace validation. Questions 1227–1236 added. C11 state model and shell labs are documented only, not executed.
+
+**Next:** Lesson 112 — DMAengine provider reliability lab: KUnit state machines, DMAengine test-client, fault injection, tracing and performance/recovery experiments.
+
