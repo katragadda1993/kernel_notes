@@ -1693,3 +1693,16 @@ Focused mainline history inspection after the initial Lesson 110 checkpoint foun
 - Validation: labs are documented with expected output but **not executed**. No build, KUnit, kselftest, trace, hotplug, firmware, audio or hardware validation is claimed.
 - Upstream status at 21:17 IST: mainline 7.4-rc6; stable 7.3.8; LTS 6.18.67/6.12.121/6.6.164/6.1.194; EOL 5.15.227/5.10.276; latest listed linux-next next-20261209. No material new mainline delta after the 20:10 checkpoint was positively established. See UPSTREAM-TREND-WATCH.md.
 - Six learning paths and driver lifecycle/capstone remain active. Historical summaries above may be stale; use the latest dated authoritative checkpoint.
+
+
+
+## Authoritative checkpoint — 2026-12-10 22:18 IST
+
+- Re-inspected `main` before authoring: Lesson 125 is latest; Lesson 126 path was absent. Interview bank ended at Question 1376. The latest dated progress checkpoint confirms Lesson 125 and supersedes older top-level snapshots.
+- Published [Lesson 126 — CPU Scheduling Internals: Runqueues, Wakeups, Migration and Load Balancing](lessons/00-foundations/lesson-126-cpu-scheduling-runqueues-wakeups-migration-load-balancing.md).
+- Added Questions **1377–1386** (4 fundamentals, 3 source/API, 2 debugging, 1 architecture trade-off), each with answer checkpoints and lesson cross-link.
+- Kernel.org checked 2026-12-10 22:18 IST: mainline **7.4-rc6**, stable **7.3.8**, LTS **6.18.67, 6.12.121, 6.6.164, 6.1.194**; 5.15.227 and 5.10.276 marked EOL; latest listed linux-next **next-20261209**. No next-20261210 snapshot is listed. Sources: https://www.kernel.org/ and https://www.kernel.org/releases.html.
+- Linus mainline history checked: [07aa4b0](https://github.com/torvalds/linux/commit/07aa4b0) workqueue fixes, [469d8be](https://github.com/torvalds/linux/commit/469d8be) cgroup/freezer fixes and [1746acc](https://github.com/torvalds/linux/commit/1746acc) sched_ext fixes appear in the Dec 10 mainline commit history. For scheduler-specific context, [bb8d40b86d3f662f4ada53fcc36853d0f879821a](https://github.com/torvalds/linux/commit/bb8d40b86d3f662f4ada53fcc36853d0f879821a) is the Dec 6 merged scheduler urgent fix for set_cpus_allowed_ptr()/CPU-hotplug migration race; it predates the previous checkpoint and is not a new interval change.
+- The Dec 10 cgroup merge contains freezer/task-iteration correctness work; sched_ext merge addresses a fork/class-change enable/disable race. Both are **merged mainline** and are relevant adjacent scheduler lifecycle context, not a sched-core redesign. See the mainline history and exact merge commits in UPSTREAM-TREND-WATCH.md.
+- Lesson 126 links are pinned to v7.4-rc6 scheduler core/fair/topology/header, EEVDF and scheduler documentation. The userspace pthread-affinity lab has commands and expected output shape but **was not executed**. No kernel build, KUnit, kselftest, perf trace, syzkaller, hotplug stress, sanitizers, firmware/audio or hardware validation is claimed.
+- Six learning paths and driver lifecycle/capstone remain active. Previous lessons preserved. Next candidate: Lesson 127, chosen only after fresh repository inspection.
