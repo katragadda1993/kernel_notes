@@ -3917,3 +3917,26 @@ Answer checkpoint: Compare throughput, p99 latency, copy cost, queue pressure, c
 
 ### Architecture / trade-off
 1256. **[Staff]** Choose fixed priority, round-robin, weighted credits or deadline-aware admission for audio plus bulk DMA. — Compare deadline bounds, starvation, non-preemptible blocking, throughput, power and implementation complexity. Do not promise preemption unless hardware supports it; controller-local fairness cannot solve downstream fabric contention.
+
+
+## Lesson 114 — Interconnect framework, QoS and bandwidth voting (Questions 1257–1266)
+
+**Cross-link:** [Lesson 114](lessons/00-foundations/lesson-114-linux-interconnect-framework-qos-bandwidth-voting-runtime-pm.md)
+
+### Fundamentals
+1257. **[Beginner]** What problem does the Generic Interconnect Framework solve? — It gives consumers a topology/path-based bandwidth request interface and providers a place to aggregate shared-node demand and program platform-specific fabric policy.
+1258. **[Intermediate]** What units do `icc_set_bw()` average and peak arguments use? — kB/s. Convert bytes/bits carefully and use checked arithmetic; do not assume MB/s or bit/s.
+1259. **[Intermediate]** Does a successful bandwidth vote guarantee a maximum DMA latency? — No. It indicates the provider accepted/applied its request contract; actual service latency depends on provider policy, topology, arbitration, DRAM and hardware behavior.
+1260. **[Advanced]** Distinguish average and peak bandwidth requests. — Average expresses sustained demand; peak communicates burst demand. Exact aggregation and hardware translation depend on core/provider implementation.
+
+### Source/API and implementation
+1261. **[Intermediate]** What is the purpose of `of_icc_get()` or `devm_of_icc_get()`? — Resolve a named DT consumer path to an `icc_path`; handle -EPROBE_DEFER and optional-path semantics distinctly, and ensure correct lifetime.
+1262. **[Advanced]** What does the core do around `icc_set_bw()`? — Updates request values along path nodes, aggregates node demand, applies provider constraints under framework serialization and restores old request values if applying fails; provider side effects may need provider-specific rollback.
+1263. **[Staff]** Why is `icc_disable()` not equivalent to stopping DMA or runtime-suspending a device? — It removes the retained request from aggregation; it does not quiesce the bus master, release PM/clock resources or prove no outstanding transactions.
+
+### Debugging scenarios
+1264. **[Staff]** Audio XRUNs after camera starts although each client's average vote appears correct. — Trace both paths and shared nodes, provider aggregate/operating point, vote timing, NoC/DRAM counters, DMA queue latency and period jitter; a successful vote is not proof of deadline service.
+1265. **[Staff]** Fabric stays at high performance after a stream stops. — Audit all consumers, retained path requests, failed zero-vote updates, unmatched enable/disable, runtime-PM paths and provider aggregation; do not lower a shared node below another client's demand.
+
+### Architecture / trade-off
+1266. **[Staff]** Why prefer provider-mediated aggregation over direct consumer register writes? — Shared aggregation prevents one client overwriting another's QoS needs and isolates topology; direct writes may be lower overhead but break multi-client correctness, portability and upstream layering. Provider policy still needs platform validation.
