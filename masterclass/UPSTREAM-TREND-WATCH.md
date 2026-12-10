@@ -4525,3 +4525,27 @@ The merge message from Vinod Koul explicitly groups these as error-handling/reso
 3. DMA validation still requires distinct software-state, real transfer, end-to-end orchestration and hardware-in-the-loop evidence.
 
 **Review status and limitations:** kernel.org status and visible Linus commit listing checked. Full linux-next diff scan, subsystem pull-request patch review and lore thread archaeology were not completed. No new linux-next-only or proposed/review item is asserted. No local git log/blame was available. No tests or benchmark are claimed.
+
+
+## Checkpoint — 2026-12-10 10:17 IST (Lesson 114)
+
+**Release status:** kernel.org index checked today: mainline **7.4-rc6** (2026-12-06), stable **7.3.8**, LTS **6.18.67 / 6.12.121 / 6.6.164 / 6.1.194**, linux-next **next-20261209** (2026-12-09). [Official archive](https://www.kernel.org/). linux-next is integration-only, not released functionality.
+
+**Comparison with 09:19 IST:** GitHub Linus mainline recent-commit listing was queried again. The latest visible sequence remains the Dec 8-era changes already covered; no newer merge was positively established. No new interconnect framework, ICC provider, DMA API, IOMMU or DMAengine change was verified. Therefore no new feature delta is claimed.
+
+**Selected upstream briefing (existing evidence, not new this checkpoint):**
+1. **Merged mainline — workqueue freeze/thaw liveness:** [07aa4b02](https://github.com/torvalds/linux/commit/07aa4b02beee4a457f4d96b3a26d1a51faa2538f). Relevant to suspend/resume work execution; inspect exact workqueue freeze/thaw path and test suspend/resume ordering. No ICC-specific behavior asserted.
+2. **Merged mainline — sched_ext fork-transition race:** [1746acc7](https://github.com/torvalds/linux/commit/1746acc780bfdb79d27e0dfbba66c6a737d89396). Scheduler lifecycle/race hardening; not an interconnect feature.
+3. **Merged mainline — Xen lifetime/security fixes:** [9a4a429a](https://github.com/torvalds/linux/commit/9a4a429a9682a019397fe138615ea4aa99c6203b). Object lifetime/security relevance; no SoC NoC implication.
+4. **Previously recorded merged mainline — ternary-nospec series:** [merge b83b037](https://github.com/torvalds/linux/commit/b83b037f934ea2bca81cc159e11e6814bb435ac7) and generic/architecture/call-site commits listed above. Coordinated hardening in one merge window; not yet evidence of a multi-release trend.
+5. **Previously recorded merged mainline — EROFS and tracing/probes fixes:** [EROFs merge a881f0a](https://github.com/torvalds/linux/commit/a881f0a88e12fc971c84ea699875540ecc3681e0), [probes merge cdbff99](https://github.com/torvalds/linux/commit/cdbff99). Filesystem/observability robustness; no ICC-specific effect claimed.
+6. **Previously recorded merged mainline — block/io_uring integration:** [block b95a6d4](https://github.com/torvalds/linux/commit/b95a6d4), [io_uring 29217cb](https://github.com/torvalds/linux/commit/29217cb). Integration checkpoint only; individual diffs are needed for driver claims.
+
+**Lesson 114 source evidence:** v7.4-rc6 [interconnect core](https://github.com/torvalds/linux/blob/v7.4-rc6/drivers/interconnect/core.c), [public header](https://github.com/torvalds/linux/blob/v7.4-rc6/include/linux/interconnect.h), [documentation](https://github.com/torvalds/linux/blob/v7.4-rc6/Documentation/driver-api/interconnect.rst). The documented API uses kB/s for average/peak values. Core updates per-path requests, aggregates node requests and invokes provider operations. The core rollback of request state after provider error does not prove all partial physical provider writes were reversed; inspect each provider. API success is not a universal hard-latency guarantee.
+
+**Evidence-backed observations:**
+- Generic consumer/path abstraction separates consumer intent from provider-specific topology and register policy; this is an architectural abstraction, not a promise of uniform hardware QoS.
+- Multiple clients sharing nodes require aggregation; average/peak semantics and final mapping to clock/QoS levels remain provider-dependent.
+- Runtime PM, clocks, DMA quiescence and ICC votes are separate resource lifetimes; correct teardown order must be designed at the consumer/provider boundary.
+
+**Classification/review limits:** release status and GitHub mainline commit listing checked. No new linux-next-only or proposed/review patch is promoted. Full linux-next diff scan, relevant subsystem pull-request patch review, lore discussion review and local git log/blame remain incomplete. No tests, benchmark or hardware experiment claimed.
