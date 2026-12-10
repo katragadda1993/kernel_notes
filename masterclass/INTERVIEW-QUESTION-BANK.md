@@ -4438,3 +4438,36 @@ Cross-link: [Lesson 128](lessons/00-foundations/lesson-128-numa-balancing-memory
 ### Architecture and trade-off
 1406. **[Staff] Compare hinting-fault balancing, explicit mempolicy/cpuset, first-touch placement and accessed-bit sampling for non-migratable memory.**  
    **Answer checkpoint:** Compare adaptability, fault/scan overhead, operator knowledge, shared-page ambiguity, pin safety, secondary-MMU coordination and portability. Accessed-bit sampling for pinned/hugetlb/DAX memory is a proposal in the cited series, not a released feature.
+
+
+## Lesson 129 — Memory tiering, DAMON and proactive reclamation
+
+Cross-link: [Lesson 129](lessons/00-foundations/lesson-129-memory-tiering-damon-proactive-reclaim.md).
+
+### Fundamentals
+1407. **[Intermediate] Distinguish DAMON monitoring from DAMOS policy execution.**  
+   **Answer checkpoint:** DAMON samples/aggregates memory access behavior; DAMOS evaluates patterns, quotas, watermarks and filters, then asks an operation set to apply an action.
+1408. **[Intermediate] Why is DAMON_RECLAIM not a replacement for normal LRU/MGLRU reclaim?**  
+   **Answer checkpoint:** It is proactive and policy-selected; normal reclaim remains responsible for allocation pressure and VM correctness. Proactive reclaim shifts work earlier and may cause refault/I/O cost.
+1409. **[Advanced] Distinguish demotion, promotion and reclaim.**  
+   **Answer checkpoint:** Demotion moves contents to a slower tier; promotion moves them to a faster tier; reclaim frees/discards or writes contents to backing storage. They have different accounting and failure paths.
+1410. **[Advanced] Why can DAMOS tried bytes differ from applied bytes?**  
+   **Answer checkpoint:** Core eligibility is distinct from operation-set success; filters, quota, unsupported page types, pins, writeback and migration/reclaim failures can prevent full application.
+
+### Source/API and implementation
+1411. **[Advanced] Explain DAMOS access patterns, quotas, watermarks and filters.**  
+   **Answer checkpoint:** Access-pattern bounds select regions by size/accesses/age; quotas bound action work and prioritize; watermarks conditionally enable/disable schemes; filters include/exclude memory types/targets. Verify target-version sysfs semantics.
+1412. **[Staff] Trace a DAMON_RECLAIM action to the VM reclaim machinery. Which invariants remain owned by MM?**  
+   **Answer checkpoint:** DAMON selects regions; operation-set/reclaim code must still respect folio references, isolation, dirty/writeback, swap, mapping and freeing rules. Inspect pinned v7.4-rc6 implementation rather than assuming every scheme action shares a path.
+1413. **[Staff] What must a tier migration coordinate when memory hotplug/offline occurs?**  
+   **Answer checkpoint:** Node online state, demotion targets, source/destination references, folio isolation, migration rollback, memory-tier topology lifetime, TLB and secondary-MMU invalidation. Revalidate destination and fail safely.
+
+### Real-world debugging
+1414. **[Staff] Proactive reclaim reduces direct-reclaim stalls but increases NVMe p99 and refaults. How do you determine whether the policy is a net regression?**  
+   **Answer checkpoint:** Correlate DAMOS tried/applied/quota stats, refaults, writeback, PSI, NVMe queue latency, throughput and p99/max under repeated controlled runs; compare normal reclaim baseline and disable/rollback policy.
+1415. **[Staff] A DSP audio pipeline underruns after cold-page demotion despite low CPU utilization. What do you inspect?**  
+   **Answer checkpoint:** Determine buffer allocation/pin/reservation class, folio tier, DMA ownership, DSP shared-memory access, IOMMU mapping, NoC contention, period deadline and reclaim/writeback events. Do not assume DAMON may move a pinned buffer.
+
+### Architecture and trade-off
+1416. **[Staff] Compare MGLRU reclaim, DAMON proactive reclaim, NUMA balancing and application-directed memory policy for a mixed CXL/DRAM + PCIe/DSP system.**  
+   **Answer checkpoint:** Compare feedback source, phase lag, overhead, migration/reclaim semantics, pin safety, refault cost, operator intent, tail latency and portability. Prefer layered policy with conservative quotas and measured rollback over one global heuristic.
