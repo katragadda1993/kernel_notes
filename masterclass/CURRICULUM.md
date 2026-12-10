@@ -1294,3 +1294,10 @@ Competencies: distinguish trusted metadata, payload integrity, image structure v
 [Lesson 109 — Linux DMA API, DMAengine, Descriptor Rings, Coherency and IOMMU](lessons/00-foundations/lesson-109-linux-dma-api-dmaengine-descriptor-rings-coherency-iommu.md) connects CPU/device address spaces, coherent and streaming DMA, DMAengine clients, SG mapping, descriptor ownership/barriers, cyclic audio, IOMMU lifetime, reset and teardown. Labs are documented only; no compile/run or hardware validation is claimed. Interview questions 1207–1216 added.
 
 **Next:** Lesson 110 — DMAengine provider internals, virtual channels, IRQ/tasklet completion and termination semantics.
+
+
+## DMAengine provider internals — Lesson 110
+
+[Lesson 110 — DMAengine Provider Internals: Virtual Channels, Completion, Termination and Recovery](lessons/00-foundations/lesson-110-dmaengine-provider-internals-virtual-channels-irq-completion-termination.md) deepens the DMA path from client APIs into provider operation tables, descriptor/cookie accounting, physical versus virtual channels, IRQ completion, callback context, runtime PM and terminate/synchronize semantics. Learners compare static channel assignment with work-conserving and priority scheduling, then connect the design to ASoC cyclic PCM, SPI, UART, PCIe reset and NoC bandwidth votes. Questions 1217–1226 added. The C11 scheduler model and expected output are documented only; no compile/run or hardware validation is claimed.
+
+**Next:** Lesson 111 — DMAengine provider implementation lab: virt-dma helpers, descriptor queues, residue accounting, cyclic period callbacks and KUnit state testing, subject to fresh repository/upstream inspection.
