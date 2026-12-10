@@ -1520,3 +1520,17 @@ Focused mainline history inspection after the initial Lesson 110 checkpoint foun
 - Six learning paths and dedicated driver lifecycle/capstone remain active. No prior lesson was overwritten. Older summary counts are historical; this appended dated ledger is authoritative.
 - Source archaeology remains partial: GitHub mainline history was inspected, but local git log/blame and full lore/subsystem-pull review were not completed. No proprietary hardware behavior is inferred.
 - Next lesson: Lesson 113 should move to DMA performance characterization and bandwidth arbitration across audio, storage and peripheral clients, subject to fresh repository/upstream inspection.
+
+
+## Authoritative checkpoint — 2026-12-10 09:19 IST
+
+- Re-inspected `main` before lesson selection. Lesson 112 was latest; interview bank ended at Question 1246; read the previous upstream checkpoint and current curriculum/driver track.
+- Published [Lesson 113 — DMA Performance Characterization and Multi-Client Bandwidth Arbitration](lessons/00-foundations/lesson-113-dma-performance-characterization-multi-client-bandwidth-arbitration.md).
+- Added Questions **1247–1256** (4 fundamentals, 3 source/API or measurement implementation, 2 debugging scenarios, 1 architecture trade-off). The question bank now extends through 1256; numbering is sequential.
+- Curriculum focus: throughput versus latency/tail jitter, DMA queue wait versus engine service versus IRQ/callback delay, DRAM/NoC contention, interconnect bandwidth votes, non-preemptible transfer quantum, fixed priority versus round-robin/weighted credits/deadline-aware admission, audio deadlines versus storage/SPI/DSP traffic.
+- Official kernel.org index checked 2026-12-10: mainline 7.4-rc6 (2026-12-06), stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194 and linux-next next-20261209. See UPSTREAM-TREND-WATCH.md.
+- Compared with the 08:18 checkpoint: no newer Linus mainline commit/merge was positively verified in the inspected public commit listing; no new DMAengine/DMA API/IOMMU/interconnect change was established. Existing ternary-nospec, EROFS, probes, block/io_uring and prior DMAengine fixes remain as previously classified. No new linux-next-only or proposed patch is promoted.
+- Lesson links APIs/docs pinned to v7.4-rc6. Lab A arithmetic expected output is documented but not executed; Lab B requires actual trace CSV and was not run. No kernel build, DMA benchmark, trace capture, HIL, KUnit, kselftest, KASAN or KCSAN result is claimed.
+- Source archaeology remains partial: repository files/history were inspected through GitHub file/commit interfaces, but local git log/blame and complete lore/subsystem pull-request review were unavailable. No proprietary SoC arbitration behavior is inferred.
+- Six learning paths and dedicated driver lifecycle/capstone remain active. Older README summaries are historical; this dated ledger is authoritative. No prior lesson was overwritten.
+- Next sequential lesson: **Lesson 114 — Interconnect Framework, QoS Paths, Bandwidth Voting and Runtime-PM Coupling**, subject to fresh repository and upstream inspection.
