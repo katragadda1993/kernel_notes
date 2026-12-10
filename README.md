@@ -368,3 +368,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest Linux Kernel Masterclass lesson — 2026-12-10 11:18 IST
 
 [Lesson 115 — Common Clock Framework Provider Internals, Rate Negotiation and genpd Integration](masterclass/lessons/00-foundations/lesson-115-common-clock-framework-provider-rate-negotiation-genpd-integration.md) is latest on main. Interview bank extends through Question 1276. Lesson 18 already covers consumer-side clock/reset/regulator and runtime/system-PM sequencing; Lesson 115 extends into provider callbacks and shared PLL topology. Python lab is instructional and unexecuted. No kernel build, provider implementation, KUnit, clock trace, PLL measurement or physical SoC validation claimed. See masterclass/PROGRESS.md for authoritative ledger.
+
+
+## Latest Linux Kernel Masterclass checkpoint — 2026-12-10 12:15 IST
+
+[Lesson 116 — Reset-controller Providers and genpd Internals](masterclass/lessons/00-foundations/lesson-116-reset-controller-provider-genpd-internals-shared-domain-recovery.md) is the latest sequential lesson on main. Interview bank extends through Question 1286. Six learning paths and the driver lifecycle/capstone remain active. See masterclass/PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md. No build, KUnit, PM stress or physical hardware validation is claimed.
