@@ -1328,3 +1328,10 @@ Competencies: distinguish trusted metadata, payload integrity, image structure v
 [Lesson 114](lessons/00-foundations/lesson-114-linux-interconnect-framework-qos-bandwidth-voting-runtime-pm.md) connects DMA performance measurements to shared SoC fabric policy. Competencies: named DT paths, `icc_get()/of_icc_get()`, `icc_set_bw()`, average/peak kB/s semantics, shared-node aggregation, provider callbacks, tags, enable/disable/put lifecycle, provider-specific QoS mapping, runtime-PM/clock sequencing, error rollback and observability. Includes audio/DSP/PCIe/storage examples, concurrency and failure-first analysis, Python vote model and pinned v7.4-rc6 source links. Questions 1257–1266 added. Lab is instructional; no execution, dtbs_check, KUnit, trace or hardware validation claimed.
 
 **Next:** Lesson 115 — clocks, resets and regulators: dependency graphs, bulk APIs, error unwind and runtime/system PM sequencing, after fresh repository/upstream inspection.
+
+
+## Lesson 115 — CCF provider internals and rate negotiation
+
+[Lesson 115](lessons/00-foundations/lesson-115-common-clock-framework-provider-rate-negotiation-genpd-integration.md) extends beyond consumer-side sequencing already covered in Lesson 18. Competencies: provider clk_ops contracts; round_rate versus determine_rate; parent selection and propagation; shared PLL topology; bounded lock waits and partial-programming rollback; provider lifetime; CCF/genpd/runtime-PM ownership; KUnit rate-table testing and physical clock measurement. Questions 1267–1276 added. Python divider planner is instructional and unexecuted; no kernel/provider/KUnit/PLL/audio/PCIe validation claimed. Sources pinned to v7.4-rc6.
+
+**Next:** Lesson 116 — reset-controller provider and genpd internals, shared-domain collapse voting and recovery, subject to fresh inspection.
