@@ -1475,3 +1475,17 @@ After the checkpoint was written, the current Linus mainline mirror log and full
 - Source baseline is Linux v7.4-rc6. DMA API, DMAengine, IOMMU and ALSA links are pinned. Exact reset/idle, cache and IOTLB behavior remains provider/architecture/device specific.
 - Six learning paths and dedicated driver lifecycle/capstone remain active. Older summary headings in README/masterclass README are stale; this appended dated ledger is authoritative.
 - Next sequential lesson: **Lesson 110 — DMAengine Provider Internals, Virtual Channels, IRQ/Tasklet Completion and Termination Semantics**, subject to fresh repository/upstream inspection.
+
+
+## Authoritative checkpoint — 2026-12-10 06:10 IST
+
+- Re-inspected main before continuing: Lesson 109 was the latest lesson; Lesson 110 did not exist. Read the current sequential ledger, Lesson 109, interview-bank tail, curriculum, trend-watch checkpoint, driver lifecycle track and README. Older README summaries are historical/stale; this appended ledger remains authoritative.
+- Added [Lesson 110 — DMAengine Provider Internals: Virtual Channels, Completion, Termination and Recovery](lessons/00-foundations/lesson-110-dmaengine-provider-internals-virtual-channels-irq-completion-termination.md).
+- Interview bank was inspected through Question 1216; added Questions **1217–1226** (4 fundamentals, 3 source/API implementation, 2 debugging and 1 architecture trade-off). Intended continuous total: **1226**.
+- Coverage: provider/client split; dma_device operations; channel resource lifecycle; descriptor/cookie accounting; physical versus virtual channels; arbitration/fairness; IRQ callback context; asynchronous termination versus synchronize; PM, reset and client teardown; ALSA/SPI/UART/PCIe/NoC integration.
+- Lab: deterministic C11 virtual-channel scheduling and termination model with build/run commands and expected output. It is instructional source only and was not compiled or executed.
+- Upstream checkpoint: official kernel.org labels mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194 and linux-next next-20261209. No material new DMAengine/DMA API/IOMMU change was verified since 05:19. Exact status and classifications are in UPSTREAM-TREND-WATCH.md.
+- Source baseline: Linux v7.4-rc6 provider/client guides, dmaengine.c and include/linux/dmaengine.h. Provider synchronize contract is distinguished from asynchronous terminate. Local git log/blame, full mainline merge comparison, complete subsystem pull-request and lore archaeology remain incomplete.
+- **Validation:** no compile/run, kernel build, DMAengine test-client, physical DMA controller, cyclic PCM, SPI/UART, runtime-PM, reset, KUnit, kselftest, lockdep, KASAN or KCSAN test was performed. Expected output is not a result.
+- Six learning paths and the dedicated driver lifecycle/capstone remain active.
+- Next sequential lesson: **Lesson 111 — DMAengine Provider Implementation Lab: virt-dma helpers, descriptor queues, residue accounting, cyclic period callbacks and KUnit state testing**, subject to fresh repository/upstream inspection.
