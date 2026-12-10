@@ -1987,3 +1987,12 @@ Audit the entire locality/ownership chain for registered I/O buffers: userspace 
 Failure-first cases: task moves but pinned pages remain remote; buffer unpin races teardown; page migration races secondary-MMU invalidation; cpuset/hotplug removes the preferred CPU; memory pressure prevents destination allocation; shared buffers produce mixed per-thread locality; NUMA scans increase fault/CPU overhead; audio XRUNs persist despite local memory because DSP/DMA/NoC service dominates.
 
 Compare automatic hinting-fault balancing, explicit mempolicy/cpuset, first-touch, queue/IRQ affinity and proposed accessed-bit sampling for non-migratable mappings. Acceptance evidence: record topology and distance matrix; verify pin/unpin ownership; correlate task CPU, folio node, IOMMU/device queue and completion latency; measure p50/p95/p99/max; test cpuset/hotplug and memory pressure; use KASAN/KCSAN/lockdep and KUnit/kselftest where supported; validate secondary-MMU behavior in a controlled KVM/VFIO environment. Lesson 128 labs are instructional and unexecuted.
+
+
+## Memory tiering and DAMON policy integration capstone — Lesson 129
+
+Design an end-to-end memory policy for a multi-tier SoC/server. Keep DAMON's sampled access signal separate from DAMOS eligibility and from the VM operation that performs reclaim/migration. Document region granularity, sampling/aggregation lag, quota and watermark hysteresis, filters, action-set support, node tier/demotion graph, memory hotplug and rollback.
+
+Failure-first cases: hot/cold phase inversion; reclaim of a refault-heavy file cache; dirty writeback saturating NVMe; pinned PCIe DMA buffers misclassified as movable; node-offline invalidating a destination; KVM secondary-MMU stale translations; policy teardown racing worker activity; DSP/audio buffers faulting or moving near a period deadline.
+
+Compare normal MGLRU/reclaim, DAMON proactive reclaim, NUMA balancing/tiering, application mempolicy and static DMA/audio pools. Acceptance evidence: scheme tried/applied/quota stats; pgscan/pgsteal/pgdemote/pgpromote/refault counters where present; PSI; writeback and NVMe queue latency; task and folio locality; p50/p95/p99/max; energy; audio XRUN count. Use KUnit/kselftest, KASAN/KCSAN/lockdep, memory pressure, hotplug and controlled KVM/VFIO tests where available. Lesson 129 labs are instructional and unexecuted.
