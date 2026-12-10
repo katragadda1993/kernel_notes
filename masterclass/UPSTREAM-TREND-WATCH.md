@@ -4613,3 +4613,42 @@ The merge message from Vinod Koul explicitly groups these as error-handling/reso
 **Lesson 117 source evidence:** [regulator core](https://github.com/torvalds/linux/blob/v7.4-rc6/drivers/regulator/core.c), [provider API](https://github.com/torvalds/linux/blob/v7.4-rc6/include/linux/regulator/driver.h), [consumer API](https://github.com/torvalds/linux/blob/v7.4-rc6/include/linux/regulator/consumer.h), [machine constraints](https://github.com/torvalds/linux/blob/v7.4-rc6/include/linux/regulator/machine.h), [regulator documentation](https://github.com/torvalds/linux/blob/v7.4-rc6/Documentation/driver-api/regulator.rst). No regulator-specific upstream feature merge is claimed.
 
 **Classification and limitations:** mainline commits were checked through the GitHub torvalds/linux commit history and exact commit diff. Kernel.org supplied release and linux-next labels. No newer linux-next snapshot than next-20261209 was visible. No linux-next-only/proposed patch is promoted. Full linux-next diff scan, regulator subsystem PR/lore review and local git log/blame remain incomplete. No build, KUnit, benchmark, PMIC measurement or hardware test is claimed.
+
+
+## Checkpoint 2026-12-10 — 14:12 IST (Lesson 118)
+
+### Repository comparison
+
+- Inspected main before selecting the lesson: Lesson 117 is latest; interview bank ends at Question 1296; Lesson 118 did not exist. Read Lesson 117, Lesson 107 (remoteproc/RPMsg/mailbox/SCMI overview), progress, curriculum, upstream checkpoint, driver track and READMEs.
+- Lesson 107 already covers SCMI's role in the firmware architecture. Lesson 118 therefore narrows to Performance protocol internals, OPP/level translation, CPUFreq policy sharing, ordinary transfers, fast channels, limits and notifications.
+- Added Questions 1297–1306 with 4 fundamentals, 3 source/API, 2 debugging and 1 architecture/trade-off question.
+
+### Release and integration status checked
+
+- Kernel.org index on 2026-12-10: mainline **7.4-rc6** (2026-12-06); stable **7.3.8**; LTS **6.18.67**, **6.12.121**, **6.6.164**, **6.1.194**; linux-next **next-20261209** (2026-12-09). 5.15.227 and 5.10.276 are marked EOL. Sources: [kernel.org](https://www.kernel.org/) and [release policy/status](https://www.kernel.org/releases.html).
+- No newer linux-next snapshot than next-20261209 was visible.
+- Linus mainline history currently exposes the 7.4-rc6 fix merges already noted in the previous checkpoint: [workqueue 07aa4b0](https://github.com/torvalds/linux/commit/07aa4b02beee4a457f4d96b3a26d1a51faa2538f), [cgroup 469d8be](https://github.com/torvalds/linux/commit/469d8be630a2ade5da000b06bd1e12412400af36), [sched_ext 1746acc](https://github.com/torvalds/linux/commit/1746acc780bfdb79d27e0dfbba66c6a737d89396), [libcrypto c19bf10](https://github.com/torvalds/linux/commit/c19bf10219fda08c9dcaa8aea6a9d324e2348789) and [arm64 compat-vDSO 6718b91](https://github.com/torvalds/linux/commit/6718b91131e0bfc85d0579a2857a9f3f8332cefb). These were not counted as new since the previous 13:19 checkpoint because current commit metadata predates that checkpoint and they were already recorded in Lesson 116's earlier checkpoint.
+- The [SCMI shared-memory/protocol-table patch series posted 2026-11-16](https://lists.openwall.net/linux-kernel/2026/11/16/1904) was found as historical proposed/review material. It describes uninitialized reg_io_width selection and missing protocol-ID table handling. It predates the last checkpoint; final merged/released status was not independently established here. It is not presented as a new feature or released behavior.
+- No new SCMI Performance-specific mainline merge or post-checkpoint linux-next/proposed change was positively established. Therefore **no material upstream delta** is recorded for this interval; no artificial trend is inferred.
+
+### Current upstream briefing (context, not new delta)
+
+1. **Merged mainline — workqueue freeze/thaw:** the already-recorded fix addresses a pending unbound workqueue item that could stall after thaw. Driver impact: resume paths relying on freezable workqueues need liveness validation. [Merge](https://github.com/torvalds/linux/commit/07aa4b02beee4a457f4d96b3a26d1a51faa2538f).
+2. **Merged mainline — cgroup freezer/task iteration:** fixes frozen-state and task-iteration races. Driver impact: do not infer device/workqueue quiescence from a single task/cgroup state observation. [Merge](https://github.com/torvalds/linux/commit/469d8be630a2ade5da000b06bd1e12412400af36).
+3. **Merged mainline — sched_ext fork/class-change lifecycle:** prevents enable/disable accounting errors while a task is still being forked. Driver impact: a concrete example of lifecycle state transitions racing with publication. [Merge](https://github.com/torvalds/linux/commit/1746acc780bfdb79d27e0dfbba66c6a737d89396).
+4. **Merged mainline — crypto cache maintenance:** adds a missing dcache flush in AES-XTS/CBC-CTS wrapper fast paths. Driver impact: CPU cache maintenance and device DMA coherency are distinct contracts; do not transfer this fix mechanically to a driver. [Merge](https://github.com/torvalds/linux/commit/c19bf10219fda08c9dcaa8aea6a9d324e2348789).
+5. **Merged mainline — arm64 compat-vDSO build correctness:** gates AArch64-only inline assembly helpers away from AArch32 compat-vDSO compilation. Driver impact: architecture-specific inline asm must be validated across compat build targets. [Commit](https://github.com/torvalds/linux/commit/6718b91131e0bfc85d0579a2857a9f3f8332cefb).
+
+### Trend observations
+
+- **No new trend asserted.** The current interval adds no newly verified post-checkpoint evidence. Previous checkpoint observations remain hypotheses to track, not claims strengthened by these already-known merges.
+- **SCMI protocol complexity is observable in source:** Performance implementation has separate message and fast-channel paths, level/OPP mapping and notification handling. This is an implementation observation, not evidence of a new upstream trend.
+- **Firmware policy is multi-agent:** Linux CPUFreq QoS/limits and firmware-side limits can interact. This is an architectural interpretation grounded in pinned SCMI interfaces and consumer code; platform-specific arbitration must be confirmed from firmware documentation.
+
+### Lesson and validation status
+
+- Lesson 118 source baseline is v7.4-rc6. Exact files inspected: drivers/firmware/arm_scmi/perf.c, include/linux/scmi_protocol.h, drivers/cpufreq/scmi-cpufreq.c, drivers/firmware/arm_scmi/driver.c, drivers/firmware/arm_scmi/shmem.c and include/trace/events/scmi.h.
+- OPP model and source/trace commands are instructional; not executed. No kernel build, SCMI transport/firmware test, CPUFreq benchmark, KUnit, kselftest, trace capture, audio DSP workload, physical clock/rail measurement or hardware validation is claimed.
+- GitHub source and repository files/history were inspected. Full local git log/git blame, complete SCMI subsystem PR review and full lore archaeology remain outstanding. No proprietary firmware behavior inferred.
+- Six learning paths and dedicated driver lifecycle/capstone remain active. No previous lesson was overwritten.
+- Next candidate: **Lesson 119 — SCMI transport internals and reliability: shared-memory channel state, mailbox signaling, transfer IDs/sequences, timeout/recovery and fault injection**, subject to fresh inspection.
