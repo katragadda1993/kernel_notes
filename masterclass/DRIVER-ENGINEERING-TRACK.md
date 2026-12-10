@@ -1855,3 +1855,14 @@ Capstone acceptance criteria: a provider state machine with KUnit coverage for d
 5. Compare fixed priority, round-robin and weighted-credit policies only where hardware/provider semantics permit; bound non-preemptible transfer quantum and quantify starvation.
 6. Record interconnect average/peak votes, failed vote behavior, runtime-PM transitions, clock state and power cost. A vote is intent, not automatically a deadline guarantee.
 7. Acceptance evidence: repeatable raw traces/CSV, data-integrity checks, no XRUN/deadline regression under the defined workload, fair-service analysis and HIL confirmation. Lesson 113 arithmetic/analysis labs remain unexecuted.
+
+
+## Lesson 114 capstone extension — interconnect and QoS lifecycle
+
+1. Inventory every consumer path, DT name, provider node/route and shared node; validate against the target SoC binding, not copied IDs.
+2. Record average/peak units and conversion formula, aggregation semantics and provider mapping to clocks/QoS/firmware votes.
+3. Keep ICC vote, DMA quiescence, runtime-PM reference and clock/reset state as separate resources with explicit acquire/unwind/release order.
+4. Test concurrent consumers, start/stop races, provider set failure, partial hardware programming, suspend/resume vote restoration and path release.
+5. Trace requested votes, provider operating point, DMA queue/service/IRQ/callback timing, audio period jitter and competing traffic; document unobservable boundaries.
+6. A successful `icc_set_bw()` is not a latency guarantee. Prove target hardware behavior with documented counters/readback and controlled HIL workload.
+7. Acceptance evidence: DT schema validation, KUnit arithmetic/state tests, fault injection, lockdep/KASAN/KCSAN where available, repeatable trace data and target-board power/performance results. Lesson 114 lab remains unexecuted.
