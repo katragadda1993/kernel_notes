@@ -1342,3 +1342,12 @@ Competencies: distinguish trusted metadata, payload integrity, image structure v
 [Lesson 116](lessons/00-foundations/lesson-116-reset-controller-provider-genpd-internals-shared-domain-recovery.md) advances from CCF provider internals into reset-controller provider registration, firmware ID translation, shared/exclusive reset semantics, SRCU-protected unregister lifetime, generic power-domain initialization, device attachment and subdomain dependencies. It connects DSP/SRAM/DMA reset recovery with runtime PM, interconnect, clocks and firmware IPC. Questions 1277–1286 added. C11 model and source inspection commands are instructional and unexecuted; no kernel build, KUnit, PM stress, reset waveform or physical SoC validation is claimed. Sources pinned to v7.4-rc6.
 
 **Next:** choose a distinct provider/power-performance topic such as OPP/devfreq performance-state coordination or firmware-controlled power domains, after inspecting the current lesson ledger and upstream checkpoint.
+
+
+## Advanced provider engineering additions (Lessons 115–117)
+
+- **Lesson 115 — CCF provider internals:** shared clock topology, rate negotiation, callback context and genpd interaction.
+- **Lesson 116 — Reset-controller providers and genpd internals:** reset ownership, provider lifetime, domain dependency graphs and DMA-safe recovery.
+- **Lesson 117 — Regulator provider internals:** selector/range mapping, request aggregation, coupled rails, ramp/settling semantics, notifier and fault recovery.
+
+These lessons intentionally extend consumer fundamentals into provider implementation. They do not imply that every board/PMIC has the same electrical constraints; validate against the exact PMIC datasheet and board schematic.
