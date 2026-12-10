@@ -4139,3 +4139,47 @@ Cross-link: [Lesson 120](lessons/00-foundations/lesson-120-scmi-protocol-discove
 
 1326. **[Staff] Compare polling, notifications and notification-plus-reconciliation for a shared DSP performance domain.**  
    **Answer checkpoint:** Compare detection latency, wakeups/power, firmware traffic, callback lifetime, event-loss semantics and observability. Use measured event rate and protocol guarantees; no design is universally best.
+
+
+
+## Lesson 121 — SCMI sensor telemetry, timestamping and event-driven monitoring
+
+Cross-link: [Lesson 121](lessons/00-foundations/lesson-121-scmi-sensor-protocol-telemetry-timestamping-event-driven-monitoring.md).
+
+### Fundamentals
+
+1327. **[Intermediate] What is the difference between an SCMI sensor descriptor and a sensor reading?**  
+   **Answer checkpoint:** A descriptor describes identity/capabilities/units/range and supported modes; a reading is a time-specific value/status. Never infer units or optional fields without descriptor/version validation.
+
+1328. **[Advanced] Why is a numerically valid sensor sample not necessarily safe for thermal policy?**  
+   **Answer checkpoint:** It may be stale, from a prior firmware session, invalid by protocol status, outside descriptor range or timestamped in an unrelated clock domain. Validate provenance and age.
+
+1329. **[Advanced] Why must firmware and Linux timestamps be treated as separate clock domains unless specified otherwise?**  
+   **Answer checkpoint:** Epoch, rate, wrap and reset semantics may differ. Use firmware time only under its contract; Linux receive time measures delivery/scheduling latency, not necessarily acquisition time.
+
+1330. **[Staff] Compare synchronous sensor reads, notifications and buffered telemetry.**  
+   **Answer checkpoint:** Compare detection latency, transport/wakeup cost, event-loss guarantees, history preservation, queue memory and callback lifetime. Choose from documented firmware semantics and measured workload.
+
+### Source/API and implementation
+
+1331. **[Advanced] Trace sensor discovery from SCMI protocol initialization to descriptor availability.**  
+   **Answer checkpoint:** Follow protocol registration/handle lookup, sensor count/attributes, descriptor commands, bounds validation and error propagation in the pinned v7.4-rc6 tree.
+
+1332. **[Staff] How should a sensor client distinguish unsupported notification capability from a transient subscription failure?**  
+   **Answer checkpoint:** Preserve protocol capability/status distinctions; do not silently downgrade a required safety path. Roll back local registration and expose degraded monitoring if remote enable fails.
+
+1333. **[Staff] What ordering is required when removing a client with sensor notifications and queued policy work?**  
+   **Answer checkpoint:** Stop new remote delivery per protocol contract, unregister local callbacks, synchronize in-flight callbacks, cancel/flush work, then free state. Account for transport teardown and firmware restart.
+
+### Real-world debugging
+
+1334. **[Staff] Temperature telemetry freezes after suspend/resume although SCMI requests succeed. What evidence do you collect?**  
+   **Answer checkpoint:** Compare descriptor/session generation, firmware sample timestamp, Linux receive time, subscription re-enable result, event counters, transport status and cached-reading age. Do not treat an old cached value as fresh.
+
+1335. **[Staff] A DSP throttles and unthrottles repeatedly while audio XRUNs increase. How do you isolate the cause?**  
+   **Answer checkpoint:** Correlate raw sample age/value, thermal hysteresis, event coalescing, policy work latency, firmware limits, effective clock/ICC state, DMA behavior and ALSA XRUN timestamps. Separate sensor noise from policy oscillation and fabric starvation.
+
+### Architecture and trade-off
+
+1336. **[Staff] Design telemetry for a battery-powered audio SoC: periodic polling, event notifications or a hybrid.**  
+   **Answer checkpoint:** Quantify wakeups, transport bandwidth, worst-case detection delay, queue memory, event reliability, timestamp semantics and teardown complexity. A hybrid may trigger quickly then reconcile authoritative state, but adds traffic and state; no choice is universal.
