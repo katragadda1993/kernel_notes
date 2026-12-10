@@ -1706,3 +1706,18 @@ Focused mainline history inspection after the initial Lesson 110 checkpoint foun
 - The Dec 10 cgroup merge contains freezer/task-iteration correctness work; sched_ext merge addresses a fork/class-change enable/disable race. Both are **merged mainline** and are relevant adjacent scheduler lifecycle context, not a sched-core redesign. See the mainline history and exact merge commits in UPSTREAM-TREND-WATCH.md.
 - Lesson 126 links are pinned to v7.4-rc6 scheduler core/fair/topology/header, EEVDF and scheduler documentation. The userspace pthread-affinity lab has commands and expected output shape but **was not executed**. No kernel build, KUnit, kselftest, perf trace, syzkaller, hotplug stress, sanitizers, firmware/audio or hardware validation is claimed.
 - Six learning paths and driver lifecycle/capstone remain active. Previous lessons preserved. Next candidate: Lesson 127, chosen only after fresh repository inspection.
+
+
+ 
+## Authoritative checkpoint — 2026-12-10 23:18 IST (Lesson 127)
+
+- Re-inspected GitHub main before authoring: Lesson 126 exists and is latest; Lesson 127 path was absent. Interview bank ended at Question 1386. Six learning paths and driver lifecycle/capstone remain active.
+- Published [Lesson 127 — Scheduler Domains, NUMA and Energy-Aware Scheduling](lessons/00-foundations/lesson-127-scheduler-domains-numa-energy-aware-scheduling.md). Covers sched_domain/group/root_domain, NUMA versus EM performance domains, topology rebuild/lifetime, EM registration, EAS eligibility and fair wakeup placement, schedutil feedback, shared-resource caveats and CPU/DSP/audio/NoC integration.
+- Added Questions 1387–1396: 4 fundamentals, 3 source/API, 2 debugging, 1 architecture trade-off.
+- Kernel.org/CDN at 23:18 IST: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; 5.15.227 and 5.10.276 EOL; latest listed linux-next next-20261209. No next-20261210 snapshot visible. Sources: https://cdn.kernel.org/ and https://www.kernel.org/releases.html.
+- Linus mainline history lists Dec 10 merges 07aa4b02 (workqueue), 469d8be (cgroup/freezer), 1746acc (sched_ext), c19bf10 (crypto) and 6718b91 (arm64 compat vDSO). All were already present at the 22:18 checkpoint; no material new mainline delta after 22:18 was positively established. Scheduler affinity/hotplug fix bb8d40b remains earlier context, not a new EAS feature.
+- Source baseline pinned to v7.4-rc6: scheduler EAS/capacity docs, Energy Model docs, kernel/sched/topology.c, fair.c, energy.c, kernel/power/energy_model.c and include/linux/energy_model.h. Full relevant maintainer PR/lore search and exhaustive linux-next diff remain outstanding.
+- Classification: listed release/stable status above; Dec 10 commits are merged mainline but pre-checkpoint; latest listed linux-next next-20261209; no new EAS/scheduler proposed series positively verified.
+- Bounded observations: short-window workqueue/cgroup/sched_ext lifecycle fixes are not evidence of scheduler redesign; EAS depends on topology, EM quality and scale-invariant utilization; CPU energy prediction is not whole-SoC energy or deadline proof. Last two are documented architecture/engineering interpretation, not new features.
+- Labs are instructional and not executed. No kernel build, KUnit, kselftest, trace, power measurement, hotplug/cpuset stress, NUMA experiment, firmware/DSP or physical SoC validation is claimed. No local git clone/log/blame was available; full local blame, exhaustive lore review and board EM calibration remain outstanding. No proprietary behavior inferred.
+- Previous lessons preserved. Next candidate: Lesson 128 on NUMA balancing, memory locality and task/page migration, subject to fresh inspection.
