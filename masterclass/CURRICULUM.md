@@ -1372,3 +1372,10 @@ These lessons intentionally extend consumer fundamentals into provider implement
 [Lesson 120](lessons/00-foundations/lesson-120-scmi-protocol-discovery-notifications-multi-agent-events.md) advances from transport reliability into runtime capability discovery and asynchronous state changes. Competencies: Base protocol discovery, version/attribute/command support separation, notification subscription and rollback, callback context, multi-agent requested/effective/limited state, event ordering/coalescing, stale events after firmware restart, and client teardown. Includes DSP/audio thermal-cap example, C11 reconciliation model, KUnit/sanitizer/fault-injection plan and v7.4-rc6 pinned source map. Questions 1317–1326 added. Labs are instructional and unexecuted; no build, KUnit, firmware, trace or hardware validation is claimed.
 
 **Next:** Lesson 121 — SCMI sensor protocol and telemetry: sensor discovery, asynchronous readings/events, timestamps, buffering and policy integration, subject to fresh repository/upstream inspection.
+
+
+## Lesson 121 — SCMI sensor telemetry, timestamping and event-driven monitoring
+
+[Lesson 121](lessons/00-foundations/lesson-121-scmi-sensor-protocol-telemetry-timestamping-event-driven-monitoring.md) extends the SCMI sequence from protocol discovery/events into sensor data semantics. Competencies: sensor descriptors and IDs, units/scaling/range validation, synchronous versus asynchronous/buffered readings, firmware versus Linux timestamp domains, freshness, thermal policy integration, bounded telemetry/backpressure, callback/remove lifetime and firmware restart. Includes DSP/audio thermal integration, C11 freshness/hysteresis model, v7.4-rc6 source-navigation labs, KUnit/sanitizer/fault-injection and hardware validation matrix. Questions 1327–1336 added. Labs are instructional and unexecuted; no build, firmware, thermal, trace or physical sensor validation is claimed.
+
+**Next:** Lesson 122 — Linux thermal framework internals: thermal zones, trip points, governors, cooling-device state, polling/notification integration and sensor-to-policy latency, subject to fresh repository/upstream inspection.
