@@ -1365,3 +1365,10 @@ These lessons intentionally extend consumer fundamentals into provider implement
 [Lesson 119](lessons/00-foundations/lesson-119-scmi-transport-internals-shmem-mailbox-timeouts-recovery.md) deepens Lessons 107 and 118 at the transport boundary. Competencies: SCMI transfer/token lifecycle, channel ownership, shared-memory publication and coherency, mailbox signaling, response validation, timeout-versus-cancellation semantics, late-response ambiguity, IRQ/timeout double-finalization, firmware restart, bounded backpressure and teardown synchronization. Includes audio DSP/DMA recovery, C11 terminal-state model, pinned v7.4-rc6 source map, trace strategy and KUnit/fault-injection matrix. Questions 1307–1316 added. Model/source/trace labs are instructional; no execution, kernel build, firmware, KUnit, sanitizer, trace or hardware validation claimed.
 
 **Next:** Lesson 120 — SCMI protocol discovery, notifications and multi-agent event semantics, subject to fresh inspection and non-duplication check.
+
+
+## Lesson 120 — SCMI discovery, notifications and multi-agent event semantics
+
+[Lesson 120](lessons/00-foundations/lesson-120-scmi-protocol-discovery-notifications-multi-agent-events.md) advances from transport reliability into runtime capability discovery and asynchronous state changes. Competencies: Base protocol discovery, version/attribute/command support separation, notification subscription and rollback, callback context, multi-agent requested/effective/limited state, event ordering/coalescing, stale events after firmware restart, and client teardown. Includes DSP/audio thermal-cap example, C11 reconciliation model, KUnit/sanitizer/fault-injection plan and v7.4-rc6 pinned source map. Questions 1317–1326 added. Labs are instructional and unexecuted; no build, KUnit, firmware, trace or hardware validation is claimed.
+
+**Next:** Lesson 121 — SCMI sensor protocol and telemetry: sensor discovery, asynchronous readings/events, timestamps, buffering and policy integration, subject to fresh repository/upstream inspection.
