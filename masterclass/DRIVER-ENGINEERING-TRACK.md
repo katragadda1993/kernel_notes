@@ -1883,3 +1883,10 @@ Capstone acceptance criteria: a provider state machine with KUnit coverage for d
 Lesson 116 adds provider-side reset and generic power-domain lifecycle to the capstone checklist. For every provider capstone, document: firmware reset-ID translation and bounds; shared/exclusive reset ownership; callback context and lock ordering; provider unregister synchronization; genpd parent/child graph; context-retention/loss behavior; power-off proof; DMA bus-master quiescence; IRQ/work drain; firmware IPC epoch invalidation; reverse-order unwind; and recovery validation. A successful reset callback or genpd power-off return must not be treated as proof of DMA safety unless the hardware contract establishes it.
 
 Validation additions: KUnit for translation/state/error paths; fault injection for registration, reset and power timeouts; PM freezer/runtime-suspend stress; KASAN/KCSAN/lockdep; trace correlation; physical reset/clock/power-good measurements where available. Mark model-only and hardware-dependent evidence separately.
+
+
+## Regulator-provider capstone extension — Lesson 117
+
+For a regulator-provider capstone, record voltage selector encoding and legal range, min/max constraint intersection, coupled-rail relationships and sequencing, enable accounting, ramp/settling time, status/readback trustworthiness, regmap/I2C error behavior, notifier semantics, provider unregister synchronization and board-level fault handling. Keep regulator state distinct from clock rate, genpd state, reset state, ICC vote and DMA quiescence.
+
+Required tests: selector bounds and overflow; simultaneous consumer requests; coupled-rail transitions; enable/disable balance; partial register update; I2C NACK/timeout; brownout notification; suspend/resume; provider removal with pending work; rollback failure. KUnit proves pure policy/state logic; KASAN/KCSAN/lockdep address memory/race/lock defects; only controlled hardware measurements establish ramp, settling, power-good and brownout behavior. Lesson 117 labs are instructional and unexecuted.
