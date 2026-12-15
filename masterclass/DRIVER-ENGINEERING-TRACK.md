@@ -1996,3 +1996,12 @@ Design an end-to-end memory policy for a multi-tier SoC/server. Keep DAMON's sam
 Failure-first cases: hot/cold phase inversion; reclaim of a refault-heavy file cache; dirty writeback saturating NVMe; pinned PCIe DMA buffers misclassified as movable; node-offline invalidating a destination; KVM secondary-MMU stale translations; policy teardown racing worker activity; DSP/audio buffers faulting or moving near a period deadline.
 
 Compare normal MGLRU/reclaim, DAMON proactive reclaim, NUMA balancing/tiering, application mempolicy and static DMA/audio pools. Acceptance evidence: scheme tried/applied/quota stats; pgscan/pgsteal/pgdemote/pgpromote/refault counters where present; PSI; writeback and NVMe queue latency; task and folio locality; p50/p95/p99/max; energy; audio XRUN count. Use KUnit/kselftest, KASAN/KCSAN/lockdep, memory pressure, hotplug and controlled KVM/VFIO tests where available. Lesson 129 labs are instructional and unexecuted.
+
+
+## Memory-pressure, cgroup and device-lifetime capstone — Lesson 130
+
+Build a resource budget for audio/DSP, networking, GPU and PCIe/NVMe services under cgroup v2. Document memory.current/stat/events/pressure, min/low/high/max and swap boundaries at every ancestor. Distinguish task exit from DMA/firmware quiescence.
+
+Failure-first cases: memory.high stalls an audio worker; memory.max invokes cgroup OOM while a DMA queue is active; pinned buffers prevent reclaim; writeback saturates NVMe; OOM victim exit races work/IRQ callbacks; child protection exceeds ancestor budget; PSI-driven userspace policy oscillates CPU/DSP performance.
+
+Compare fixed high/max limits, protected low/min budgets and PSI-driven userspace control. Acceptance evidence: memory.events and PSI deltas, reclaim/refault/writeback, block latency, task wakeup tails, DMA completion and audio XRUN correlation. Use cgroup selftests, KASAN/KCSAN/lockdep, fault injection and controlled device teardown. Lesson 130 labs are instructional and unexecuted.
