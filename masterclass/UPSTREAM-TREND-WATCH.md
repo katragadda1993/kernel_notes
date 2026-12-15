@@ -5001,3 +5001,45 @@ Compared with the 2026-12-11 00:11 IST checkpoint (Lesson 128).
 
 ### Evidence limits
 The public archive topic index was inspected, but complete individual patch series, subsystem maintainer pull requests, full lore review discussions and a local git log/blame were not exhaustively fetched. No local source build, kernel test, DAMON activation, tier migration, CXL/NVMe, DMA, DSP/audio or physical hardware test was run. Do not claim otherwise.
+
+
+## Upstream checkpoint — 2026-12-16 05:16 IST (Lesson 130)
+
+Compared with the last dated checkpoint, 2026-12-11 01:16 IST.
+
+### Release and integration state
+- **Mainline pre-release:** Linux v7.4-rc7, published Dec 13.
+- **Stable:** v7.3.9, published Dec 14.
+- **Longterm:** v6.18.68, v6.12.122, v6.6.165 and v6.1.195, published Dec 14.
+- **EOL:** v5.15.227 and v5.10.276.
+- **Latest linux-next:** next-20261215, dated Dec 15.
+- Primary source: [kernel.org](https://www.kernel.org/) and [release policy](https://www.kernel.org/releases.html).
+
+### Briefing: selected changes and review (status explicit)
+
+1. **Merged mainline — virtio/vhost/vDPA pull, Dec 14:** [741be8d29b7ed4f9410ff8e70589e93b816f150a](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/%2B/741be8d29b7ed4f9410ff8e70589e93b816f150a). Michael Tsirkin's pull message explicitly cites a vDPA regression introduced in the -rc cycle plus older vhost/virtio bugs. Changes include vhost-vdpa VA/IOTLB validation and zero-size unmap rejection, mlx5 vDPA workqueue/lock and VQ cleanup fixes, and virtio queue/balloon changes. Old behavior admitted invalid/ambiguous mapping inputs or had cleanup/locking issues; new checks reject invalid operations and correct cleanup/notification behavior. Call paths include vhost-vdpa mapping, mlx5 VQ setup/removal and virtqueue callback enable. Driver impact: validate mapping lengths/IOVA ranges, unwind partially created queues, never flush work under a lock that the worker needs, and re-test notification races. Backports require per-fix dependency review; do not assume whole pull applies cleanly to older vhost APIs.
+2. **MM subsystem integration tree, not yet confirmed Linus-merged:** [mm-stable review status, Dec 13](https://kernel.googlesource.com/pub/scm/linux/kernel/git/akpm/mm.git/%2B/refs/tags/mm-stable-2026-12-13-20-23). The pull summary contains memcg memory.high enforcement cleanup for remote charges/kernel threads, memory.high/memory.swap.high overflow fixes, MGLRU reclaim scan accounting, DAMOS core-filter selection, vmalloc/ioremap mapping batching, userfaultfd fixes and cgroup selftest error handling. This is **subsystem integration/pull candidate**, not mainline/released status. Old versus new details are described in the pull summary; individual commit diffs were not all fetched. Risks include throttle bypass/over-throttle, changed reclaim attribution and mapping/scan regressions. Validate 32/64-bit boundaries, cgroup selftests, PSI, reclaim and mapping stress before adoption/backport.
+3. **Proposed/review — OOM teardown ordering:** [linux-mm archive, Dec 14](https://lore-kernel.gnuweeb.org/linux-mm/?t=20261214160749) lists revisions around when MMF_OOM_SKIP becomes visible relative to page-table release and RCU barriers. Review concern: OOM victim visibility must not let another selector race address-space teardown or stale references. This is not merged functionality; test concurrent OOM, exit_mmap, RCU readers and memory pressure if a patch is accepted.
+4. **Proposed/review — MGLRU accounting:** same archive lists v2 fixes for overflow in proportional reclaim protection and honoring the scan_folios page budget. The intended old/new behavior is indicated by subjects, but exact diff/disposition was not verified. Do not claim released.
+5. **Proposed/review — userfaultfd and VMA locking:** archive lists lost-wakeup and missing-entry wait fixes plus VMA read-lock API error-code/RCU changes. These affect fault waiters, write-protect and page movement; require stress around wakeup ordering and concurrent VMA modification. No acceptance inferred.
+6. **Mainline release-candidate milestone:** [v7.4-rc7 commit](https://github.com/torvalds/linux/commit/0c2bc7e77f8a46125d6da37a048612fe7dd4be24), Dec 13. RC is pre-release, not stable.
+7. **linux-next:** next-20261215 is the latest listed snapshot. No claim that any individual review patch above is included until the relevant tree diff is checked.
+
+### Evidence-backed trend observations (bounded)
+- **Memcg enforcement/accounting correctness:** multiple subsystem items address memory.high/swap.high arithmetic, remote charge enforcement and cgroup selftest failure paths. This supports an active correctness theme; it does not establish a new memcg architecture.
+- **Reclaim accounting discipline:** MGLRU scan-budget/proportional-protection proposals and DAMOS filter placement work show repeated attention to accounting the work actually done versus work requested. Individual changes remain in their stated integration/review states.
+- **Asynchronous lifetime and wakeup ordering:** OOM/RCU, userfaultfd waiters, vDPA workqueue locking and virtqueue callback fixes all require producer/consumer teardown reasoning. This is a cross-subsystem engineering observation, not a single kernel feature.
+- **Device memory correctness:** virtio/vDPA mapping and queue cleanup fixes reinforce the importance of strict IOTLB validation and unwind after partial setup. Do not generalize beyond the inspected pull.
+
+### Source archaeology and compatibility
+- Linus mainline history shows the Dec 14 vhost merge and its maintainer pull rationale. [Kernel.org Linus history](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/%2B/master).
+- MM pull status and reviewed-patch statistics are recorded in [Andrew Morton's mm-stable tag](https://kernel.googlesource.com/pub/scm/linux/kernel/git/akpm/mm.git/%2B/refs/tags/mm-stable-2026-12-13-20-23). A subsystem tree is not the same as Linus mainline.
+- Review subjects and timestamps are visible in [linux-mm archive](https://lore-kernel.gnuweeb.org/linux-mm/?t=20261214160749). Exact per-patch disposition remains unverified.
+- Stable backports: only backport a confirmed fix with its dependencies and target-branch semantics reviewed. Never backport a proposal or a whole integration pull based solely on a topic summary.
+
+### Lesson 130 connection and validation
+- Lesson 130: [Memory Cgroups, PSI, Reclaim and OOM Management](lessons/00-foundations/lesson-130-memory-cgroups-psi-reclaim-oom-management.md).
+- Source baseline v7.4-rc7: cgroup-v2 docs, PSI docs, memcontrol.c, vmscan.c, oom_kill.c, cgroup core, psi.c and cgroup selftests.
+- Hardware implications: memory.high stalls can delay audio/DSP users; memory.max OOM must not be confused with device quiescence; pinned DMA buffers may not be reclaimable; virtio/vDPA mapping validation and queue unwind are relevant to virtualized I/O.
+- Labs are instructional and unexecuted. No kernel build, cgroup stress, OOM injection, PSI trigger, KUnit, selftests, DMA, virtio, DSP/audio or hardware validation claimed.
+- Full local git blame and exhaustive patch-by-patch MM/vDPA mailing-list review remain outstanding.
