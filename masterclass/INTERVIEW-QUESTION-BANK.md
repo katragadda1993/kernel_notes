@@ -4471,3 +4471,36 @@ Cross-link: [Lesson 129](lessons/00-foundations/lesson-129-memory-tiering-damon-
 ### Architecture and trade-off
 1416. **[Staff] Compare MGLRU reclaim, DAMON proactive reclaim, NUMA balancing and application-directed memory policy for a mixed CXL/DRAM + PCIe/DSP system.**  
    **Answer checkpoint:** Compare feedback source, phase lag, overhead, migration/reclaim semantics, pin safety, refault cost, operator intent, tail latency and portability. Prefer layered policy with conservative quotas and measured rollback over one global heuristic.
+
+
+## Lesson 130 — Memory cgroups, PSI, reclaim and OOM management
+
+Cross-link: [Lesson 130](lessons/00-foundations/lesson-130-memory-cgroups-psi-reclaim-oom-management.md).
+
+### Fundamentals
+1417. **[Intermediate] Distinguish memory.high from memory.max.**  
+   **Answer checkpoint:** high triggers reclaim/throttling pressure but is not itself an OOM boundary; max is a hard usage limit after reclaim attempts and can invoke cgroup OOM.
+1418. **[Intermediate] What do memory.min and memory.low protect?**  
+   **Answer checkpoint:** Hierarchical reclaim protection, hard/effective min versus best-effort low. Ancestor budgets and sibling pressure constrain effective protection.
+1419. **[Advanced] Explain PSI some versus full for memory.**  
+   **Answer checkpoint:** Some measures time at least some non-idle tasks are stalled; full measures simultaneous stall of all non-idle tasks in scope. It measures lost progress, not free bytes.
+1420. **[Advanced] Why is memory.current not equivalent to process RSS?**  
+   **Answer checkpoint:** Cgroup accounting includes multiple memory classes and shared/kernel allocations under controller rules; attribution differs from per-process resident mappings.
+
+### Source/API and implementation
+1421. **[Advanced] Trace a memory charge that exceeds memory.high.**  
+   **Answer checkpoint:** Follow the target-version memcg charge path, threshold check, reclaim/throttle/retry and charge completion. Confirm exact helpers in v7.4-rc7 rather than assuming all allocations share one path.
+1422. **[Staff] Why can memcg reclaim fail to free enough pages even when memory.stat reports a large cache?**  
+   **Answer checkpoint:** Dirty/writeback, references, pins, unevictable state, swap limits, mapping constraints, concurrent refaults and reclaim priority can make nominal cache unavailable or expensive.
+1423. **[Staff] What lifetime rules apply when a cgroup is removed while charged objects and OOM work remain?**  
+   **Answer checkpoint:** CSS/object references, offline/reparent ordering and asynchronous work determine lifetime; directory removal is not proof all accounting or callbacks are gone.
+
+### Real-world debugging
+1424. **[Staff] memory.high causes audio XRUNs but CPU utilization is low. What do you correlate?**  
+   **Answer checkpoint:** PSI stall time, direct reclaim, writeback, NVMe latency, DSP IPC, DMA completion, pinned-buffer ownership and ALSA period deadlines.
+1425. **[Staff] A cgroup reaches memory.max while PCIe DMA is active and the OOM victim exits. How do you avoid use-after-free or DMA-after-free?**  
+   **Answer checkpoint:** Separate task exit from device teardown; stop submissions, quiesce/reset producer, synchronize IRQ/work, unmap IOVA and release pins only after device access is impossible.
+
+### Architecture and trade-off
+1426. **[Staff] Compare memory.high throttling, memory.max containment and PSI-driven userspace control for mixed audio/DSP/network workloads.**  
+   **Answer checkpoint:** Compare response time, predictability, containment, oscillation, kernel overhead and visibility. Use hierarchical budgets, bounded protection and measured hysteresis; no one knob guarantees device deadlines.
