@@ -724,3 +724,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Current authoritative checkpoint — 2026-12-11 01:16 IST
 
 [Lesson 129 — Memory Tiering, DAMON and Proactive Reclamation](lessons/00-foundations/lesson-129-memory-tiering-damon-proactive-reclaim.md) is the latest sequential lesson on main. Interview bank extends through Question 1416. Source baseline Linux v7.4-rc6. Kernel.org: mainline 7.4-rc6, stable 7.3.8, LTS 6.18.67/6.12.121/6.6.164/6.1.194; latest listed linux-next next-20261209. Lesson labs are instructional and unexecuted; no kernel build, DAMON activation, KUnit, kselftest or physical hardware validation is claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md and UPSTREAM-TREND-WATCH.md.
+
+
+## Latest authoritative masterclass checkpoint — 2026-12-16 05:16 IST
+
+[Lesson 130 — Memory Cgroups, PSI, Reclaim and OOM Management](lessons/00-foundations/lesson-130-memory-cgroups-psi-reclaim-oom-management.md) is the latest sequential lesson on main. Interview bank extends through Question 1426. Source baseline Linux v7.4-rc7. Kernel.org: mainline 7.4-rc7, stable 7.3.9, LTS 6.18.68/6.12.122/6.6.165/6.1.195, latest linux-next next-20261215. Labs are instructional and unexecuted; no kernel build, cgroup stress, OOM injection, PSI trigger, KUnit or device hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
