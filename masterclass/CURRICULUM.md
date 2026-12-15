@@ -1440,3 +1440,9 @@ Lab status is tracked separately in PROGRESS.md; Lesson 126's userspace affinity
 [Lesson 129](lessons/00-foundations/lesson-129-memory-tiering-damon-proactive-reclaim.md) covers DAMON monitoring versus DAMOS policy/action, sampling and aggregation, access patterns, quotas, watermarks, filters, tried/applied statistics, DAMON_RECLAIM, MGLRU interaction, memory-tier promotion/demotion, hotplug, DMA pins, secondary MMUs, NVMe and audio/DSP integration. Includes read-only topology/counter labs and a bounded userspace page-touch experiment. Questions 1407–1416 added. Labs are instructional and unexecuted; no kernel or hardware validation claimed.
 
 **Next:** Lesson 130 — selected after fresh repository and upstream inspection.
+
+
+## Stage 16 — Memory resource control and pressure observability
+
+- **Completed:** [Lesson 130 — Memory Cgroups, PSI, Reclaim and OOM Management](lessons/00-foundations/lesson-130-memory-cgroups-psi-reclaim-oom-management.md). Covers hierarchical cgroup v2 memory controls, charge/reclaim paths, PSI, cgroup OOM, asynchronous lifetime and device/DSP integration. Includes bounded page-touch source at labs/memcg_touch.c. Labs are instructional and unexecuted.
+- Next: Lesson 131 — selected after fresh repository and upstream inspection; likely continue resource-control observability or move to a distinct VM subsystem without duplicating memcg/PSI.
