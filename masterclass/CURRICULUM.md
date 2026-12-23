@@ -1446,3 +1446,10 @@ Lab status is tracked separately in PROGRESS.md; Lesson 126's userspace affinity
 
 - **Completed:** [Lesson 130 — Memory Cgroups, PSI, Reclaim and OOM Management](lessons/00-foundations/lesson-130-memory-cgroups-psi-reclaim-oom-management.md). Covers hierarchical cgroup v2 memory controls, charge/reclaim paths, PSI, cgroup OOM, asynchronous lifetime and device/DSP integration. Includes bounded page-touch source at labs/memcg_touch.c. Labs are instructional and unexecuted.
 - Next: Lesson 131 — selected after fresh repository and upstream inspection; likely continue resource-control observability or move to a distinct VM subsystem without duplicating memcg/PSI.
+
+
+## Stage 17 — User-memory registration and device translation lifetime
+
+**Completed:** [Lesson 131 — GUP, FOLL_PIN, Long-Term Page Pins and DMA Lifetime](lessons/00-foundations/lesson-131-gup-foll-pin-longterm-dma-mm-notifiers.md). Deepens the brief GUP/MMU-notifier references in Lesson 42 into the full page-pin ownership contract: FOLL_GET versus FOLL_PIN/FOLL_LONGTERM, pin/unpin pairing, partial results, dirty unpin, folio pin accounting, GUP-fast PTE batching, interval-notifier invalidation, DMA/IOMMU mapping, ATS/PASID, RDMA and device teardown. Adds a bounded mlock/VmLck observer at labs/pin_observe.c. The C observer compiled and ran with GCC 14.2.0 on Linux 6.18.64 x86-64; it does not exercise FOLL_PIN or DMA. No kernel build, GUP selftest, notifier stress, KUnit, RDMA, IOMMU or hardware test is claimed. Questions 1427–1436 added.
+
+**Next:** Lesson 132 — selected after fresh repository/upstream inspection. Candidate areas include MMU notifier/SVA and IOMMUFD lifecycle internals or device-side translation invalidation, provided the lesson does not repeat Lesson 131.
