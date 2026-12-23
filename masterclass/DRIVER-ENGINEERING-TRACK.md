@@ -2005,3 +2005,20 @@ Build a resource budget for audio/DSP, networking, GPU and PCIe/NVMe services un
 Failure-first cases: memory.high stalls an audio worker; memory.max invokes cgroup OOM while a DMA queue is active; pinned buffers prevent reclaim; writeback saturates NVMe; OOM victim exit races work/IRQ callbacks; child protection exceeds ancestor budget; PSI-driven userspace policy oscillates CPU/DSP performance.
 
 Compare fixed high/max limits, protected low/min budgets and PSI-driven userspace control. Acceptance evidence: memory.events and PSI deltas, reclaim/refault/writeback, block latency, task wakeup tails, DMA completion and audio XRUN correlation. Use cgroup selftests, KASAN/KCSAN/lockdep, fault injection and controlled device teardown. Lesson 130 labs are instructional and unexecuted.
+
+
+## User-page pinning, notifier and DMA teardown capstone — Lesson 131
+
+Design the ownership state machine for a process buffer consumed by PCIe/RDMA, a GPU userptr path or a remote DSP. Keep these objects separate: mm/VMA, pinned page/folio references, SG table, DMA mapping/IOVA, device descriptors, completion work, notifier registration and device references.
+
+Required invariants:
+- Every successful pin has exactly one matching unpin; partial pin results are handled by acquired count.
+- Device-written pages receive dirty accounting when required.
+- No DMA descriptor is published until the mapping and notifier sequence are validated.
+- No page is unpinned or IOVA released until hardware and device-side translation caches can no longer access it.
+- Notifier unregister waits for callbacks/work to drain; remove/reset cannot free callback state early.
+- Long-term pin budgets are explicit and observable; DAX and other unsupported page types are rejected according to the target kernel contract.
+
+Failure-first cases: munmap/mremap during active DMA; fork/COW and read-only pin exclusivity; partial GUP result followed by SG allocation failure; IOMMU map failure after pin; reset or hot-unplug during completion; firmware crash with a remote DSP holding a descriptor; stale ATS/PASID translation; memory hot-remove blocked by long-term pins; cgroup OOM while a device owns buffers.
+
+Compare bounce buffers, per-request short pins, long-term registered buffers and SVA/PASID. Acceptance evidence: exact pin/unpin and map/unmap counts; notifier sequence/retry outcomes; IOMMU fault counters; queue/fence completion; dirty/writeback accounting; per-mm/device pin budget; KASAN/KCSAN/lockdep; GUP/MM selftests; stress with fork/unmap/THP split; RDMA/VFIO/GPU HIL; audio p99/p99.9 and XRUN counts under pressure. Lesson 131's userspace mlock observer ran, but no kernel pin, DMA or hardware validation is claimed.
