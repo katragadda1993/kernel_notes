@@ -5043,3 +5043,46 @@ Compared with the last dated checkpoint, 2026-12-11 01:16 IST.
 - Hardware implications: memory.high stalls can delay audio/DSP users; memory.max OOM must not be confused with device quiescence; pinned DMA buffers may not be reclaimable; virtio/vDPA mapping validation and queue unwind are relevant to virtualized I/O.
 - Labs are instructional and unexecuted. No kernel build, cgroup stress, OOM injection, PSI trigger, KUnit, selftests, DMA, virtio, DSP/audio or hardware validation claimed.
 - Full local git blame and exhaustive patch-by-patch MM/vDPA mailing-list review remain outstanding.
+
+
+## Upstream checkpoint — 2026-12-23 05:48 IST (Lesson 131)
+
+Compared with the last dated checkpoint, 2026-12-16 05:16 IST.
+
+### Release and integration state
+
+- **Mainline released:** Linux v7.4, tagged Dec 20. Tag commit: [87b69755cfd30f028f8f8822a7f1ea88036f7d88](https://github.com/torvalds/linux/commit/87b69755cfd30f028f8f8822a7f1ea88036f7d88).
+- **Stable:** v7.3.10 (Dec 19).
+- **Longterm:** v6.18.70 (Dec 20), v6.12.123, v6.6.166 and v6.1.196 (Dec 19).
+- **EOL:** v5.15.227 and v5.10.276.
+- **Latest linux-next listed:** next-20261221 (Dec 21). This is an integration snapshot, not a release.
+- Sources: [kernel.org current releases](https://www.kernel.org/), [kernel.org release policy](https://www.kernel.org/releases.html), [linux-next snapshot](https://cdn.kernel.org/).
+
+### Briefing — selected changes (classification explicit)
+
+1. **Released mainline baseline:** v7.4 was tagged Dec 20. This is the source baseline for Lesson 131. v7.5 merge-window work below is newer mainline development, not part of the v7.4 release.
+2. **Merged mainline — MM 7.5 merge-window pull, Dec 22:** [d544377548e72e2c9e3e1f30121799f77030d16b](https://github.com/torvalds/linux/commit/d544377548e72e2c9e3e1f30121799f77030d16b). David Hildenbrand's pull summary lists batching PTE-mapped large folios in GUP-fast, release semantics in set_page_refcounted(), memcg memory.high enforcement rework, vma_flags_t/mmap_prepare conversion, TLB ordering fixes during reclaim, and MGLRU changes. The GUP series reduces repeated per-PTE reference/pincount work while retaining per-page unshare and PTE-safety rules. The refcount change publishes a fully initialized page with release ordering so speculative GUP-fast references cannot observe partially initialized pincount state on weakly ordered systems. Pull details: https://lkml.iu.edu/2612.2/11342.html. The individual GUP-fast review explains the per-PTE cost and batching rationale: https://lkml.iu.edu/2611.1/09325.html and https://lkml.iu.edu/hypermail/2611.1/09333.html. Do not call these v7.4 stable features.
+3. **Merged mainline — IOMMUFD, Dec 21/22:** [9fc5f7c9f134ac982b8c2257167e808c90afbc49](https://github.com/torvalds/linux/commit/9fc5f7c9f134ac982b8c2257167e808c90afbc49). Adds IOMMU_GET_RECOMMENDED_RESERVATIONS and IOMMU_IOAS_RESERVE_IOVAS. A VMM can query host-bridge MMIO windows that may be routed as PCIe peer-to-peer traffic and opt to reserve corresponding IOVA ranges in an IOAS. The interfaces are advisory/opt-in; existing userspace behavior is unchanged. The pull also fixes object lifetime/UAF and pinned-page error paths, including unmapping a failing batch before releasing pins and accounting the hw_queue page array to memcg. Diff summary: https://code.danielnagel.at/github-mirror/linux/commit/9fc5f7c9f134ac982b8c2257167e808c90afbc49. Driver/VMM impact: validate reservation ranges and ordering, keep IOAS lifetime separate from page-pin lifetime, and test P2P windows behind switches. Backports require the new UAPI and IOMMU core dependencies.
+4. **Merged mainline — RDMA, Dec 22:** [c912c0c963de8cfd561de2f7711a06eb3a623f6c](https://github.com/torvalds/linux/commit/c912c0c963de8cfd561de2f7711a06eb3a623f6c). Jason Gunthorpe's pull includes mlx5 adversarial mode for confidential-computing guests with a strict IOMMU, plus generalized completion actions. The stated motivation is preventing a rogue device from compromising the kernel when strict IOMMU protection is expected. Treat the claimed coverage as maintainer/vendor scope, not a universal device guarantee. Pull: https://lkml.iu.edu/2612.2/15428.html.
+5. **Proposed/RFC — folio-range pin interface, not merged:** [Nov 18 RFC](https://lists.openwall.net/linux-kernel/2026/11/18/3543) proposes returning folio ranges rather than a page array for selected pinning paths, building on GUP-fast batching. This is design exploration only; no released API or downstream adoption is implied.
+6. **Previously merged context, not a new delta:** [0c96cc29d5403fd53da416cbb3689282fecf5b24](https://github.com/torvalds/linux/commit/0c96cc29d5403fd53da416cbb3689282fecf5b24), Dec 15, fixes a race where deferred THP splitting could race with migration freeing an unmapped anonymous folio. It predates the Dec 16 checkpoint and is retained as context for folio lifetime, not counted as a new change in this interval.
+
+### Bounded trend observations
+
+- **MM lifetime correctness spans page references, folio initialization and translation invalidation:** GUP-fast batching, release ordering in set_page_refcounted(), and the earlier THP migration/shrinker fix are separate concrete changes. They support a correctness theme, not a claim that one new pinning architecture has been adopted.
+- **IOMMUFD is exposing more explicit address-space policy:** advisory PCIe P2P IOVA reservations and object-lifetime fixes show continued work on VMM/IOMMU address-space safety. This is a bounded observation from this merge.
+- **MM maintainer integration is becoming more component-oriented:** the Dec 20 pull explains routing memblock, slab, core and page_alloc through component trees and integrating them into one MM PR. Maintainer-stated workflow change; not a kernel API change.
+- **Tool-assisted bug finding is acknowledged, but not a broad trend proof:** the IOMMUFD pull says several bugs were probably found by AI review and syzkaller. Record this as maintainer commentary for this pull, not evidence that AI-generated patches are generally accepted or correct.
+
+### Lesson 131 relevance and validation
+
+- Primary source baseline pinned to v7.4: Documentation/core-api/pin_user_pages.rst, mm/gup.c, include/linux/mm.h, include/linux/mm_types.h, mm/mmu_notifier.c, include/linux/mmu_notifier.h, mm/migrate.c, RDMA umem and tools/testing/selftests/mm/gup_test.c.
+- GUP-fast batching is in the merged MM 7.5 merge-window pull. Its old path performed repeated per-PTE folio-reference/pincount and related work; the new path scans compatible consecutive PTEs for the same folio and batches the remaining reference grabs while preserving unshare/protection/lockless-PTE rules. Hardware impact is lower CPU overhead for hot pinning users such as O_DIRECT, io_uring registered buffers and RDMA registration; it does not change the requirement to unpin only after device quiescence.
+- The set_page_refcounted() ordering change uses release semantics so speculative readers such as GUP-fast do not observe a page before folio/pincount initialization is visible. This matters especially on weakly ordered architectures; it is not a replacement for the pin/unpin API contract.
+- IOMMUFD reservation ioctls are advisory and opt-in. They address PCIe P2P routing windows and IOVA allocation policy, not page pinning, DMA cache coherency or device reset lifetime.
+- Compatibility/backport: v7.5 merge-window changes must not be described as present in v7.4 stable. Backport individual fixes only after reviewing dependencies, UAPI additions, IOMMU core helpers and the target branch's GUP internals.
+- Validation: gup_test pin-fast/basic benchmarks; concurrent fork/munmap/mprotect/mremap; THP split/collapse; partial pin/map failure; notifier invalidation; device reset/hot-unplug; IOMMU fault injection; KASAN/KCSAN/lockdep; RDMA/VFIO/GPU HIL; audio period tail latency. Only the bounded mlock observer was executed for Lesson 131. No kernel GUP, DMA, IOMMU, RDMA, SVA or hardware test is claimed.
+
+### Evidence limits
+
+Public kernel.org release state, Linus mainline history, MM maintainer pull details, IOMMUFD/RDMA merge records and GUP-fast review messages were inspected. A local source clone/git log/blame and exhaustive review of every patch in the MM and RDMA pulls were not available. No new trend is claimed from one commit alone.
