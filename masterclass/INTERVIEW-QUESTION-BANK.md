@@ -4504,3 +4504,36 @@ Cross-link: [Lesson 130](lessons/00-foundations/lesson-130-memory-cgroups-psi-re
 ### Architecture and trade-off
 1426. **[Staff] Compare memory.high throttling, memory.max containment and PSI-driven userspace control for mixed audio/DSP/network workloads.**  
    **Answer checkpoint:** Compare response time, predictability, containment, oscillation, kernel overhead and visibility. Use hierarchical budgets, bounded protection and measured hysteresis; no one knob guarantees device deadlines.
+
+
+## Lesson 131 — GUP, FOLL_PIN, long-term page pins and DMA lifetime
+
+Cross-link: [Lesson 131](lessons/00-foundations/lesson-131-gup-foll-pin-longterm-dma-mm-notifiers.md).
+
+### Fundamentals
+1427. **[Intermediate] Distinguish FOLL_GET from FOLL_PIN.**  
+   **Answer checkpoint:** FOLL_GET obtains an ordinary page reference for page-object lifetime/metadata use; FOLL_PIN is the stronger data-access pin for an external agent and must be acquired through pin_user_pages*() and released through unpin_user_pages*().
+1428. **[Advanced] What additional contract does FOLL_LONGTERM express?**  
+   **Answer checkpoint:** The pin may persist for a long time, often under userspace control. It requires FOLL_PIN and is more restrictive because long-lived pins interfere with migration, reclaim, hot-remove and filesystem/device-memory assumptions.
+1429. **[Intermediate] Why are userspace VA, PFN, DMA address and IOVA different?**  
+   **Answer checkpoint:** They belong to different translation domains. GUP resolves process VA to pages; DMA mapping creates a device-visible address; IOMMU translates IOVA under device permissions. None is interchangeable.
+1430. **[Advanced] When should a driver dirty-unpin pages?**  
+   **Answer checkpoint:** When device writes modified page contents and the mapping/filesystem needs dirty accounting, use the matching dirty-unpin helper. Track actual written ranges; a write-capable pin alone does not prove the device wrote data.
+
+### Source/API and implementation
+1431. **[Advanced] How should a driver handle pin_user_pages*() returning fewer pages than requested?**  
+   **Answer checkpoint:** Treat the return as the acquired prefix count, release exactly those pages on failure, unwind only completed SG/DMA stages and never unpin the requested count blindly.
+1432. **[Staff] Why batch PTE-mapped large folios in GUP-fast, and what must the batch preserve?**  
+   **Answer checkpoint:** Per-PTE refcount/pincount, barrier and node-stat work is expensive for mTHP. Batching consecutive PTEs of the same folio reduces repeated work but must retain page-granularity references, same-protection checks, unshare/exclusivity rules and lockless-PTE safety.
+1433. **[Staff] Design the sequence check and invalidation path for an MMU interval notifier.**  
+   **Answer checkpoint:** Register the range, begin a sequence read, pin/map, recheck before publishing work; invalidation blocks new work, quiesces device access, invalidates translations, unmaps and unpins before the notifier protocol completes. Verify callback context and lock ordering in the target kernel.
+
+### Real-world debugging
+1434. **[Staff] Pinning 1024 pages succeeds for only 700, then SG mapping fails. What exact state do you unwind?**  
+   **Answer checkpoint:** Track pinned pages, SG entries, mapped DMA segments and published descriptors separately. Stop any published work, unmap only successful DMA mappings, dirty-unpin only written pages, unpin exactly the 700 acquired pages and release references once.
+1435. **[Staff] An RDMA user calls munmap() while the device has outstanding work requests. How do you prevent DMA-after-unpin?**  
+   **Answer checkpoint:** Use the notifier protocol to block new submissions, fence/drain device work, invalidate device/IOMMU translations, unmap and unpin only after hardware can no longer access the range. A notifier callback alone does not stop the device.
+
+### Architecture and trade-off
+1436. **[Staff] Compare bounce buffers, short-lived FOLL_PIN, long-term registration and SVA/PASID for a PCIe/DSP zero-copy path.**  
+   **Answer checkpoint:** Compare copy cost, registration overhead, memory pressure, migration limits, translation invalidation, device reset complexity, security and tail latency. Choose by measured transfer lifetime and device capabilities; no option removes quiescence and teardown requirements.
