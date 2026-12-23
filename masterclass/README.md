@@ -729,3 +729,8 @@ Latest sequential lesson: [Lesson 89 — Benchmark engineering: queueing, latenc
 ## Latest authoritative masterclass checkpoint — 2026-12-16 05:16 IST
 
 [Lesson 130 — Memory Cgroups, PSI, Reclaim and OOM Management](lessons/00-foundations/lesson-130-memory-cgroups-psi-reclaim-oom-management.md) is the latest sequential lesson on main. Interview bank extends through Question 1426. Source baseline Linux v7.4-rc7. Kernel.org: mainline 7.4-rc7, stable 7.3.9, LTS 6.18.68/6.12.122/6.6.165/6.1.195, latest linux-next next-20261215. Labs are instructional and unexecuted; no kernel build, cgroup stress, OOM injection, PSI trigger, KUnit or device hardware validation claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
+
+
+## Latest completed checkpoint — 2026-12-23 05:48 IST
+
+[Lesson 131 — GUP, FOLL_PIN, Long-Term Page Pins and DMA Lifetime](lessons/00-foundations/lesson-131-gup-foll-pin-longterm-dma-mm-notifiers.md) is the latest sequential lesson on main. Interview bank extends through Question 1436. Source baseline Linux v7.4; the v7.5 MM and IOMMUFD merge-window changes are separately classified in UPSTREAM-TREND-WATCH.md. The bounded mlock/VmLck observer compiled and ran on Linux 6.18.64 x86-64 with GCC 14.2.0; it does not test FOLL_PIN or DMA. No kernel build, GUP selftest, notifier, IOMMU, RDMA or physical hardware test is claimed. Six learning paths and driver lifecycle/capstone remain active. See PROGRESS.md, CURRICULUM.md, UPSTREAM-TREND-WATCH.md and DRIVER-ENGINEERING-TRACK.md.
